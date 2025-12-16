@@ -9,9 +9,17 @@ import SwiftUI
 
 @main
 struct MaterialPlaneApp: App {
+    @StateObject private var playerScreenController = PlayerScreenController()
+    
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environmentObject(playerScreenController)
+        }
+        .commands {
+            CommandGroup(after: .sidebar) {
+                PlayerScreenMenu(playerScreenController: playerScreenController)
+            }
         }
     }
 }
