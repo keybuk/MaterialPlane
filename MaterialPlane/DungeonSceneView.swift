@@ -11,6 +11,8 @@ class DungeonSceneView: SKView {
     private var isDragging = false
     private var lastMouseLocation: CGPoint?
     
+    // MARK: Mouse Dragging
+    
     override func mouseDown(with event: NSEvent) {
         isDragging = true
         lastMouseLocation = event.locationInWindow
@@ -27,10 +29,9 @@ class DungeonSceneView: SKView {
             y: currentMouseLocation.y - lastMouseLocation.y
         )
         
-        let cameraPosition = camera.position
         camera.position = CGPoint(
-            x: cameraPosition.x - delta.x,
-            y: cameraPosition.y - delta.y
+            x: camera.position.x - delta.x,
+            y: camera.position.y - delta.y
         )
         
         self.lastMouseLocation = currentMouseLocation
@@ -40,5 +41,23 @@ class DungeonSceneView: SKView {
         isDragging = false
         lastMouseLocation = nil
     }
+    
+    // MARK: Trackpad Scrolling
+        
+    override func scrollWheel(with event: NSEvent) {
+        guard let camera = scene?.camera else { return }
+
+        // Because we're panning, we need to invert the Y delta to give the correct macOS feel.
+        let delta = CGPoint(
+            x: event.scrollingDeltaX,
+            y: -event.scrollingDeltaY
+        )
+        
+        camera.position = CGPoint(
+            x: camera.position.x - delta.x,
+            y: camera.position.y - delta.y
+        )
+    }
+    
 }
 
