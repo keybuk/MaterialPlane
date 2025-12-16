@@ -12,7 +12,7 @@ struct MaterialPlaneApp: App {
     @StateObject private var playerScreenController = PlayerScreenController.shared
     
     var body: some Scene {
-        WindowGroup {
+        WindowGroup("Dungeon Master", id: "dungeon-master") {
             DungeonView()
                 .environmentObject(playerScreenController)
         }
@@ -20,6 +20,10 @@ struct MaterialPlaneApp: App {
             CommandGroup(after: .sidebar) {
                 PlayerScreenMenu(playerScreenController: playerScreenController)
             }
+        }
+        
+        WindowGroup("Player", id: "player") {
+            PlayerScreenView()
         }
     }
 }
