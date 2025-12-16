@@ -13,7 +13,7 @@ struct MaterialPlaneApp: App {
     
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            DungeonView()
                 .environmentObject(playerScreenController)
         }
         .commands {

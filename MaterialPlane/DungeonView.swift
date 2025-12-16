@@ -1,23 +1,18 @@
 //
-//  ContentView.swift
+//  DungeonView.swift
 //  MaterialPlane
 //
 //  Created by Scott James Remnant on 12/13/25.
 //
 
+import SpriteKit
 import SwiftUI
 
-struct ContentView: View {
+struct DungeonView: View {
     @EnvironmentObject var playerScreenController: PlayerScreenController
     
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
-        }
-        .padding()
+        SpriteView(scene: DungeonScene())
         .toolbar {
             ToolbarItem(placement: .automatic) {
                 PlayerScreenMenu(playerScreenController: playerScreenController)
@@ -27,6 +22,6 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView()
+    DungeonView()
         .environmentObject(PlayerScreenController.shared)
 }
