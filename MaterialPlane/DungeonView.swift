@@ -12,12 +12,31 @@ struct DungeonView: View {
     @EnvironmentObject var playerScreenController: PlayerScreenController
     
     var body: some View {
-        SpriteView(scene: DungeonScene())
+        GeometryReader { geometry in
+            ZStack(alignment: .top) {
+                SpriteView(scene: DungeonScene())
+                .contentShape(
+                    Rectangle()
+                    .offset(x: 0, y: geometry.safeAreaInsets.top))
+
+                LinearGradient(
+                    colors: [
+                        Color.black.opacity(2/3),
+                        Color.clear
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: geometry.safeAreaInsets.top)
+            }
+            .ignoresSafeArea()
+        }
         .toolbar {
             ToolbarItem(placement: .automatic) {
                 PlayerScreenMenu(playerScreenController: playerScreenController)
             }
         }
+        .toolbarBackground(.hidden, for: .windowToolbar)
     }
 }
 

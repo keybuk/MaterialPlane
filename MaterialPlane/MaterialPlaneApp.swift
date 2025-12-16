@@ -16,6 +16,7 @@ struct MaterialPlaneApp: App {
             DungeonView()
                 .environmentObject(playerScreenController)
         }
+        .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
             CommandGroup(after: .sidebar) {
                 PlayerScreenMenu(playerScreenController: playerScreenController)
