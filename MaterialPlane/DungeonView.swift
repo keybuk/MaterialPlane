@@ -5,7 +5,6 @@
 //  Created by Scott James Remnant on 12/13/25.
 //
 
-import SpriteKit
 import SwiftUI
 
 struct DungeonView: View {
@@ -14,7 +13,7 @@ struct DungeonView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
-                SpriteView(scene: DungeonScene())
+                DungeonSceneViewRepresentable()
                 .contentShape(
                     Rectangle()
                     .offset(x: 0, y: geometry.safeAreaInsets.top))
