@@ -16,7 +16,8 @@ struct DungeonView: View {
                 DungeonSceneViewRepresentable()
                 .contentShape(
                     Rectangle()
-                    .offset(x: 0, y: geometry.safeAreaInsets.top))
+                        .offset(x: 0, y: geometry.safeAreaInsets.top)
+                )
 
                 LinearGradient(
                     colors: [
