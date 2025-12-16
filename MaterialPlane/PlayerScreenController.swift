@@ -22,7 +22,9 @@ class PlayerScreenController: ObservableObject {
 
     private var cancellable: Cancellable?
 
-    init() {
+    static let shared = PlayerScreenController()
+    
+    private init() {
         updateScreens()
         
         cancellable = NotificationCenter.default

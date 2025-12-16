@@ -9,7 +9,7 @@ import SwiftUI
 
 @main
 struct MaterialPlaneApp: App {
-    @StateObject private var playerScreenController = PlayerScreenController()
+    @StateObject private var playerScreenController = PlayerScreenController.shared
     
     var body: some Scene {
         WindowGroup {
