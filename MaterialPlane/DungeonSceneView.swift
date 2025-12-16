@@ -59,5 +59,16 @@ class DungeonSceneView: SKView {
         )
     }
     
+    // MARK: Trackpad Zooming
+    
+    override func magnify(with event: NSEvent) {
+        guard let camera = scene?.camera else { return }
+
+        // Magnification is a multiplier where positive values mean zoom in and negative values mean zoom out.
+        // SpriteKit camera uses a scale where a larger magnification is a smaller camera scale.
+        let scaleFactor: CGFloat = 1.0 - event.magnification
+        
+        camera.setScale(camera.xScale * scaleFactor)
+    }
 }
 
