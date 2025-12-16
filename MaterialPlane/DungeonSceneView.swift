@@ -29,9 +29,15 @@ class DungeonSceneView: SKView {
             y: currentMouseLocation.y - lastMouseLocation.y
         )
         
+        // Account for the camera scale to maintain a consistent drag speed.
+        let scaledDelta = CGPoint(
+            x: delta.x * camera.xScale,
+            y: delta.y * camera.yScale
+        )
+
         camera.position = CGPoint(
-            x: camera.position.x - delta.x,
-            y: camera.position.y - delta.y
+            x: camera.position.x - scaledDelta.x,
+            y: camera.position.y - scaledDelta.y
         )
         
         self.lastMouseLocation = currentMouseLocation
@@ -53,9 +59,15 @@ class DungeonSceneView: SKView {
             y: -event.scrollingDeltaY
         )
         
+        // Account for the camera scale to maintain a consistent drag speed.
+        let scaledDelta = CGPoint(
+            x: delta.x * camera.xScale,
+            y: delta.y * camera.yScale
+        )
+
         camera.position = CGPoint(
-            x: camera.position.x - delta.x,
-            y: camera.position.y - delta.y
+            x: camera.position.x - scaledDelta.x,
+            y: camera.position.y - scaledDelta.y
         )
     }
     
