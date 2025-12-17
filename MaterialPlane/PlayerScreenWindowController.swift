@@ -11,7 +11,7 @@ import SwiftUI
 class PlayerScreenWindowController: NSWindowController {
     private(set) var screen: NSScreen!
     
-    convenience init<Content: View>(on screen: NSScreen, @ViewBuilder content: () -> Content) {
+    convenience init(on screen: NSScreen) {
         let window = NSWindow(
             contentRect: screen.frame,
             styleMask: [.borderless],
@@ -27,7 +27,7 @@ class PlayerScreenWindowController: NSWindowController {
         window.level = .screenSaver
         window.collectionBehavior = [.canJoinAllSpaces]
         
-        window.contentView = NSHostingView(rootView: content().ignoresSafeArea())
+        window.contentView = NSHostingView(rootView: PlayerScreenView().ignoresSafeArea())
         window.setFrame(screen.frame, display: true)
 
         self.init(window: window)

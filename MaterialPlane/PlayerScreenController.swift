@@ -57,9 +57,7 @@ class PlayerScreenController {
     }
     
     func activateScreen(on screen: NSScreen) {
-        let windowController = PlayerScreenWindowController(on: screen) {
-            PlayerScreenView()
-        }
+        let windowController = PlayerScreenWindowController(on: screen)
         windowControllers.append(windowController)
         windowController.showWindow(self)
     }
