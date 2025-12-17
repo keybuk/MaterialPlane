@@ -10,10 +10,11 @@ import SwiftUI
 
 // FIXME: This is about the most inefficient way to do this, but fortunately the screens list is very small.
 
-class PlayerScreenController: ObservableObject {
-    @Published private(set) var availableScreens: [NSScreen] = []
+@Observable
+class PlayerScreenController {
+    private(set) var availableScreens: [NSScreen] = []
     
-    @Published private var windowControllers: [PlayerScreenWindowController] = []
+    private var windowControllers: [PlayerScreenWindowController] = []
     var activeScreens: [NSScreen] {
         windowControllers.map { windowController in
             windowController.screen

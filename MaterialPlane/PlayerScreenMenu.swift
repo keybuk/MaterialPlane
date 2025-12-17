@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct PlayerScreenMenu: View {
-    @ObservedObject var playerScreenController: PlayerScreenController
+    @State var playerScreenController: PlayerScreenController
     
     var body: some View {
         Menu {

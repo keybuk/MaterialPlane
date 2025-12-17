@@ -9,12 +9,12 @@ import SwiftUI
 
 @main
 struct MaterialPlaneApp: App {
-    @StateObject private var playerScreenController = PlayerScreenController.shared
+    @State private var playerScreenController = PlayerScreenController.shared
     
     var body: some Scene {
         WindowGroup("Dungeon Master", id: "dungeon-master") {
             DungeonView()
-                .environmentObject(playerScreenController)
+                .environment(playerScreenController)
         }
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {

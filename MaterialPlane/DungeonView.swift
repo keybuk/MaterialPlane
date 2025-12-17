@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct DungeonView: View {
-    @EnvironmentObject var playerScreenController: PlayerScreenController
+    @Environment(PlayerScreenController.self) var playerScreenController
     
     var body: some View {
         GeometryReader { geometry in
@@ -42,5 +42,5 @@ struct DungeonView: View {
 
 #Preview {
     DungeonView()
-        .environmentObject(PlayerScreenController.shared)
+        .environment(PlayerScreenController.shared)
 }
