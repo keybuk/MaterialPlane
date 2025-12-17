@@ -12,8 +12,10 @@ import SwiftUI
 class Camera {
     var cameraNode: SKCameraNode? {
         didSet {
-            cameraNode?.position = position
-            cameraNode?.setScale(scale)
+            if let cameraNode {
+                position = cameraNode.position
+                scale = cameraNode.xScale
+            }
         }
     }
 
