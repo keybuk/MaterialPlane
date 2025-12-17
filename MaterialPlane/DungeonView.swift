@@ -33,6 +33,30 @@ struct DungeonView: View {
             .ignoresSafeArea()
         }
         .toolbar {
+            ToolbarItemGroup(placement: .automatic) {
+                Button {
+                    camera.scale /= camera.scaleFactor
+                } label: {
+                    Label("Zoom Out", systemImage: "minus.magnifyingglass")
+                }
+                .help("Zoom Out")
+
+                Button {
+                    camera.scale = 1.0
+                } label: {
+                    Label("Actual Size", systemImage: "1.magnifyingglass")
+                }
+                .help("Actual Size")
+                .disabled(abs(camera.scale - 1.0) < 0.01)
+
+                Button {
+                    camera.scale *= camera.scaleFactor
+                } label: {
+                    Label("Zoom In", systemImage: "plus.magnifyingglass")
+                }
+                .help("Zoom In")
+            }
+
             ToolbarItem(placement: .automatic) {
                 PlayerScreenMenu(playerScreenController: playerScreenController)
             }
