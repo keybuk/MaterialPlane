@@ -9,7 +9,7 @@ import SwiftUI
 
 struct PlayerScreenView: View {
     var body: some View {
-        DungeonSceneViewRepresentable()
+        DungeonSceneRepresentable()
     }
 }
 

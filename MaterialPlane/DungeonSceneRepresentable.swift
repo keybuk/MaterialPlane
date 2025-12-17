@@ -1,5 +1,5 @@
 //
-//  DungeonSceneViewRepresentable.swift
+//  DungeonSceneRepresentable.swift
 //  MaterialPlane
 //
 //  Created by Scott James Remnant on 12/16/25.
@@ -8,7 +8,7 @@
 import SpriteKit
 import SwiftUI
 
-struct DungeonSceneViewRepresentable: NSViewRepresentable {
+struct DungeonSceneRepresentable: NSViewRepresentable {
     func makeNSView(context: Context) -> DungeonSceneView {
         let view = DungeonSceneView()
         view.presentScene(DungeonScene())
@@ -17,7 +17,7 @@ struct DungeonSceneViewRepresentable: NSViewRepresentable {
         view.showsNodeCount = true
         return view
     }
-    
+
     func updateNSView(_ nsView: DungeonSceneView, context: Context) {
     }
 }

@@ -13,11 +13,11 @@ struct DungeonView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
-                DungeonSceneViewRepresentable()
-                .contentShape(
-                    Rectangle()
-                        .offset(x: 0, y: geometry.safeAreaInsets.top)
-                )
+                DungeonSceneRepresentable(
+                    .contentShape(
+                        Rectangle()
+                            .offset(x: 0, y: geometry.safeAreaInsets.top)
+                    )
 
                 LinearGradient(
                     colors: [
