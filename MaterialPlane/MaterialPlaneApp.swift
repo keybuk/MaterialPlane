@@ -17,7 +17,7 @@ struct MaterialPlaneApp: App {
     @FocusedValue(\.camera) private var focusedCamera: Camera?
 
     var body: some Scene {
-        Window("Dungeon Master", id: "dungeon-master") {
+        WindowGroup("Dungeon Master", id: "dungeon-master") {
             DungeonView()
                 .environment(playerScreenController)
         }
