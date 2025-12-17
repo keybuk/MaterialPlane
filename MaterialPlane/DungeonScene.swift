@@ -8,14 +8,12 @@
 import SpriteKit
 
 class DungeonScene: SKScene {
-    private var cameraNode: SKCameraNode!
-
     override func didMove(to view: SKView) {
         // Fill the view, and resize the scene to fill it.
         size = view.frame.size
         scaleMode = .resizeFill
 
-        cameraNode = SKCameraNode()
+        let cameraNode = SKCameraNode()
         addChild(cameraNode)
         camera = cameraNode
 
