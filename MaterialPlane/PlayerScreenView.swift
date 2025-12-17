@@ -8,8 +8,10 @@
 import SwiftUI
 
 struct PlayerScreenView: View {
+    @State var camera = Camera()
+
     var body: some View {
-        DungeonSceneRepresentable()
+        DungeonSceneRepresentable(camera: camera)
     }
 }
 

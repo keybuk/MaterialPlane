@@ -9,11 +9,12 @@ import SwiftUI
 
 struct DungeonView: View {
     @Environment(PlayerScreenController.self) var playerScreenController
-    
+    @State var camera = Camera()
+
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
-                DungeonSceneRepresentable(
+                DungeonSceneRepresentable(camera: camera)
                     .contentShape(
                         Rectangle()
                             .offset(x: 0, y: geometry.safeAreaInsets.top)
