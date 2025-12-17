@@ -22,6 +22,12 @@ class DungeonSceneView: SKView {
         }
     }
 
+    override func resize(withOldSuperviewSize oldSize: NSSize) {
+        super.resize(withOldSuperviewSize: oldSize)
+
+        camera?.size = frame.size
+    }
+
     // MARK: Mouse Dragging
 
     private var isDragging = false

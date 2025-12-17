@@ -30,6 +30,8 @@ class Camera {
     }
     let scaleFactor: CGFloat = 0.75
 
+    var size: CGSize = .zero
+
     func move(by delta: CGPoint) {
         // Account for the camera scale to maintain a consistent drag speed.
         let scaledDelta = CGPoint(
