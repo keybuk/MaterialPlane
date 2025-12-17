@@ -62,6 +62,7 @@ struct DungeonView: View {
             }
         }
         .toolbarBackground(.hidden, for: .windowToolbar)
+        .focusedValue(\.camera, camera)
     }
 }
 

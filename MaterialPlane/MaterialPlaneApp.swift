@@ -7,10 +7,15 @@
 
 import SwiftUI
 
+extension FocusedValues {
+    @Entry var camera: Camera?
+}
+
 @main
 struct MaterialPlaneApp: App {
     @State private var playerScreenController = PlayerScreenController.shared
-    
+    @FocusedValue(\.camera) private var focusedCamera: Camera?
+
     var body: some Scene {
         Window("Dungeon Master", id: "dungeon-master") {
             DungeonView()
@@ -19,10 +24,43 @@ struct MaterialPlaneApp: App {
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
             CommandGroup(after: .sidebar) {
+                Button {
+                    focusedCamera?.scale = 1.0
+                } label: {
+                    HStack {
+                        if let focusedCamera, abs(focusedCamera.scale - 1.0) < 0.01 {
+                            Image(systemName: "checkmark")
+                        }
+                        Label("Actual Size", systemImage: "1.magnifyingglass")
+                    }
+                }
+                .keyboardShortcut("0", modifiers: .command)
+                .disabled(focusedCamera == nil || abs(focusedCamera!.scale - 1.0) < 0.01)
+
+                Button {
+                    if let focusedCamera {
+                        focusedCamera.scale *= focusedCamera.scaleFactor
+                    }
+                } label: {
+                    Label("Zoom In", systemImage: "plus.magnifyingglass")
+                }
+                .keyboardShortcut("+", modifiers: .command)
+                .disabled(focusedCamera == nil)
+
+                Button {
+                    if let focusedCamera {
+                        focusedCamera.scale /= focusedCamera.scaleFactor
+                    }
+                } label: {
+                    Label("Zoom Out", systemImage: "minus.magnifyingglass")
+                }
+                .keyboardShortcut("-", modifiers: .command)
+                .disabled(focusedCamera == nil)
+
                 PlayerScreenMenu(playerScreenController: playerScreenController)
             }
         }
-        
+
         WindowGroup("Player", id: "player") {
             PlayerScreenView()
         }
