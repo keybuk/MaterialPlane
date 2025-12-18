@@ -28,5 +28,6 @@ struct DungeonView: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: DungeonSceneView, context: Context) {
+        (nsView.scene as? DungeonScene)?.updateNodes()
     }
 }

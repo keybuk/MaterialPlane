@@ -6,10 +6,13 @@
 //
 
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct DungeonMasterView: View {
     @Environment(ScreenManager.self) var screenManager
     @State var camera = Camera()
+
+    @State var showMapImporter = false
 
     let dungeon: Dungeon
 
@@ -66,6 +69,20 @@ struct DungeonMasterView: View {
         .toolbarBackground(.hidden, for: .windowToolbar)
         .focusedValue(\.camera, camera)
         .focusedValue(\.dungeon, dungeon)
+        .fileImporter(isPresented: $showMapImporter, allowedContentTypes: [.image, .movie]) { result in
+            switch result {
+            case .success(let url):
+                dungeon.mapUrl = url
+            case .failure(let error):
+                // FIXME: Don't crash here
+                fatalError("Error: \(error.localizedDescription)")
+            }
+        }
+        .onAppear {
+            if dungeon.mapUrl == nil {
+                showMapImporter = true
+            }
+        }
     }
 }
 
