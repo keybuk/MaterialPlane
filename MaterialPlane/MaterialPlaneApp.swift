@@ -17,9 +17,11 @@ struct MaterialPlaneApp: App {
     @FocusedValue(\.camera) private var focusedCamera: Camera?
 
     var body: some Scene {
-        WindowGroup("Dungeon Master", id: "dungeon-master") {
-            DungeonView()
+        WindowGroup("Dungeon Master", id: "dungeon-master", for: Dungeon.ID.self) { $dungeonID in
+            DungeonView(dungeon: Dungeon.from(id: dungeonID))
                 .environment(playerScreenController)
+        } defaultValue: {
+            Dungeon.world.id
         }
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
@@ -61,8 +63,10 @@ struct MaterialPlaneApp: App {
             }
         }
 
-        WindowGroup("Player", id: "player") {
-            PlayerScreenView()
+        WindowGroup("Player", id: "player", for: Dungeon.ID.self) { $dungeonID in
+            PlayerScreenView(dungeon: Dungeon.from(id: dungeonID))
+        } defaultValue: {
+            Dungeon.world.id
         }
     }
 }

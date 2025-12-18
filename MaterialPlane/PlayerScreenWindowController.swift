@@ -26,8 +26,9 @@ class PlayerScreenWindowController: NSWindowController {
         
         window.level = .screenSaver
         window.collectionBehavior = [.canJoinAllSpaces]
-        
-        window.contentView = NSHostingView(rootView: PlayerScreenView().ignoresSafeArea())
+
+        // FIXME: Hard-coding the dungeon here
+        window.contentView = NSHostingView(rootView: PlayerScreenView(dungeon: Dungeon.world).ignoresSafeArea())
         window.setFrame(screen.frame, display: true)
 
         self.init(window: window)

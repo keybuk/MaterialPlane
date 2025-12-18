@@ -11,6 +11,8 @@ struct DungeonView: View {
     @Environment(PlayerScreenController.self) var playerScreenController
     @State var camera = Camera()
 
+    let dungeon: Dungeon
+
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
@@ -67,6 +69,6 @@ struct DungeonView: View {
 }
 
 #Preview {
-    DungeonView()
+    DungeonView(dungeon: Dungeon.world)
         .environment(PlayerScreenController.shared)
 }
