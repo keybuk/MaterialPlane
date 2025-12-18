@@ -1,5 +1,5 @@
 //
-//  PlayerScreenController.swift
+//  ScreenManager.swift
 //  MaterialPlane
 //
 //  Created by Scott James Remnant on 12/15/25.
@@ -11,10 +11,10 @@ import SwiftUI
 // FIXME: This is about the most inefficient way to do this, but fortunately the screens list is very small.
 
 @Observable
-class PlayerScreenController {
+class ScreenManager {
     private(set) var availableScreens: [NSScreen] = []
     
-    private var windowControllers: [PlayerScreenWindowController] = []
+    private var windowControllers: [ScreenWindowController] = []
     var activeScreens: [NSScreen] {
         windowControllers.map { windowController in
             windowController.screen
@@ -23,8 +23,8 @@ class PlayerScreenController {
 
     private var cancellable: Cancellable?
 
-    static let shared = PlayerScreenController()
-    
+    static let shared = ScreenManager()
+
     private init() {
         updateScreens()
         
@@ -57,7 +57,7 @@ class PlayerScreenController {
     }
     
     func activateScreen(on screen: NSScreen) {
-        let windowController = PlayerScreenWindowController(on: screen)
+        let windowController = ScreenWindowController(on: screen)
         windowControllers.append(windowController)
         windowController.showWindow(self)
     }

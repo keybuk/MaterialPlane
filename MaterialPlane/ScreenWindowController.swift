@@ -1,5 +1,5 @@
 //
-//  PlayerScreenWindowController.swift
+//  ScreenWindowController.swift
 //  MaterialPlane
 //
 //  Created by Scott James Remnant on 12/15/25.
@@ -8,7 +8,7 @@
 import AppKit
 import SwiftUI
 
-class PlayerScreenWindowController: NSWindowController {
+class ScreenWindowController: NSWindowController {
     private(set) var screen: NSScreen!
     
     convenience init(on screen: NSScreen) {
@@ -28,7 +28,7 @@ class PlayerScreenWindowController: NSWindowController {
         window.collectionBehavior = [.canJoinAllSpaces]
 
         // FIXME: Hard-coding the dungeon here
-        window.contentView = NSHostingView(rootView: PlayerScreenView(dungeon: Dungeon.world).ignoresSafeArea())
+        window.contentView = NSHostingView(rootView: PlayerView(dungeon: Dungeon.world).ignoresSafeArea())
         window.setFrame(screen.frame, display: true)
 
         self.init(window: window)

@@ -13,13 +13,13 @@ extension FocusedValues {
 
 @main
 struct MaterialPlaneApp: App {
-    @State private var playerScreenController = PlayerScreenController.shared
+    @State private var screenManager = ScreenManager.shared
     @FocusedValue(\.camera) private var focusedCamera: Camera?
 
     var body: some Scene {
         WindowGroup("Dungeon Master", id: "dungeon-master", for: Dungeon.ID.self) { $dungeonID in
-            DungeonView(dungeon: Dungeon.from(id: dungeonID))
-                .environment(playerScreenController)
+            DungeonMasterView(dungeon: Dungeon.from(id: dungeonID))
+                .environment(screenManager)
         } defaultValue: {
             Dungeon.world.id
         }
@@ -59,12 +59,12 @@ struct MaterialPlaneApp: App {
                 .keyboardShortcut("-", modifiers: .command)
                 .disabled(focusedCamera == nil)
 
-                PlayerScreenMenu(playerScreenController: playerScreenController)
+                ScreenMenu(screenManager: screenManager)
             }
         }
 
         WindowGroup("Player", id: "player", for: Dungeon.ID.self) { $dungeonID in
-            PlayerScreenView(dungeon: Dungeon.from(id: dungeonID))
+            PlayerView(dungeon: Dungeon.from(id: dungeonID))
         } defaultValue: {
             Dungeon.world.id
         }
