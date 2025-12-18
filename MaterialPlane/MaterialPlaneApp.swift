@@ -9,12 +9,15 @@ import SwiftUI
 
 extension FocusedValues {
     @Entry var camera: Camera?
+    @Entry var dungeon: Dungeon?
 }
 
 @main
 struct MaterialPlaneApp: App {
     @State private var screenManager = ScreenManager.shared
+
     @FocusedValue(\.camera) private var focusedCamera: Camera?
+    @FocusedValue(\.dungeon) private var focusedDungeon: Dungeon?
 
     var body: some Scene {
         WindowGroup("Dungeon Master", id: "dungeon-master", for: Dungeon.ID.self) { $dungeonID in
@@ -59,7 +62,10 @@ struct MaterialPlaneApp: App {
                 .keyboardShortcut("-", modifiers: .command)
                 .disabled(focusedCamera == nil)
 
-                ScreenMenu(screenManager: screenManager)
+                Divider()
+
+                // FIXME: Falling back on Dungeon.world here
+                ScreenMenu(screenManager: screenManager, dungeon: focusedDungeon ?? Dungeon.world)
             }
         }
 

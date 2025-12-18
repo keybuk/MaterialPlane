@@ -10,8 +10,8 @@ import SwiftUI
 
 class ScreenWindowController: NSWindowController {
     private(set) var screen: NSScreen!
-    
-    convenience init(on screen: NSScreen) {
+
+    convenience init<Content: View>(on screen: NSScreen, @ViewBuilder content: () -> Content) {
         let window = NSWindow(
             contentRect: screen.frame,
             styleMask: [.borderless],
@@ -27,8 +27,7 @@ class ScreenWindowController: NSWindowController {
         window.level = .screenSaver
         window.collectionBehavior = [.canJoinAllSpaces]
 
-        // FIXME: Hard-coding the dungeon here
-        window.contentView = NSHostingView(rootView: PlayerView(dungeon: Dungeon.world).ignoresSafeArea())
+        window.contentView = NSHostingView(rootView: content().ignoresSafeArea())
         window.setFrame(screen.frame, display: true)
 
         self.init(window: window)

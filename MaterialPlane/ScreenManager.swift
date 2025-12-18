@@ -55,9 +55,9 @@ class ScreenManager {
             windowController.close()
         }
     }
-    
-    func activateScreen(on screen: NSScreen) {
-        let windowController = ScreenWindowController(on: screen)
+
+    func activateScreen<Content: View>(on screen: NSScreen, @ViewBuilder content: () -> Content) {
+        let windowController = ScreenWindowController(on: screen, content: content)
         windowControllers.append(windowController)
         windowController.showWindow(self)
     }

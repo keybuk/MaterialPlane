@@ -60,11 +60,12 @@ struct DungeonMasterView: View {
             }
 
             ToolbarItem(placement: .automatic) {
-                ScreenMenu(screenManager: screenManager)
+                ScreenMenu(screenManager: screenManager, dungeon: dungeon)
             }
         }
         .toolbarBackground(.hidden, for: .windowToolbar)
         .focusedValue(\.camera, camera)
+        .focusedValue(\.dungeon, dungeon)
     }
 }
 

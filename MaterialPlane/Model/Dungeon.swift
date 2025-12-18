@@ -15,7 +15,9 @@ struct Dungeon {
     static let world = Dungeon(id: UUID())
 
     static func from(id: UUID) -> Dungeon {
-        assert(id == world.id)
+        if id != world.id {
+            print("Dungeon \(id) came from different world")
+        }
         return world
     }
 }
