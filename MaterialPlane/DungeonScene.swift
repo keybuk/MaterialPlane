@@ -8,6 +8,8 @@
 import SpriteKit
 
 class DungeonScene: SKScene {
+    var dungeon: Dungeon!
+
     override func didMove(to view: SKView) {
         // Fill the view, and resize the scene to fill it.
         size = view.frame.size

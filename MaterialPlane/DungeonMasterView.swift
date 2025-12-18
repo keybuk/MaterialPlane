@@ -16,7 +16,7 @@ struct DungeonMasterView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
-                DungeonView(camera: camera)
+                DungeonView(dungeon: dungeon, camera: camera)
                     .contentShape(
                         Rectangle()
                             .offset(x: 0, y: geometry.safeAreaInsets.top)

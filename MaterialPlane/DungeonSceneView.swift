@@ -16,7 +16,9 @@ private struct KeyCode {
 }
 
 class DungeonSceneView: SKView {
-    var camera: Camera? {
+    var dungeon: Dungeon!
+
+    var camera: Camera! {
         didSet {
             camera?.cameraNode = scene?.camera
         }

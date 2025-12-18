@@ -10,10 +10,10 @@ import SwiftUI
 struct PlayerView: View {
     @State var camera = Camera()
 
-    var dungeon: Dungeon
+    let dungeon: Dungeon
 
     var body: some View {
-        DungeonView(camera: camera)
+        DungeonView(dungeon: dungeon, camera: camera)
     }
 }
 

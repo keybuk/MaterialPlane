@@ -9,15 +9,20 @@ import SpriteKit
 import SwiftUI
 
 struct DungeonView: NSViewRepresentable {
-    var camera: Camera
+    let dungeon: Dungeon
+    let camera: Camera
 
     func makeNSView(context: Context) -> DungeonSceneView {
+        let scene = DungeonScene()
+        scene.dungeon = dungeon
+
         let view = DungeonSceneView()
-        view.presentScene(DungeonScene())
+        view.presentScene(scene)
         view.showsFPS = true
         view.showsDrawCount = true
         view.showsNodeCount = true
 
+        view.dungeon = dungeon
         view.camera = camera
         return view
     }
