@@ -74,5 +74,8 @@ struct MaterialPlaneApp: App {
         } defaultValue: {
             Dungeon.world.id
         }
+
+        .windowToolbarStyle(.unified(showsTitle: false))
+        .keyboardShortcut("n", modifiers: [.option, .command])
     }
 }

@@ -10,33 +10,14 @@ import UniformTypeIdentifiers
 
 struct DungeonMasterView: View {
     @Environment(ScreenManager.self) var screenManager
+
+    let dungeon: Dungeon
     @State var camera = Camera()
 
     @State var showMapImporter = false
 
-    let dungeon: Dungeon
-
     var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .top) {
-                DungeonView(dungeon: dungeon, camera: camera)
-                    .contentShape(
-                        Rectangle()
-                            .offset(x: 0, y: geometry.safeAreaInsets.top)
-                    )
-
-                LinearGradient(
-                    colors: [
-                        Color.black.opacity(2/3),
-                        Color.clear
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .frame(height: geometry.safeAreaInsets.top)
-            }
-            .ignoresSafeArea()
-        }
+        DungeonView(dungeon: dungeon, camera: camera)
         .toolbar {
             ToolbarItemGroup(placement: .automatic) {
                 Button {
@@ -66,7 +47,6 @@ struct DungeonMasterView: View {
                 ScreenMenu(screenManager: screenManager, dungeon: dungeon)
             }
         }
-        .toolbarBackground(.hidden, for: .windowToolbar)
         .focusedValue(\.camera, camera)
         .focusedValue(\.dungeon, dungeon)
         .fileImporter(isPresented: $showMapImporter, allowedContentTypes: [.image, .movie]) { result in

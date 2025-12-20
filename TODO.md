@@ -346,7 +346,7 @@ Also should work for map creation of light/dark sources, or dropping torches
     - Probably have to always watch for lost focus in all drags etc.
 - [ ] BUG: Menu items go to wrong DungeonSceneView
     - Something to do with first responder, AppKit vs SwiftUI meaning of focus
-- [ ] Fade in/out toolbar gradient when there's no content under it
+- [ ] Fade in/out PlayerView toolbar gradient when there's no content under it
 
 # Later
 ## Welcome
