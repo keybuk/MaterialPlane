@@ -13,19 +13,16 @@ struct DungeonView: NSViewRepresentable {
     let camera: Camera
 
     func makeNSView(context: Context) -> DungeonSceneView {
-        let scene = DungeonScene()
-        scene.dungeon = dungeon
+        let scene = DungeonScene(dungeon: dungeon)
+        let view = DungeonSceneView(dungeon: dungeon, camera: camera)
 
-        let view = DungeonSceneView()
         view.presentScene(scene)
+        scene.delegate = view
+
         view.showsFPS = true
         view.showsDrawCount = true
         view.showsNodeCount = true
 
-        scene.delegate = view
-
-        view.dungeon = dungeon
-        view.camera = camera
         return view
     }
 

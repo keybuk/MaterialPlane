@@ -10,8 +10,18 @@ import SpriteKit
 import UniformTypeIdentifiers
 
 class DungeonScene: SKScene {
-    var dungeon: Dungeon!
+    let dungeon: Dungeon
 
+    init(dungeon: Dungeon) {
+        self.dungeon = dungeon
+
+        super.init(size: CGSize.zero)
+    }
+    
+    required init?(coder aDecoder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
     override func didMove(to view: SKView) {
         // Fill the view, and resize the scene to fill it.
         size = view.frame.size

@@ -16,18 +16,30 @@ private struct KeyCode {
 }
 
 class DungeonSceneView: SKView {
-    var dungeon: Dungeon!
+    let dungeon: Dungeon
+    let camera: Camera
 
-    var camera: Camera! {
-        didSet {
-            camera?.cameraNode = scene?.camera
-        }
+    init(dungeon: Dungeon, camera: Camera) {
+        self.dungeon = dungeon
+        self.camera = camera
+
+        super.init(frame: .zero)
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func presentScene(_ scene: SKScene?) {
+        super.presentScene(scene)
+
+        camera.cameraNode = scene?.camera
     }
 
     override func resize(withOldSuperviewSize oldSize: NSSize) {
         super.resize(withOldSuperviewSize: oldSize)
 
-        camera?.size = frame.size
+        camera.size = frame.size
     }
 
     // MARK: Mouse Dragging
@@ -50,7 +62,7 @@ class DungeonSceneView: SKView {
             y: currentMouseLocation.y - lastMouseLocation.y
         )
 
-        camera?.move(by: delta)
+        camera.move(by: delta)
 
         self.lastMouseLocation = currentMouseLocation
     }
@@ -69,7 +81,7 @@ class DungeonSceneView: SKView {
             y: -event.scrollingDeltaY
         )
 
-        camera?.move(by: delta)
+        camera.move(by: delta)
     }
 
     // MARK: Trackpad Zooming
@@ -79,7 +91,7 @@ class DungeonSceneView: SKView {
         // SpriteKit camera uses a scale where a larger magnification is a smaller camera scale.
         let scaleFactor: CGFloat = 1.0 - event.magnification
 
-        camera?.scale *= scaleFactor
+        camera.scale *= scaleFactor
     }
 
     // MARK: - Keyboard Panning
@@ -114,7 +126,7 @@ extension DungeonSceneView: SKSceneDelegate {
                 delta.x -= keyboardPanningSpeed
             }
 
-            camera?.move(by: delta)
+            camera.move(by: delta)
         }
     }
 }
