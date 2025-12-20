@@ -12,10 +12,10 @@ import UniformTypeIdentifiers
 class DungeonScene: SKScene {
     let dungeon: Dungeon
 
-    init(dungeon: Dungeon) {
+    init(dungeon: Dungeon, size: CGSize = .zero) {
         self.dungeon = dungeon
 
-        super.init(size: CGSize.zero)
+        super.init(size: size)
     }
     
     required init?(coder aDecoder: NSCoder) {

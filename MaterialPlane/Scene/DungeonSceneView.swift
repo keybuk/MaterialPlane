@@ -19,11 +19,11 @@ class DungeonSceneView: SKView {
     let dungeon: Dungeon
     let camera: Camera
 
-    init(dungeon: Dungeon, camera: Camera) {
+    init(dungeon: Dungeon, camera: Camera, frame: NSRect = .zero) {
         self.dungeon = dungeon
         self.camera = camera
 
-        super.init(frame: .zero)
+        super.init(frame: frame)
     }
     
     required init?(coder: NSCoder) {
