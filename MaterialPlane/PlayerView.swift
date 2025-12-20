@@ -39,5 +39,5 @@ struct PlayerView: View {
 }
 
 #Preview {
-    PlayerView(dungeon: Dungeon.world)
+    PlayerView(dungeon: Dungeon())
 }

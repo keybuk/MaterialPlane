@@ -338,7 +338,8 @@ Also should work for map creation of light/dark sources, or dropping torches
 - [ ] Invisible players are rendered translucent/glassy in actual location for both
 
 # Bugs/Cleanups
-- [ ] Dungeon.world is hardcoded for app-level ScreenMenu
+- [x] Dungeon.world is hardcoded for app-level ScreenMenu
+- [ ] We create Dungeons for Player views and screens opened too early, these should become attached to a Dungeon when it's loaded later.
 - [ ] Improve ScreenController, it's very O(n²) right now
     - Will probably make more sense how this should look once we're saving screens and their properties
 - [ ] BUG: Keyboard keeps panning if we de-focus the window

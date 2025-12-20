@@ -24,7 +24,7 @@ struct MaterialPlaneApp: App {
             DungeonMasterView(dungeon: Dungeon.from(id: dungeonID))
                 .environment(screenManager)
         } defaultValue: {
-            Dungeon.world.id
+            Dungeon().id
         }
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
@@ -64,15 +64,16 @@ struct MaterialPlaneApp: App {
 
                 Divider()
 
-                // FIXME: Falling back on Dungeon.world here
-                ScreenMenu(screenManager: screenManager, dungeon: focusedDungeon ?? Dungeon.world)
+                // FIXME: Making up a new Dungeon just for a Player.
+                ScreenMenu(screenManager: screenManager, dungeon: focusedDungeon ?? Dungeon())
             }
         }
 
         WindowGroup("Player", id: "player", for: Dungeon.ID.self) { $dungeonID in
             PlayerView(dungeon: Dungeon.from(id: dungeonID))
         } defaultValue: {
-            Dungeon.world.id
+            // FIXME: Making up a new Dungeon just for a Player.
+            (focusedDungeon ?? Dungeon()).id
         }
 
         .windowToolbarStyle(.unified(showsTitle: false))

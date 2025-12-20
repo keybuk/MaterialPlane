@@ -10,20 +10,23 @@ import Foundation
 @Observable
 class Dungeon {
     typealias ID = UUID
-
     var id: ID
 
-    static let world = Dungeon(id: UUID())
+    private static var dungeons: [UUID: Dungeon] = [:]
 
-    init(id: ID) {
-        self.id = id
+    init() {
+        self.id = UUID()
+        Self.dungeons[self.id] = self
     }
 
     static func from(id: UUID) -> Dungeon {
-        if id != world.id {
+        guard let dungeon = Self.dungeons[id] else {
+            // FIXME: This happens because of state restoration, and is where we'd load the Dungeon again.
             print("Dungeon \(id) came from different world")
+            return Dungeon()
         }
-        return world
+
+        return dungeon
     }
 
     var mapUrl: URL? = nil

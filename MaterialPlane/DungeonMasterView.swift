@@ -67,6 +67,6 @@ struct DungeonMasterView: View {
 }
 
 #Preview {
-    DungeonMasterView(dungeon: Dungeon.world)
+    DungeonMasterView(dungeon: Dungeon())
         .environment(ScreenManager.shared)
 }
