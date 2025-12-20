@@ -85,44 +85,36 @@ class DungeonSceneView: SKView {
     // MARK: - Keyboard Panning
 
     private var pressedKeys: Set<UInt16> = []
-    private var keyboardPanningTimer: Timer?
     private let keyboardPanningSpeed: CGFloat = 10.0
 
     override func keyDown(with event: NSEvent) {
         pressedKeys.insert(event.keyCode)
-
-        // Use a timer to repeatedly scroll while the key is held down.
-        if keyboardPanningTimer == nil {
-            keyboardPanningTimer = Timer.scheduledTimer(withTimeInterval: 1/60, repeats: true) { [weak self] _ in
-                guard let self else { return }
-
-                // Use WASD to pan the camera.
-                var delta = CGPoint.zero
-                if pressedKeys.contains(KeyCode.w) {
-                    delta.y -= keyboardPanningSpeed
-                }
-                if pressedKeys.contains(KeyCode.s) {
-                    delta.y += keyboardPanningSpeed
-                }
-                if pressedKeys.contains(KeyCode.a) {
-                    delta.x += keyboardPanningSpeed
-                }
-                if pressedKeys.contains(KeyCode.d) {
-                    delta.x -= keyboardPanningSpeed
-                }
-
-                camera?.move(by: delta)
-            }
-        }
     }
 
     override func keyUp(with event: NSEvent) {
         pressedKeys.remove(event.keyCode)
+    }
+}
 
-        // Stop the panning timer if no keys pressed.
-        if pressedKeys.isEmpty {
-            keyboardPanningTimer?.invalidate()
-            keyboardPanningTimer = nil
+extension DungeonSceneView: SKSceneDelegate {
+    func didFinishUpdate(for scene: SKScene) {
+        // Use WASD to pan the camera.
+        if !pressedKeys.isEmpty {
+            var delta = CGPoint.zero
+            if pressedKeys.contains(KeyCode.w) {
+                delta.y -= keyboardPanningSpeed
+            }
+            if pressedKeys.contains(KeyCode.s) {
+                delta.y += keyboardPanningSpeed
+            }
+            if pressedKeys.contains(KeyCode.a) {
+                delta.x += keyboardPanningSpeed
+            }
+            if pressedKeys.contains(KeyCode.d) {
+                delta.x -= keyboardPanningSpeed
+            }
+
+            camera?.move(by: delta)
         }
     }
 }

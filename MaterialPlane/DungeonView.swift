@@ -22,6 +22,8 @@ struct DungeonView: NSViewRepresentable {
         view.showsDrawCount = true
         view.showsNodeCount = true
 
+        scene.delegate = view
+
         view.dungeon = dungeon
         view.camera = camera
         return view
