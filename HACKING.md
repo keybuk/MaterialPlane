@@ -23,32 +23,24 @@ The goals of the app, in particular the seperate Dungeon Master and Player scene
 
 - Dungeon (Swift) is the pure model, and where updates to maps, tokens, etc. are made. Even the camera view ports exist at this layer, since they are part of the saved state.
 
-- DungeonScene (SpriteKit) reflects this model, for either the Dungeon Master or Players. Changes to the model are observed and update the scene. But it also itself acts as a model for the hosting view for editing controls, etc.
+- DungeonScene (SpriteKit) reflects this model, for either the Dungeon Master or Players. Changes to the model are observed and update the scene, but it also itself acts as the ViewModel/Controller for editing the scene.
 
-- DungeonSceneView (AppKit) handles events, so is a ViewModel/Controller for DungeonScene and Dungeon, but a View for the application above it.
-  
 - DungeonView (SwiftUI) hosts the DungeonSceneView, observes changes to the UI models (such as which tool is selected) and updates DungeonSceneView.
   
 Example flow:
 
 - DungeonMasterView has a toolbar containing the Select Tool, bound the selected tool property in the Dungeon model.
-- DungeonSceneView handles the mouse events for the click, using the current tool to determine a selection is being made.
-- DungeonSceneView asks DungeonScene for the hit-tested Dungeon item.
-    - DungeonScene hit-tests its Node hierarchy and identifies the relevant item.
-- DungeonSceneView updates the Dungeon to select that item.
-    - DungeonScene responds to the change in the Dungeon model by adding controls around the selected Node.
+- DungeonScene handles the mouse events for the click, using the current tool to determine a selection is being made.
+- DungeonScene adds controls around the selected item.
 
-- DungeonSceneView handles tracking mouse moved events.
-- DungeonSceneView asks DungeonScene for the Dungeon item under the pointer, and relevant control (Scene Model), and adjusts the mouse pointer.
-    - DungeonScene hit-tests its Node hierarchy and identifies both the relevant item and control node.
+- DungeonScene handles tracking mouse moved events.
+- DungeonScene hit-tests the item under the pointer, and relevant control (UI Model), and adjusts the mouse pointer.
     - Hand for when over the Dungeon item itself (move).
     - Resize cursors when over the borders or control boxes.
     - Rotate cursor when over the rotate widget.
 
-- DungeonSceneView handles the mouse down, move, and up events for a drag.
-- DungeonSceneView asks DungeonScene for the relevant Dungeon item.
-- DungeonSceneView adjusts the position/scale/rotation of the Dungeon item according to the delta of mouse movement.
-- DungeonScene reacts to the changes in the Dungeon model. 
+- DungeonScene handles the mouse down, move, and up events for a drag.
+- DungeonScene adjusts the position/scale/rotation of the Dungeon item according to the delta of mouse movement.
 
 ## Model
 

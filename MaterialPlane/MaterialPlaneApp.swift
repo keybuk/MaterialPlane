@@ -8,16 +8,16 @@
 import SwiftUI
 
 extension FocusedValues {
-    @Entry var camera: Camera?
     @Entry var dungeon: Dungeon?
+    @Entry var viewport: Viewport?
 }
 
 @main
 struct MaterialPlaneApp: App {
     @State private var screenManager = ScreenManager.shared
 
-    @FocusedValue(\.camera) private var focusedCamera: Camera?
     @FocusedValue(\.dungeon) private var focusedDungeon: Dungeon?
+    @FocusedValue(\.viewport) private var focusedViewport: Viewport?
 
     var body: some Scene {
         WindowGroup("Dungeon Master", id: "dungeon-master", for: Dungeon.ID.self) { $dungeonID in
@@ -30,37 +30,41 @@ struct MaterialPlaneApp: App {
         .commands {
             CommandGroup(after: .sidebar) {
                 Button {
-                    focusedCamera?.scale = 1.0
+                    if let focusedViewport {
+                        focusedViewport.scale = 1.0
+                    }
                 } label: {
                     HStack {
-                        if let focusedCamera, abs(focusedCamera.scale - 1.0) < 0.01 {
+                        if let focusedViewport,
+                           abs(focusedViewport.scale - 1.0) < 0.01
+                        {
                             Image(systemName: "checkmark")
                         }
                         Label("Actual Size", systemImage: "1.magnifyingglass")
                     }
                 }
                 .keyboardShortcut("0", modifiers: .command)
-                .disabled(focusedCamera == nil || abs(focusedCamera!.scale - 1.0) < 0.01)
+                .disabled(focusedViewport == nil || abs(focusedViewport!.scale - 1.0) < 0.01)
 
                 Button {
-                    if let focusedCamera {
-                        focusedCamera.scale *= focusedCamera.scaleFactor
+                    if let focusedViewport {
+                        focusedViewport.scale *= focusedViewport.scaleFactor
                     }
                 } label: {
                     Label("Zoom In", systemImage: "plus.magnifyingglass")
                 }
                 .keyboardShortcut("+", modifiers: .command)
-                .disabled(focusedCamera == nil)
+                .disabled(focusedViewport == nil)
 
                 Button {
-                    if let focusedCamera {
-                        focusedCamera.scale /= focusedCamera.scaleFactor
+                    if let focusedViewport {
+                        focusedViewport.scale /= focusedViewport.scaleFactor
                     }
                 } label: {
                     Label("Zoom Out", systemImage: "minus.magnifyingglass")
                 }
                 .keyboardShortcut("-", modifiers: .command)
-                .disabled(focusedCamera == nil)
+                .disabled(focusedViewport == nil)
 
                 Divider()
 

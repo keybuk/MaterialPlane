@@ -10,14 +10,13 @@ import SwiftUI
 
 struct DungeonView: NSViewRepresentable {
     let dungeon: Dungeon
-    let camera: Camera
+    let viewport: Viewport
 
     func makeNSView(context: Context) -> DungeonSceneView {
-        let scene = DungeonScene(dungeon: dungeon)
-        let view = DungeonSceneView(dungeon: dungeon, camera: camera)
+        let view = DungeonSceneView()
+        let scene = DungeonScene(dungeon: dungeon, viewport: viewport)
 
         view.presentScene(scene)
-        scene.delegate = view
 
         view.showsFPS = true
         view.showsDrawCount = true
@@ -27,6 +26,10 @@ struct DungeonView: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: DungeonSceneView, context: Context) {
-        (nsView.scene as? DungeonScene)?.updateNodes()
+        // This function is called every time any observable property accessed by this function is changed.
+        guard let scene = nsView.scene as? DungeonScene else { return }
+
+        scene.updateViewport()
+        scene.updateNodes()
     }
 }

@@ -9,12 +9,12 @@ import SwiftUI
 
 struct PlayerView: View {
     let dungeon: Dungeon
-    @State var camera = Camera()
+    @State var viewport = Viewport()
 
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
-                DungeonView(dungeon: dungeon, camera: camera)
+                DungeonView(dungeon: dungeon, viewport: viewport)
                     .contentShape(
                         Rectangle()
                             .offset(x: 0, y: geometry.safeAreaInsets.top)
@@ -33,8 +33,8 @@ struct PlayerView: View {
             .ignoresSafeArea()
         }
         .toolbarBackground(.hidden, for: .windowToolbar)
-        .focusedValue(\.camera, camera)
         .focusedValue(\.dungeon, dungeon)
+        .focusedValue(\.viewport, viewport)
     }
 }
 

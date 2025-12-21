@@ -375,6 +375,9 @@ Also should work for map creation of light/dark sources, or dropping torches
 - Could be given control of their own token too
 - Add area effects on their turn
 
+## Touch Screen
+- Should mostly work, but filter events a lot to the grid to match tokens.
+
 ## iPad App
 - Ideally shares much of the code
 - NSImage vs UIImage in SpriteKit but that’s about it
