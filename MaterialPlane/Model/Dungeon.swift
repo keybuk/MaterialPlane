@@ -14,8 +14,8 @@ class Dungeon {
 
     private static var dungeons: [UUID: Dungeon] = [:]
 
-    init() {
-        self.id = UUID()
+    init(id: UUID = UUID()) {
+        self.id = id
         Self.dungeons[self.id] = self
     }
 
@@ -23,7 +23,7 @@ class Dungeon {
         guard let dungeon = Self.dungeons[id] else {
             // FIXME: This happens because of state restoration, and is where we'd load the Dungeon again.
             print("Dungeon \(id) came from different world")
-            return Dungeon()
+            return Dungeon(id: id)
         }
 
         return dungeon
