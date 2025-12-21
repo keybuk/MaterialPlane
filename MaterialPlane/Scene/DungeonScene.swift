@@ -36,8 +36,6 @@ class DungeonScene: SKScene {
         let cameraNode = SKCameraNode()
         addChild(cameraNode)
         camera = cameraNode
-
-        updateNodes()
     }
 
     override func didMove(to view: SKView) {
@@ -50,15 +48,12 @@ class DungeonScene: SKScene {
         viewport.size = size
     }
 
-    func updateViewport() {
-        if let camera = camera,
-           camera.xScale != viewport.scale
-        {
+    func updateNodes() {
+        if let camera = camera {
+            camera.position = viewport.position
             camera.setScale(viewport.scale)
         }
-    }
 
-    func updateNodes() {
         if childNode(withName: "map") == nil,
            let mapURL = dungeon.mapUrl,
            let fileType = UTType(filenameExtension: mapURL.pathExtension) {
