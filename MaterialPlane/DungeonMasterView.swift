@@ -18,6 +18,8 @@ struct DungeonMasterView: View {
 
     var body: some View {
         DungeonView(dungeon: dungeon, viewport: viewport)
+        .focusedSceneValue(\.dungeon, dungeon)
+        .focusedSceneValue(\.viewport, viewport)
         .toolbar {
             ToolbarItemGroup(placement: .automatic) {
                 Button {
@@ -49,8 +51,6 @@ struct DungeonMasterView: View {
                 }
             }
         }
-        .focusedValue(\.dungeon, dungeon)
-        .focusedValue(\.viewport, viewport)
         .fileImporter(isPresented: $showMapImporter, allowedContentTypes: [.image, .movie]) { result in
             switch result {
             case .success(let url):

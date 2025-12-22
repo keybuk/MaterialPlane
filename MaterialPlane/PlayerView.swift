@@ -32,9 +32,9 @@ struct PlayerView: View {
             }
             .ignoresSafeArea()
         }
+        .focusedSceneValue(\.dungeon, dungeon)
+        .focusedSceneValue(\.viewport, viewport)
         .toolbarBackground(.hidden, for: .windowToolbar)
-        .focusedValue(\.dungeon, dungeon)
-        .focusedValue(\.viewport, viewport)
     }
 }
 
