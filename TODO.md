@@ -20,7 +20,7 @@
 - [x] ⌘ + zoom in (toolbar, menu)
 - [x] ⌘ - zoom out (toolbar, menu)
 - [x] ⌘ 0 reset zoom (toolbar, menu)
-- [ ] ⌘ 9 zoom to fit (menu)
+- [x] ⌘ 9 zoom to fit (menu)
 
 ### Pan Tool
 - [ ] Hand icon
@@ -34,7 +34,7 @@
 - [ ] Spoiler reveal button, player view starts out with holodeck grid
     - This is a Map (or Dungeon) property, ie. once spoiled, stays revealed
 - [ ] Shows alternate player versions of objects
-- [ ] Player and Dungeon Master views connect through the shared model
+- [x] Player and Dungeon Master views connect through the shared model
 - [ ] Closing DM view should close out associated player screens 
 
 ### Screen Settings

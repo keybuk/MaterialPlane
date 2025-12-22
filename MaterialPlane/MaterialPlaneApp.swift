@@ -32,26 +32,33 @@ struct MaterialPlaneApp: App {
         .commands {
             CommandGroup(after: .sidebar) {
                 Button {
-                    if let focusedViewport {
-                        focusedViewport.scale = 1.0
-                    }
+                    focusedViewport?.zoomToActualSize()
                 } label: {
                     HStack {
-                        if let focusedViewport,
-                           abs(focusedViewport.scale - 1.0) < 0.01
-                        {
+                        if focusedViewport?.isActualSize ?? false {
                             Image(systemName: "checkmark")
                         }
                         Label("Actual Size", systemImage: "1.magnifyingglass")
                     }
                 }
                 .keyboardShortcut("0", modifiers: .command)
-                .disabled(focusedViewport == nil || abs(focusedViewport!.scale - 1.0) < 0.01)
+                .disabled(focusedViewport?.isActualSize ?? true)
 
                 Button {
-                    if let focusedViewport {
-                        focusedViewport.scale *= focusedViewport.scaleFactor
+                    focusedViewport?.zoomToFit()
+                } label: {
+                    HStack {
+                        if focusedViewport?.isFitted ?? false {
+                            Image(systemName: "checkmark")
+                        }
+                        Label("Zoom to Fit", systemImage: "arrow.up.left.and.down.right.magnifyingglass")
                     }
+                }
+                .keyboardShortcut("9", modifiers: .command)
+                .disabled(focusedViewport?.isFitted ?? true)
+
+                Button {
+                    focusedViewport?.zoomIn()
                 } label: {
                     Label("Zoom In", systemImage: "plus.magnifyingglass")
                 }
@@ -59,9 +66,7 @@ struct MaterialPlaneApp: App {
                 .disabled(focusedViewport == nil)
 
                 Button {
-                    if let focusedViewport {
-                        focusedViewport.scale /= focusedViewport.scaleFactor
-                    }
+                    focusedViewport?.zoomOut()
                 } label: {
                     Label("Zoom Out", systemImage: "minus.magnifyingglass")
                 }

@@ -23,22 +23,22 @@ struct DungeonMasterView: View {
         .toolbar {
             ToolbarItemGroup(placement: .automatic) {
                 Button {
-                    viewport.scale /= viewport.scaleFactor
+                    viewport.zoomOut()
                 } label: {
                     Label("Zoom Out", systemImage: "minus.magnifyingglass")
                 }
                 .help("Zoom Out")
 
                 Button {
-                    viewport.scale = 1.0
+                    viewport.zoomToActualSize()
                 } label: {
                     Label("Actual Size", systemImage: "1.magnifyingglass")
                 }
                 .help("Actual Size")
-                .disabled(abs(viewport.scale - 1.0) < 0.01)
+                .disabled(viewport.isActualSize)
 
                 Button {
-                    viewport.scale *= viewport.scaleFactor
+                    viewport.zoomIn()
                 } label: {
                     Label("Zoom In", systemImage: "plus.magnifyingglass")
                 }
