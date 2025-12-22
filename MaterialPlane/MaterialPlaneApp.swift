@@ -68,8 +68,10 @@ struct MaterialPlaneApp: App {
 
                 Divider()
 
-                // FIXME: Making up a new Dungeon just for a Player.
-                ScreenMenu(screenManager: screenManager, dungeon: focusedDungeon ?? Dungeon())
+                ScreenMenu(screenManager: screenManager) {
+                    PlayerView(dungeon: focusedDungeon!)
+                }
+                .disabled(focusedDungeon == nil)
             }
         }
 

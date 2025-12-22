@@ -338,15 +338,11 @@ Also should work for map creation of light/dark sources, or dropping torches
 - [ ] Invisible players are rendered translucent/glassy in actual location for both
 
 # Bugs/Cleanups
-- [x] Dungeon.world is hardcoded for app-level ScreenMenu
-- [ ] We create Dungeons for Player views and screens opened too early, these should become attached to a Dungeon when it's loaded later.
 - [ ] Improve ScreenController, it's very O(n²) right now
     - Will probably make more sense how this should look once we're saving screens and their properties
 - [ ] BUG: Keyboard keeps panning if we de-focus the window
     - Switch to making the SKView the SKScene delegate and getting its update function
     - Probably have to always watch for lost focus in all drags etc.
-- [ ] BUG: Menu items go to wrong DungeonSceneView
-    - Something to do with first responder, AppKit vs SwiftUI meaning of focus
 - [ ] Fade in/out PlayerView toolbar gradient when there's no content under it
 
 # Later

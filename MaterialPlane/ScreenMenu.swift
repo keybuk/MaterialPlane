@@ -7,10 +7,15 @@
 
 import SwiftUI
 
-struct ScreenMenu: View {
+struct ScreenMenu<Content: View>: View {
     @State var screenManager: ScreenManager
 
-    let dungeon: Dungeon
+    let content: () -> Content
+
+    init(screenManager: ScreenManager, @ViewBuilder content: @escaping () -> Content) {
+        self.screenManager = screenManager
+        self.content = content
+    }
 
     var body: some View {
         Menu {
@@ -19,9 +24,7 @@ struct ScreenMenu: View {
                     get: { screenManager.activeScreens.contains(screen) },
                     set: { isActive in
                         if isActive {
-                            screenManager.activateScreen(on: screen) {
-                                PlayerView(dungeon: dungeon)
-                            }
+                            screenManager.activateScreen(on: screen, content: content)
                         } else {
                             screenManager.deactivateScreen(on: screen)
                         }

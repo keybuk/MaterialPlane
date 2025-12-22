@@ -44,7 +44,9 @@ struct DungeonMasterView: View {
             }
 
             ToolbarItem(placement: .automatic) {
-                ScreenMenu(screenManager: screenManager, dungeon: dungeon)
+                ScreenMenu(screenManager: screenManager) {
+                    PlayerView(dungeon: dungeon)
+                }
             }
         }
         .focusedValue(\.dungeon, dungeon)
