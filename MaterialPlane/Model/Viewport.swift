@@ -19,6 +19,8 @@ class Viewport {
 
     var contentFrame: CGRect = .zero
 
+    var zoomToMap: Bool = true
+
     func zoomIn() {
         scale *= scaleFactor
     }
@@ -36,6 +38,8 @@ class Viewport {
     }
 
     var isFitted: Bool {
+        guard size.width > 0 && size.height > 0 else { return false }
+
         let fittedPosition = CGPoint(x: contentFrame.origin.x + contentFrame.size.width / 2,
                            y: contentFrame.origin.y + contentFrame.size.height / 2)
         let fittedScale = max(contentFrame.size.width / size.width,
@@ -47,6 +51,8 @@ class Viewport {
     }
 
     func zoomToFit() {
+        guard size.width > 0 && size.height > 0 else { return }
+        
         position = CGPoint(x: contentFrame.origin.x + contentFrame.size.width / 2,
                            y: contentFrame.origin.y + contentFrame.size.height / 2)
         scale = max(contentFrame.size.width / size.width,

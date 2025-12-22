@@ -30,5 +30,4 @@ class Dungeon {
     }
 
     var mapUrl: URL? = nil
-    var zoomToMap: Bool = false
 }
