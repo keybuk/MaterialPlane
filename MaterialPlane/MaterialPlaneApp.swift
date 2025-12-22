@@ -32,6 +32,26 @@ struct MaterialPlaneApp: App {
         .commands {
             CommandGroup(after: .sidebar) {
                 Button {
+                    focusedViewport?.rotation -= .pi / 4
+                } label: {
+                    HStack {
+                        Label("Rotate Left", systemImage: "rotate.left")
+                    }
+                }
+                .keyboardShortcut("L")
+
+                Button {
+                    focusedViewport?.rotation += .pi / 4
+                } label: {
+                    HStack {
+                        Label("Rotate Right", systemImage: "rotate.right")
+                    }
+                }
+                .keyboardShortcut("R")
+
+                Divider()
+
+                Button {
                     focusedViewport?.zoomToActualSize()
                 } label: {
                     HStack {

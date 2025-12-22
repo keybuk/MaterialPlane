@@ -38,7 +38,7 @@ class Viewport {
     }
 
     var isFitted: Bool {
-        guard size.width > 0 && size.height > 0 else { return false }
+        guard !contentFrame.isEmpty && size.width > 0 && size.height > 0 else { return false }
 
         let fittedPosition = CGPoint(x: contentFrame.origin.x + contentFrame.size.width / 2,
                            y: contentFrame.origin.y + contentFrame.size.height / 2)
@@ -51,11 +51,11 @@ class Viewport {
     }
 
     func zoomToFit() {
-        guard size.width > 0 && size.height > 0 else { return }
-        
-        position = CGPoint(x: contentFrame.origin.x + contentFrame.size.width / 2,
-                           y: contentFrame.origin.y + contentFrame.size.height / 2)
-        scale = max(contentFrame.size.width / size.width,
-                    contentFrame.size.height / size.height)
+        guard !contentFrame.isEmpty && size.width > 0 && size.height > 0 else { return }
+
+        position = CGPoint(x: contentFrame.origin.x + contentFrame.width / 2,
+                           y: contentFrame.origin.y + contentFrame.height / 2)
+        scale = max(contentFrame.width / size.width,
+                    contentFrame.height / size.height)
     }
 }

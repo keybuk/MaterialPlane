@@ -113,7 +113,14 @@ class DungeonScene: SKScene {
         }
 
         // FIXME: Calculate more than just the map, but don't include the camera.
-        viewport.contentFrame = childNode(withName: "map")?.calculateAccumulatedFrame() ?? .zero
+        if let contentFrame = childNode(withName: "map")?.calculateAccumulatedFrame() {
+            let transform = CGAffineTransform(translationX: contentFrame.midX, y: contentFrame.midY)
+                .rotated(by: -viewport.rotation)
+                .translatedBy(x: -contentFrame.midX, y: -contentFrame.midY)
+
+            viewport.contentFrame = contentFrame.applying(transform)
+        }
+
         if !viewport.contentFrame.isEmpty && viewport.zoomToMap {
             viewport.zoomToFit()
             viewport.zoomToMap = false
