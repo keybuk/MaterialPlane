@@ -29,6 +29,6 @@ struct DungeonView: NSViewRepresentable {
         // This function is called every time any observable property accessed by this function is changed.
         guard let scene = nsView.scene as? DungeonScene else { return }
 
-        scene.updateNodes()
+        scene.updateScene()
     }
 }

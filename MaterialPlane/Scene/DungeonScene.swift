@@ -41,8 +41,8 @@ class DungeonScene: SKScene {
         viewport.size = size
     }
 
-    func updateNodes() {
-        if let camera = camera {
+    func updateScene() {
+        if let camera {
             camera.position = viewport.position
             camera.setScale(viewport.scale)
         }

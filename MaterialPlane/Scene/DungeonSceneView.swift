@@ -8,12 +8,6 @@
 import SpriteKit
 
 class DungeonSceneView: SKView {
-    override func presentScene(_ scene: SKScene?) {
-        super.presentScene(scene)
-    }
-
-    // MARK: Event forwarding
-
     override func scrollWheel(with event: NSEvent) {
         scene?.scrollWheel(with: event)
     }
