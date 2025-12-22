@@ -57,16 +57,6 @@ class DungeonScene: SKScene {
     }
 
     func updateScene() {
-        if let camera {
-            camera.position = viewport.position
-            camera.setScale(viewport.scale)
-            camera.zRotation = viewport.rotation
-        }
-
-        if let grid {
-            grid.update()
-        }
-
         if childNode(withName: "map") == nil,
            let mapURL = dungeon.mapUrl,
            let fileType = UTType(filenameExtension: mapURL.pathExtension) {
@@ -84,7 +74,9 @@ class DungeonScene: SKScene {
 
                 let texture = SKTexture(image: image)
                 let map = SKSpriteNode(texture: texture)
+
                 map.name = "map"
+                map.anchorPoint = .zero
                 map.zPosition = zPositionOfMaps
 
                 addChild(map)
@@ -94,9 +86,21 @@ class DungeonScene: SKScene {
                 let looper = AVPlayerLooper(player: player, templateItem: playerItem)
 
                 let map = SKVideoNode(avPlayer: player)
-                map.zPosition = zPositionOfMaps
+
+                // The node doesn't have a size until the video is loaded, so this is a bit of a hack to force an update when it is. This will be a lot easier once we move the AVAsset into the model.
+                let observer = playerItem.observe(\.presentationSize) { [weak self] item, _ in
+                    map.size = item.presentationSize
+                    self?.viewport.contentFrame = map.calculateAccumulatedFrame()
+                }
+
                 map.name = "map"
-                map.userData = ["looper": looper]
+                map.anchorPoint = .zero
+                map.zPosition = zPositionOfMaps
+
+                map.userData = [
+                    "looper": looper,
+                    "observer": observer
+                ]
 
                 addChild(map)
                 map.play()
@@ -107,11 +111,32 @@ class DungeonScene: SKScene {
 
             mapURL.stopAccessingSecurityScopedResource()
         }
+
+        // FIXME: Calculate more than just the map, but don't include the camera.
+        viewport.contentFrame = childNode(withName: "map")?.calculateAccumulatedFrame() ?? .zero
+        if !viewport.contentFrame.isEmpty && dungeon.zoomToMap {
+            viewport.zoomToFit()
+            dungeon.zoomToMap = false
+        }
+
+        if let camera {
+            camera.position = viewport.position
+            camera.setScale(viewport.scale)
+            camera.zRotation = viewport.rotation
+        }
+
+        if let grid {
+            grid.strokeColor = childNode(withName: "map") != nil ? gridColor : gridColorWithoutMap
+            grid.update()
+        }
     }
 
     // MARK: Grid
 
     let gridSize: CGFloat = 50.0
+
+    let gridColor: NSColor = NSColor(deviceWhite: 0.2, alpha: 0.8)
+    let gridColorWithoutMap: NSColor = .yellow
 
     /// Snaps a point from the coordinate system of another node in the node tree to the grid of this node.
     /// - Parameters:

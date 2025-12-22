@@ -55,6 +55,7 @@ struct DungeonMasterView: View {
             switch result {
             case .success(let url):
                 dungeon.mapUrl = url
+                dungeon.zoomToMap = true
             case .failure(let error):
                 // FIXME: Don't crash here
                 fatalError("Error: \(error.localizedDescription)")

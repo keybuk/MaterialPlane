@@ -45,7 +45,7 @@
 ## Import Map
 - [x] Open dialog
 - [x] Places straight onto the grid at the default position
-- [ ] Camera zooms to fit
+- [x] Camera zooms to fit
 
 ### Player Version
 - [ ] Menu item (tool?) to pick the player version
