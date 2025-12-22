@@ -14,6 +14,11 @@ class DungeonScene: SKScene {
     let dungeon: Dungeon
     let viewport: Viewport
 
+    var grid: GridNode?
+
+    let zPositionOfMaps: CGFloat = -1
+    let zPositionOfGrid: CGFloat = 0
+
     init(dungeon: Dungeon, viewport: Viewport, size: CGSize = .zero) {
         self.dungeon = dungeon
         self.viewport = viewport
@@ -29,6 +34,12 @@ class DungeonScene: SKScene {
         let cameraNode = SKCameraNode()
         addChild(cameraNode)
         camera = cameraNode
+
+        let gridNode = GridNode()
+        gridNode.strokeColor = .yellow
+        gridNode.zPosition = zPositionOfGrid
+        cameraNode.addChild(gridNode)
+        grid = gridNode
     }
 
     override func didMove(to view: SKView) {
@@ -39,12 +50,21 @@ class DungeonScene: SKScene {
 
     override func didChangeSize(_ oldSize: CGSize) {
         viewport.size = size
+
+        if let grid {
+            grid.update()
+        }
     }
 
     func updateScene() {
         if let camera {
             camera.position = viewport.position
             camera.setScale(viewport.scale)
+            camera.zRotation = viewport.rotation
+        }
+
+        if let grid {
+            grid.update()
         }
 
         if childNode(withName: "map") == nil,
@@ -65,6 +85,7 @@ class DungeonScene: SKScene {
                 let texture = SKTexture(image: image)
                 let map = SKSpriteNode(texture: texture)
                 map.name = "map"
+                map.zPosition = zPositionOfMaps
 
                 addChild(map)
             } else if fileType.isSubtype(of: .movie) {
@@ -73,6 +94,7 @@ class DungeonScene: SKScene {
                 let looper = AVPlayerLooper(player: player, templateItem: playerItem)
 
                 let map = SKVideoNode(avPlayer: player)
+                map.zPosition = zPositionOfMaps
                 map.name = "map"
                 map.userData = ["looper": looper]
 
@@ -85,6 +107,24 @@ class DungeonScene: SKScene {
 
             mapURL.stopAccessingSecurityScopedResource()
         }
+    }
+
+    // MARK: Grid
+
+    let gridSize: CGFloat = 50.0
+
+    /// Snaps a point from the coordinate system of another node in the node tree to the grid of this node.
+    /// - Parameters:
+    ///   - point: A point in the other node's coordinate system.
+    ///   - node: Another node in the same node tree as this node.
+    ///   - multiple: Multiple of grid size to snap to (defaults to 1).
+    /// - Returns: The nearest (towards zero) grid intersection point in this node's coordinate system.
+    func snapToGrid(_ point: CGPoint, from node: SKNode, multiple: CGFloat = 1) -> CGPoint {
+        let point = node.convert(point, to: self)
+        let offset = CGPoint(x: point.x.truncatingRemainder(dividingBy: gridSize * multiple),
+                             y: point.y.truncatingRemainder(dividingBy: gridSize * multiple))
+        return CGPoint(x: point.x - offset.x,
+                       y: point.y - offset.y)
     }
 
     // MARK: Mouse Dragging

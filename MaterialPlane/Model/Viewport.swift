@@ -14,4 +14,6 @@ class Viewport {
 
     var scale: CGFloat = 1.0
     let scaleFactor: CGFloat = 0.75
+
+    var rotation: CGFloat = .zero
 }

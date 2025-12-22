@@ -9,7 +9,7 @@
     - Dungeons have 1 or more maps and 0 or more encounters
 
 ## Dungeon View
-- [ ] Holodeck grid appears when no map
+- [x] Holodeck grid appears when no map
 - [x] Immediately open dialog to select map
 - [ ] Tool box (toolbar for now)
 
