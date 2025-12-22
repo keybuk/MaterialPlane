@@ -10,13 +10,6 @@ import Carbon.HIToolbox.Events
 import SpriteKit
 import UniformTypeIdentifiers
 
-private struct KeyCode {
-    static let a = UInt16(kVK_ANSI_A)
-    static let d = UInt16(kVK_ANSI_D)
-    static let s = UInt16(kVK_ANSI_S)
-    static let w = UInt16(kVK_ANSI_W)
-}
-
 class DungeonScene: SKScene {
     let dungeon: Dungeon
     let viewport: Viewport
@@ -116,6 +109,7 @@ class DungeonScene: SKScene {
             y: lastMouseLocation.y - currentMouseLocation.y
         )
 
+        // Explicitly set the camera in case the viewport update doesn't apply before we convert from camera space again.
         camera.position = convert(delta, from: camera)
         viewport.position = camera.position
 
@@ -138,6 +132,7 @@ class DungeonScene: SKScene {
             y: event.scrollingDeltaY
         )
 
+        // Explicitly set the camera in case the viewport update doesn't apply before we convert from camera space again.
         camera.position = convert(delta, from: camera)
         viewport.position = camera.position
     }
@@ -150,41 +145,42 @@ class DungeonScene: SKScene {
         // Magnification is a multiplier where positive values mean zoom in and negative values mean zoom out, while the camera uses a scale where a larger magnification is a smaller camera scale.
         let scaleFactor: CGFloat = 1.0 - event.magnification
 
-        camera.setScale(camera.xScale * scaleFactor)
-        viewport.scale = camera.xScale
+        viewport.scale = camera.xScale * scaleFactor
     }
 
     // MARK: - Keyboard Panning
 
-    private var pressedKeys: Set<UInt16> = []
+    private var pressedKeys: Set<Int> = []
     private let keyboardPanningSpeed: CGFloat = 10.0
 
     override func keyDown(with event: NSEvent) {
-        pressedKeys.insert(event.keyCode)
+        pressedKeys.insert(Int(event.keyCode))
     }
 
     override func keyUp(with event: NSEvent) {
-        pressedKeys.remove(event.keyCode)
+        pressedKeys.remove(Int(event.keyCode))
     }
 
     override func update(_ currentTime: TimeInterval) {
         if !pressedKeys.isEmpty,
-           let camera {
+           let camera
+        {
             // Use WASD to pan the camera, by calculating the delta of movement and translating from camera co-ordinate space to scene co-ordinate space to get the new location of the camera.
             var delta = CGPoint.zero
-            if pressedKeys.contains(KeyCode.w) {
+            if pressedKeys.contains(kVK_ANSI_W) {
                 delta.y += keyboardPanningSpeed
             }
-            if pressedKeys.contains(KeyCode.s) {
+            if pressedKeys.contains(kVK_ANSI_S) {
                 delta.y -= keyboardPanningSpeed
             }
-            if pressedKeys.contains(KeyCode.a) {
+            if pressedKeys.contains(kVK_ANSI_A) {
                 delta.x -= keyboardPanningSpeed
             }
-            if pressedKeys.contains(KeyCode.d) {
+            if pressedKeys.contains(kVK_ANSI_D) {
                 delta.x += keyboardPanningSpeed
             }
 
+            // Explicitly set the camera in case the viewport update doesn't apply before we convert from camera space again.
             camera.position = convert(delta, from: camera)
             viewport.position = camera.position
         }
