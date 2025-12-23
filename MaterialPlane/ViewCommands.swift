@@ -12,6 +12,7 @@ struct ViewCommands: Commands {
 
     var body: some Commands {
         CommandGroup(after: .sidebar) {
+            Divider()
             
             Button {
                 focusedViewport?.rotation -= .pi / 4
@@ -20,8 +21,7 @@ struct ViewCommands: Commands {
                     Label("Rotate Left", systemImage: "rotate.left")
                 }
             }
-            .keyboardShortcut("L")
-            
+
             Button {
                 focusedViewport?.rotation += .pi / 4
             } label: {
@@ -29,36 +29,29 @@ struct ViewCommands: Commands {
                     Label("Rotate Right", systemImage: "rotate.right")
                 }
             }
-            .keyboardShortcut("R")
-            
+
             Divider()
-            
-            Button {
+
+            Toggle(isOn: Binding(get: {
+                focusedViewport?.isActualSize ?? false
+            }, set: { _ in
                 focusedViewport?.zoomToActualSize()
-            } label: {
-                HStack {
-                    if focusedViewport?.isActualSize ?? false {
-                        Image(systemName: "checkmark")
-                    }
-                    Label("Actual Size", systemImage: "1.magnifyingglass")
-                }
+            })) {
+                Label("Actual Size", systemImage: "1.magnifyingglass")
             }
             .keyboardShortcut("0", modifiers: .command)
             .disabled(focusedViewport?.isActualSize ?? true)
-            
-            Button {
+
+            Toggle(isOn: Binding(get: {
+                focusedViewport?.isFitted ?? false
+            }, set: { _ in
                 focusedViewport?.zoomToFit()
-            } label: {
-                HStack {
-                    if focusedViewport?.isFitted ?? false {
-                        Image(systemName: "checkmark")
-                    }
-                    Label("Zoom to Fit", systemImage: "arrow.up.left.and.down.right.magnifyingglass")
-                }
+            })) {
+                Label("Zoom to Fit", systemImage: "arrow.up.left.and.down.right.magnifyingglass")
             }
             .keyboardShortcut("9", modifiers: .command)
             .disabled(focusedViewport?.isFitted ?? true)
-            
+
             Button {
                 focusedViewport?.zoomIn()
             } label: {
