@@ -21,6 +21,8 @@ struct MaterialPlaneApp: App {
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
             // View menu
+            SidebarCommands()
+            InspectorCommands()
             ViewCommands()
             ScreenCommands(screenManager: screenManager)
 
