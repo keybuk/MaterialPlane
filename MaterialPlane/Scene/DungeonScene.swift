@@ -13,15 +13,17 @@ import UniformTypeIdentifiers
 class DungeonScene: SKScene {
     let dungeon: Dungeon
     let viewport: Viewport
+    let editor: Editor?
 
     var grid: GridNode?
 
     let zPositionOfMaps: CGFloat = -1
     let zPositionOfGrid: CGFloat = 0
 
-    init(dungeon: Dungeon, viewport: Viewport, size: CGSize = .zero) {
+    init(dungeon: Dungeon, viewport: Viewport, editor: Editor?, size: CGSize = .zero) {
         self.dungeon = dungeon
         self.viewport = viewport
+        self.editor = editor
 
         super.init(size: size)
     }
@@ -226,11 +228,35 @@ class DungeonScene: SKScene {
     private let keyboardPanningSpeed: CGFloat = 10.0
 
     override func keyDown(with event: NSEvent) {
-        pressedKeys.insert(Int(event.keyCode))
+        switch Int(event.keyCode) {
+        // Use WASD to pan the camera,
+        case kVK_ANSI_W, kVK_ANSI_A, kVK_ANSI_S, kVK_ANSI_D:
+            pressedKeys.insert(Int(event.keyCode))
+        // Tools.
+        case kVK_Space: editor?.tool = .select
+        case kVK_ANSI_V: editor?.tool = .hand
+        case kVK_ANSI_G: editor?.tool = .grid
+        case kVK_ANSI_R: editor?.tool = .room
+        case kVK_ANSI_M: editor?.tool = .measure
+        // Areas of Effect.
+        case kVK_ANSI_O: editor?.tool = .effect(.sphere)
+        case kVK_ANSI_E: editor?.tool = .effect(.emanation)
+        case kVK_ANSI_Y: editor?.tool = .effect(.cylinder)
+        case kVK_ANSI_U: editor?.tool = .effect(.cube)
+        case kVK_ANSI_L: editor?.tool = .effect(.line)
+        case kVK_ANSI_I: editor?.tool = .effect(.lineOfSight)
+        case kVK_ANSI_C: editor?.tool = .effect(.cone)
+        default:
+            super.keyDown(with: event)
+        }
     }
 
     override func keyUp(with event: NSEvent) {
-        pressedKeys.remove(Int(event.keyCode))
+        if let index = pressedKeys.firstIndex(of: Int(event.keyCode)) {
+            pressedKeys.remove(at: index)
+        } else {
+            super.keyUp(with: event)
+        }
     }
 
     override func update(_ currentTime: TimeInterval) {

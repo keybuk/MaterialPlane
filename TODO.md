@@ -4,13 +4,16 @@
     - [ ] Check for updates
     - [ ] Download, unpack, index
 - [ ] D&D Beyond sign-in (hopefully we can use auth cookies for API requests)
-- [ ] Select a campaign
-- [ ] Start a new Dungeon
-    - Dungeons have 1 or more maps and 0 or more encounters
+- [ ] Start a new Dungeon, give it a name
+- [ ] Select a campaign, optional
+- [ ] Or create a campaign with it
+- [ ] Immediately open dialog to select map
+- [ ] Camera zooms to fit map
+    - Needs delay for video
+- [ ] Then automatically select Grid tool
 
 ## Dungeon View
 - [x] Holodeck grid appears when no map
-- [x] Immediately open dialog to select map
 - [ ] Tool box (toolbar for now)
 
 ### Camera
@@ -45,7 +48,6 @@
 ## Import Map
 - [x] Open dialog
 - [x] Places straight onto the grid at the default position
-- [x] Camera zooms to fit
 
 ### Player Version
 - [ ] Menu item (tool?) to pick the player version

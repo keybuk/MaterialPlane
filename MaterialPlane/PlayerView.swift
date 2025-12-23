@@ -14,7 +14,7 @@ struct PlayerView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
-                DungeonView(dungeon: dungeon, viewport: viewport)
+                DungeonView(dungeon: dungeon, viewport: viewport, editor: nil)
                     .contentShape(
                         Rectangle()
                             .offset(x: 0, y: geometry.safeAreaInsets.top)

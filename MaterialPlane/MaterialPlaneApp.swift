@@ -26,6 +26,9 @@ struct MaterialPlaneApp: App {
 
             // Insert menu
             InsertCommands()
+
+            // Tools menu
+            ToolsCommands()
         }
 
         WindowGroup(id: "player", for: Dungeon.ID.self) { $dungeonID in
