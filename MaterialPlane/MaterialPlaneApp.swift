@@ -16,11 +16,6 @@ extension FocusedValues {
 struct MaterialPlaneApp: App {
     @State private var screenManager = ScreenManager.shared
 
-    @Environment(\.openWindow) private var openWindow
-
-    @FocusedValue(\.dungeon) private var focusedDungeon: Dungeon?
-    @FocusedValue(\.viewport) private var focusedViewport: Viewport?
-
     var body: some Scene {
         WindowGroup(id: "dungeon-master", for: Dungeon.ID.self) { $dungeonID in
             DungeonMasterView(dungeon: Dungeon.from(id: dungeonID))
@@ -31,21 +26,7 @@ struct MaterialPlaneApp: App {
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
             ViewCommands()
-
-            CommandGroup(after: .sidebar) {
-                ScreenMenu(screenManager: screenManager) {
-                    PlayerView(dungeon: focusedDungeon!)
-                }
-                .disabled(focusedDungeon == nil)
-
-                Button {
-                    openWindow(id: "player", value: focusedDungeon!.id)
-                } label: {
-                    Text("Player Window")
-                }
-                .keyboardShortcut("n", modifiers: [.shift, .command])
-                .disabled(focusedDungeon == nil)
-            }
+            ScreenCommands(screenManager: screenManager)
         }
 
         WindowGroup(id: "player", for: Dungeon.ID.self) { $dungeonID in
