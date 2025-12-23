@@ -7,11 +7,6 @@
 
 import SwiftUI
 
-extension FocusedValues {
-    @Entry var dungeon: Dungeon?
-    @Entry var viewport: Viewport?
-}
-
 @main
 struct MaterialPlaneApp: App {
     @State private var screenManager = ScreenManager.shared
@@ -25,8 +20,12 @@ struct MaterialPlaneApp: App {
         }
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
+            // View menu
             ViewCommands()
             ScreenCommands(screenManager: screenManager)
+
+            // Insert menu
+            InsertCommands()
         }
 
         WindowGroup(id: "player", for: Dungeon.ID.self) { $dungeonID in

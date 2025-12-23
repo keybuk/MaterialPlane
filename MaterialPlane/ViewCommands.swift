@@ -8,14 +8,14 @@
 import SwiftUI
 
 struct ViewCommands: Commands {
-    @FocusedValue(\.viewport) private var focusedViewport: Viewport?
+    @FocusedValue(\.viewport) private var viewport: Viewport?
 
     var body: some Commands {
         CommandGroup(after: .sidebar) {
             Divider()
             
             Button {
-                focusedViewport?.rotation -= .pi / 4
+                viewport?.rotation -= .pi / 4
             } label: {
                 HStack {
                     Label("Rotate Left", systemImage: "rotate.left")
@@ -23,7 +23,7 @@ struct ViewCommands: Commands {
             }
 
             Button {
-                focusedViewport?.rotation += .pi / 4
+                viewport?.rotation += .pi / 4
             } label: {
                 HStack {
                     Label("Rotate Right", systemImage: "rotate.right")
@@ -33,40 +33,40 @@ struct ViewCommands: Commands {
             Divider()
 
             Toggle(isOn: Binding(get: {
-                focusedViewport?.isActualSize ?? false
+                viewport?.isActualSize ?? false
             }, set: { _ in
-                focusedViewport?.zoomToActualSize()
+                viewport?.zoomToActualSize()
             })) {
                 Label("Actual Size", systemImage: "1.magnifyingglass")
             }
             .keyboardShortcut("0", modifiers: .command)
-            .disabled(focusedViewport?.isActualSize ?? true)
+            .disabled(viewport?.isActualSize ?? true)
 
             Toggle(isOn: Binding(get: {
-                focusedViewport?.isFitted ?? false
+                viewport?.isFitted ?? false
             }, set: { _ in
-                focusedViewport?.zoomToFit()
+                viewport?.zoomToFit()
             })) {
                 Label("Zoom to Fit", systemImage: "arrow.up.left.and.down.right.magnifyingglass")
             }
             .keyboardShortcut("9", modifiers: .command)
-            .disabled(focusedViewport?.isFitted ?? true)
+            .disabled(viewport?.isFitted ?? true)
 
             Button {
-                focusedViewport?.zoomIn()
+                viewport?.zoomIn()
             } label: {
                 Label("Zoom In", systemImage: "plus.magnifyingglass")
             }
             .keyboardShortcut("+", modifiers: .command)
-            .disabled(focusedViewport == nil)
+            .disabled(viewport == nil)
             
             Button {
-                focusedViewport?.zoomOut()
+                viewport?.zoomOut()
             } label: {
                 Label("Zoom Out", systemImage: "minus.magnifyingglass")
             }
             .keyboardShortcut("-", modifiers: .command)
-            .disabled(focusedViewport == nil)
+            .disabled(viewport == nil)
 
             Divider()
         }

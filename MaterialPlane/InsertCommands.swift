@@ -7,12 +7,17 @@
 
 import SwiftUI
 
-struct InsertCommands: View {
-    var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
-    }
-}
+struct InsertCommands: Commands {
+    @FocusedValue(\.editor) private var editor: Editor?
 
-#Preview {
-    InsertCommands()
+    var body: some Commands {
+        CommandMenu("Insert") {
+            Button {
+                editor?.showMapImporter = true
+            } label: {
+                Label("Map...", systemImage: "map")
+            }
+            .help("Insert a map into the dungeon")
+        }
+    }
 }
