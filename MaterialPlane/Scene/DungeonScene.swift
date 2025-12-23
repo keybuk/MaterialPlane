@@ -166,8 +166,10 @@ class DungeonScene: SKScene {
     private var lastMouseLocation: CGPoint?
 
     override func mouseDown(with event: NSEvent) {
-        isDragging = true
-        lastMouseLocation = event.locationInWindow
+        if editor?.tool ?? .hand == .hand {
+            isDragging = true
+            lastMouseLocation = event.locationInWindow
+        }
     }
 
     override func mouseDragged(with event: NSEvent) {
