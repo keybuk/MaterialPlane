@@ -32,4 +32,5 @@ class Editor {
     var tool: Tool = .hand
 
     var showMapImporter: Bool = false
+    var showPlayerScreen: Bool = false
 }

@@ -10,14 +10,14 @@ import UniformTypeIdentifiers
 
 struct DungeonMasterView: View {
     @Environment(ScreenManager.self) var screenManager
-    
+
     let dungeon: Dungeon
     @State var viewport = Viewport()
     @State var editor = Editor()
-    
+
     @State var showSidebar: NavigationSplitViewVisibility = .all
     @State var showInspector: Bool = true
-    
+
     var body: some View {
         NavigationSplitView(columnVisibility: $showSidebar) {
             Text("Sidebar")
@@ -43,50 +43,50 @@ struct DungeonMasterView: View {
                     Label("Select", systemImage: "pointer.arrow")
                         .tag(Editor.Tool.select)
                         .help("Select Tokens")
-                    
+
                     Label("Hand", systemImage: "hand.raised.fill")
                         .tag(Editor.Tool.hand)
                         .help("Pan The Map")
-                    
+
                     Label("Grid", systemImage: "grid")
                         .tag(Editor.Tool.grid)
                         .help("Scale Map to Grid")
-                    
+
                     Label("Room", systemImage: "square.split.bottomrightquarter.fill")
                         .tag(Editor.Tool.room)
                         .help("Create Rooms")
-                    
+
                     Label("Measure", systemImage: "ruler.fill")
                         .tag(Editor.Tool.measure)
                         .help("Measure Distances")
                 }
                 .pickerStyle(.segmented)
-                
+
                 Picker("Area of Effect", selection: $editor.tool) {
                     Label("Sphere", systemImage: "circle")
                         .tag(Editor.Tool.effect(.sphere))
                         .help("Add a Sphere area effect")
-                    
+
                     Label("Emanation", systemImage: "smallcircle.filled.circle")
                         .tag(Editor.Tool.effect(.emanation))
                         .help("Add an Emanation area effect")
-                    
+
                     Label("Cylinder", systemImage: "cylinder")
                         .tag(Editor.Tool.effect(.cylinder))
                         .help("Add a Cylinder area effect")
-                    
+
                     Label("Cube", systemImage: "cube")
                         .tag(Editor.Tool.effect(.cube))
                         .help("Add a Cube area effect")
-                    
+
                     Label("Line", systemImage: "line.diagonal")
                         .tag(Editor.Tool.effect(.line))
                         .help("Add a Line area effect")
-                    
+
                     Label("Line of Sight", systemImage: "eye")
                         .tag(Editor.Tool.effect(.lineOfSight))
                         .help("Add a Line of Sight area effect")
-                    
+
                     Label("Cone", systemImage: "cone")
                         .tag(Editor.Tool.effect(.cone))
                         .help("Add a Cone area effect")
@@ -95,11 +95,11 @@ struct DungeonMasterView: View {
             } label: {
                 Text("Tools")
             }
-            
+
             ToolbarItem {
                 Spacer()
             }
-            
+
             ToolbarItemGroup(placement: .automatic) {
                 Button {
                     viewport.zoomOut()
@@ -107,7 +107,7 @@ struct DungeonMasterView: View {
                     Label("Zoom Out", systemImage: "minus.magnifyingglass")
                 }
                 .help("Zoom Out")
-                
+
                 Button {
                     viewport.zoomToActualSize()
                 } label: {
@@ -115,7 +115,7 @@ struct DungeonMasterView: View {
                 }
                 .help("Actual Size")
                 .disabled(viewport.isActualSize)
-                
+
                 Button {
                     viewport.zoomIn()
                 } label: {
@@ -123,11 +123,16 @@ struct DungeonMasterView: View {
                 }
                 .help("Zoom In")
             }
-            
-            ToolbarItem(placement: .automatic) {
+
+            ToolbarItemGroup(placement: .automatic) {
                 ScreenMenu(screenManager: screenManager) {
                     PlayerView(dungeon: dungeon)
                 }
+
+                Toggle(isOn: $editor.showPlayerScreen) {
+                    Label("Show Player Screen", systemImage: "eye.square")
+                }
+                .disabled(screenManager.activeScreens.isEmpty)
             }
         }
         .fileImporter(isPresented: $editor.showMapImporter,
