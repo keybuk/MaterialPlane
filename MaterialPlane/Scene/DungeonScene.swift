@@ -32,6 +32,8 @@ class DungeonScene: SKScene {
         fatalError("init(coder:) has not been implemented")
     }
 
+    // MARK: Lifecycle
+
     override func sceneDidLoad() {
         let cameraNode = SKCameraNode()
         addChild(cameraNode)
@@ -57,6 +59,8 @@ class DungeonScene: SKScene {
             grid.update()
         }
     }
+
+    // MARK: - Scene
 
     func updateScene() {
         if childNode(withName: "map") == nil,
@@ -123,11 +127,6 @@ class DungeonScene: SKScene {
             viewport.contentFrame = contentFrame.applying(transform)
         }
 
-        if !viewport.contentFrame.isEmpty && viewport.zoomToMap {
-            viewport.zoomToFit()
-            viewport.zoomToMap = false
-        }
-
         if let camera {
             camera.position = viewport.position
             camera.setScale(viewport.scale)
@@ -161,7 +160,7 @@ class DungeonScene: SKScene {
                        y: point.y - offset.y)
     }
 
-    // MARK: Mouse Dragging
+    // MARK: - Mouse Dragging
 
     private var isDragging = false
     private var lastMouseLocation: CGPoint?
@@ -222,7 +221,7 @@ class DungeonScene: SKScene {
         viewport.scale = camera.xScale * scaleFactor
     }
 
-    // MARK: - Keyboard Panning
+    // MARK: Keyboard Panning
 
     private var pressedKeys: Set<Int> = []
     private let keyboardPanningSpeed: CGFloat = 10.0

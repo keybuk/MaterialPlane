@@ -19,8 +19,6 @@ class Viewport {
 
     var contentFrame: CGRect = .zero
 
-    var zoomToMap: Bool = true
-
     func zoomIn() {
         scale *= scaleFactor
     }
