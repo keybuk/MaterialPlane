@@ -1,0 +1,4 @@
+[submodule "FifthEdition"]
+	path = FifthEdition
+	url = https://github.com/keybuk/FifthEdition.git
+	branch = main
