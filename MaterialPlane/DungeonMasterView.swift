@@ -12,6 +12,7 @@ struct DungeonMasterView: View {
     @Environment(ScreenManager.self) var screenManager
 
     let dungeon: Dungeon
+
     @State var viewport = Viewport()
     @State var editor = Editor()
 
@@ -22,11 +23,13 @@ struct DungeonMasterView: View {
         NavigationSplitView(columnVisibility: $showSidebar) {
             Text("Sidebar")
         } detail: {
-            DungeonView(dungeon: dungeon, viewport: viewport, editor: editor)
-                .focusedSceneValue(\.dungeon, dungeon)
-                .focusedSceneValue(\.viewport, viewport)
-                .focusedSceneValue(\.editor, editor)
-                .ignoresSafeArea()
+            GeometryReader { geometry in
+                DungeonView(dungeon: dungeon, viewport: viewport, editor: editor, insets: geometry.safeAreaInsets)
+                    .focusedSceneValue(\.dungeon, dungeon)
+                    .focusedSceneValue(\.viewport, viewport)
+                    .focusedSceneValue(\.editor, editor)
+                    .ignoresSafeArea()
+            }
         }
         .inspector(isPresented: $showInspector) {
             Text("Inspector")

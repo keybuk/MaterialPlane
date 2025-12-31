@@ -13,9 +13,9 @@ struct ViewCommands: Commands {
     var body: some Commands {
         CommandGroup(after: .sidebar) {
             Divider()
-            
+
             Button {
-                viewport?.rotation -= .pi / 4
+                viewport?.rotateLeft()
             } label: {
                 HStack {
                     Label("Rotate Left", systemImage: "rotate.left")
@@ -23,7 +23,7 @@ struct ViewCommands: Commands {
             }
 
             Button {
-                viewport?.rotation += .pi / 4
+                viewport?.rotateRight()
             } label: {
                 HStack {
                     Label("Rotate Right", systemImage: "rotate.right")

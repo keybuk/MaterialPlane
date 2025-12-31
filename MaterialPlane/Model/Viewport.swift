@@ -9,51 +9,41 @@ import SwiftUI
 
 @Observable
 class Viewport {
-    var position: CGPoint = .zero
-    var size: CGSize = .zero
+    var isActualSize: Bool = false
+    var isFitted: Bool = false
 
-    var scale: CGFloat = 1.0
-    let scaleFactor: CGFloat = 0.75
+    enum Commands {
+        case zoomIn
+        case zoomOut
+        case zoomToActualSize
+        case zoomToFit
+        case rotateLeft
+        case rotateRight
+    }
 
-    var rotation: CGFloat = .zero
-
-    var contentFrame: CGRect = .zero
+    var commands: [Commands] = []
 
     func zoomIn() {
-        scale *= scaleFactor
+        commands.append(.zoomIn)
     }
 
     func zoomOut() {
-        scale /= scaleFactor
-    }
-
-    var isActualSize: Bool {
-        abs(scale - 1.0) < 0.01
+        commands.append(.zoomOut)
     }
 
     func zoomToActualSize() {
-        scale = 1.0
-    }
-
-    var isFitted: Bool {
-        guard !contentFrame.isEmpty && size.width > 0 && size.height > 0 else { return false }
-
-        let fittedPosition = CGPoint(x: contentFrame.origin.x + contentFrame.size.width / 2,
-                           y: contentFrame.origin.y + contentFrame.size.height / 2)
-        let fittedScale = max(contentFrame.size.width / size.width,
-                    contentFrame.size.height / size.height)
-
-        return (abs(position.x - fittedPosition.x) < 0.01 &&
-                abs(position.y - fittedPosition.y) < 0.01 &&
-                abs(scale - fittedScale) < 0.01)
+        commands.append(.zoomToActualSize)
     }
 
     func zoomToFit() {
-        guard !contentFrame.isEmpty && size.width > 0 && size.height > 0 else { return }
+        commands.append(.zoomToFit)
+    }
 
-        position = CGPoint(x: contentFrame.origin.x + contentFrame.width / 2,
-                           y: contentFrame.origin.y + contentFrame.height / 2)
-        scale = max(contentFrame.width / size.width,
-                    contentFrame.height / size.height)
+    func rotateLeft() {
+        commands.append(.rotateLeft)
+    }
+
+    func rotateRight() {
+        commands.append(.rotateRight)
     }
 }

@@ -12,7 +12,7 @@ import UniformTypeIdentifiers
 
 class DungeonScene: SKScene {
     let dungeon: Dungeon
-    let viewport: Viewport
+    let viewport: Viewport?
     let editor: Editor?
 
     var grid: GridNode?
@@ -20,14 +20,14 @@ class DungeonScene: SKScene {
     let zPositionOfMaps: CGFloat = -1
     let zPositionOfGrid: CGFloat = 0
 
-    init(dungeon: Dungeon, viewport: Viewport, editor: Editor?, size: CGSize = .zero) {
+    init(dungeon: Dungeon, viewport: Viewport?, editor: Editor?, size: CGSize = .zero) {
         self.dungeon = dungeon
         self.viewport = viewport
         self.editor = editor
 
         super.init(size: size)
     }
-    
+
     required init?(coder aDecoder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
@@ -53,11 +53,8 @@ class DungeonScene: SKScene {
     }
 
     override func didChangeSize(_ oldSize: CGSize) {
-        viewport.size = size
-
-        if let grid {
-            grid.update()
-        }
+        updateGrid()
+        updateViewport()
     }
 
     // MARK: - Scene
@@ -94,10 +91,10 @@ class DungeonScene: SKScene {
                 let map = SKVideoNode(avPlayer: player)
 
                 // The node doesn't have a size until the video is loaded, so this is a bit of a hack to force an update when it is. This will be a lot easier once we move the AVAsset into the model.
-                let observer = playerItem.observe(\.presentationSize) { [weak self] item, _ in
-                    map.size = item.presentationSize
-                    self?.viewport.contentFrame = map.calculateAccumulatedFrame()
-                }
+//                let observer = playerItem.observe(\.presentationSize) { [weak self] item, _ in
+//                    map.size = item.presentationSize
+//                    self?.viewport.contentFrame = map.calculateAccumulatedFrame()
+//                }
 
                 map.name = "map"
                 map.anchorPoint = .zero
@@ -105,7 +102,7 @@ class DungeonScene: SKScene {
 
                 map.userData = [
                     "looper": looper,
-                    "observer": observer
+//                    "observer": observer
                 ]
 
                 addChild(map)
@@ -118,25 +115,29 @@ class DungeonScene: SKScene {
             mapURL.stopAccessingSecurityScopedResource()
         }
 
-        // FIXME: Calculate more than just the map, but don't include the camera.
-        if let contentFrame = childNode(withName: "map")?.calculateAccumulatedFrame() {
-            let transform = CGAffineTransform(translationX: contentFrame.midX, y: contentFrame.midY)
-                .rotated(by: -viewport.rotation)
-                .translatedBy(x: -contentFrame.midX, y: -contentFrame.midY)
-
-            viewport.contentFrame = contentFrame.applying(transform)
-        }
 
         if let camera {
-            camera.position = viewport.position
-            camera.setScale(viewport.scale)
-            camera.zRotation = viewport.rotation
+            let insets = view!.safeAreaInsets
+            let safeSize = CGSize(width: size.width - insets.left - insets.right,
+                                  height: size.height - insets.top - insets.bottom)
+
+            // FIXME: Calculate more than just the map, but don't include the camera.
+            let contentFrame = childNode(withName: "map")?.calculateAccumulatedFrame() ?? frame
+            let transform = CGAffineTransform(translationX: contentFrame.midX, y: contentFrame.midY)
+                .rotated(by: -camera.zRotation)
+                .translatedBy(x: -contentFrame.midX, y: -contentFrame.midY)
+
+            let fittedFrame = contentFrame.applying(transform)
+            fittedScale = max(fittedFrame.size.width / safeSize.width,
+                              fittedFrame.size.height / safeSize.height)
+
+            let insetAdjustment = CGPoint(x: (insets.right - insets.left) / 2 * fittedScale,
+                                          y: (insets.top - insets.bottom) / 2 * fittedScale)
+
+            fittedPosition = CGPoint(x: fittedFrame.origin.x + fittedFrame.size.width / 2 + insetAdjustment.x,
+                                     y: fittedFrame.origin.y + fittedFrame.size.height / 2 + insetAdjustment.y)
         }
 
-        if let grid {
-            grid.strokeColor = childNode(withName: "map") != nil ? gridColor : gridColorWithoutMap
-            grid.update()
-        }
     }
 
     // MARK: Grid
@@ -158,6 +159,55 @@ class DungeonScene: SKScene {
                              y: point.y.truncatingRemainder(dividingBy: gridSize * multiple))
         return CGPoint(x: point.x - offset.x,
                        y: point.y - offset.y)
+    }
+
+    func updateGrid() {
+        guard let grid else { return }
+
+        grid.strokeColor = childNode(withName: "map") != nil ? gridColor : gridColorWithoutMap
+        grid.update()
+    }
+
+    // MARK: Viewport
+
+    let zoomScaleFactor: CGFloat = 0.75
+
+    var fittedPosition: CGPoint = .zero
+    var fittedScale: CGFloat = .zero
+
+    func performViewportCommands() {
+        guard let viewport, let camera else { return }
+
+        while !viewport.commands.isEmpty {
+            switch viewport.commands.removeFirst() {
+            case .zoomIn:
+                camera.setScale(camera.xScale * zoomScaleFactor)
+            case .zoomOut:
+                camera.setScale(camera.xScale / zoomScaleFactor)
+            case .zoomToFit:
+                camera.position = fittedPosition
+                camera.setScale(fittedScale)
+            case .zoomToActualSize:
+                camera.setScale(1.0)
+            case .rotateLeft:
+                camera.zRotation -= .pi / 4
+            case .rotateRight:
+                camera.zRotation += .pi / 4
+            }
+        }
+
+        updateGrid()
+        updateViewport()
+    }
+
+    func updateViewport() {
+        guard let viewport, let camera else { return }
+
+        viewport.isFitted = (abs(camera.position.x - fittedPosition.x) < 0.01 &&
+                             abs(camera.position.y - fittedPosition.y) < 0.01 &&
+                             abs(camera.xScale - fittedScale) < 0.01)
+
+        viewport.isActualSize = abs(camera.xScale - 1.0) < 0.01
     }
 
     // MARK: - Mouse Dragging
@@ -184,9 +234,10 @@ class DungeonScene: SKScene {
             y: lastMouseLocation.y - currentMouseLocation.y
         )
 
-        // Explicitly set the camera in case the viewport update doesn't apply before we convert from camera space again.
         camera.position = convert(delta, from: camera)
-        viewport.position = camera.position
+
+        updateGrid()
+        updateViewport()
 
         self.lastMouseLocation = currentMouseLocation
     }
@@ -207,9 +258,10 @@ class DungeonScene: SKScene {
             y: event.scrollingDeltaY
         )
 
-        // Explicitly set the camera in case the viewport update doesn't apply before we convert from camera space again.
         camera.position = convert(delta, from: camera)
-        viewport.position = camera.position
+
+        updateGrid()
+        updateViewport()
     }
 
     // MARK: Trackpad Zooming
@@ -220,7 +272,10 @@ class DungeonScene: SKScene {
         // Magnification is a multiplier where positive values mean zoom in and negative values mean zoom out, while the camera uses a scale where a larger magnification is a smaller camera scale.
         let scaleFactor: CGFloat = 1.0 - event.magnification
 
-        viewport.scale = camera.xScale * scaleFactor
+        camera.setScale(camera.xScale * scaleFactor)
+
+        updateGrid()
+        updateViewport()
     }
 
     // MARK: Keyboard Panning
@@ -279,9 +334,10 @@ class DungeonScene: SKScene {
                 delta.x += keyboardPanningSpeed
             }
 
-            // Explicitly set the camera in case the viewport update doesn't apply before we convert from camera space again.
             camera.position = convert(delta, from: camera)
-            viewport.position = camera.position
+
+            updateGrid()
+            updateViewport()
         }
     }
 }
