@@ -1,5 +1,5 @@
 //
-//  RuleIndex.swift
+//  ContentIndex.swift
 //  MaterialPlane
 //
 //  Created by Scott James Remnant on 12/31/25.
@@ -10,7 +10,7 @@ import Foundation
 import SwiftData
 
 @Model
-final class RuleIndex {
+final class ContentIndex {
     var name: String
     var createdAt: Date
 

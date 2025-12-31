@@ -17,8 +17,8 @@ struct MaterialPlaneApp: App {
             DungeonMasterView(dungeon: Dungeon.from(id: dungeonID))
                 .environment(screenManager)
                 .modelContainer(for: [
+                    ContentIndex.self,
                     CreatureIndex.self,
-                    RuleIndex.self,
                 ])
         } defaultValue: {
             Dungeon().id

@@ -18,8 +18,8 @@ final class CreatureIndex {
 
     var data: Data
 
-    @Relationship(inverse: \RuleIndex.creatureIndexes)
-    var ruleIndex: RuleIndex?
+    @Relationship(inverse: \ContentIndex.creatureIndexes)
+    var contentIndex: ContentIndex?
 
     @Transient
     var creature: Creature {
