@@ -1,8 +1,30 @@
 # Features
+## 5eTools Parsing
+- [ ] Check GitHub for release on startup
+    - [x] API implementation
+    - [ ] Check for permission
+- [ ] Download releases from GitHub into cache
+    - [x] API implementation
+    - [ ] Downloading UI
+- [ ] Parse 5eTools Schema
+    - [ ] Bestiary
+    - [ ] Conditions
+    - [ ] Items
+    - [ ] Spells
+    - What else is useful?
+- [ ] SwiftData model to index data
+    - [ ] Import from downloaded data atomically
+    - [ ] Collect tokens from image zip into app directory
+- [ ] Parse 5eTools Data for rendering
+    - See `js/parser.js` and `js/render.js`
+    - [ ] Bestiary
+    - [ ] Conditions
+    - [ ] Items
+    - [ ] Spells
+- [ ] Stat Block
+- [ ] Homebrew Editor
+
 ## Welcome
-- [ ] 5etools
-    - [ ] Check for updates
-    - [ ] Download, unpack, index
 - [ ] D&D Beyond sign-in (hopefully we can use auth cookies for API requests)
 - [ ] Start a new Dungeon, give it a name
 - [ ] Select a campaign, optional
@@ -126,7 +148,7 @@
     - [ ] Remembers size and position for each screen separately
 - [ ] Draw as different kind of box on screen, above everything else
 - [ ] Drag to move it around, so mouse is a hand on it
-    - [ ]  ⌥ to drag unconstrained
+    - [ ] ⌥ to drag unconstrained
 - [ ] Usually has fixed size, but can zoom it in and out if you need to
     - [ ] Hold ⌥ while hovering over it to reveal corner resize handles
     - [ ] One-click to return to correct scale
@@ -188,6 +210,9 @@
 - [ ] Associate effect with custom label
     - Pressing enter on the search box with no results just sets that as the text
 - [ ] Create and add effect, or choose effect and create
+- [ ] Effect is DM-visible or Player-visible
+    - default based on who's turn it is
+    - show boundaries of player-visible effects regardless of vision
 
 ### Attached Tokens
 - [ ] Attached tokens show their current effects in the inspector
@@ -200,6 +225,7 @@
 - [ ] While creating an area of effect, all affected tokens are highlighted
 - [ ] Takes into account height
 - [ ] Placed area of effects also highlight the token
+    - DM-visible just for DM, Player-visible for player
 - [ ] Toggleable, off by default for lighting effects
 - [ ] When selected the affected monsters can be iterated in the inspector
 - [ ] Shows token on map, shows stat block in inspector, etc.
@@ -237,6 +263,8 @@ Also should work for map creation of light/dark sources, or dropping torches
     - Title search
     - Filter
     - More later
+- [ ] Creature is added to campaign as a schema copy
+    - Usually edit this one
 - [ ] Enter/button adds to encounter and goes to mouse-attached click to drop
 - [ ] Escape to cancel drop
     - Monster can be in encounter without adding to map (surprise guests)
@@ -255,6 +283,7 @@ Also should work for map creation of light/dark sources, or dropping torches
     - Or Random roll within range
 - [ ] Token has same settings, slide to adjust, roll for random, or just type in box
 - [ ] Ally/Enemy/Neutral
+    - Affects visibility to both DM and Player
 - [ ] Stat block in inspector on right
 - [ ] Summary in encounter on left
     - AC
@@ -263,6 +292,7 @@ Also should work for map creation of light/dark sources, or dropping torches
 - [ ] DM Notes can be added to any token, either for encounter or stat block
     - e.g. a token could have a note saying which box of minis its in
 - [ ] Monsters added during encounters remember round/turn and roll initiative
+    - Whose turn it is gives default visibility
 - [ ] Conditions, Height, etc.
 
 ### Add players
@@ -338,6 +368,9 @@ Also should work for map creation of light/dark sources, or dropping torches
 - [ ] DM sees real token and also shadow token (draw arrow between them?)
 - [ ] Invisible monsters are rendered the same way, Player sees last seen as shadow, DM sees actual location
 - [ ] Invisible players are rendered translucent/glassy in actual location for both
+- [ ] Track monster vision in darkness too
+    - DM needs to see what monster can see
+    - DM should get shadow tokens for players too (where monsters think they are)
 
 # Bugs/Cleanups
 - [ ] Improve ScreenController, it's very O(n²) right now
