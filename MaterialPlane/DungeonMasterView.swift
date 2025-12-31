@@ -26,6 +26,7 @@ struct DungeonMasterView: View {
                 .focusedSceneValue(\.dungeon, dungeon)
                 .focusedSceneValue(\.viewport, viewport)
                 .focusedSceneValue(\.editor, editor)
+                .ignoresSafeArea()
         }
         .inspector(isPresented: $showInspector) {
             Text("Inspector")
