@@ -12,7 +12,6 @@ import UniformTypeIdentifiers
 
 class DungeonScene: SKScene {
     let dungeon: Dungeon
-    let viewport: Viewport?
     let editor: Editor?
 
     var grid: GridNode?
@@ -20,9 +19,8 @@ class DungeonScene: SKScene {
     let zPositionOfMaps: CGFloat = -1
     let zPositionOfGrid: CGFloat = 0
 
-    init(dungeon: Dungeon, viewport: Viewport?, editor: Editor?, size: CGSize = .zero) {
+    init(dungeon: Dungeon, editor: Editor? = nil, size: CGSize = .zero) {
         self.dungeon = dungeon
-        self.viewport = viewport
         self.editor = editor
 
         super.init(size: size)
@@ -54,7 +52,7 @@ class DungeonScene: SKScene {
 
     override func didChangeSize(_ oldSize: CGSize) {
         updateGrid()
-        updateViewport()
+        updateEditor()
     }
 
     // MARK: - Scene
@@ -168,18 +166,18 @@ class DungeonScene: SKScene {
         grid.update()
     }
 
-    // MARK: Viewport
+    // MARK: Editor
 
     let zoomScaleFactor: CGFloat = 0.75
 
     var fittedPosition: CGPoint = .zero
     var fittedScale: CGFloat = .zero
 
-    func performViewportCommands() {
-        guard let viewport, let camera else { return }
+    func performEditorCommands() {
+        guard let editor, let camera else { return }
 
-        while !viewport.commands.isEmpty {
-            switch viewport.commands.removeFirst() {
+        while !editor.commands.isEmpty {
+            switch editor.commands.removeFirst() {
             case .zoomIn:
                 camera.setScale(camera.xScale * zoomScaleFactor)
             case .zoomOut:
@@ -197,17 +195,16 @@ class DungeonScene: SKScene {
         }
 
         updateGrid()
-        updateViewport()
+        updateEditor()
     }
 
-    func updateViewport() {
-        guard let viewport, let camera else { return }
+    func updateEditor() {
+        guard let editor, let camera else { return }
 
-        viewport.isFitted = (abs(camera.position.x - fittedPosition.x) < 0.01 &&
-                             abs(camera.position.y - fittedPosition.y) < 0.01 &&
-                             abs(camera.xScale - fittedScale) < 0.01)
-
-        viewport.isActualSize = abs(camera.xScale - 1.0) < 0.01
+        editor.isActualSize = abs(camera.xScale - 1.0) < 0.01
+        editor.isFitted = (abs(camera.position.x - fittedPosition.x) < 0.01 &&
+                           abs(camera.position.y - fittedPosition.y) < 0.01 &&
+                           abs(camera.xScale - fittedScale) < 0.01)
     }
 
     // MARK: - Mouse Dragging
@@ -237,7 +234,7 @@ class DungeonScene: SKScene {
         camera.position = convert(delta, from: camera)
 
         updateGrid()
-        updateViewport()
+        updateEditor()
 
         self.lastMouseLocation = currentMouseLocation
     }
@@ -261,7 +258,7 @@ class DungeonScene: SKScene {
         camera.position = convert(delta, from: camera)
 
         updateGrid()
-        updateViewport()
+        updateEditor()
     }
 
     // MARK: Trackpad Zooming
@@ -275,7 +272,7 @@ class DungeonScene: SKScene {
         camera.setScale(camera.xScale * scaleFactor)
 
         updateGrid()
-        updateViewport()
+        updateEditor()
     }
 
     // MARK: Keyboard Panning
@@ -337,7 +334,7 @@ class DungeonScene: SKScene {
             camera.position = convert(delta, from: camera)
 
             updateGrid()
-            updateViewport()
+            updateEditor()
         }
     }
 }

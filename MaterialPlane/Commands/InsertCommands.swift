@@ -18,6 +18,7 @@ struct InsertCommands: Commands {
                 Label("Map...", systemImage: "map")
             }
             .help("Insert a map into the dungeon")
+            .disabled(editor?.isPlayerView ?? true)
 
             Divider()
 
@@ -63,6 +64,7 @@ struct InsertCommands: Commands {
             }
             .pickerStyle(.inline)
             .labelsHidden()
+            .disabled(editor?.isPlayerView ?? true)
         }
     }
 }

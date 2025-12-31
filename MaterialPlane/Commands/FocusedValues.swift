@@ -9,6 +9,5 @@ import SwiftUI
 
 extension FocusedValues {
     @Entry var dungeon: Dungeon?
-    @Entry var viewport: Viewport?
     @Entry var editor: Editor?
 }

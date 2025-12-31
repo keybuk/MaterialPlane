@@ -9,24 +9,23 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct DungeonMasterView: View {
-    @Environment(ScreenManager.self) var screenManager
+    @Environment(ScreenManager.self) private var screenManager
 
     let dungeon: Dungeon
 
-    @State var viewport = Viewport()
-    @State var editor = Editor()
+    @State private var editor = Editor()
 
-    @State var showSidebar: NavigationSplitViewVisibility = .all
-    @State var showInspector: Bool = true
+    @State private var showSidebar: NavigationSplitViewVisibility = .all
+    @State private var showInspector: Bool = true
+
 
     var body: some View {
         NavigationSplitView(columnVisibility: $showSidebar) {
             Text("Sidebar")
         } detail: {
             GeometryReader { geometry in
-                DungeonView(dungeon: dungeon, viewport: viewport, editor: editor, insets: geometry.safeAreaInsets)
+                DungeonView(dungeon: dungeon, editor: editor, insets: geometry.safeAreaInsets)
                     .focusedSceneValue(\.dungeon, dungeon)
-                    .focusedSceneValue(\.viewport, viewport)
                     .focusedSceneValue(\.editor, editor)
                     .ignoresSafeArea()
             }
@@ -106,22 +105,22 @@ struct DungeonMasterView: View {
 
             ToolbarItemGroup(placement: .automatic) {
                 Button {
-                    viewport.zoomOut()
+                    editor.zoomOut()
                 } label: {
                     Label("Zoom Out", systemImage: "minus.magnifyingglass")
                 }
                 .help("Zoom Out")
 
                 Button {
-                    viewport.zoomToActualSize()
+                    editor.zoomToActualSize()
                 } label: {
                     Label("Actual Size", systemImage: "1.magnifyingglass")
                 }
                 .help("Actual Size")
-                .disabled(viewport.isActualSize)
+                .disabled(editor.isActualSize)
 
                 Button {
-                    viewport.zoomIn()
+                    editor.zoomIn()
                 } label: {
                     Label("Zoom In", systemImage: "plus.magnifyingglass")
                 }

@@ -10,13 +10,12 @@ import SwiftUI
 
 struct DungeonView: NSViewRepresentable {
     let dungeon: Dungeon
-    let viewport: Viewport?
     let editor: Editor?
     let insets: EdgeInsets?
 
     func makeNSView(context: Context) -> DungeonSceneView {
         let view = DungeonSceneView()
-        let scene = DungeonScene(dungeon: dungeon, viewport: viewport, editor: editor)
+        let scene = DungeonScene(dungeon: dungeon, editor: editor)
 
         view.presentScene(scene)
 
@@ -32,6 +31,6 @@ struct DungeonView: NSViewRepresentable {
         guard let scene = nsView.scene as? DungeonScene else { return }
 
         scene.updateScene()
-        scene.performViewportCommands()
+        scene.performEditorCommands()
     }
 }

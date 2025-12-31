@@ -21,7 +21,7 @@ struct ToolsCommands: Commands {
                     .tag(Editor.Tool.select)
                     .help("Select Tokens")
                     .keyboardShortcut(" ", modifiers: [])
-                
+
                 Label("Hand", systemImage: "hand.raised.fill")
                     .tag(Editor.Tool.hand)
                     .help("Pan The Map")
@@ -44,6 +44,7 @@ struct ToolsCommands: Commands {
             }
             .pickerStyle(.inline)
             .labelsHidden()
+            .disabled(editor?.isPlayerView ?? true)
         }
     }
 }

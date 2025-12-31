@@ -8,65 +8,67 @@
 import SwiftUI
 
 struct ViewCommands: Commands {
-    @FocusedValue(\.viewport) private var viewport: Viewport?
+    @FocusedValue(\.editor) private var editor: Editor?
 
     var body: some Commands {
         CommandGroup(after: .sidebar) {
             Divider()
 
             Button {
-                viewport?.rotateLeft()
+                editor?.rotateLeft()
             } label: {
                 HStack {
                     Label("Rotate Left", systemImage: "rotate.left")
                 }
             }
+            .disabled(editor == nil)
 
             Button {
-                viewport?.rotateRight()
+                editor?.rotateRight()
             } label: {
                 HStack {
                     Label("Rotate Right", systemImage: "rotate.right")
                 }
             }
+            .disabled(editor == nil)
 
             Divider()
 
             Toggle(isOn: Binding(get: {
-                viewport?.isActualSize ?? false
+                editor?.isActualSize ?? false
             }, set: { _ in
-                viewport?.zoomToActualSize()
+                editor?.zoomToActualSize()
             })) {
                 Label("Actual Size", systemImage: "1.magnifyingglass")
             }
             .keyboardShortcut("0", modifiers: .command)
-            .disabled(viewport?.isActualSize ?? true)
+            .disabled(editor?.isActualSize ?? true)
 
             Toggle(isOn: Binding(get: {
-                viewport?.isFitted ?? false
+                editor?.isFitted ?? false
             }, set: { _ in
-                viewport?.zoomToFit()
+                editor?.zoomToFit()
             })) {
                 Label("Zoom to Fit", systemImage: "arrow.up.left.and.down.right.magnifyingglass")
             }
             .keyboardShortcut("9", modifiers: .command)
-            .disabled(viewport?.isFitted ?? true)
+            .disabled(editor?.isFitted ?? true)
 
             Button {
-                viewport?.zoomIn()
+                editor?.zoomIn()
             } label: {
                 Label("Zoom In", systemImage: "plus.magnifyingglass")
             }
             .keyboardShortcut("+", modifiers: .command)
-            .disabled(viewport == nil)
-            
+            .disabled(editor == nil)
+
             Button {
-                viewport?.zoomOut()
+                editor?.zoomOut()
             } label: {
                 Label("Zoom Out", systemImage: "minus.magnifyingglass")
             }
             .keyboardShortcut("-", modifiers: .command)
-            .disabled(viewport == nil)
+            .disabled(editor == nil)
 
             Divider()
         }
