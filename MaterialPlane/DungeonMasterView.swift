@@ -22,12 +22,13 @@ struct DungeonMasterView: View {
     var body: some View {
         NavigationSplitView(columnVisibility: $showSidebar) {
             Text("Sidebar")
+                .environment(\.dungeon, dungeon)
         } detail: {
             GeometryReader { geometry in
                 DungeonView(dungeon: dungeon, editor: editor, insets: geometry.safeAreaInsets)
+                    .ignoresSafeArea()
                     .focusedSceneValue(\.dungeon, dungeon)
                     .focusedSceneValue(\.editor, editor)
-                    .ignoresSafeArea()
             }
         }
         .inspector(isPresented: $showInspector) {
@@ -39,6 +40,7 @@ struct DungeonMasterView: View {
                         Label("Show Inspector", systemImage: "sidebar.right")
                     }
                 }
+                .environment(\.dungeon, dungeon)
         }
         .toolbar {
             ToolbarItemGroup(placement: .automatic) {

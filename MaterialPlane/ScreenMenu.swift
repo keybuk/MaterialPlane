@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ScreenMenu<Content: View>: View {
-    @State var screenManager: ScreenManager
+    @State private var screenManager: ScreenManager
 
     let content: () -> Content
 
