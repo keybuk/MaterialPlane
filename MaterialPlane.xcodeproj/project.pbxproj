@@ -10,6 +10,7 @@
 		D2510BA22EEE7E570082C741 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = D2510BA12EEE7E570082C741 /* README.md */; };
 		D271B9172EF5D35500117EAF /* TODO.md in Resources */ = {isa = PBXBuildFile; fileRef = D271B9162EF5D35500117EAF /* TODO.md */; };
 		D271B9252EF745C600117EAF /* HACKING.md in Resources */ = {isa = PBXBuildFile; fileRef = D271B9242EF745C600117EAF /* HACKING.md */; };
+		D29F088B2EFEB502008CFF52 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = D29F088A2EFEB502008CFF52 /* ZIPFoundation */; };
 		D29F097E2F00E0D5008CFF52 /* FifthEdition in Frameworks */ = {isa = PBXBuildFile; productRef = D29F097D2F00E0D5008CFF52 /* FifthEdition */; };
 /* End PBXBuildFile section */
 
@@ -34,6 +35,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D29F088B2EFEB502008CFF52 /* ZIPFoundation in Frameworks */,
 				D29F097E2F00E0D5008CFF52 /* FifthEdition in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -88,6 +90,7 @@
 			);
 			name = MaterialPlane;
 			packageProductDependencies = (
+				D29F088A2EFEB502008CFF52 /* ZIPFoundation */,
 				D29F097D2F00E0D5008CFF52 /* FifthEdition */,
 			);
 			productName = MaterialPlane;
@@ -118,6 +121,9 @@
 			);
 			mainGroup = D2510B8A2EEE7D280082C741;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				D29F08862EFEB4D0008CFF52 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D2510B942EEE7D280082C741 /* Products */;
 			projectDirPath = "";
@@ -357,7 +363,23 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		D29F08862EFEB4D0008CFF52 /* XCRemoteSwiftPackageReference "ZIPFoundation" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/weichsel/ZIPFoundation";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.9.20;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
+		D29F088A2EFEB502008CFF52 /* ZIPFoundation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D29F08862EFEB4D0008CFF52 /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
+			productName = ZIPFoundation;
+		};
 		D29F097D2F00E0D5008CFF52 /* FifthEdition */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = FifthEdition;
