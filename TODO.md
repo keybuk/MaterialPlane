@@ -1,8 +1,8 @@
 # Features
 ## 5eTools Parsing
-- [ ] Check GitHub for release on startup
+- [x] Check GitHub for release on startup
     - [x] API implementation
-    - [ ] Check for permission
+    - [x] Check for permission
 - [ ] Download releases from GitHub into cache
     - [x] API implementation
     - [ ] Downloading UI

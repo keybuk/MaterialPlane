@@ -150,6 +150,7 @@ struct DungeonMasterView: View {
                 fatalError("Error: \(error.localizedDescription)")
             }
         }
+        .importTask()
     }
 }
 

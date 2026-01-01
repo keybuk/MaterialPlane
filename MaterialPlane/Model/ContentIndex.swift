@@ -14,8 +14,44 @@ final class ContentIndex {
     var name: String
     var createdAt: Date
 
-    var sourceRelease: GitHubRelease
-    var imageRelease: GitHubRelease
+    var sourceReleaseData: Data
+    var imageReleaseData: Data
+
+    @Transient
+    var sourceRelease: GitHubRelease {
+        get {
+            do {
+                return try JSONDecoder().decode(GitHubRelease.self, from: sourceReleaseData)
+            } catch let error {
+                fatalError("sourceRelease could not be decoded from ContentIndex: \(error)")
+            }
+        }
+        set {
+            do {
+                sourceReleaseData = try JSONEncoder().encode(newValue)
+            } catch let error {
+                fatalError("sourceRelease could not be encoded into ContentIndex: \(error)")
+            }
+        }
+    }
+
+    @Transient
+    var imageRelease: GitHubRelease {
+        get {
+            do {
+                return try JSONDecoder().decode(GitHubRelease.self, from: imageReleaseData)
+            } catch let error {
+                fatalError("imageRelease could not be decoded from ContentIndex: \(error)")
+            }
+        }
+        set {
+            do {
+                imageReleaseData = try JSONEncoder().encode(newValue)
+            } catch let error {
+                fatalError("imageRelease could not be encoded into ContentIndex: \(error)")
+            }
+        }
+    }
 
     var isImported: Bool = false
     var shouldImport: Bool? = nil
@@ -24,12 +60,15 @@ final class ContentIndex {
     var creatureIndexes = [CreatureIndex]()
 
     init?(sourceRelease: GitHubRelease, imageRelease: GitHubRelease) {
-        guard let name = sourceRelease.name else { return nil }
+        guard let name = sourceRelease.name,
+              let sourceReleaseData = try? JSONEncoder().encode(sourceRelease),
+              let imageReleaseData = try? JSONEncoder().encode(imageRelease)
+        else { return nil }
 
         self.name = name
         self.createdAt = sourceRelease.createdAt
 
-        self.sourceRelease = sourceRelease
-        self.imageRelease = imageRelease
+        self.sourceReleaseData = sourceReleaseData
+        self.imageReleaseData = imageReleaseData
     }
 }
