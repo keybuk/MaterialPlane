@@ -36,11 +36,11 @@ extension ContentIndex {
         return descriptor
     }
 
-    /// Fetch descriptor for rule indexes still being imported.
+    /// Fetch descriptor for rule indexes that haven't been imported.
     /// - Returns: FetchDescriptor.
-    static func fetchDescriptorForImporting() -> FetchDescriptor<ContentIndex> {
+    static func fetchDescriptorForUnimported() -> FetchDescriptor<ContentIndex> {
         let descriptor = FetchDescriptor<ContentIndex>(
-            predicate: #Predicate { ($0.shouldImport ?? false) == true && $0.isImported == false },
+            predicate: #Predicate { $0.isImported == false },
             sortBy: [
                 .init(\.createdAt, order: .reverse),
             ]

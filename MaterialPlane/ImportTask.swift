@@ -30,9 +30,8 @@ struct ImportTask: ViewModifier {
                     do {
                         latestContent = try await ContentIndex.latestFromGitHub(in: context)
                     } catch _ as URLError {
-                        // If we can't check the latest release, maybe we were already importing something else.
-                        // Since shouldImport == true, this will bypass the confirmation dialog, and fire onChange.
-                        latestContent = try context.fetch(ContentIndex.fetchDescriptorForImporting()).first
+                        // If we can't check the latest release, get the most recent unimported one.
+                        latestContent = try context.fetch(ContentIndex.fetchDescriptorForUnimported()).first
                     }
                 } catch (let error) {
                     print(error)
@@ -70,15 +69,17 @@ struct ImportTask: ViewModifier {
             .dialogIcon(Image("5eIcon"))
             .onChange(of: latestContent?.shouldImport, initial: false) {
                 guard let latestContent, !latestContent.isImported else { return }
+
                 guard latestContent.shouldImport ?? false else {
-                    // Maybe we had a version we were already importing.
-                    // This will cause onChange to re-fire since shouldImport would be going to true.
-                    self.latestContent = try? context.fetch(ContentIndex.fetchDescriptorForImporting()).first
+                    // TODO: Clean up all unimported versions EXCEPT this one!!
+                    print("Should NOT import \(latestContent.name)")
                     return
                 }
 
                 // TODO: Import here
                 print("Should import \(latestContent.name)")
+
+                // TODO: Clean up ALL other releases when done.
             }
     }
 }
