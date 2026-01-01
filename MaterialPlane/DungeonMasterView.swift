@@ -18,10 +18,12 @@ struct DungeonMasterView: View {
     @State private var showSidebar: NavigationSplitViewVisibility = .all
     @State private var showInspector: Bool = true
 
+    @State private var creatureSearchText: String = ""
 
     var body: some View {
         NavigationSplitView(columnVisibility: $showSidebar) {
-            Text("Sidebar")
+            CreatureList(searchText: creatureSearchText)
+                .searchable(text: $creatureSearchText, placement: .sidebar)
                 .environment(\.dungeon, dungeon)
         } detail: {
             GeometryReader { geometry in
