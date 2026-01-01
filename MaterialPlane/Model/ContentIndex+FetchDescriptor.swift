@@ -9,6 +9,18 @@ import Foundation
 import SwiftData
 
 extension ContentIndex {
+    /// Fetch descriptor for all rule indexes.
+    /// - Returns: FetchDescriptor.
+    static func fetchDescriptorForAll() -> FetchDescriptor<ContentIndex> {
+        var descriptor = FetchDescriptor<ContentIndex>(
+            sortBy: [
+                .init(\.createdAt, order: .reverse),
+            ]
+        )
+
+        return descriptor
+    }
+
     /// Fetch descriptor for the given rule index name.
     /// - Parameters:
     ///   - name: name of the rule index.

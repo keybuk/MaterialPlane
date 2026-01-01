@@ -34,7 +34,8 @@ struct ImportTask: ViewModifier {
                         latestContent = try context.fetch(ContentIndex.fetchDescriptorForUnimported()).first
                     }
                 } catch (let error) {
-                    print(error)
+                    // TODO: Error reporting
+                    print("Failed: \(error)")
                 }
 
                 // Ask about a new latest version.
@@ -70,16 +71,43 @@ struct ImportTask: ViewModifier {
             .onChange(of: latestContent?.shouldImport, initial: false) {
                 guard let latestContent, !latestContent.isImported else { return }
 
-                guard latestContent.shouldImport ?? false else {
-                    // TODO: Clean up all unimported versions EXCEPT this one!!
-                    print("Should NOT import \(latestContent.name)")
-                    return
+                if latestContent.shouldImport == true {
+                    print("Import \(latestContent.name)")
+                    Task {
+                        do {
+                            try await latestContent.importContent()
+
+                            // TODO: Progress reporting
+                            print("Cleaning up old content")
+                            for contentIndex in try context.fetch(ContentIndex.fetchDescriptorForAll()) {
+                                guard contentIndex != latestContent else { continue }
+
+                                try contentIndex.removeFromCache()
+                                context.delete(contentIndex)
+                            }
+                        } catch let error {
+                            // TODO: Error reporting
+                            print("Failed: \(error)")
+                        }
+                    }
+                } else if latestContent.shouldImport == false {
+                    print("Will not import \(latestContent.name)")
+                    Task {
+                        do {
+                            // TODO: Progress reporting
+                            print("Cleaning up old content")
+                            for contentIndex in try context.fetch(ContentIndex.fetchDescriptorForUnimported()) {
+                                guard contentIndex != latestContent else { continue }
+
+                                try contentIndex.removeFromCache()
+                                context.delete(contentIndex)
+                            }
+                        } catch let error {
+                            // TODO: Error reporting
+                            print("Failed: \(error)")
+                        }
+                    }
                 }
-
-                // TODO: Import here
-                print("Should import \(latestContent.name)")
-
-                // TODO: Clean up ALL other releases when done.
             }
     }
 }
