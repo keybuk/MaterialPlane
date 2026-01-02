@@ -19,13 +19,13 @@ struct CreatureList: View {
     init(searchText: String) {
         let predicate = #Predicate<CreatureIndex> { creatureIndex in
             (!searchText.isEmpty ? creatureIndex.name.localizedStandardContains(searchText) : true) &&
-            (creatureIndex.contentIndex?.isImported ?? false) &&
-            (creatureIndex.source == "XDMG" || creatureIndex.source == "XMM" || creatureIndex.source == "XPHB")
+                (creatureIndex.contentIndex?.isImported ?? false) &&
+                (creatureIndex.source == "XDMG" || creatureIndex.source == "XMM" || creatureIndex.source == "XPHB")
         }
 
         _creatureIndexes = Query(
             filter: predicate,
-            sort: [SortDescriptor(\.name)]
+            sort: [SortDescriptor(\.name)],
         )
 
         self.searchText = searchText

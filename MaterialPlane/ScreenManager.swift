@@ -13,7 +13,7 @@ import SwiftUI
 @Observable
 class ScreenManager {
     private(set) var availableScreens: [NSScreen] = []
-    
+
     private var windowControllers: [ScreenWindowController] = []
     var activeScreens: [NSScreen] {
         windowControllers.map { windowController in
@@ -27,12 +27,12 @@ class ScreenManager {
 
     private init() {
         updateScreens()
-        
+
         cancellable = NotificationCenter.default
             .publisher(for: NSApplication.didChangeScreenParametersNotification)
-            .sink() { _ in self.updateScreens() }
+            .sink { _ in self.updateScreens() }
     }
-    
+
     private func updateScreens() {
         // Filter the screen that has the keyboard focus from the standard list of screens.
         let screens = NSScreen.screens
@@ -44,11 +44,11 @@ class ScreenManager {
         }
 
         availableScreens = screens
-        
+
         // Remove any window controllers whose screen has gone, or that are on the wrong screen.
         let removeIndex = windowControllers.partition { windowController in
             windowController.window?.screen != windowController.screen ||
-            availableScreens.firstIndex(of: windowController.screen) == nil
+                availableScreens.firstIndex(of: windowController.screen) == nil
         }
         while removeIndex < windowControllers.count {
             let windowController = windowControllers.remove(at: removeIndex)
@@ -56,17 +56,17 @@ class ScreenManager {
         }
     }
 
-    func activateScreen<Content: View>(on screen: NSScreen, @ViewBuilder content: () -> Content) {
+    func activateScreen(on screen: NSScreen, @ViewBuilder content: () -> some View) {
         let windowController = ScreenWindowController(on: screen, content: content)
         windowControllers.append(windowController)
         windowController.showWindow(self)
     }
-    
+
     func deactivateScreen(on screen: NSScreen) {
         guard let index = windowControllers.firstIndex(where: { windowController in
             windowController.screen == screen
         }) else { return }
-        
+
         let windowController = windowControllers.remove(at: index)
         windowController.close()
     }

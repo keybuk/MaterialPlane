@@ -16,7 +16,8 @@ struct CreatureRow: View {
     var body: some View {
         HStack {
             if let tokenPath = creature.tokenPath,
-               let image = NSImage(contentsOf: URL.applicationSupportDirectory.appending(path: tokenPath)) {
+               let image = NSImage(contentsOf: URL.applicationSupportDirectory.appending(path: tokenPath))
+            {
                 Image(nsImage: image)
                     .resizable()
                     .scaledToFit()
@@ -29,7 +30,7 @@ struct CreatureRow: View {
 
                 if creature.size?.count == 1,
                    let size = creature.size?.first,
-                    case .type(let type) = creature.type?.type
+                   case let .type(type) = creature.type?.type
                 {
                     Text("\(size.rawValue.capitalized) \(type.rawValue.capitalized)")
                 }

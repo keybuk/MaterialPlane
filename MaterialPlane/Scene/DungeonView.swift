@@ -13,7 +13,7 @@ struct DungeonView: NSViewRepresentable {
     let editor: Editor?
     let insets: EdgeInsets?
 
-    func makeNSView(context: Context) -> DungeonSceneView {
+    func makeNSView(context _: Context) -> DungeonSceneView {
         let view = DungeonSceneView()
         let scene = DungeonScene(dungeon: dungeon, editor: editor)
 
@@ -26,7 +26,7 @@ struct DungeonView: NSViewRepresentable {
         return view
     }
 
-    func updateNSView(_ nsView: DungeonSceneView, context: Context) {
+    func updateNSView(_ nsView: DungeonSceneView, context _: Context) {
         // This function is called every time any observable property accessed by this function is changed.
         guard let scene = nsView.scene as? DungeonScene else { return }
 

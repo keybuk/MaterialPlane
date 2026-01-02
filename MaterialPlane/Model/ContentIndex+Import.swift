@@ -71,7 +71,7 @@ extension ContentIndex {
         let imagesArchive = try Archive(url: imagesZipCacheURL, accessMode: .read)
         for imageEntry in imagesArchive {
             guard imageEntry.path.hasPrefix("img/") else { continue }
-        
+
             let tokenPath = String(imageEntry.path.trimmingPrefix("img/"))
             guard tokenPaths.contains(tokenPath) else {
                 continue
@@ -89,4 +89,3 @@ extension ContentIndex {
         }
     }
 }
-

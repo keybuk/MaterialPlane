@@ -26,14 +26,14 @@ final class CreatureIndex {
         get {
             do {
                 return try JSONDecoder().decode(Creature.self, from: data)
-            } catch let error {
+            } catch {
                 fatalError("Creature \(name) (\(source)) could not be decoded from CreatureIndex: \(error)")
             }
         }
         set {
             do {
                 data = try JSONEncoder().encode(newValue)
-            } catch let error {
+            } catch {
                 fatalError("Creature \(name) (\(source)) could not be encoded into CreatureIndex: \(error)")
             }
         }
@@ -44,7 +44,7 @@ final class CreatureIndex {
               let name = creature.name,
               let source = creature.source,
               let data = try? JSONEncoder().encode(creature)
-            else { return nil }
+        else { return nil }
 
         self.uid = uid
         self.name = name

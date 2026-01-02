@@ -20,7 +20,7 @@ class Dungeon {
     }
 
     static func from(id: UUID) -> Dungeon {
-        guard let dungeon = Self.dungeons[id] else {
+        guard let dungeon = dungeons[id] else {
             // FIXME: This happens because of state restoration, and is where we'd load the Dungeon again.
             print("Dungeon \(id) came from different world")
             return Dungeon(id: id)
@@ -29,5 +29,5 @@ class Dungeon {
         return dungeon
     }
 
-    var mapUrl: URL? = nil
+    var mapUrl: URL?
 }

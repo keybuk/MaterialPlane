@@ -1,9 +1,9 @@
 # Hacking
 
-- Use Xcode.
-- Use Xcode's default indentation and coding style, except:
-- Trim whitespace-only lines.
-- This isn't the 1970s, lines can be longer than 80 characters, indent for readability/grouping.
+- Format files using <https://github.com/nicklockwood/SwiftFormat>
+- If using Xcode:
+    - Install the Source Editor Extension.
+    - Rebind ⌘S to "Editor → SwiftFormat → Format File" for format on save.
 
 ## Toolkits
 

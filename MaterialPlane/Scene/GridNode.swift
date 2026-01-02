@@ -115,6 +115,4 @@ class GridNode: SKShapeNode {
 
         return path
     }
-
 }
-

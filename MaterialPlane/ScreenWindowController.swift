@@ -11,19 +11,19 @@ import SwiftUI
 class ScreenWindowController: NSWindowController {
     private(set) var screen: NSScreen!
 
-    convenience init<Content: View>(on screen: NSScreen, @ViewBuilder content: () -> Content) {
+    convenience init(on screen: NSScreen, @ViewBuilder content: () -> some View) {
         let window = NSWindow(
             contentRect: screen.frame,
             styleMask: [.borderless],
             backing: .buffered,
             defer: false,
-            screen: screen
+            screen: screen,
         )
-                
+
         window.isOpaque = true
         window.backgroundColor = .black
         window.hasShadow = false
-        
+
         window.level = .screenSaver
         window.collectionBehavior = [.canJoinAllSpaces]
 
@@ -34,4 +34,3 @@ class ScreenWindowController: NSWindowController {
         self.screen = screen
     }
 }
-

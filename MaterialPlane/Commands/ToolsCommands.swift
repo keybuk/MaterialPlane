@@ -26,17 +26,17 @@ struct ToolsCommands: Commands {
                     .tag(Editor.Tool.hand)
                     .help("Pan The Map")
                     .keyboardShortcut("V", modifiers: [])
-                
+
                 Label("Grid", systemImage: "grid")
                     .tag(Editor.Tool.grid)
                     .help("Scale Map to Grid")
                     .keyboardShortcut("G", modifiers: [])
-                
+
                 Label("Room", systemImage: "square.split.bottomrightquarter.fill")
                     .tag(Editor.Tool.room)
                     .help("Create Rooms")
                     .keyboardShortcut("R", modifiers: [])
-                
+
                 Label("Measure", systemImage: "ruler.fill")
                     .tag(Editor.Tool.measure)
                     .help("Measure Distances")

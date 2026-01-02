@@ -12,10 +12,10 @@ extension ContentIndex {
     /// Fetch descriptor for all rule indexes.
     /// - Returns: FetchDescriptor.
     static func fetchDescriptorForAll() -> FetchDescriptor<ContentIndex> {
-        var descriptor = FetchDescriptor<ContentIndex>(
+        let descriptor = FetchDescriptor<ContentIndex>(
             sortBy: [
                 .init(\.createdAt, order: .reverse),
-            ]
+            ],
         )
 
         return descriptor
@@ -41,7 +41,7 @@ extension ContentIndex {
             predicate: #Predicate { $0.isImported == true },
             sortBy: [
                 .init(\.createdAt, order: .reverse),
-            ]
+            ],
         )
         descriptor.fetchLimit = 1
 
@@ -55,7 +55,7 @@ extension ContentIndex {
             predicate: #Predicate { $0.isImported == false },
             sortBy: [
                 .init(\.createdAt, order: .reverse),
-            ]
+            ],
         )
 
         return descriptor

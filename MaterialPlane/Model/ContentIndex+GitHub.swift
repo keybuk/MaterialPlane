@@ -17,8 +17,8 @@ extension ContentIndex {
         // Check for the latest release, and that it has a matching images release.
         guard let sourceRelease = try await GitHubRelease.releasesFor(owner: repositoryOwner, name: sourceRepository).first,
               let releaseName = sourceRelease.name,
-              let imageRelease = try await GitHubRelease.releasesFor(owner: repositoryOwner, name: imagesRepository)[name: releaseName] else
-        {
+              let imageRelease = try await GitHubRelease.releasesFor(owner: repositoryOwner, name: imagesRepository)[name: releaseName]
+        else {
             return nil
         }
 

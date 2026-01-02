@@ -18,16 +18,16 @@ struct PlayerView: View {
                 DungeonView(dungeon: dungeon, editor: editor, insets: geometry.safeAreaInsets)
                     .contentShape(
                         Rectangle()
-                            .offset(x: 0, y: geometry.safeAreaInsets.top)
+                            .offset(x: 0, y: geometry.safeAreaInsets.top),
                     )
 
                 LinearGradient(
                     colors: [
-                        Color.black.opacity(2/3),
-                        Color.clear
+                        Color.black.opacity(2 / 3),
+                        Color.clear,
                     ],
                     startPoint: .top,
-                    endPoint: .bottom
+                    endPoint: .bottom,
                 )
                 .frame(height: geometry.safeAreaInsets.top)
             }

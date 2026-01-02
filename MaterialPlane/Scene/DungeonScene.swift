@@ -14,10 +14,10 @@ class DungeonScene: SKScene {
     let dungeon: Dungeon
     let editor: Editor?
 
-    let zPositionOfHoloGrid: CGFloat = -1;
-    let zPositionOfMaps: CGFloat = 0;
-    let zPositionOfMapGrids: CGFloat = 1;
-    let zPositionOfTokens: CGFloat = 2;
+    let zPositionOfHoloGrid: CGFloat = -1
+    let zPositionOfMaps: CGFloat = 0
+    let zPositionOfMapGrids: CGFloat = 1
+    let zPositionOfTokens: CGFloat = 2
 
     init(dungeon: Dungeon, editor: Editor? = nil, size: CGSize = .zero) {
         self.dungeon = dungeon
@@ -26,7 +26,8 @@ class DungeonScene: SKScene {
         super.init(size: size)
     }
 
-    required init?(coder aDecoder: NSCoder) {
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
@@ -50,7 +51,7 @@ class DungeonScene: SKScene {
         scaleMode = .resizeFill
     }
 
-    override func didChangeSize(_ oldSize: CGSize) {
+    override func didChangeSize(_: CGSize) {
         updateGrid()
         updateEditor()
     }
@@ -60,7 +61,8 @@ class DungeonScene: SKScene {
     func updateScene() {
         if childNode(withName: "map") == nil,
            let mapURL = dungeon.mapUrl,
-           let fileType = UTType(filenameExtension: mapURL.pathExtension) {
+           let fileType = UTType(filenameExtension: mapURL.pathExtension)
+        {
             guard mapURL.startAccessingSecurityScopedResource() else {
                 // FIXME: Don't crash here
                 fatalError("Can't access the map")
@@ -68,7 +70,8 @@ class DungeonScene: SKScene {
 
             if fileType.isSubtype(of: .image) {
                 guard let data = try? Data(contentsOf: mapURL),
-                      let image = NSImage(data: data) else {
+                      let image = NSImage(data: data)
+                else {
                     // FIXME: Don't crash here
                     fatalError("Couldn't load image data")
                 }
@@ -90,22 +93,25 @@ class DungeonScene: SKScene {
             } else if fileType.isSubtype(of: .movie) {
                 let playerItem = AVPlayerItem(url: mapURL)
                 let player = AVQueuePlayer(playerItem: playerItem)
-                let looper = AVPlayerLooper(player: player, templateItem: playerItem)
+                let looper = AVPlayerLooper(
+                    player: player,
+                    templateItem: playerItem
+                )
 
                 let map = SKVideoNode(avPlayer: player)
 
                 // The node doesn't have a size until the video is loaded, so this is a bit of a hack to force an update when it is. This will be a lot easier once we move the AVAsset into the model.
-//                let observer = playerItem.observe(\.presentationSize) { [weak self] item, _ in
-//                    map.size = item.presentationSize
-//                    self?.viewport.contentFrame = map.calculateAccumulatedFrame()
-//                }
+                //                let observer = playerItem.observe(\.presentationSize) { [weak self] item, _ in
+                //                    map.size = item.presentationSize
+                //                    self?.viewport.contentFrame = map.calculateAccumulatedFrame()
+                //                }
 
                 map.name = "map"
                 map.zPosition = zPositionOfMaps
 
                 map.userData = [
                     "looper": looper,
-//                    "observer": observer
+                    //                    "observer": observer
                 ]
 
                 addChild(map)
@@ -124,29 +130,41 @@ class DungeonScene: SKScene {
             mapURL.stopAccessingSecurityScopedResource()
         }
 
-
         if let camera {
             let insets = view!.safeAreaInsets
-            let safeSize = CGSize(width: size.width - insets.left - insets.right,
-                                  height: size.height - insets.top - insets.bottom)
+            let safeSize = CGSize(
+                width: size.width - insets.left - insets.right,
+                height: size.height - insets.top - insets.bottom
+            )
 
             // FIXME: Calculate more than just the map, but don't include the camera.
-            let contentFrame = childNode(withName: "map")?.calculateAccumulatedFrame() ?? frame
-            let transform = CGAffineTransform(translationX: contentFrame.midX, y: contentFrame.midY)
-                .rotated(by: -camera.zRotation)
-                .translatedBy(x: -contentFrame.midX, y: -contentFrame.midY)
+            let contentFrame =
+                childNode(withName: "map")?.calculateAccumulatedFrame() ?? frame
+            let transform = CGAffineTransform(
+                translationX: contentFrame.midX,
+                y: contentFrame.midY
+            )
+            .rotated(by: -camera.zRotation)
+            .translatedBy(x: -contentFrame.midX, y: -contentFrame.midY)
 
             let fittedFrame = contentFrame.applying(transform)
-            fittedScale = max(fittedFrame.size.width / safeSize.width,
-                              fittedFrame.size.height / safeSize.height)
+            fittedScale = max(
+                fittedFrame.size.width / safeSize.width,
+                fittedFrame.size.height / safeSize.height
+            )
 
-            let insetAdjustment = CGPoint(x: (insets.right - insets.left) / 2 * fittedScale,
-                                          y: (insets.top - insets.bottom) / 2 * fittedScale)
+            let insetAdjustment = CGPoint(
+                x: (insets.right - insets.left) / 2 * fittedScale,
+                y: (insets.top - insets.bottom) / 2 * fittedScale
+            )
 
-            fittedPosition = CGPoint(x: fittedFrame.origin.x + fittedFrame.size.width / 2 + insetAdjustment.x,
-                                     y: fittedFrame.origin.y + fittedFrame.size.height / 2 + insetAdjustment.y)
+            fittedPosition = CGPoint(
+                x: fittedFrame.origin.x + fittedFrame.size.width / 2
+                    + insetAdjustment.x,
+                y: fittedFrame.origin.y + fittedFrame.size.height / 2
+                    + insetAdjustment.y
+            )
         }
-
     }
 
     // MARK: Grid
@@ -159,7 +177,9 @@ class DungeonScene: SKScene {
     ///   - node: Another node in the same node tree as this node.
     ///   - multiple: Multiple of grid size to snap to (defaults to 1).
     /// - Returns: The nearest (towards zero) grid intersection point in this node's coordinate system.
-    func snapToGrid(_ point: CGPoint, from node: SKNode, multiple: CGFloat = 1) -> CGPoint {
+    func snapToGrid(_ point: CGPoint, from node: SKNode, multiple: CGFloat = 1)
+        -> CGPoint
+    {
         let point = node.convert(point, to: self)
         let offset = CGPoint(x: point.x.truncatingRemainder(dividingBy: gridSize * multiple),
                              y: point.y.truncatingRemainder(dividingBy: gridSize * multiple))
@@ -213,9 +233,10 @@ class DungeonScene: SKScene {
         guard let editor, let camera else { return }
 
         editor.isActualSize = abs(camera.xScale - 1.0) < 0.01
-        editor.isFitted = (abs(camera.position.x - fittedPosition.x) < 0.01 &&
-                           abs(camera.position.y - fittedPosition.y) < 0.01 &&
-                           abs(camera.xScale - fittedScale) < 0.01)
+        editor.isFitted =
+            (abs(camera.position.x - fittedPosition.x) < 0.01
+                && abs(camera.position.y - fittedPosition.y) < 0.01
+                && abs(camera.xScale - fittedScale) < 0.01)
     }
 
     // MARK: - Mouse Dragging
@@ -250,7 +271,7 @@ class DungeonScene: SKScene {
         self.lastMouseLocation = currentMouseLocation
     }
 
-    override func mouseUp(with event: NSEvent) {
+    override func mouseUp(with _: NSEvent) {
         isDragging = false
         lastMouseLocation = nil
     }
@@ -323,7 +344,7 @@ class DungeonScene: SKScene {
         }
     }
 
-    override func update(_ currentTime: TimeInterval) {
+    override func update(_: TimeInterval) {
         if !pressedKeys.isEmpty,
            let camera
         {

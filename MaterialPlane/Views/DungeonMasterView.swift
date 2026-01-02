@@ -143,11 +143,12 @@ struct DungeonMasterView: View {
             }
         }
         .fileImporter(isPresented: $editor.showMapImporter,
-                      allowedContentTypes: [.image, .movie]) { result in
+                      allowedContentTypes: [.image, .movie])
+        { result in
             switch result {
-            case .success(let url):
+            case let .success(url):
                 dungeon.mapUrl = url
-            case .failure(let error):
+            case let .failure(error):
                 // FIXME: Don't crash here
                 fatalError("Error: \(error.localizedDescription)")
             }

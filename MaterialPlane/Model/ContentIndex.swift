@@ -22,14 +22,14 @@ final class ContentIndex {
         get {
             do {
                 return try JSONDecoder().decode(GitHubRelease.self, from: sourceReleaseData)
-            } catch let error {
+            } catch {
                 fatalError("sourceRelease could not be decoded from ContentIndex: \(error)")
             }
         }
         set {
             do {
                 sourceReleaseData = try JSONEncoder().encode(newValue)
-            } catch let error {
+            } catch {
                 fatalError("sourceRelease could not be encoded into ContentIndex: \(error)")
             }
         }
@@ -40,21 +40,21 @@ final class ContentIndex {
         get {
             do {
                 return try JSONDecoder().decode(GitHubRelease.self, from: imageReleaseData)
-            } catch let error {
+            } catch {
                 fatalError("imageRelease could not be decoded from ContentIndex: \(error)")
             }
         }
         set {
             do {
                 imageReleaseData = try JSONEncoder().encode(newValue)
-            } catch let error {
+            } catch {
                 fatalError("imageRelease could not be encoded into ContentIndex: \(error)")
             }
         }
     }
 
     var isImported: Bool = false
-    var shouldImport: Bool? = nil
+    var shouldImport: Bool?
 
     @Relationship(deleteRule: .cascade)
     var creatureIndexes = [CreatureIndex]()
@@ -66,7 +66,7 @@ final class ContentIndex {
         else { return nil }
 
         self.name = name
-        self.createdAt = sourceRelease.createdAt
+        createdAt = sourceRelease.createdAt
 
         self.sourceReleaseData = sourceReleaseData
         self.imageReleaseData = imageReleaseData

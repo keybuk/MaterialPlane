@@ -28,7 +28,7 @@ struct ScreenMenu<Content: View>: View {
                         } else {
                             screenManager.deactivateScreen(on: screen)
                         }
-                    }
+                    },
                 )) {
                     Text(screen.localizedName)
                 }

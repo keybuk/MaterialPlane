@@ -33,15 +33,16 @@ struct ImportTask: ViewModifier {
                         // If we can't check the latest release, get the most recent unimported one.
                         latestContent = try context.fetch(ContentIndex.fetchDescriptorForUnimported()).first
                     }
-                } catch (let error) {
+                } catch {
                     // TODO: Error reporting
                     print("Failed: \(error)")
                 }
 
                 // Ask about a new latest version.
                 // onChange will automatically fire for a latestContent with shouldImport set to true or false.
-                if let latestContent, (latestContent.shouldImport == nil &&
-                                       (currentContent == nil || latestContent.name != currentContent!.name)) {
+                if let latestContent, latestContent.shouldImport == nil,
+                   currentContent == nil || latestContent.name != currentContent!.name
+                {
                     updateAvailable = true
                 }
             }
@@ -85,7 +86,7 @@ struct ImportTask: ViewModifier {
                                 try contentIndex.removeFromCache()
                                 context.delete(contentIndex)
                             }
-                        } catch let error {
+                        } catch {
                             // TODO: Error reporting
                             print("Failed: \(error)")
                         }
@@ -102,7 +103,7 @@ struct ImportTask: ViewModifier {
                                 try contentIndex.removeFromCache()
                                 context.delete(contentIndex)
                             }
-                        } catch let error {
+                        } catch {
                             // TODO: Error reporting
                             print("Failed: \(error)")
                         }
