@@ -14,10 +14,10 @@ class DungeonScene: SKScene {
     let dungeon: Dungeon
     let editor: Editor?
 
-    var grid: GridNode?
-
-    let zPositionOfMaps: CGFloat = -1
-    let zPositionOfGrid: CGFloat = 0
+    let zPositionOfHoloGrid: CGFloat = -1;
+    let zPositionOfMaps: CGFloat = 0;
+    let zPositionOfMapGrids: CGFloat = 1;
+    let zPositionOfTokens: CGFloat = 2;
 
     init(dungeon: Dungeon, editor: Editor? = nil, size: CGSize = .zero) {
         self.dungeon = dungeon
@@ -37,11 +37,11 @@ class DungeonScene: SKScene {
         addChild(cameraNode)
         camera = cameraNode
 
-        let gridNode = GridNode()
-        gridNode.strokeColor = .yellow
-        gridNode.zPosition = zPositionOfGrid
-        cameraNode.addChild(gridNode)
-        grid = gridNode
+        // HoloGrid is attached to the camera node and redrawn when it updates to give the illusion of an infinite grid.
+        let grid = GridNode()
+        grid.strokeColor = GridNode.holodeckColor
+        grid.zPosition = zPositionOfHoloGrid
+        cameraNode.addChild(grid)
     }
 
     override func didMove(to view: SKView) {
@@ -77,10 +77,16 @@ class DungeonScene: SKScene {
                 let map = SKSpriteNode(texture: texture)
 
                 map.name = "map"
-                map.anchorPoint = .zero
                 map.zPosition = zPositionOfMaps
 
                 addChild(map)
+
+                // Attach a grid to the map, drawn in camera space, and superimposed on top.
+                let grid = GridNode(map: map)
+                grid.strokeColor = GridNode.overlayColor
+                grid.zPosition = zPositionOfMapGrids
+                camera!.addChild(grid)
+
             } else if fileType.isSubtype(of: .movie) {
                 let playerItem = AVPlayerItem(url: mapURL)
                 let player = AVQueuePlayer(playerItem: playerItem)
@@ -95,7 +101,6 @@ class DungeonScene: SKScene {
 //                }
 
                 map.name = "map"
-                map.anchorPoint = .zero
                 map.zPosition = zPositionOfMaps
 
                 map.userData = [
@@ -105,6 +110,12 @@ class DungeonScene: SKScene {
 
                 addChild(map)
                 map.play()
+
+                // Attach a grid to the map, drawn in camera space, and superimposed on top.
+                let grid = GridNode(map: map)
+                grid.strokeColor = GridNode.overlayColor
+                grid.zPosition = zPositionOfMapGrids
+                camera!.addChild(grid)
             } else {
                 // FIXME: Don't crash here
                 fatalError("Unknown type of URL: \(fileType)")
@@ -142,9 +153,6 @@ class DungeonScene: SKScene {
 
     let gridSize: CGFloat = 50.0
 
-    let gridColor: NSColor = NSColor(deviceWhite: 0.2, alpha: 0.8)
-    let gridColorWithoutMap: NSColor = .yellow
-
     /// Snaps a point from the coordinate system of another node in the node tree to the grid of this node.
     /// - Parameters:
     ///   - point: A point in the other node's coordinate system.
@@ -160,10 +168,13 @@ class DungeonScene: SKScene {
     }
 
     func updateGrid() {
-        guard let grid else { return }
+        guard let camera else { return }
 
-        grid.strokeColor = childNode(withName: "map") != nil ? gridColor : gridColorWithoutMap
-        grid.update()
+        for node in camera.children {
+            if let grid = node as? GridNode {
+                grid.update()
+            }
+        }
     }
 
     // MARK: Editor
