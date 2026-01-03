@@ -34,15 +34,7 @@ class DungeonScene: SKScene {
     // MARK: Lifecycle
 
     override func sceneDidLoad() {
-        let cameraNode = SKCameraNode()
-        addChild(cameraNode)
-        camera = cameraNode
-
-        // Holodeck grid sits behind everything else, is the size of the camera bounds, and repositioned/drawn to give the illusion of an infinite grid.
-        let grid = GridNode()
-        grid.strokeColor = GridNode.holodeckColor
-        grid.zPosition = zPositionOfHoloGrid
-        cameraNode.addChild(grid)
+        addCamera()
     }
 
     override func didMove(to view: SKView) {
@@ -52,8 +44,7 @@ class DungeonScene: SKScene {
     }
 
     override func didChangeSize(_: CGSize) {
-        drawGrids()
-        updateEditor()
+        setCamera()
     }
 
     // MARK: - Scene
@@ -157,6 +148,52 @@ class DungeonScene: SKScene {
         }
     }
 
+    // MARK: Camera
+
+    /// Adds the camera node to the scene.
+    func addCamera() {
+        let cameraNode = SKCameraNode()
+        addChild(cameraNode)
+        camera = cameraNode
+
+        addGridForCamera()
+    }
+
+    /// Set camera parameters.
+    /// - Parameters:
+    ///   - position: New position for the camera, or `nil` to leave unchanged.
+    ///   - moveBy: Offset to move the camera position by, or `nil` to leave unchanged.
+    ///   - scale: New scale for the camera, or `nil` to leave unchanged.
+    ///   - scaleBy: Factor to scale the camera by, or `nil` to leave unchanged.
+    ///   - rotation: New rotation for the camera, or `nil` to leave unchanged.
+    ///   - rotateBy: Angle to rotate the camera by, or `nil` to leave unchanged.
+    ///
+    /// Always redraws grids and updates editor state.
+    func setCamera(position: CGPoint? = nil,
+                   moveBy offset: CGPoint? = nil,
+                   scale: CGFloat? = nil,
+                   scaleBy factor: CGFloat? = nil,
+                   rotation: CGFloat? = nil,
+                   rotateBy angle: CGFloat? = nil)
+    {
+        guard let camera else { return }
+
+        if let position { camera.position = position }
+        if let offset {
+            camera.position = CGPoint(x: camera.position.x + offset.x,
+                                      y: camera.position.y + offset.y)
+        }
+
+        if let scale { camera.setScale(scale) }
+        if let factor { camera.setScale(camera.xScale * factor) }
+
+        if let rotation { camera.zRotation = rotation }
+        if let angle { camera.zRotation += angle }
+
+        drawGrids()
+        updateEditor()
+    }
+
     // MARK: Grid
 
     /// Size of the grid in this node's coordinate system.
@@ -198,6 +235,16 @@ class DungeonScene: SKScene {
         let grid = GridNode(overlaying: node)
         grid.strokeColor = GridNode.overlayColor
         grid.zPosition = zPositionOfMapGrids
+        camera.addChild(grid)
+    }
+
+    /// Adds an infinte scrolling grid attached to the camera.
+    func addGridForCamera() {
+        guard let camera else { return }
+
+        let grid = GridNode()
+        grid.strokeColor = GridNode.holodeckColor
+        grid.zPosition = zPositionOfHoloGrid
         camera.addChild(grid)
     }
 
@@ -244,28 +291,25 @@ class DungeonScene: SKScene {
     var fittedScale: CGFloat = .zero
 
     func performEditorCommands() {
-        guard let editor, let camera else { return }
+        guard let editor else { return }
 
         while !editor.commands.isEmpty {
             switch editor.commands.removeFirst() {
             case .zoomIn:
-                camera.setScale(camera.xScale * zoomScaleFactor)
+                setCamera(scaleBy: zoomScaleFactor)
             case .zoomOut:
-                camera.setScale(camera.xScale / zoomScaleFactor)
+                setCamera(scaleBy: 1 / zoomScaleFactor)
             case .zoomToFit:
-                camera.position = fittedPosition
-                camera.setScale(fittedScale)
+                setCamera(position: fittedPosition,
+                          scale: fittedScale)
             case .zoomToActualSize:
-                camera.setScale(1.0)
+                setCamera(scale: 1.0)
             case .rotateLeft:
-                camera.zRotation -= .pi / 4
+                setCamera(rotateBy: -.pi / 4)
             case .rotateRight:
-                camera.zRotation += .pi / 4
+                setCamera(rotateBy: .pi / 4)
             }
         }
-
-        drawGrids()
-        updateEditor()
     }
 
     func updateEditor() {
@@ -288,13 +332,13 @@ class DungeonScene: SKScene {
     var dragState: DragState?
 
     override func mouseDown(with event: NSEvent) {
-        guard let camera else { return }
-
         let tool = editor?.tool ?? .hand
 
         switch tool {
         case .hand:
             // Record the mouse down location in camera space.
+            guard let camera else { return }
+
             dragState = .hand(event.location(in: camera))
         case .grid:
             // Use the mouse down location in scene space to find the map, but then record the location in that map's space since that's what we'll be drawing on.
@@ -313,21 +357,20 @@ class DungeonScene: SKScene {
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard let dragState, let camera else { return }
+        guard let dragState else { return }
 
         switch dragState {
         case .hand(let lastMouseLocation):
             // The delta of movement since the last event in the camera's co-ordinate space, converted to the scene, gives the correct new location for the camera.
+            guard let camera else { return }
+
             let currentMouseLocation: CGPoint = event.location(in: camera)
             let delta = CGPoint(
                 x: lastMouseLocation.x - currentMouseLocation.x,
                 y: lastMouseLocation.y - currentMouseLocation.y
             )
 
-            camera.position = convert(delta, from: camera)
-
-            drawGrids()
-            updateEditor()
+            setCamera(position: convert(delta, from: camera))
 
             self.dragState = .hand(currentMouseLocation)
         case .grid(let grid):
@@ -360,35 +403,35 @@ class DungeonScene: SKScene {
         switch dragState {
         case .hand: break
         case .grid(let grid):
-            if let camera, let rect = grid.drawnGrid, let node = grid.node, min(abs(rect.size.width), abs(rect.size.height)) > 0 {
+            if let rect = grid.drawnGrid,
+               let node = grid.node,
+               min(abs(rect.size.width), abs(rect.size.height)) > 0
+            {
                 // Calculate the ratio of the grid size to the drawn grid size, this gives us the factor to scale the node by.
                 let scaleFactor = CGSize(width: gridSize.width / abs(rect.size.width),
                                          height: gridSize.height / abs(rect.size.height))
-
-                // To give the illusion that we changed the grid, and not the map, scale the camera by the change in the node's scale, then scale the node.
-                camera.setScale(camera.xScale * scaleFactor.width / node.xScale)
-
-                node.xScale = scaleFactor.width
-                node.yScale = scaleFactor.height
 
                 // Calculate the offset of the new zero point in the node's own co-ordinate space, using the drawn grid size, then apply the scale factor to get an offset we should move it by.
                 // This isn't the same as node.convert() because that includes the node's current position too.
                 let offset = CGPoint(x: rect.origin.x.truncatingRemainder(dividingBy: rect.size.width) * scaleFactor.width,
                                      y: rect.origin.y.truncatingRemainder(dividingBy: rect.size.height) * scaleFactor.height)
 
-                // Move the camera (in scene space) by the distance the node's position will change, then move the node.
+                // To give the illusion that we changed the grid, not the node, scale the camera by the change in the node's scale, and move it by the change in the node's position.
                 let delta = convert(CGPoint(x: offset.x - node.position.x,
                                             y: offset.y - node.position.y), from: node.parent!)
 
-                camera.position = CGPoint(x: camera.position.x + delta.x,
-                                          y: camera.position.y + delta.y)
+                setCamera(moveBy: delta,
+                          scaleBy: scaleFactor.width / node.xScale)
+
+                // Scale and move the node.
+                node.xScale = scaleFactor.width
+                node.yScale = scaleFactor.height
 
                 node.position = offset
             }
 
             grid.drawnGrid = nil
-            drawGrids()
-            updateEditor()
+            grid.draw()
         }
 
         self.dragState = nil
@@ -405,24 +448,16 @@ class DungeonScene: SKScene {
             y: event.scrollingDeltaY
         )
 
-        camera.position = convert(delta, from: camera)
-
-        drawGrids()
-        updateEditor()
+        setCamera(position: convert(delta, from: camera))
     }
 
     // MARK: Trackpad Zooming
 
     override func magnify(with event: NSEvent) {
-        guard let camera else { return }
-
         // Magnification is a multiplier where positive values mean zoom in and negative values mean zoom out, while the camera uses a scale where a larger magnification is a smaller camera scale.
         let scaleFactor: CGFloat = 1.0 - event.magnification
 
-        camera.setScale(camera.xScale * scaleFactor)
-
-        drawGrids()
-        updateEditor()
+        setCamera(scaleBy: scaleFactor)
     }
 
     // MARK: Keyboard Panning
@@ -481,10 +516,7 @@ class DungeonScene: SKScene {
                 delta.x += keyboardPanningSpeed
             }
 
-            camera.position = convert(delta, from: camera)
-
-            drawGrids()
-            updateEditor()
+            setCamera(position: convert(delta, from: camera))
         }
     }
 }
