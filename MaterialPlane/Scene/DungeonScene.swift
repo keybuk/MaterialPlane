@@ -81,7 +81,7 @@ class DungeonScene: SKScene {
                 let player = AVQueuePlayer(playerItem: playerItem)
                 let looper = AVPlayerLooper(
                     player: player,
-                    templateItem: playerItem
+                    templateItem: playerItem,
                 )
 
                 let map = SKVideoNode(avPlayer: player)
@@ -115,7 +115,7 @@ class DungeonScene: SKScene {
             let insets = view!.safeAreaInsets
             let safeSize = CGSize(
                 width: size.width - insets.left - insets.right,
-                height: size.height - insets.top - insets.bottom
+                height: size.height - insets.top - insets.bottom,
             )
 
             // FIXME: Calculate more than just the map, but don't include the camera.
@@ -123,7 +123,7 @@ class DungeonScene: SKScene {
                 childNode(withName: "map")?.calculateAccumulatedFrame() ?? frame
             let transform = CGAffineTransform(
                 translationX: contentFrame.midX,
-                y: contentFrame.midY
+                y: contentFrame.midY,
             )
             .rotated(by: -camera.zRotation)
             .translatedBy(x: -contentFrame.midX, y: -contentFrame.midY)
@@ -131,19 +131,19 @@ class DungeonScene: SKScene {
             let fittedFrame = contentFrame.applying(transform)
             fittedScale = max(
                 fittedFrame.size.width / safeSize.width,
-                fittedFrame.size.height / safeSize.height
+                fittedFrame.size.height / safeSize.height,
             )
 
             let insetAdjustment = CGSize(
                 width: (insets.right - insets.left) / 2 * fittedScale,
-                height: (insets.top - insets.bottom) / 2 * fittedScale
+                height: (insets.top - insets.bottom) / 2 * fittedScale,
             )
 
             fittedPosition = CGPoint(
                 x: fittedFrame.origin.x + fittedFrame.size.width / 2
                     + insetAdjustment.width,
                 y: fittedFrame.origin.y + fittedFrame.size.height / 2
-                    + insetAdjustment.height
+                    + insetAdjustment.height,
             )
         }
     }
@@ -213,15 +213,15 @@ class DungeonScene: SKScene {
         let point = node.convert(point, to: self)
         let offset = CGPoint(
             x: point.x.truncatingRemainder(
-                dividingBy: gridSize.width * multiple
+                dividingBy: gridSize.width * multiple,
             ),
             y: point.y.truncatingRemainder(
-                dividingBy: gridSize.height * multiple
-            )
+                dividingBy: gridSize.height * multiple,
+            ),
         )
         return CGPoint(
             x: point.x - offset.x,
-            y: point.y - offset.y
+            y: point.y - offset.y,
         )
     }
 
@@ -360,32 +360,32 @@ class DungeonScene: SKScene {
         guard let dragState else { return }
 
         switch dragState {
-        case .hand(let lastMouseLocation):
+        case let .hand(lastMouseLocation):
             // The delta of movement since the last event in the camera's co-ordinate space, converted to the scene, gives the correct new location for the camera.
             guard let camera else { return }
 
             let currentMouseLocation: CGPoint = event.location(in: camera)
             let delta = CGPoint(
                 x: lastMouseLocation.x - currentMouseLocation.x,
-                y: lastMouseLocation.y - currentMouseLocation.y
+                y: lastMouseLocation.y - currentMouseLocation.y,
             )
 
             setCamera(position: convert(delta, from: camera))
 
             self.dragState = .hand(currentMouseLocation)
-        case .grid(let grid):
+        case let .grid(grid):
             // The total delta of movement since the original event, in the map's co-ordinate space, gives us the desired grid size.
             let currentMouseLocation: CGPoint = event.location(in: grid.node!)
             var mouseMovement = CGSize(
                 width: currentMouseLocation.x - grid.drawnGrid!.origin.x,
-                height: currentMouseLocation.y - grid.drawnGrid!.origin.y
+                height: currentMouseLocation.y - grid.drawnGrid!.origin.y,
             )
 
             // Constrain to a square, maintaining direction, unless ⌥ is being held.
             if !event.modifierFlags.contains(.option) {
                 mouseMovement = CGSize(
                     width: lowestMagnitude(retainingSignOf: mouseMovement.width, limitedTo: mouseMovement.height),
-                    height: lowestMagnitude(retainingSignOf: mouseMovement.height, limitedTo: mouseMovement.width)
+                    height: lowestMagnitude(retainingSignOf: mouseMovement.height, limitedTo: mouseMovement.width),
                 )
             }
 
@@ -402,7 +402,7 @@ class DungeonScene: SKScene {
 
         switch dragState {
         case .hand: break
-        case .grid(let grid):
+        case let .grid(grid):
             if let rect = grid.drawnGrid,
                let node = grid.node,
                min(abs(rect.size.width), abs(rect.size.height)) > 0
@@ -445,7 +445,7 @@ class DungeonScene: SKScene {
         // Translate scrolling deltas (which move towards the bottom right) to the correct macOS feel for panning by inverting the X delta, to get the new location for the camera.
         let delta = CGPoint(
             x: -event.scrollingDeltaX,
-            y: event.scrollingDeltaY
+            y: event.scrollingDeltaY,
         )
 
         setCamera(position: convert(delta, from: camera))

@@ -174,7 +174,7 @@ class GridNode: SKShapeNode {
         for x in stride(
             from: gridSize.width - offset.x,
             to: bounds.maxX,
-            by: gridSize.width
+            by: gridSize.width,
         ) {
             path.move(to: CGPoint(x: x, y: bounds.minY))
             path.addLine(to: CGPoint(x: x, y: bounds.maxY))
