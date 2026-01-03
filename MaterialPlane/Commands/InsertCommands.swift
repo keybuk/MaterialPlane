@@ -18,6 +18,7 @@ struct InsertCommands: Commands {
                 Label("Map...", systemImage: "map")
             }
             .help("Insert a map into the dungeon")
+            .keyboardShortcut("M")
             .disabled(editor?.isPlayerView ?? true)
 
             Divider()

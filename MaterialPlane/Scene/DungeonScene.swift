@@ -470,6 +470,9 @@ class DungeonScene: SKScene {
         // Use WASD to pan the camera,
         case kVK_ANSI_W, kVK_ANSI_A, kVK_ANSI_S, kVK_ANSI_D:
             pressedKeys.insert(Int(event.keyCode))
+        // Home resets the camera to the origin;
+        case kVK_Home:
+            setCamera(position: .zero)
         // Tools.
         case kVK_Space: editor?.tool = .select
         case kVK_ANSI_V: editor?.tool = .hand
