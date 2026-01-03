@@ -11,15 +11,15 @@
 
 - SpriteKit for map drawing. This is a reasonable compromise, it's easier to work with than Core Graphics/Animation since it already creates primitives for layers, groups, items, etc. and much easier to work with than Metal.
 
-- Use small bits of AppKit or UIKit where it makes sense. For example the SpriteKit view is hosted inside an AppKit/UIKit view rather than the SwiftUI SpriteView; because life is too short to handle complex events in SwiftUI.
+- Use AppKit or UIKit where it makes sense. For example the SpriteKit view is hosted inside an AppKit/UIKit view rather than the SwiftUI SpriteView; because life is too short to handle complex events in SwiftUI.
 
-- TODO: Will probably use SwiftData for persistence of external data such as the 5etools import, and probably Campaign tracking since that's mostly just data linking.
+- Use SwiftData for persistence of external data such as the 5etools import, and Campaign tracking since that's mostly just data linking. But store complex schema as encoded Data, with indexable/queryable keys copied into the Model.
 
-- TODO: Will probably avoid SwiftData for the Dungeon, and instead treat those as Documents saved to the file system (or iCloud through the documents API).
+- Dungeons are Documents saved to the filesystem or iCloud, and are self-contained. You can mail one to a friend and they'll have everything, except it won't sync to the campaign (but would if you loaded it again).
 
 ## Model/View Patterns
 
-The goals of the app, in particular the seperate Dungeon Master and Player scene renderings, lend very well towards a Model/View separation, with an interesting twist.
+The goals of the app, in particular the seperate Dungeon Master and Player scene renderings, lend very well towards Model/View separation.
 
 - Dungeon (Swift) is the pure model, and where updates to maps, tokens, etc. are made. Even the camera view ports exist at this layer, since they are part of the saved state.
 
@@ -29,15 +29,12 @@ The goals of the app, in particular the seperate Dungeon Master and Player scene
   
 Example flow:
 
-- DungeonMasterView has a toolbar containing the Select Tool, bound the selected tool property in the Dungeon model.
+- DungeonMasterView has a toolbar containing the Select Tool, bound the selected tool property in the Editor state.
 - DungeonScene handles the mouse events for the click, using the current tool to determine a selection is being made.
 - DungeonScene adds controls around the selected item.
 
 - DungeonScene handles tracking mouse moved events.
 - DungeonScene hit-tests the item under the pointer, and relevant control (UI Model), and adjusts the mouse pointer.
-    - Hand for when over the Dungeon item itself (move).
-    - Resize cursors when over the borders or control boxes.
-    - Rotate cursor when over the rotate widget.
 
 - DungeonScene handles the mouse down, move, and up events for a drag.
 - DungeonScene adjusts the position/scale/rotation of the Dungeon item according to the delta of mouse movement.
@@ -67,6 +64,7 @@ They have:
 - Players, inherited from the Campaign.
 - Maps
 - Encounters
+- Tokens
 
 ### Map
 
@@ -75,7 +73,6 @@ Maps are what we play on. Dungeons can have one or more of them, reflecting diff
 They have:
 
 - Rooms
-- Tokens
 - Area Effects
 
 ### Rooms
