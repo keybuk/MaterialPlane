@@ -14,18 +14,34 @@
 		D29F097E2F00E0D5008CFF52 /* FifthEdition in Frameworks */ = {isa = PBXBuildFile; productRef = D29F097D2F00E0D5008CFF52 /* FifthEdition */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		D2E611A12F08AE06004318F7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D2510B8B2EEE7D280082C741 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D2510B922EEE7D280082C741;
+			remoteInfo = MaterialPlane;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		D2510B932EEE7D280082C741 /* Material Plane.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Material Plane.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		D2510BA12EEE7E570082C741 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		D271B9162EF5D35500117EAF /* TODO.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = TODO.md; sourceTree = "<group>"; };
 		D271B9242EF745C600117EAF /* HACKING.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = HACKING.md; sourceTree = "<group>"; };
 		D29F09422F00B117008CFF52 /* FifthEdition */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = FifthEdition; sourceTree = "<group>"; };
+		D2E6119D2F08AE06004318F7 /* MaterialPlaneTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MaterialPlaneTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		D2510B952EEE7D280082C741 /* MaterialPlane */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = MaterialPlane;
+			sourceTree = "<group>";
+		};
+		D2E6119E2F08AE06004318F7 /* MaterialPlaneTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MaterialPlaneTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -40,7 +56,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		D29F08412EFE2E9E008CFF52 /* Frameworks */ = {
+		D2E6119A2F08AE06004318F7 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -58,6 +74,7 @@
 				D271B9242EF745C600117EAF /* HACKING.md */,
 				D271B9162EF5D35500117EAF /* TODO.md */,
 				D2510B952EEE7D280082C741 /* MaterialPlane */,
+				D2E6119E2F08AE06004318F7 /* MaterialPlaneTests */,
 				D2510B942EEE7D280082C741 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -66,6 +83,7 @@
 			isa = PBXGroup;
 			children = (
 				D2510B932EEE7D280082C741 /* Material Plane.app */,
+				D2E6119D2F08AE06004318F7 /* MaterialPlaneTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -97,6 +115,29 @@
 			productReference = D2510B932EEE7D280082C741 /* Material Plane.app */;
 			productType = "com.apple.product-type.application";
 		};
+		D2E6119C2F08AE06004318F7 /* MaterialPlaneTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D2E611A52F08AE06004318F7 /* Build configuration list for PBXNativeTarget "MaterialPlaneTests" */;
+			buildPhases = (
+				D2E611992F08AE06004318F7 /* Sources */,
+				D2E6119A2F08AE06004318F7 /* Frameworks */,
+				D2E6119B2F08AE06004318F7 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D2E611A22F08AE06004318F7 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				D2E6119E2F08AE06004318F7 /* MaterialPlaneTests */,
+			);
+			name = MaterialPlaneTests;
+			packageProductDependencies = (
+			);
+			productName = MaterialPlaneTests;
+			productReference = D2E6119D2F08AE06004318F7 /* MaterialPlaneTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -109,6 +150,10 @@
 				TargetAttributes = {
 					D2510B922EEE7D280082C741 = {
 						CreatedOnToolsVersion = 26.2;
+					};
+					D2E6119C2F08AE06004318F7 = {
+						CreatedOnToolsVersion = 26.2;
+						TestTargetID = D2510B922EEE7D280082C741;
 					};
 				};
 			};
@@ -130,6 +175,7 @@
 			projectRoot = "";
 			targets = (
 				D2510B922EEE7D280082C741 /* MaterialPlane */,
+				D2E6119C2F08AE06004318F7 /* MaterialPlaneTests */,
 			);
 		};
 /* End PBXProject section */
@@ -145,6 +191,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D2E6119B2F08AE06004318F7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -155,7 +208,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D2E611992F08AE06004318F7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		D2E611A22F08AE06004318F7 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D2510B922EEE7D280082C741 /* MaterialPlane */;
+			targetProxy = D2E611A12F08AE06004318F7 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		D2510B9C2EEE7D290082C741 /* Debug */ = {
@@ -346,6 +414,46 @@
 			};
 			name = Release;
 		};
+		D2E611A32F08AE06004318F7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 79P776W2YF;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.netsplit.MaterialPlaneTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Material Plane.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Material Plane";
+			};
+			name = Debug;
+		};
+		D2E611A42F08AE06004318F7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 79P776W2YF;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.netsplit.MaterialPlaneTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Material Plane.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Material Plane";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -363,6 +471,15 @@
 			buildConfigurations = (
 				D2510B9F2EEE7D290082C741 /* Debug */,
 				D2510BA02EEE7D290082C741 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D2E611A52F08AE06004318F7 /* Build configuration list for PBXNativeTarget "MaterialPlaneTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D2E611A32F08AE06004318F7 /* Debug */,
+				D2E611A42F08AE06004318F7 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
