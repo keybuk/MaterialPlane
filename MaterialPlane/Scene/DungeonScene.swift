@@ -236,6 +236,8 @@ class DungeonScene: SKScene {
         grid.strokeColor = GridNode.overlayColor
         grid.zPosition = zPositionOfMapGrids
         camera.addChild(grid)
+
+        grid.draw()
     }
 
     /// Adds an infinte scrolling grid attached to the camera.
@@ -246,6 +248,8 @@ class DungeonScene: SKScene {
         grid.strokeColor = GridNode.holodeckColor
         grid.zPosition = zPositionOfHoloGrid
         camera.addChild(grid)
+
+        grid.draw()
     }
 
     /// Returns the grid node overlaying the given node,

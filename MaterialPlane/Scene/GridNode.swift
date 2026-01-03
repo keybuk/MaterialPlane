@@ -46,8 +46,6 @@ class GridNode: SKShapeNode {
         subGrid.isHidden = true
         subGrid.lineWidth = 1.0
         addChild(subGrid)
-
-        draw()
     }
 
     @available(*, unavailable)
