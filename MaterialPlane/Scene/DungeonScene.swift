@@ -35,67 +35,109 @@ class DungeonScene: SKScene {
     // MARK: Lifecycle
 
     override func sceneDidLoad() {
+        print("🪟 sceneDidLoad")
         addCamera()
     }
 
     override func didMove(to view: SKView) {
-        // Fill the view, and resize the scene to fill it.
-        size = view.frame.size
+        print("🪟 didMove(to:)")
         scaleMode = .resizeFill
+
+        // Update the size from the view, triggering didChangeSize()
+        if size != view.frame.size {
+            print("size ← \(view.frame.size)")
+            size = view.frame.size
+        }
     }
 
-    override func didChangeSize(_: CGSize) {
-        setCamera()
+    override func didChangeSize(_ oldSize: CGSize) {
+        print("🪟 didChangeSize")
+
+        if size != oldSize {
+            print("size = \(size)")
+            drawGrids()
+            updateView()
+        }
+    }
+
+    var safeAreaInsets: NSDirectionalEdgeInsets = NSDirectionalEdgeInsetsZero
+    var safeArea: CGRect = .zero
+    var fittedArea: CGRect = .zero
+
+    func updateInsets(insets: NSDirectionalEdgeInsets) {
+        print("🪟 updateInsets")
+
+        if safeAreaInsets.leading != insets.leading
+            || safeAreaInsets.trailing != insets.trailing
+            || safeAreaInsets.top != insets.top
+            || safeAreaInsets.bottom != insets.bottom
+        {
+            print("safeAreaInsets ← \(insets)")
+            safeAreaInsets = insets
+            updateView()
+        }
+    }
+
+    func updateView() {
+        print("🪟 updateView")
+        print("size = \(size)")
+        print("safeAreaInsets = \(safeAreaInsets)")
+
+        safeArea = CGRect(x: safeAreaInsets.leading,
+                          y: safeAreaInsets.top,
+                          width: size.width - safeAreaInsets.leading - safeAreaInsets.trailing,
+                          height: size.height - safeAreaInsets.top - safeAreaInsets.bottom)
+        print("safeArea ← \(safeArea)")
+
+        // Ideally we'd use the safe area for fitting content, with the camera center in the center of the safe area, rather than the view.
+        // Unfortunately it doesn't seem that there's any way to get SpriteKit to do that, the camera is fixed at the view center.
+        fittedArea = CGRect(x: max(safeAreaInsets.leading, safeAreaInsets.trailing),
+                            y: max(safeAreaInsets.top, safeAreaInsets.bottom),
+                            width: size.width - max(safeAreaInsets.leading, safeAreaInsets.trailing) * 2,
+                            height: size.height - max(safeAreaInsets.top, safeAreaInsets.bottom) * 2)
+        print("fittedArea ← \(fittedArea)")
+
+        updateEditor()
     }
 
     // MARK: - Scene
 
+    var contentFrame: CGRect = .zero
+
     func updateScene() {
-        var contentFrame: CGRect = .zero
+        print("👨🏼‍💻 updateScene")
+
+        defer { print("") }
+        contentFrame = .zero
         for map in dungeon.maps {
             let node = updateMap(map)
             let frame = node.calculateAccumulatedFrame()
+            print("🗺️ \(node.name!)")
+            print("frame = \(frame)")
             contentFrame = contentFrame.union(node.calculateAccumulatedFrame())
+            print("contentFrame ← \(contentFrame)")
         }
 
         for token in dungeon.tokens {
             let node = updateToken(token)
             let frame = node.calculateAccumulatedFrame()
+            print("🧌 \(node.name!)")
+            print("frame = \(frame)")
             contentFrame = contentFrame.union(node.calculateAccumulatedFrame())
+            print("contentFrame ← \(contentFrame)")
         }
 
-
         if let camera {
-            let insets = view!.safeAreaInsets
-            let safeSize = CGSize(
-                width: size.width - insets.left - insets.right,
-                height: size.height - insets.top - insets.bottom,
-            )
+            let transform = CGAffineTransform.identity
+                .translatedBy(x: contentFrame.midX, y: contentFrame.midY)
+                .rotated(by: -camera.zRotation)
+                .translatedBy(x: -contentFrame.midX, y: -contentFrame.midY)
 
-            let transform = CGAffineTransform(
-                translationX: contentFrame.midX,
-                y: contentFrame.midY,
-            )
-            .rotated(by: -camera.zRotation)
-            .translatedBy(x: -contentFrame.midX, y: -contentFrame.midY)
+            contentFrame = contentFrame.applying(transform)
+            print("contentFrame ← \(contentFrame)")
 
-            let fittedFrame = contentFrame.applying(transform)
-            fittedScale = max(
-                fittedFrame.size.width / safeSize.width,
-                fittedFrame.size.height / safeSize.height,
-            )
 
-            let insetAdjustment = CGSize(
-                width: (insets.right - insets.left) / 2 * fittedScale,
-                height: (insets.top - insets.bottom) / 2 * fittedScale,
-            )
-
-            fittedPosition = CGPoint(
-                x: fittedFrame.origin.x + fittedFrame.size.width / 2
-                    + insetAdjustment.width,
-                y: fittedFrame.origin.y + fittedFrame.size.height / 2
-                    + insetAdjustment.height,
-            )
+            updateEditor()
         }
     }
 
@@ -216,7 +258,8 @@ class DungeonScene: SKScene {
     ///   - rotation: New rotation for the camera, or `nil` to leave unchanged.
     ///   - rotateBy: Angle to rotate the camera by, or `nil` to leave unchanged.
     ///
-    /// Always redraws grids and updates editor state.
+    /// Parameters are applied in argument order.
+    /// Updates view state after call.
     func setCamera(position: CGPoint? = nil,
                    moveBy offset: CGPoint? = nil,
                    scale: CGFloat? = nil,
@@ -226,17 +269,37 @@ class DungeonScene: SKScene {
     {
         guard let camera else { return }
 
-        if let position { camera.position = position }
+        if let scale {
+            print("📏 ← (\(scale), \(scale))")
+            camera.setScale(scale)
+        }
+        if let factor {
+            print("📏 ← (\(camera.xScale), \(camera.yScale)) * \(factor)")
+            camera.setScale(camera.xScale * factor)
+        }
+
+        if let position {
+            print("🎥 ← \(position)")
+            camera.position = position
+        }
         if let offset {
+            print("🎥 ← \(camera.position) + \(offset)")
             camera.position = CGPoint(x: camera.position.x + offset.x,
                                       y: camera.position.y + offset.y)
         }
 
-        if let scale { camera.setScale(scale) }
-        if let factor { camera.setScale(camera.xScale * factor) }
+        if let rotation {
+            print("📐 ← \(rotation)")
+            camera.zRotation = rotation
+        }
+        if let angle {
+            print("📐 ← \(camera.zRotation) + \(angle)")
+            camera.zRotation += angle
+        }
 
-        if let rotation { camera.zRotation = rotation }
-        if let angle { camera.zRotation += angle }
+        print("🎥 \(camera.position)")
+        print("📏 (\(camera.xScale), \(camera.yScale))")
+        print("📐 \(camera.zRotation)")
 
         drawGrids()
         updateEditor()
@@ -339,7 +402,6 @@ class DungeonScene: SKScene {
 
     let zoomScaleFactor: CGFloat = 0.75
 
-    var fittedPosition: CGPoint = .zero
     var fittedScale: CGFloat = .zero
 
     func performEditorCommands() {
@@ -352,7 +414,7 @@ class DungeonScene: SKScene {
             case .zoomOut:
                 setCamera(scaleBy: 1 / zoomScaleFactor)
             case .zoomToFit:
-                setCamera(position: fittedPosition,
+                setCamera(position: .zero,
                           scale: fittedScale)
             case .zoomToActualSize:
                 setCamera(scale: 1.0)
@@ -366,12 +428,20 @@ class DungeonScene: SKScene {
 
     func updateEditor() {
         guard let editor, let camera else { return }
+        print("👨🏼‍💻 updateEditor")
+
+        print("contentFrame = \(contentFrame)")
+        print("fittedArea = \(fittedArea)")
+        fittedScale = max(
+            contentFrame.size.width / fittedArea.width,
+            contentFrame.size.height / fittedArea.height,
+        )
+        print("fittedScale ← \(fittedScale)")
 
         editor.isActualSize = abs(camera.xScale - 1.0) < 0.01
-        editor.isFitted =
-            (abs(camera.position.x - fittedPosition.x) < 0.01
-                && abs(camera.position.y - fittedPosition.y) < 0.01
-                && abs(camera.xScale - fittedScale) < 0.01)
+        editor.isFitted = (abs(camera.xScale - fittedScale) < 0.01
+            && abs(camera.position.x) < 0.01
+            && abs(camera.position.y) < 0.01)
     }
 
     // MARK: - Mouse Dragging
@@ -386,6 +456,7 @@ class DungeonScene: SKScene {
     override func mouseDown(with event: NSEvent) {
         let tool = editor?.tool ?? .hand
 
+        print("🖱️ Down \(event.locationInWindow)")
         switch tool {
         case .hand:
             // Record the mouse down location in camera space.
@@ -411,6 +482,7 @@ class DungeonScene: SKScene {
     override func mouseDragged(with event: NSEvent) {
         guard let dragState else { return }
 
+        print("🖱️ Dragged \(event.locationInWindow)")
         switch dragState {
         case let .hand(lastMouseLocation):
             // The delta of movement since the last event in the camera's co-ordinate space, converted to the scene, gives the correct new location for the camera.
@@ -446,11 +518,14 @@ class DungeonScene: SKScene {
         }
     }
 
-    override func mouseUp(with _: NSEvent) {
+    override func mouseUp(with event: NSEvent) {
         guard let dragState else { return }
 
         // TODO: releasing option doesn't release constraint
         // TODO: escape should cancel the drag
+
+        print("🖱️ Up \(event.locationInWindow)")
+        defer { print("") }
 
         switch dragState {
         case .hand: break
@@ -494,6 +569,8 @@ class DungeonScene: SKScene {
     override func scrollWheel(with event: NSEvent) {
         guard let camera else { return }
 
+        print("🖲️ scrollWheel \(event.scrollingDeltaX), \(event.scrollingDeltaY)")
+
         // Translate scrolling deltas (which move towards the bottom right) to the correct macOS feel for panning by inverting the X delta, to get the new location for the camera.
         let delta = CGPoint(
             x: -event.scrollingDeltaX,
@@ -506,6 +583,8 @@ class DungeonScene: SKScene {
     // MARK: Trackpad Zooming
 
     override func magnify(with event: NSEvent) {
+        print("🖲️ magnify \(event.magnification)")
+
         // Magnification is a multiplier where positive values mean zoom in and negative values mean zoom out, while the camera uses a scale where a larger magnification is a smaller camera scale.
         let scaleFactor: CGFloat = 1.0 - event.magnification
 
@@ -518,6 +597,8 @@ class DungeonScene: SKScene {
     private let keyboardPanningSpeed: CGFloat = 10.0
 
     override func keyDown(with event: NSEvent) {
+        print("⌨️ keyDown \(event.keyCode) \(event.modifierFlags)")
+
         switch Int(event.keyCode) {
         // Use WASD to pan the camera,
         case kVK_ANSI_W, kVK_ANSI_A, kVK_ANSI_S, kVK_ANSI_D:
@@ -545,6 +626,8 @@ class DungeonScene: SKScene {
     }
 
     override func keyUp(with event: NSEvent) {
+        print("⌨️ keyUp \(event.keyCode) \(event.modifierFlags)")
+
         if let index = pressedKeys.firstIndex(of: Int(event.keyCode)) {
             pressedKeys.remove(at: index)
         } else {
