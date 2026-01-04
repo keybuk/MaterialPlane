@@ -27,8 +27,13 @@ struct DungeonMasterView: View {
                 .environment(\.dungeon, dungeon)
         } detail: {
             GeometryReader { geometry in
-                DungeonView(dungeon: dungeon, editor: editor, insets: geometry.safeAreaInsets)
-                    .ignoresSafeArea()
+                DungeonView(dungeon: dungeon,
+                            editor: editor,
+                            insets: EdgeInsets(top: 0,
+                                               leading: geometry.safeAreaInsets.leading,
+                                               bottom: 0,
+                                               trailing: geometry.safeAreaInsets.trailing))
+                    .ignoresSafeArea(edges: [.leading, .trailing])
                     .focusedSceneValue(\.dungeon, dungeon)
                     .focusedSceneValue(\.editor, editor)
             }
