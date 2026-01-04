@@ -67,11 +67,7 @@ class DungeonScene: SKScene {
     func updateInsets(insets: NSDirectionalEdgeInsets) {
         print("🪟 updateInsets")
 
-        if safeAreaInsets.leading != insets.leading
-            || safeAreaInsets.trailing != insets.trailing
-            || safeAreaInsets.top != insets.top
-            || safeAreaInsets.bottom != insets.bottom
-        {
+        if safeAreaInsets != insets {
             print("safeAreaInsets ← \(insets)")
             safeAreaInsets = insets
             updateView()
