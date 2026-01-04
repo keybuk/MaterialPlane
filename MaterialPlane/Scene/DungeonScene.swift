@@ -50,65 +50,11 @@ class DungeonScene: SKScene {
     // MARK: - Scene
 
     func updateScene() {
-        if childNode(withName: "map") == nil,
-           let mapURL = dungeon.mapUrl,
-           let fileType = UTType(filenameExtension: mapURL.pathExtension)
-        {
-            guard mapURL.startAccessingSecurityScopedResource() else {
-                // FIXME: Don't crash here
-                fatalError("Can't access the map")
-            }
-
-            if fileType.isSubtype(of: .image) {
-                guard let data = try? Data(contentsOf: mapURL),
-                      let image = NSImage(data: data)
-                else {
-                    // FIXME: Don't crash here
-                    fatalError("Couldn't load image data")
-                }
-
-                let texture = SKTexture(image: image)
-                let map = SKSpriteNode(texture: texture)
-
-                map.name = "map"
-                map.zPosition = zPositionOfMaps
-
-                addChild(map)
-                addGrid(for: map)
-
-            } else if fileType.isSubtype(of: .movie) {
-                let playerItem = AVPlayerItem(url: mapURL)
-                let player = AVQueuePlayer(playerItem: playerItem)
-                let looper = AVPlayerLooper(
-                    player: player,
-                    templateItem: playerItem,
-                )
-
-                let map = SKVideoNode(avPlayer: player)
-
-                // The node doesn't have a size until the video is loaded, so this is a bit of a hack to force an update when it is. This will be a lot easier once we move the AVAsset into the model.
-                //                let observer = playerItem.observe(\.presentationSize) { [weak self] item, _ in
-                //                    map.size = item.presentationSize
-                //                    self?.viewport.contentFrame = map.calculateAccumulatedFrame()
-                //                }
-
-                map.name = "map"
-                map.zPosition = zPositionOfMaps
-
-                map.userData = [
-                    "looper": looper,
-                    //                    "observer": observer
-                ]
-
-                addChild(map)
-                addGrid(for: map)
-                map.play()
-            } else {
-                // FIXME: Don't crash here
-                fatalError("Unknown type of URL: \(fileType)")
-            }
-
-            mapURL.stopAccessingSecurityScopedResource()
+        var contentFrame = .zero
+        for map in dungeon.maps {
+            let node = updateMap(map)
+            let frame = node.calculateAccumulatedFrame()
+            contentFrame = contentFrame.union(node.calculateAccumulatedFrame())
         }
 
         if let camera {
@@ -118,9 +64,6 @@ class DungeonScene: SKScene {
                 height: size.height - insets.top - insets.bottom,
             )
 
-            // FIXME: Calculate more than just the map, but don't include the camera.
-            let contentFrame =
-                childNode(withName: "map")?.calculateAccumulatedFrame() ?? frame
             let transform = CGAffineTransform(
                 translationX: contentFrame.midX,
                 y: contentFrame.midY,
@@ -146,6 +89,61 @@ class DungeonScene: SKScene {
                     + insetAdjustment.height,
             )
         }
+    }
+
+    func updateMap(_ map: Asset) -> SKNode {
+        let name = map.id.uuidString
+            .replacingOccurrences(of: "-", with: "")
+            .lowercased()
+
+        let node: SKNode
+        if let childNode = childNode(withName: name) {
+            node = childNode
+        } else {
+            print("🗺️ \(name)")
+            print("name = \(map.name)")
+            if map.contentType.isSubtype(of: .image) {
+                // TODO: use the autosave cache URL rather than holding data
+                let image = NSImage(data: map.data)!
+                let texture = SKTexture(image: image)
+
+                node = SKSpriteNode(texture: texture)
+            } else if map.contentType.isSubtype(of: .movie) {
+                // TODO: use the autosave cache when we have it
+                let tempURL = URL.temporaryDirectory.appending(path: map.id.uuidString + "." + map.contentType.preferredFilenameExtension!)
+                print("\(tempURL)")
+                try! map.data.write(to: tempURL)
+
+                let playerItem = AVPlayerItem(url: tempURL)
+                let player = AVQueuePlayer(playerItem: playerItem)
+                let looper = AVPlayerLooper(player: player,
+                                            templateItem: playerItem)
+
+                let videoNode = SKVideoNode(avPlayer: player)
+                videoNode.userData = [
+                    "looper": looper,
+                ]
+                videoNode.play()
+
+                node = videoNode
+            } else {
+                fatalError("Bad asset type")
+            }
+
+            node.name = name
+            node.position = .zero
+            node.zPosition = zPositionOfMaps
+
+            if node.userData == nil {
+                node.userData = [:]
+            }
+            node.userData!["map"] = map
+
+            addChild(node)
+            addGrid(for: node)
+        }
+
+        return node
     }
 
     // MARK: Camera
@@ -279,12 +277,12 @@ class DungeonScene: SKScene {
 
     // MARK: Maps
 
-    /// Returns the map node at the given point.
-    /// - Parameter point: Point in scene co-ordinates.
+    /// Returns the map node at the point in this node’s coordinate system.
+    /// - Parameter point: Point in this node’s coordinate system.
     /// - Returns: Map node at that point or `nil` if none was found.
     func map(at point: CGPoint) -> SKNode? {
         nodes(at: point)
-            .first { $0.name == "map" }
+            .first { $0.userData?["map"] != nil }
     }
 
     // MARK: Editor

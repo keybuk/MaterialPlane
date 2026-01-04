@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import UniformTypeIdentifiers
 
 @Observable
 class Dungeon {
@@ -29,5 +30,38 @@ class Dungeon {
         return dungeon
     }
 
-    var mapUrl: URL?
+    var maps: [Asset] = []
+}
+
+@Observable
+class Asset {
+    typealias ID = UUID
+    var id: ID
+
+    var name: String
+    var data: Data
+    var contentType: UTType
+
+    init(id: UUID = UUID(), name: String, contentType: UTType, data: Data) {
+        self.id = id
+        self.name = name
+        self.contentType = contentType
+        self.data = data
+    }
+
+    convenience init(from url: URL) throws {
+        guard url.startAccessingSecurityScopedResource() else {
+            // FIXME: Don't crash here
+            fatalError("Can't access the asset")
+        }
+        defer { url.stopAccessingSecurityScopedResource() }
+
+        guard let urlContentType = try url.resourceValues(forKeys: [.contentTypeKey]).contentType else {
+            fatalError("Couldn't get content type")
+        }
+
+        try self.init(name: url.lastPathComponent,
+                      contentType: urlContentType,
+                      data: Data(contentsOf: url))
+    }
 }

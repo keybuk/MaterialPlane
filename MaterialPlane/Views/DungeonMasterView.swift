@@ -147,7 +147,7 @@ struct DungeonMasterView: View {
         { result in
             switch result {
             case let .success(url):
-                dungeon.mapUrl = url
+                dungeon.maps.append(try! Asset(from: url))
             case let .failure(error):
                 // FIXME: Don't crash here
                 fatalError("Error: \(error.localizedDescription)")
