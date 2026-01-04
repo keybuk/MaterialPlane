@@ -1,0 +1,39 @@
+//
+//  CGRect+CGSize.swift
+//  MaterialPlane
+//
+//  Created by Scott James Remnant on 1/4/26.
+//
+
+import Foundation
+
+extension CGPoint {
+    /// CGPoint representing the bottom left corner in unit coordinate space.
+    static let bottomLeft = CGPoint(x: 0.0, y: 0.0)
+
+    /// CGPoint representing the bottom right corner in unit coordinate space.
+    static let bottomRight = CGPoint(x: 1.0, y: 0.0)
+
+    /// CGPoint representing the center in unit coordinate space.
+    static let center = CGPoint(x: 0.5, y: 0.5)
+
+    /// CGPoint representing the top left corner in unit coordinate space.
+    static let topLeft = CGPoint(x: 0.0, y: 1.0)
+
+    /// CGPoint representing the top right corner in unit coordinate space.
+    static let topRight = CGPoint(x: 1.0, y: 1.0)
+}
+
+extension CGRect {
+    /// Creates a rect representing bounds of the given size.
+    /// - Parameters:
+    ///   - size: A size.
+    ///   - anchorPoint: Anchor point in unit coordinate space.
+    /// - Returns: A CGRect with width and height equal to ``size`` and origin based on ``anchorPoint`.
+    ///
+    /// ``anchorPoint`` is specified in unit coordinate space, where the default value of `(0.5, 0.5)` represents a rect
+    /// centered around size.
+    init(bounds size: CGSize, anchorPoint: CGPoint = .center) {
+        self.init(origin: anchorPoint * -size, size: size)
+    }
+}
