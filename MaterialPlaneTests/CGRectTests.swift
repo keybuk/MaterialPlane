@@ -5,6 +5,7 @@
 //  Created by Scott James Remnant on 1/4/26.
 //
 
+import AppKit
 import Foundation
 import Testing
 @testable import MaterialPlane
@@ -62,5 +63,13 @@ struct CGRectTests {
 
         #expect(rect.size == size)
         #expect(rect.origin == CGPoint(x: -30, y: -20))
+    }
+
+    @Test("CGRect can be inset")
+    func inset() {
+        let rect = CGRect(x: -50, y: -50, width: 100, height: 100)
+        let insets = NSDirectionalEdgeInsets(top: 5, leading: 10, bottom: 15, trailing: 20)
+
+        #expect(rect.insetBy(insets) == CGRect(x: -40, y: -35, width: 70, height: 80))
     }
 }

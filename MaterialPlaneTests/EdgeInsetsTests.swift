@@ -25,6 +25,12 @@ struct EdgeInsetsTests {
         #expect(lhs != rhs)
     }
 
+    @Test("NSDirectionalEdgeInsets can be centered")
+    func centered() {
+        let insets = NSDirectionalEdgeInsets(top: 5.0, leading: 10.0, bottom: 15.0, trailing: 20.0)
+        #expect(insets.centered == NSDirectionalEdgeInsets(top: 15.0, leading: 20.0, bottom: 15.0, trailing: 20.0))
+    }
+
     @Test("EdgeInsets.edges removes edges")
     func edges() {
         let insets = EdgeInsets(top: 5.0, leading: 10.0, bottom: 15.0, trailing: 20.0)
