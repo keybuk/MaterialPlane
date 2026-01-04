@@ -156,7 +156,8 @@ class DungeonScene: SKScene {
                 node = SKSpriteNode(texture: texture)
             } else if map.contentType.isSubtype(of: .movie) {
                 // TODO: use the autosave cache when we have it
-                let tempURL = URL.temporaryDirectory.appending(path: map.id.uuidString + "." + map.contentType.preferredFilenameExtension!)
+                let tempURL = URL.temporaryDirectory
+                    .appending(path: map.id.uuidString + "." + map.contentType.preferredFilenameExtension!)
                 print("\(tempURL)")
                 try! map.data.write(to: tempURL)
 

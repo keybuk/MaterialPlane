@@ -12,13 +12,11 @@ extension ContentIndex {
     /// Fetch descriptor for all rule indexes.
     /// - Returns: FetchDescriptor.
     static func fetchDescriptorForAll() -> FetchDescriptor<ContentIndex> {
-        let descriptor = FetchDescriptor<ContentIndex>(
+        FetchDescriptor<ContentIndex>(
             sortBy: [
                 .init(\.createdAt, order: .reverse),
             ],
         )
-
-        return descriptor
     }
 
     /// Fetch descriptor for the given rule index name.
@@ -51,13 +49,11 @@ extension ContentIndex {
     /// Fetch descriptor for rule indexes that haven't been imported.
     /// - Returns: FetchDescriptor.
     static func fetchDescriptorForUnimported() -> FetchDescriptor<ContentIndex> {
-        let descriptor = FetchDescriptor<ContentIndex>(
+        FetchDescriptor<ContentIndex>(
             predicate: #Predicate { $0.isImported == false },
             sortBy: [
                 .init(\.createdAt, order: .reverse),
             ],
         )
-
-        return descriptor
     }
 }

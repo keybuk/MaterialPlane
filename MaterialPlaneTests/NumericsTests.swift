@@ -5,8 +5,8 @@
 //  Created by Scott James Remnant on 1/2/26.
 //
 
-@testable import MaterialPlane
 import Testing
+@testable import MaterialPlane
 
 struct LowestMagnitudeTests {
     @Test("Returns the first positive value if greater in magnitude")

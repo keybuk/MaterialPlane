@@ -14,9 +14,12 @@ import SwiftUI
 class Editor {
     /// View commands.
     ///
-    /// Because the source of truth of the camera position is held within SpriteKit, it's not possible to do this in a true SwiftUI way—ie. just have ``isFitted`` be set to `true` when the view should be and is fitted, as we can do with `.tool`.
+    /// Because the source of truth of the camera position is held within SpriteKit, it's not possible to do this in a
+    /// true SwiftUI way—ie. just have ``isFitted`` be set to `true` when the view should be and is fitted, as we can do
+    /// with `.tool`.
     ///
-    /// So instead we have SwiftUI queue up commands that are observed by the SpriteKit view, which in turn reports back the results via properties that SwiftUI can observe.
+    /// So instead we have SwiftUI queue up commands that are observed by the SpriteKit view, which in turn reports back
+    /// the results via properties that SwiftUI can observe.
     enum Command {
         case zoomIn
         case zoomOut

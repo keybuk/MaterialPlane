@@ -8,7 +8,8 @@
 import SpriteKit
 
 extension SKNode {
-    /// Converts a rectangle from the coordinate system of another node in the node tree to the coordinate system of this node.
+    /// Converts a rectangle from the coordinate system of another node in the node tree to the coordinate system of
+    /// this node.
     ///
     /// - Parameters:
     ///   - rect: A rectangle in the other node’s coordinate system.
@@ -44,7 +45,8 @@ extension SKNode {
                                    height: head.y - origin.y))
     }
 
-    /// Converts a size from the coordinate system of another node in the node tree to the coordinate system of this node.
+    /// Converts a size from the coordinate system of another node in the node tree to the coordinate system of this
+    /// node.
     ///
     /// - Parameters:
     ///   - size: A size in the other node’s coordinate system.
