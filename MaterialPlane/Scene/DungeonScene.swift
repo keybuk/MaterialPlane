@@ -7,6 +7,7 @@
 
 import AVFoundation
 import Carbon.HIToolbox.Events
+import FifthEdition
 import SpriteKit
 import UniformTypeIdentifiers
 
@@ -50,12 +51,19 @@ class DungeonScene: SKScene {
     // MARK: - Scene
 
     func updateScene() {
-        var contentFrame = .zero
+        var contentFrame: CGRect = .zero
         for map in dungeon.maps {
             let node = updateMap(map)
             let frame = node.calculateAccumulatedFrame()
             contentFrame = contentFrame.union(node.calculateAccumulatedFrame())
         }
+
+        for token in dungeon.tokens {
+            let node = updateToken(token)
+            let frame = node.calculateAccumulatedFrame()
+            contentFrame = contentFrame.union(node.calculateAccumulatedFrame())
+        }
+
 
         if let camera {
             let insets = view!.safeAreaInsets
@@ -141,6 +149,48 @@ class DungeonScene: SKScene {
 
             addChild(node)
             addGrid(for: node)
+        }
+
+        return node
+    }
+
+    func updateToken(_ token: Token) -> SKNode {
+        let name = token.id.uuidString
+            .replacingOccurrences(of: "-", with: "")
+            .lowercased()
+
+        let node: SKNode
+        if let childNode = childNode(withName: name) {
+            node = childNode
+        } else {
+            print("🧌 \(name)")
+            print("name = \(token.name)")
+            print("creature = \(token.creature.name!)")
+            guard token.contentType.isSubtype(of: .image) else {
+                fatalError("Not an image")
+            }
+
+            // TODO: use the autosave cache URL rather than holding data
+            let image = NSImage(data: token.data)!
+            let texture = SKTexture(image: image)
+
+            let spriteNode = SKSpriteNode(texture: texture)
+            spriteNode.anchorPoint = .zero
+            // FIXME: size probably belongs with the token
+            spriteNode.size = CGSize(width: gridSize.width * CGFloat(token.creature.gridSquares),
+                                     height: gridSize.height * CGFloat(token.creature.gridSquares))
+
+            node = spriteNode
+            node.name = name
+
+            node.position = token.position
+            node.zPosition = zPositionOfTokens
+
+            node.userData = [
+                "token": token,
+            ]
+
+            addChild(node)
         }
 
         return node

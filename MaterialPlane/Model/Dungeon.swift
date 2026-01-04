@@ -5,6 +5,7 @@
 //  Created by Scott James Remnant on 12/18/25.
 //
 
+import FifthEdition
 import Foundation
 import UniformTypeIdentifiers
 
@@ -31,6 +32,7 @@ class Dungeon {
     }
 
     var maps: [Asset] = []
+    var tokens: [Token] = []
 }
 
 @Observable
@@ -63,5 +65,26 @@ class Asset {
         try self.init(name: url.lastPathComponent,
                       contentType: urlContentType,
                       data: Data(contentsOf: url))
+    }
+}
+
+@Observable
+class Token: Asset {
+    var creature: Creature
+    var position: CGPoint
+
+    init(from creature: Creature, at point: CGPoint) throws {
+        self.creature = creature
+        position = point
+
+        let url = URL.applicationSupportDirectory.appending(path: creature.tokenPath!)
+
+        guard let urlContentType = try url.resourceValues(forKeys: [.contentTypeKey]).contentType else {
+            fatalError("Couldn't get content type")
+        }
+
+        try super.init(name: url.lastPathComponent,
+                       contentType: urlContentType,
+                       data: Data(contentsOf: url))
     }
 }
