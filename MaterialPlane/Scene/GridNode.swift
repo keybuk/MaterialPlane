@@ -71,47 +71,62 @@ class GridNode: SKShapeNode {
         guard let scene = scene as? DungeonScene,
               let camera = scene.camera
         else { return }
-
-        let gridSize: CGSize
-        let drawSubGrid: Bool
-        if let drawnGrid, let node {
-            // When drawing, use the origin converted to camera co-ordinates, and a grid size taking into account both the node and camera's scales.
-            position = camera.convert(drawnGrid.origin, from: node)
-            gridSize = CGSize(width: drawnGrid.size.width * node.xScale / camera.xScale,
-                              height: drawnGrid.size.height * node.yScale / camera.yScale)
-
-            drawSubGrid = false
-        } else {
-            // When zooming out, snap to the grid logarithmically.
-            let scale = max(1.0, ceil(camera.xScale))
-            let multiple = exp2(ceil(log2(scale)))
-
-            // Position the grid by snapping the anchor position of the map, or camera position, to the grid.
-            // Scale the grid by the camera scale, and multiples we're rendering.
-            position = camera.convert(scene.snapToGrid(.zero, from: node ?? camera, multiple: multiple),
-                                      from: scene)
-            gridSize = CGSize(width: scene.gridSize.width / camera.xScale * multiple,
-                              height: scene.gridSize.height / camera.yScale * multiple)
-
-            drawSubGrid = multiple > 1
-        }
+        print("🔳 draw")
 
         // Invert out the camera's rotation so the grid aligns with the scene.
         zRotation = -camera.zRotation
 
+        let gridSize: CGSize
+        let drawSubGrid: Bool
+        if let drawnGrid, let node {
+            print("drawnGrid ← \(drawnGrid)")
+            // When drawing, convert the origin to camera co-ordinates for a correct screen location.
+            // Convert the size to our co-ordinates to remove any rotation.
+            position = camera.convert(drawnGrid.origin, from: node)
+            gridSize = convert(drawnGrid.size, from: node)
+
+            print("position ← \(position)")
+            print("gridSize ← \(gridSize)")
+
+            drawSubGrid = false
+        } else {
+            if let node {
+                print("frame = \(node.frame)")
+            }
+
+            // When zooming out, snap to the grid logarithmically.
+            let scale = max(1.0, ceil(camera.xScale))
+            let multiple = exp2(ceil(log2(scale)))
+
+            // Position the grid by snapping the anchor position of the node, or camera position, to the grid.
+            // This gives us a position in scene co-ordinates that we translate to the camera for a correct screen location.
+            // Convert the scene reference grid size into our co-ordinates, including any multiple, to remove any rotation.
+            position = camera.convert(scene.snapToGrid(.zero, from: node ?? camera, multiple: multiple),
+                                      from: scene)
+            gridSize = convert(CGSize(width: scene.gridSize.width * multiple,
+                                      height: scene.gridSize.height * multiple), from: scene)
+
+            print("position ← \(position)")
+            print("gridSize ← \(gridSize)")
+
+            drawSubGrid = multiple > 1
+        }
+
         let bounds: CGRect
-        if let node {
-            // For overlay grids simply convert the origin from its parent co-ordinates to our own, and adjust the width and height by the camera scale.
-            bounds = CGRect(origin: convert(node.frame.origin, from: node.parent!),
-                            size: CGSize(width: node.frame.size.width / camera.xScale,
-                                         height: node.frame.size.height / camera.yScale))
+        if let node, let parent = node.parent {
+            // For overlay grids simply convert the node's frame (specified in its parent co-ordinates) to our own.
+            bounds = convert(node.frame, from: parent)
+            print("bounds ← \(bounds)")
+
         } else {
             // For background grid, the camera is always centered in the view, so we render a box large enough to fully rotate the camera within.
             let boundsSize = max(scene.size.width, scene.size.height) * 2.0.squareRoot()
 
             bounds = CGRect(origin: CGPoint(x: -boundsSize / 2, y: -boundsSize / 2),
                             size: CGSize(width: boundsSize, height: boundsSize))
+            print("bounds ← \(bounds)")
         }
+        print("")
 
         // Only redraw the texture on bounds or scale change; or the color.
         if bounds == renderedBounds,
@@ -125,14 +140,15 @@ class GridNode: SKShapeNode {
         // Draw the grid, adjusting line width based on camera scale.
         // If the grid square would be too small, just draw as a single box, to avoid overwhelming the screen.
         lineWidth = camera.xScale < 1.0 ? 2.0 / camera.xScale : 2.0
-        if min(abs(gridSize.width), abs(gridSize.height)) >= minimumGridLength {
+        switch min(abs(gridSize.width), abs(gridSize.height)) {
+        case minimumGridLength...:
             path = pathForGrid(size: CGSize(width: abs(gridSize.width),
                                             height: abs(gridSize.height)),
                                bounds: bounds)
-        } else if min(abs(gridSize.width), abs(gridSize.height)) > 0 {
+        case 0.1...:
             path = CGPath(rect: CGRect(origin: .zero, size: gridSize),
                           transform: nil)
-        } else {
+        default:
             path = nil
             return
         }
