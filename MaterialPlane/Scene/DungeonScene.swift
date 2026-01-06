@@ -273,20 +273,20 @@ class DungeonScene: SKScene {
     /// Updates view state after call.
     func setCamera(position: CGPoint? = nil,
                    moveBy vector: CGSize? = nil,
-                   scale: CGFloat? = nil,
-                   scaleBy factor: CGFloat? = nil,
+                   scale: CGSize? = nil,
+                   scaleBy factor: CGSize? = nil,
                    rotation: CGFloat? = nil,
                    rotateBy angle: CGFloat? = nil)
     {
         guard let camera else { return }
 
         if let scale {
-            print("📏 ← (\(scale), \(scale))")
-            camera.setScale(scale)
+            print("📏 ← \(scale)")
+            camera.scale = scale
         }
         if let factor {
-            print("📏 ← (\(camera.xScale), \(camera.yScale)) * \(factor)")
-            camera.setScale(camera.xScale * factor)
+            print("📏 ← \(camera.scale) * \(factor)")
+            camera.scale = camera.scale * factor
         }
 
         if let position {
@@ -308,7 +308,7 @@ class DungeonScene: SKScene {
         }
 
         print("🎥 \(camera.position)")
-        print("📏 (\(camera.xScale), \(camera.yScale))")
+        print("📏 \(camera.scale)")
         print("📐 \(camera.zRotation)")
 
         drawGrids()
@@ -399,9 +399,9 @@ class DungeonScene: SKScene {
 
     // MARK: Editor
 
-    let zoomScaleFactor: CGFloat = 0.75
+    let zoomScaleFactor: CGSize = .square(0.75)
 
-    var fittedScale: CGFloat = .zero
+    var fittedScale: CGSize = .zero
 
     func performEditorCommands() {
         guard let editor else { return }
@@ -411,12 +411,12 @@ class DungeonScene: SKScene {
             case .zoomIn:
                 setCamera(scaleBy: zoomScaleFactor)
             case .zoomOut:
-                setCamera(scaleBy: 1 / zoomScaleFactor)
+                setCamera(scaleBy: .square(1) / zoomScaleFactor)
             case .zoomToFit:
                 setCamera(position: .zero,
                           scale: fittedScale)
             case .zoomToActualSize:
-                setCamera(scale: 1)
+                setCamera(scale: .square(1))
             case .rotateLeft:
                 setCamera(rotateBy: -.pi / 4)
             case .rotateRight:
@@ -431,11 +431,11 @@ class DungeonScene: SKScene {
         print("contentFrame = \(contentFrame)")
         print("fittedArea = \(fittedArea)")
 
-        fittedScale = (contentFrame.size / fittedArea.size).max
+        fittedScale = .square((contentFrame.size / fittedArea.size).max)
         print("fittedScale ← \(fittedScale)")
 
-        editor.isActualSize = camera.xScale.isAlmostEqual(to: 1, tolerance: 0.01)
-        editor.isFitted = camera.xScale.isAlmostEqual(to: fittedScale, tolerance: 0.01)
+        editor.isActualSize = camera.scale.isAlmostEqual(to: .square(1), tolerance: 0.01)
+        editor.isFitted = camera.scale.isAlmostEqual(to: fittedScale, tolerance: 0.01)
             && camera.position.isAlmostEqual(to: .zero, tolerance: 0.01)
     }
 
@@ -526,7 +526,7 @@ class DungeonScene: SKScene {
                 // Calculate the ratio of the grid size to the drawn grid size, this gives us the factor to scale the
                 // node by. The ratio between the new and old scales is also the amount to scale the camera by.
                 map.scale = gridSize / abs(rect.size)
-                setCamera(scaleBy: (map.scale / node.scale).width)
+                setCamera(scaleBy: .square((map.scale / node.scale).max))
 
                 // SKShapeNode changes .size when we scale it, but the coordinates are relative to the unscaled size,
                 // and we need the actual size to calculate the anchor point.
@@ -580,9 +580,7 @@ class DungeonScene: SKScene {
 
         // Magnification is a multiplier where positive values mean zoom in and negative values mean zoom out, while the
         // camera uses a scale where a larger magnification is a smaller camera scale.
-        let scaleFactor: CGFloat = 1 - event.magnification
-
-        setCamera(scaleBy: scaleFactor)
+        setCamera(scaleBy: .square(1 - event.magnification))
     }
 
     // MARK: Keyboard Panning

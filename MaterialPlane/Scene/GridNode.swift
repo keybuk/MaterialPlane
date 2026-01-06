@@ -63,7 +63,7 @@ class GridNode: SKShapeNode {
     // Values from last render, to avoid redrawing the texture unless necessary.
     private var renderedBounds: CGRect = .zero
     private var renderedGridSize: CGSize = .zero
-    private var renderedScale: CGFloat = 0
+    private var renderedScale: CGSize = .zero
     private var renderedStrokeColor: NSColor = .clear
 
     /// Minimum length in pixels of a grid side.
@@ -101,7 +101,7 @@ class GridNode: SKShapeNode {
             if let node { print("frame = \(node.frame)") }
 
             // When zooming out, snap to the grid logarithmically.
-            let scale = max(1, ceil(camera.xScale))
+            let scale = max(1, ceil(camera.scale.max))
             let multiple = exp2(ceil(log2(scale)))
 
             // Position the grid by snapping the anchor position of the node (or camera) to the grid; translating this
@@ -136,7 +136,7 @@ class GridNode: SKShapeNode {
         // Only redraw the texture on bounds or scale change; or the color.
         if bounds == renderedBounds,
            gridSize == renderedGridSize,
-           camera.xScale == renderedScale,
+           camera.scale == renderedScale,
            strokeColor == renderedStrokeColor
         {
             return
@@ -144,7 +144,7 @@ class GridNode: SKShapeNode {
 
         // Draw the grid, adjusting line width based on camera scale.
         // If the grid square would be too small, just draw as a single box, to avoid overwhelming the screen.
-        lineWidth = camera.xScale < 1 ? 2 / camera.xScale : 2
+        lineWidth = camera.scale.max < 1 ? 2 / camera.scale.max : 2
         if gridSize.minMagnitude >= minimumGridLength {
             path = pathForGrid(size: abs(gridSize), bounds: bounds)
         } else if gridSize.minMagnitude >= 0.1 {
@@ -165,7 +165,7 @@ class GridNode: SKShapeNode {
 
         renderedBounds = bounds
         renderedGridSize = gridSize
-        renderedScale = camera.xScale
+        renderedScale = camera.scale
         renderedStrokeColor = strokeColor
     }
 
