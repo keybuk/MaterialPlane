@@ -251,28 +251,6 @@ class DungeonScene: SKScene {
         }
     }
 
-    func performEditorCommands() {
-        guard let editor else { return }
-
-        while !editor.commands.isEmpty {
-            switch editor.commands.removeFirst() {
-            case .zoomIn:
-                setCamera(scaleBy: zoomScaleFactor)
-            case .zoomOut:
-                setCamera(scaleBy: .square(1) / zoomScaleFactor)
-            case .zoomToFit:
-                setCamera(position: fittedPosition,
-                          scale: fittedScale)
-            case .zoomToActualSize:
-                setCamera(scale: gridSize / displaySize)
-            case .rotateLeft:
-                setCamera(rotateBy: -.pi / 4)
-            case .rotateRight:
-                setCamera(rotateBy: .pi / 4)
-            }
-        }
-    }
-
     // MARK: - Mouse Dragging
 
     enum DragState {

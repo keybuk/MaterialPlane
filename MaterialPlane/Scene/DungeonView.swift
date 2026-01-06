@@ -39,7 +39,30 @@ struct DungeonView: NSViewRepresentable {
         }
 
         // Perform editor commands before updating the scene so results are included.
-        scene.performEditorCommands()
+        performEditorCommands(for: scene)
+
         scene.updateScene()
+    }
+
+    func performEditorCommands(for scene: DungeonScene) {
+        guard let editor else { return }
+
+        while !editor.commands.isEmpty {
+            switch editor.commands.removeFirst() {
+            case .zoomIn:
+                scene.setCamera(scaleBy: scene.zoomScaleFactor)
+            case .zoomOut:
+                scene.setCamera(scaleBy: .square(1) / scene.zoomScaleFactor)
+            case .zoomToFit:
+                scene.setCamera(position: scene.fittedPosition,
+                                scale: scene.fittedScale)
+            case .zoomToActualSize:
+                scene.setCamera(scale: scene.gridSize / scene.displaySize)
+            case .rotateLeft:
+                scene.setCamera(rotateBy: -.pi / 4)
+            case .rotateRight:
+                scene.setCamera(rotateBy: .pi / 4)
+            }
+        }
     }
 }
