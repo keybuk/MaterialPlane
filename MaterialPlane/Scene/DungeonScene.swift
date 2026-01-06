@@ -402,6 +402,7 @@ class DungeonScene: SKScene {
     let zoomScaleFactor: CGSize = .square(0.75)
 
     var fittedScale: CGSize = .zero
+    var fittedPosition: CGPoint = .zero
 
     func performEditorCommands() {
         guard let editor else { return }
@@ -413,7 +414,7 @@ class DungeonScene: SKScene {
             case .zoomOut:
                 setCamera(scaleBy: .square(1) / zoomScaleFactor)
             case .zoomToFit:
-                setCamera(position: .zero,
+                setCamera(position: fittedPosition,
                           scale: fittedScale)
             case .zoomToActualSize:
                 setCamera(scale: .square(1))
@@ -434,9 +435,12 @@ class DungeonScene: SKScene {
         fittedScale = .square((contentFrame.size / fittedArea.size).max)
         print("fittedScale ← \(fittedScale)")
 
+        fittedPosition = CGPoint(x: contentFrame.midX, y: contentFrame.midY)
+        print("fittedPosition ← \(fittedPosition)")
+
         editor.isActualSize = camera.scale.isAlmostEqual(to: .square(1), tolerance: 0.01)
         editor.isFitted = camera.scale.isAlmostEqual(to: fittedScale, tolerance: 0.01)
-            && camera.position.isAlmostEqual(to: .zero, tolerance: 0.01)
+            && camera.position.isAlmostEqual(to: fittedPosition, tolerance: 0.01)
     }
 
     // MARK: - Mouse Dragging
