@@ -51,7 +51,7 @@ class GridNode: SKShapeNode {
 
         subGrid.isAntialiased = false
         subGrid.isHidden = true
-        subGrid.lineWidth = 1.0
+        subGrid.lineWidth = 1
         addChild(subGrid)
     }
 
@@ -63,13 +63,13 @@ class GridNode: SKShapeNode {
     // Values from last render, to avoid redrawing the texture unless necessary.
     private var renderedBounds: CGRect = .zero
     private var renderedGridSize: CGSize = .zero
-    private var renderedScale: CGFloat = 0.0
+    private var renderedScale: CGFloat = 0
     private var renderedStrokeColor: NSColor = .clear
 
     /// Minimum length in pixels of a grid side.
     ///
     /// Below this threshold we draw a single box rather than the full grid, so as not to overwhelm the scene.
-    let minimumGridLength: CGFloat = 25.0
+    let minimumGridLength: CGFloat = 25
 
     /// Draw the grid
     ///
@@ -101,7 +101,7 @@ class GridNode: SKShapeNode {
             if let node { print("frame = \(node.frame)") }
 
             // When zooming out, snap to the grid logarithmically.
-            let scale = max(1.0, ceil(camera.xScale))
+            let scale = max(1, ceil(camera.xScale))
             let multiple = exp2(ceil(log2(scale)))
 
             // Position the grid by snapping the anchor position of the node (or camera) to the grid; translating this
@@ -128,7 +128,7 @@ class GridNode: SKShapeNode {
         } else {
             // For the background grid, the camera is always centered in the view, so use bounds large enough to fully
             // rotate the size of the view within.
-            bounds = CGRect(bounds: .square(scene.size.max * 2.0.squareRoot()))
+            bounds = CGRect(bounds: .square(scene.size.max * 2.squareRoot()))
             print("bounds ← \(bounds)")
         }
         print("")
@@ -144,7 +144,7 @@ class GridNode: SKShapeNode {
 
         // Draw the grid, adjusting line width based on camera scale.
         // If the grid square would be too small, just draw as a single box, to avoid overwhelming the screen.
-        lineWidth = camera.xScale < 1.0 ? 2.0 / camera.xScale : 2.0
+        lineWidth = camera.xScale < 1 ? 2 / camera.xScale : 2
         if gridSize.minMagnitude >= minimumGridLength {
             path = pathForGrid(size: abs(gridSize), bounds: bounds)
         } else if gridSize.minMagnitude >= 0.1 {

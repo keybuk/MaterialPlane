@@ -10,8 +10,6 @@ import Testing
 @testable import MaterialPlane
 
 struct SKNodeTests {
-    let tolerance: CGFloat = 0.001
-
     var scene: SKNode!
     var smaller: SKSpriteNode!
     var larger: SKSpriteNode!

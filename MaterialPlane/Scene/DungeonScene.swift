@@ -306,7 +306,7 @@ class DungeonScene: SKScene {
     /// Size of the grid in this node's coordinate system.
     ///
     /// Each grid square represents a 5 ft square.
-    let gridSize = CGSize.square(50.0)
+    let gridSize = CGSize.square(50)
 
     /// Snaps a point from the coordinate system of another node in the node tree to the grid of this node.
     /// - Parameters:
@@ -402,7 +402,7 @@ class DungeonScene: SKScene {
                 setCamera(position: .zero,
                           scale: fittedScale)
             case .zoomToActualSize:
-                setCamera(scale: 1.0)
+                setCamera(scale: 1)
             case .rotateLeft:
                 setCamera(rotateBy: -.pi / 4)
             case .rotateRight:
@@ -420,7 +420,7 @@ class DungeonScene: SKScene {
         fittedScale = (contentFrame.size / fittedArea.size).max
         print("fittedScale ← \(fittedScale)")
 
-        editor.isActualSize = camera.xScale.isAlmostEqual(to: 1.0, tolerance: 0.01)
+        editor.isActualSize = camera.xScale.isAlmostEqual(to: 1, tolerance: 0.01)
         editor.isFitted = camera.xScale.isAlmostEqual(to: fittedScale, tolerance: 0.01)
             && camera.position.isAlmostEqual(to: .zero, tolerance: 0.01)
     }
@@ -562,7 +562,7 @@ class DungeonScene: SKScene {
 
         // Magnification is a multiplier where positive values mean zoom in and negative values mean zoom out, while the
         // camera uses a scale where a larger magnification is a smaller camera scale.
-        let scaleFactor: CGFloat = 1.0 - event.magnification
+        let scaleFactor: CGFloat = 1 - event.magnification
 
         setCamera(scaleBy: scaleFactor)
     }
@@ -570,7 +570,7 @@ class DungeonScene: SKScene {
     // MARK: Keyboard Panning
 
     private var pressedKeys: Set<Int> = []
-    private let keyboardPanningSpeed: CGFloat = 10.0
+    private let keyboardPanningSpeed: CGFloat = 10
 
     override func keyDown(with event: NSEvent) {
         print("⌨️ keyDown \(event.keyCode) \(event.modifierFlags)")

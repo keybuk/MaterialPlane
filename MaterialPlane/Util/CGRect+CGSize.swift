@@ -9,19 +9,19 @@ import Foundation
 
 extension CGPoint {
     /// CGPoint representing the bottom left corner in unit coordinate space.
-    static let bottomLeft = CGPoint(x: 0.0, y: 0.0)
+    static let bottomLeft = CGPoint(x: 0, y: 0)
 
     /// CGPoint representing the bottom right corner in unit coordinate space.
-    static let bottomRight = CGPoint(x: 1.0, y: 0.0)
+    static let bottomRight = CGPoint(x: 1, y: 0)
 
     /// CGPoint representing the center in unit coordinate space.
     static let center = CGPoint(x: 0.5, y: 0.5)
 
     /// CGPoint representing the top left corner in unit coordinate space.
-    static let topLeft = CGPoint(x: 0.0, y: 1.0)
+    static let topLeft = CGPoint(x: 0, y: 1)
 
     /// CGPoint representing the top right corner in unit coordinate space.
-    static let topRight = CGPoint(x: 1.0, y: 1.0)
+    static let topRight = CGPoint(x: 1, y: 1)
 }
 
 extension CGRect {
