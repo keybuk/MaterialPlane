@@ -20,6 +20,37 @@ class DungeonScene: SKScene {
     let zPositionOfMapGrids: CGFloat = 1
     let zPositionOfTokens: CGFloat = 2
 
+    /// Size of the grid in this node's coordinate system.
+    ///
+    /// Each grid square represents a 5 ft square.
+    let gridSize = CGSize.square(50)
+
+    /// Size of a grid square when rendered to the display.
+    ///
+    /// Assuming 72 dpi means 5 ft square per inch.
+    let displaySize = CGSize.square(72)
+
+    /// Factor to change the camera scale when zooming in and out.
+    let zoomScaleFactor = CGSize.square(0.75)
+
+    /// Safe area insets received from SwiftUI.
+    var safeAreaInsets = NSDirectionalEdgeInsetsZero
+
+    /// Safe area in camera coordinates.
+    var safeArea = CGRect.zero
+
+    /// Area within we fit the scene in camera coordinates.
+    var fittedArea = CGRect.zero
+
+    /// Calculated frame containing the contents of the scene.
+    var contentFrame = CGRect.zero
+
+    /// Camera position that will center `contentFrame` within `fittedArea`.
+    var fittedPosition = CGPoint.zero
+
+    /// Camera scale that will fit `contentFrame` within `fittedArea`.
+    var fittedScale = CGSize.zero
+
     init(dungeon: Dungeon, editor: Editor? = nil, size: CGSize = .zero) {
         self.dungeon = dungeon
         self.editor = editor
@@ -56,14 +87,9 @@ class DungeonScene: SKScene {
         if size != oldSize {
             print("size = \(size)")
 
-            drawGrids()
             updateView()
         }
     }
-
-    var safeAreaInsets = NSDirectionalEdgeInsetsZero
-    var safeArea = CGRect.zero
-    var fittedArea = CGRect.zero
 
     func updateInsets(insets: NSDirectionalEdgeInsets) {
         print("🪟 updateInsets")
@@ -80,6 +106,7 @@ class DungeonScene: SKScene {
         print("🪟 updateView")
         print("size = \(size)")
         print("safeAreaInsets = \(safeAreaInsets)")
+        print("contentFrame = \(contentFrame)")
 
         // Ideally we'd use the safe area for fitting content, with the camera center in the center of the safe area,
         // rather than the view. Unfortunately it doesn't seem that there's any way to get SpriteKit to do that, the
@@ -90,16 +117,25 @@ class DungeonScene: SKScene {
         print("safeArea ← \(safeArea)")
         print("fittedArea ← \(fittedArea)")
 
-        updateEditor()
+        fittedScale = .square((contentFrame.size / fittedArea.size).max)
+        print("fittedScale ← \(fittedScale)")
+
+        fittedPosition = CGPoint(x: contentFrame.midX, y: contentFrame.midY)
+        print("fittedPosition ← \(fittedPosition)")
+
+        if let editor, let camera {
+            editor.isActualSize = camera.scale.isAlmostEqual(to: gridSize / displaySize, tolerance: 0.01)
+            editor.isFitted = camera.scale.isAlmostEqual(to: fittedScale, tolerance: 0.01)
+                && camera.position.isAlmostEqual(to: fittedPosition, tolerance: 0.01)
+        }
+
+        drawGrids()
     }
 
-    // MARK: - Scene
-
-    var contentFrame: CGRect = .zero
+    // MARK: Scene
 
     func updateScene() {
         print("👨🏼‍💻 updateScene")
-        defer { print("") }
 
         contentFrame = .zero
         for map in dungeon.maps {
@@ -107,7 +143,6 @@ class DungeonScene: SKScene {
             let frame = node.calculateAccumulatedFrame()
             contentFrame = contentFrame.union(node.calculateAccumulatedFrame())
 
-            print("🗺️ \(node.name!)")
             print("frame = \(frame)")
             print("contentFrame ← \(contentFrame)")
         }
@@ -117,7 +152,6 @@ class DungeonScene: SKScene {
             let frame = node.calculateAccumulatedFrame()
             contentFrame = contentFrame.union(node.calculateAccumulatedFrame())
 
-            print("🧌 \(node.name!)")
             print("frame = \(frame)")
             print("contentFrame ← \(contentFrame)")
         }
@@ -133,7 +167,7 @@ class DungeonScene: SKScene {
             print("contentFrame ← \(contentFrame)")
         }
 
-        updateEditor()
+        updateView()
     }
 
     func updateMap(_ map: Map) -> SKNode {
@@ -312,21 +346,10 @@ class DungeonScene: SKScene {
         print("📏 \(camera.scale)")
         print("📐 \(camera.zRotation)")
 
-        drawGrids()
-        updateEditor()
+        updateView()
     }
 
     // MARK: Grid
-
-    /// Size of the grid in this node's coordinate system.
-    ///
-    /// Each grid square represents a 5 ft square.
-    let gridSize: CGSize = .square(50)
-
-    /// Size of a grid square when rendered to the display.
-    ///
-    /// Assuming 72 dpi means 5 ft square per inch.
-    let displaySize: CGSize = .square(72)
 
     /// Snaps a point from the coordinate system of another node in the node tree to the grid of this node.
     /// - Parameters:
@@ -403,13 +426,6 @@ class DungeonScene: SKScene {
             .first { $0.userData?["map"] != nil }
     }
 
-    // MARK: Editor
-
-    let zoomScaleFactor: CGSize = .square(0.75)
-
-    var fittedScale: CGSize = .zero
-    var fittedPosition: CGPoint = .zero
-
     func performEditorCommands() {
         guard let editor else { return }
 
@@ -430,23 +446,6 @@ class DungeonScene: SKScene {
                 setCamera(rotateBy: .pi / 4)
             }
         }
-    }
-
-    func updateEditor() {
-        guard let editor, let camera else { return }
-        print("👨🏼‍💻 updateEditor")
-        print("contentFrame = \(contentFrame)")
-        print("fittedArea = \(fittedArea)")
-
-        fittedScale = .square((contentFrame.size / fittedArea.size).max)
-        print("fittedScale ← \(fittedScale)")
-
-        fittedPosition = CGPoint(x: contentFrame.midX, y: contentFrame.midY)
-        print("fittedPosition ← \(fittedPosition)")
-
-        editor.isActualSize = camera.scale.isAlmostEqual(to: gridSize / displaySize, tolerance: 0.01)
-        editor.isFitted = camera.scale.isAlmostEqual(to: fittedScale, tolerance: 0.01)
-            && camera.position.isAlmostEqual(to: fittedPosition, tolerance: 0.01)
     }
 
     // MARK: - Mouse Dragging
@@ -523,8 +522,6 @@ class DungeonScene: SKScene {
         // TODO: escape should cancel the drag
 
         print("🖱️ Up \(event.locationInWindow)")
-        defer { print("") }
-
         switch dragState {
         case .hand: break
         case let .grid(grid):

@@ -131,7 +131,6 @@ class GridNode: SKShapeNode {
             bounds = CGRect(bounds: .square(scene.size.max * 2.squareRoot()))
             print("bounds ← \(bounds)")
         }
-        print("")
 
         // Only redraw the texture on bounds or scale change; or the color.
         if bounds == renderedBounds,
