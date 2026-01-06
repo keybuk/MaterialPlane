@@ -254,6 +254,7 @@ class DungeonScene: SKScene {
     /// Adds the camera node to the scene.
     func addCamera() {
         let cameraNode = SKCameraNode()
+        cameraNode.scale = gridSize / displaySize
         addChild(cameraNode)
         camera = cameraNode
 
@@ -320,7 +321,12 @@ class DungeonScene: SKScene {
     /// Size of the grid in this node's coordinate system.
     ///
     /// Each grid square represents a 5 ft square.
-    let gridSize = CGSize.square(50)
+    let gridSize: CGSize = .square(50)
+
+    /// Size of a grid square when rendered to the display.
+    ///
+    /// Assuming 72 dpi means 5 ft square per inch.
+    let displaySize: CGSize = .square(72)
 
     /// Snaps a point from the coordinate system of another node in the node tree to the grid of this node.
     /// - Parameters:
@@ -417,7 +423,7 @@ class DungeonScene: SKScene {
                 setCamera(position: fittedPosition,
                           scale: fittedScale)
             case .zoomToActualSize:
-                setCamera(scale: .square(1))
+                setCamera(scale: gridSize / displaySize)
             case .rotateLeft:
                 setCamera(rotateBy: -.pi / 4)
             case .rotateRight:
@@ -438,7 +444,7 @@ class DungeonScene: SKScene {
         fittedPosition = CGPoint(x: contentFrame.midX, y: contentFrame.midY)
         print("fittedPosition ← \(fittedPosition)")
 
-        editor.isActualSize = camera.scale.isAlmostEqual(to: .square(1), tolerance: 0.01)
+        editor.isActualSize = camera.scale.isAlmostEqual(to: gridSize / displaySize, tolerance: 0.01)
         editor.isFitted = camera.scale.isAlmostEqual(to: fittedScale, tolerance: 0.01)
             && camera.position.isAlmostEqual(to: fittedPosition, tolerance: 0.01)
     }
