@@ -136,13 +136,13 @@ class DungeonScene: SKScene {
         updateEditor()
     }
 
-    func updateMap(_ map: Asset) -> SKNode {
+    func updateMap(_ map: Map) -> SKNode {
         let name = map.id.uuidString
             .replacingOccurrences(of: "-", with: "")
             .lowercased()
 
-        let node: SKNode
-        if let childNode = childNode(withName: name) {
+        let node: AssetNode
+        if let childNode = childNode(withName: name) as? AssetNode {
             node = childNode
         } else {
             print("🗺️ \(name)")
@@ -178,7 +178,6 @@ class DungeonScene: SKScene {
             }
 
             node.name = name
-            node.position = .zero
             node.zPosition = zPositionOfMaps
 
             if node.userData == nil {
@@ -188,6 +187,21 @@ class DungeonScene: SKScene {
 
             addChild(node)
             addGrid(for: node)
+        }
+
+        if node.position != map.position {
+            node.position = map.position
+            print("scale ← \(node.scale)")
+        }
+
+        if node.scale != map.scale {
+            node.scale = map.scale
+            print("scale ← \(node.scale)")
+        }
+
+        if node.anchorPoint != map.anchorPoint {
+            node.anchorPoint = map.anchorPoint
+            print("anchorPoint ← \(node.anchorPoint)")
         }
 
         return node

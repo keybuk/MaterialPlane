@@ -5,6 +5,7 @@
 //  Created by Scott James Remnant on 12/18/25.
 //
 
+import CoreGraphics
 import FifthEdition
 import Foundation
 import UniformTypeIdentifiers
@@ -31,7 +32,7 @@ class Dungeon {
         return dungeon
     }
 
-    var maps: [Asset] = []
+    var maps: [Map] = []
     var tokens: [Token] = []
 }
 
@@ -50,8 +51,17 @@ class Asset {
         self.contentType = contentType
         self.data = data
     }
+}
 
-    convenience init(from url: URL) throws {
+@Observable
+class Map: Asset {
+    var position: CGPoint
+    var anchorPoint: CGPoint = .center
+    var scale: CGSize = .square(1)
+
+    init(from url: URL, at point: CGPoint = .zero) throws {
+        position = point
+
         guard url.startAccessingSecurityScopedResource() else {
             // FIXME: Don't crash here
             fatalError("Can't access the asset")
@@ -62,9 +72,9 @@ class Asset {
             fatalError("Couldn't get content type")
         }
 
-        try self.init(name: url.lastPathComponent,
-                      contentType: urlContentType,
-                      data: Data(contentsOf: url))
+        try super.init(name: url.lastPathComponent,
+                       contentType: urlContentType,
+                       data: Data(contentsOf: url))
     }
 }
 
