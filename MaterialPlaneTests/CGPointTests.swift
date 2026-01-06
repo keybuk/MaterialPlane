@@ -73,4 +73,14 @@ struct CGPointTests {
         let point: CGPoint = .diagonal(25)
         #expect(point == CGPoint(x: 25, y: 25))
     }
+
+    @Test("CGPoint almost equal")
+    func almostEqual() {
+        #expect(CGPoint(x: 15, y: 10).isAlmostEqual(to: CGPoint(x: 15, y: 10)))
+    }
+
+    @Test("CGPoint almost equal with a tolerance")
+    func almostEqualWithTolerance() {
+        #expect(CGPoint(x: 15, y: 10).isAlmostEqual(to: CGPoint(x: 15.01, y: 10.01), tolerance: 0.1))
+    }
 }

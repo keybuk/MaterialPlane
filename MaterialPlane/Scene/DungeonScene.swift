@@ -420,10 +420,9 @@ class DungeonScene: SKScene {
         fittedScale = (contentFrame.size / fittedArea.size).max
         print("fittedScale ← \(fittedScale)")
 
-        editor.isActualSize = abs(camera.xScale - 1.0) < 0.01
-        editor.isFitted = (abs(camera.xScale - fittedScale) < 0.01
-            && abs(camera.position.x) < 0.01
-            && abs(camera.position.y) < 0.01)
+        editor.isActualSize = camera.xScale.isAlmostEqual(to: 1.0, tolerance: 0.01)
+        editor.isFitted = camera.xScale.isAlmostEqual(to: fittedScale, tolerance: 0.01)
+            && camera.position.isAlmostEqual(to: .zero, tolerance: 0.01)
     }
 
     // MARK: - Mouse Dragging

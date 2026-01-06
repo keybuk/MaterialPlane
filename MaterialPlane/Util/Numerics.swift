@@ -17,3 +17,18 @@ func lowestMagnitude<T>(retainingSignOf x: T, limitedTo y: T) -> T
 {
     min(abs(x), abs(y)) * (x < 0 ? -1 : 1)
 }
+
+// Simplified version of SE-0259
+extension FloatingPoint {
+    @inlinable
+    func isAlmostEqual(to other: Self,
+                       tolerance: Self = Self.ulpOfOne.squareRoot())
+        -> Bool
+    {
+        // This should eventually be rewritten to use a scaling facility to be
+        // defined on FloatingPoint suitable for hypot and scaled sums, but the
+        // following is good enough to be useful for now.
+        let scale = max(abs(self), abs(other), .leastNormalMagnitude)
+        return abs(self - other) < scale * tolerance
+    }
+}

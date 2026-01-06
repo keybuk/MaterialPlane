@@ -72,4 +72,21 @@ struct CGRectTests {
 
         #expect(rect.insetBy(insets) == CGRect(x: -40, y: -35, width: 70, height: 80))
     }
+
+    @Test("CGRect almost equal")
+    func almostEqual() {
+        #expect(CGRect(origin: CGPoint(x: 10, y: 5),
+                       size: CGSize(width: 15, height: 10))
+                .isAlmostEqual(to: CGRect(origin: CGPoint(x: 10, y: 5),
+                                          size: CGSize(width: 15, height: 10))) == true)
+    }
+
+    @Test("CGRect almost equal with a tolerance")
+    func almostEqualWithTolerance() {
+        #expect(CGRect(origin: CGPoint(x: 10, y: 5),
+                       size: CGSize(width: 15, height: 10))
+                .isAlmostEqual(to: CGRect(origin: CGPoint(x: 10.01, y: 5.01),
+                                          size: CGSize(width: 15.01, height: 10.01)),
+                               tolerance: 0.1) == true)
+    }
 }

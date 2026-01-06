@@ -46,6 +46,20 @@ extension CGSize {
             height: lowestMagnitude(retainingSignOf: height, limitedTo: width),
         )
     }
+
+    /// Compare two sizes for near quality.
+    /// - Parameters:
+    ///   - other: Size to compare to.
+    ///   - tolerance: Tolerance for comparison.
+    /// - Returns: `true` if the two sizes are equal within `tolerance.`
+    @inlinable
+    func isAlmostEqual(to other: CGSize,
+                       tolerance: CGFloat = CGFloat.ulpOfOne.squareRoot())
+        -> Bool
+    {
+        width.isAlmostEqual(to: other.width, tolerance: tolerance)
+            && height.isAlmostEqual(to: other.height, tolerance: tolerance)
+    }
 }
 
 /// Returns the absolute value of the given size.

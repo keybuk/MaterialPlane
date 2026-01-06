@@ -49,3 +49,25 @@ struct LowestMagnitudeTests {
         #expect(lowestMagnitude(retainingSignOf: -15, limitedTo: 5) == -5)
     }
 }
+
+struct AlmostEqualTests {
+    @Test("Almost equal when equal")
+    func almostEqual() {
+        #expect(15.isAlmostEqual(to: 15) == true)
+    }
+
+    @Test("Almost equal with tolerance")
+    func almostEqualWithTolerance() {
+        #expect(15.isAlmostEqual(to: 15.001, tolerance: 0.1) == true)
+    }
+
+    @Test("Not almost equal with tolerance")
+    func notAlmostEqualWithTolerance() {
+        #expect(15.isAlmostEqual(to: 15.1, tolerance: 0.001) == false)
+    }
+
+    @Test("Not almost equal when not equal")
+    func notAlmostEqual() {
+        #expect(15.isAlmostEqual(to: 20) == false)
+    }
+}

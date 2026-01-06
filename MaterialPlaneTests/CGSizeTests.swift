@@ -121,4 +121,16 @@ struct CGSizeTests {
         let size = CGSize(width: -22.5, height: -20)
         #expect(abs(size) == CGSize(width: abs(size.width), height: abs(size.height)))
     }
+
+    @Test("CGSize almost equal")
+    func almostEqual() {
+        #expect(CGSize(width: 15, height: 10)
+            .isAlmostEqual(to: CGSize(width: 15, height: 10)) == true)
+    }
+
+    @Test("CGSize almost equal with a tolerance")
+    func almostEqualWithTolerance() {
+        #expect(CGSize(width: 15, height: 10)
+            .isAlmostEqual(to: CGSize(width: 15.01, height: 10.01), tolerance: 0.1) == true)
+    }
 }
