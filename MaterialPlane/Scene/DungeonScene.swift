@@ -519,30 +519,34 @@ class DungeonScene: SKScene {
         case .hand: break
         case let .grid(grid):
             if let rect = grid.drawnGrid,
-               let node = grid.node,
-               min(abs(rect.size.width), abs(rect.size.height)) > 0
+               let node = grid.node as? AssetNode,
+               let map = node.userData?["map"] as? Map,
+               rect.size.minMagnitude > 0
             {
-                // Calculate the ratio of the grid size to the drawn grid size, this gives us the factor to scale the node by.
-                let scaleFactor = CGSize(width: gridSize.width / abs(rect.size.width),
-                                         height: gridSize.height / abs(rect.size.height))
+                // Calculate the ratio of the grid size to the drawn grid size, this gives us the factor to scale the
+                // node by. The ratio between the new and old scales is also the amount to scale the camera by.
+                map.scale = gridSize / abs(rect.size)
+                setCamera(scaleBy: (map.scale / node.scale).width)
 
-                // Calculate the offset of the new zero point in the node's own co-ordinate space, using the drawn grid size, then apply the scale factor to get an offset we should move it by.
-                // This isn't the same as node.convert() because that includes the node's current position too.
-                let offset = CGPoint(x: rect.origin.x.truncatingRemainder(dividingBy: rect.size.width) * scaleFactor.width,
-                                     y: rect.origin.y.truncatingRemainder(dividingBy: rect.size.height) * scaleFactor.height)
+                // SKShapeNode changes .size when we scale it, but the coordinates are relative to the unscaled size,
+                // and we need the actual size to calculate the anchor point.
+                let actualSize = node.size / node.scale
 
-                // To give the illusion that we changed the grid, not the node, scale the camera by the change in the node's scale, and move it by the change in the node's position.
-                let delta = convert(CGPoint(x: offset.x - node.position.x,
-                                            y: offset.y - node.position.y), from: node.parent!)
+                // Our coordinates are relative to the current anchor point, and we don't need to care about that just
+                // to choose a new anchor point; but we don't just want any anchor point, we want the one closest to
+                // the true center. That keeps maps within a grid square of their center position, stops them drifting
+                // around, and makes housekeeping preventing overlap much easier.
+                let oldOffset = (node.anchorPoint - CGPoint.center) * actualSize
+                let newOffset = (rect.origin + oldOffset).truncatingRemainder(dividingBy: rect.size)
 
-                setCamera(moveBy: delta,
-                          scaleBy: scaleFactor.width / node.xScale)
+                map.anchorPoint = .center + newOffset / actualSize
 
-                // Scale and move the node.
-                node.xScale = scaleFactor.width
-                node.yScale = scaleFactor.height
+                // The amount we need to move the camera is simply the amount we moved the anchor point, converted
+                // from node coordinates to scene coordinates, but only after we've scaled it. So update the node
+                // first.
+                _ = updateMap(map)
 
-                node.position = offset
+                setCamera(moveBy: convert(oldOffset - newOffset, from: node))
             }
 
             grid.drawnGrid = nil
