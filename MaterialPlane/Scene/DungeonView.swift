@@ -14,12 +14,14 @@ struct DungeonView: NSViewRepresentable {
     let insets: EdgeInsets?
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(self)
+        Coordinator()
     }
 
     func makeNSView(context: Context) -> DungeonSceneView {
         print("🪟 makeNSView")
+
         let coordinator = context.coordinator
+        coordinator.editor = editor
 
         let scene = DungeonScene(dungeon: dungeon)
         scene.sceneDelegate = coordinator
@@ -39,7 +41,9 @@ struct DungeonView: NSViewRepresentable {
     func updateNSView(_ nsView: DungeonSceneView, context: Context) {
         // This function is called every time any observable property accessed by this function is changed.
         print("🪟 updateNSView")
+
         let coordinator = context.coordinator
+        coordinator.editor = editor
 
         // Update the insets we receive from SwiftUI.
         // This ensures updateNSView() is called if they change again.
@@ -66,36 +70,26 @@ extension DungeonView {
     /// and `updateNSView`, and since it's a class type, can be used as a delegate by `DungeonScene` to update
     /// bindings and observables.
     class Coordinator: DungeonSceneDelegate, DungeonSceneViewDelegate {
-        var parent: DungeonView
+        var editor: Editor?
 
         var currentInsets: EdgeInsets?
         var currentTool: Editor.Tool?
 
-        init(_ parent: DungeonView) {
-            self.parent = parent
-        }
-
         func didChangeCamera(isActualSize: Bool, isFitted: Bool) {
-            guard let editor = parent.editor else { return }
-
-            editor.isActualSize = isActualSize
-            editor.isFitted = isFitted
+            editor?.isActualSize = isActualSize
+            editor?.isFitted = isFitted
         }
 
         func shouldSendCommand(_ command: Editor.Command) {
-            guard let editor = parent.editor else { return }
-
-            editor.commands.append(command)
+            editor?.commands.append(command)
         }
 
         func shouldSetTool(_ tool: Editor.Tool) {
-            guard let editor = parent.editor else { return }
-
-            editor.tool = tool
+            editor?.tool = tool
         }
 
         func performEditorCommands(in scene: DungeonScene) {
-            guard let editor = parent.editor else { return }
+            guard let editor else { return }
 
             while !editor.commands.isEmpty {
                 switch editor.commands.removeFirst() {
