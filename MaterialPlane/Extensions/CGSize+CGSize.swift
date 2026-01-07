@@ -41,10 +41,8 @@ extension CGSize {
 
     /// Returns this size constrained to a square aspect ratio.
     var constrainedToSquare: CGSize {
-        CGSize(
-            width: lowestMagnitude(retainingSignOf: width, limitedTo: height),
-            height: lowestMagnitude(retainingSignOf: height, limitedTo: width),
-        )
+        CGSize(width: width.limitedTo(height),
+               height: height.limitedTo(width))
     }
 
     /// Compare two sizes for near quality.
