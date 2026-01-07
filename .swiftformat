@@ -18,6 +18,8 @@
 --wrap-ternary before-operators
 --wrap-type-aliases after-first
 
+--disable consistentSwitchCaseSpacing
+
 --enable blockComments
 --enable environmentEntry
 --enable isEmpty
