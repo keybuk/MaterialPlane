@@ -213,11 +213,11 @@ class DungeonScene: SKScene {
     {
         guard let camera else { return }
 
-        if let scale {
+        if let scale, scale.min > 0 {
             print("📏 ← \(scale)")
             camera.scale = scale
         }
-        if let factor {
+        if let factor, factor.min > 0 {
             print("📏 ← \(camera.scale) * \(factor)")
             camera.scale = camera.scale * factor
         }
