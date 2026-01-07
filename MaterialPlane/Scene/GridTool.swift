@@ -10,10 +10,9 @@ import SpriteKit
 /// Tool that rescales and repositions a map so that grid squres on the map match the scene grid.
 struct GridTool: Tool {
     var grid: GridNode?
+    var lastMouseMovement: CGSize?
 
     // TODO: hide grid of map we're hovering over while the grid tool is selected but not in use
-    // TODO: releasing option doesn't release constraint
-    // TODO: escape should cancel the drag
 
     mutating func mouseDown(in scene: DungeonScene, with event: NSEvent) {
         // Use the mouse down location in scene space to find the map, but then record the location in that map's
@@ -28,20 +27,31 @@ struct GridTool: Tool {
         self.grid = grid
     }
 
-    func mouseDragged(in _: DungeonScene, with event: NSEvent) {
+    mutating func mouseDragged(in _: DungeonScene, with event: NSEvent) {
         guard let grid else { return }
 
         // The total delta of movement since the original event, in the map's co-ordinate space, gives us the
         // desired grid size.
         let currentMouseLocation = event.location(in: grid.node!)
-        var mouseMovement = currentMouseLocation - grid.drawnGrid!.origin
+        let mouseMovement = currentMouseLocation - grid.drawnGrid!.origin
+
+        // Save the mouse movement before constraining so we can toggle back and forth with ⌥ without
+        // having to wiggle the mouse.
+        lastMouseMovement = mouseMovement
+
+        setGridSize(mouseMovement, from: event)
+    }
+
+    func setGridSize(_ size: CGSize, from event: NSEvent) {
+        guard let grid else { return }
 
         // Constrain to a square, maintaining direction, unless ⌥ is being held.
-        if !event.modifierFlags.contains(.option) {
-            mouseMovement = mouseMovement.constrainedToSquare
+        if event.modifierFlags.contains(.option) {
+            grid.drawnGrid!.size = size
+        } else {
+            grid.drawnGrid!.size = size.constrainedToSquare
         }
 
-        grid.drawnGrid!.size = mouseMovement
         grid.draw()
     }
 
@@ -81,6 +91,12 @@ struct GridTool: Tool {
         _ = scene.updateMap(map)
 
         scene.setCamera(moveBy: scene.convert(oldOffset - newOffset, from: node))
+    }
+
+    func flagsChanged(in _: DungeonScene, with event: NSEvent) {
+        guard let lastMouseMovement else { return }
+
+        setGridSize(lastMouseMovement, from: event)
     }
 
     mutating func cancel(in _: DungeonScene) {

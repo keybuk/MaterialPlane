@@ -144,6 +144,16 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         }
     }
 
+    override func flagsChanged(with event: NSEvent) {
+        print("⌨️ flagsChanged \(event.modifierFlags)")
+
+        let modifierFlags = NSEvent.ModifierFlags(
+            rawValue: event.modifierFlags.rawValue
+                & NSEvent.ModifierFlags.deviceIndependentFlagsMask.rawValue)
+
+        tool?.flagsChanged(in: scene, with: event)
+    }
+
     // MARK: Mouse
 
     override func mouseDown(with event: NSEvent) {

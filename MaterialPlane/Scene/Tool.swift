@@ -18,6 +18,9 @@ protocol Tool {
     /// Informs the tool that the user has released the left mouse button.
     mutating func mouseUp(in scene: DungeonScene, with event: NSEvent)
 
+    /// Informs the tool that the user has pressed or released a modifier key (Shift, Control, and so on).
+    mutating func flagsChanged(in scene: DungeonScene, with event: NSEvent)
+
     /// Informs the tool that it should cancel any in-progress operation.
     mutating func cancel(in scene: DungeonScene)
 }
@@ -26,6 +29,8 @@ extension Tool {
     func mouseDown(in _: DungeonScene, with _: NSEvent) {}
     func mouseDragged(in _: DungeonScene, with _: NSEvent) {}
     func mouseUp(in _: DungeonScene, with _: NSEvent) {}
+
+    func flagsChanged(in _: DungeonScene, with _: NSEvent) {}
 
     func cancel(in _: DungeonScene) {}
 }
