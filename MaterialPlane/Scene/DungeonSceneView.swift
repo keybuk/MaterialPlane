@@ -94,14 +94,10 @@ class DungeonSceneView: SKView, SKSceneDelegate {
                 & NSEvent.ModifierFlags.deviceIndependentFlagsMask.rawValue)
 
         switch keyCode {
-        // Use WASD to pan the camera, but only unmodified.
+        // Use WASD to pan the camera, but only if unmodified.
         case kVK_ANSI_W, kVK_ANSI_A, kVK_ANSI_S, kVK_ANSI_D:
             if modifierFlags.isSubset(of: [.capsLock]) {
                 pressedKeys.insert(keyCode)
-            } else {
-                // Cancel that key and pass it on to the next responder.
-                pressedKeys.remove(keyCode)
-                super.keyDown(with: event)
             }
         // Escape cancels any in-progress tool activity, without changing the tool.
         case kVK_Escape:
@@ -128,8 +124,7 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         case kVK_ANSI_L: viewDelegate?.shouldSetTool(.effect(.line))
         case kVK_ANSI_I: viewDelegate?.shouldSetTool(.effect(.lineOfSight))
         case kVK_ANSI_C: viewDelegate?.shouldSetTool(.effect(.cone))
-        // Responder chain.
-        default: super.keyDown(with: event)
+        default: break
         }
     }
 
@@ -137,11 +132,8 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         print("⌨️ keyUp \(event.keyCode) \(event.modifierFlags)")
 
         let keyCode = Int(event.keyCode)
-        if let index = pressedKeys.firstIndex(of: keyCode) {
-            pressedKeys.remove(at: index)
-        } else {
-            super.keyUp(with: event)
-        }
+
+        pressedKeys.remove(keyCode)
     }
 
     override func flagsChanged(with event: NSEvent) {
@@ -150,6 +142,11 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         let modifierFlags = NSEvent.ModifierFlags(
             rawValue: event.modifierFlags.rawValue
                 & NSEvent.ModifierFlags.deviceIndependentFlagsMask.rawValue)
+
+        // If modifier keys get pressed, stop WASD panning so we don't get stuck.
+        if modifierFlags.isSubset(of: [.capsLock]) {
+            pressedKeys.removeAll()
+        }
 
         tool?.flagsChanged(in: scene, with: event)
     }
