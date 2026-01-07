@@ -73,16 +73,36 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         }
     }
 
+    override func becomeFirstResponder() -> Bool {
+        print("🚒 becomeFirstResponder")
+        return super.becomeFirstResponder()
+    }
+
+    override func resignFirstResponder() -> Bool {
+        print("🚒 resignFirstResponder")
+        return super.resignFirstResponder()
+    }
+
     // MARK: Keyboard
 
     override func keyDown(with event: NSEvent) {
         print("⌨️ keyDown \(event.keyCode) \(event.modifierFlags)")
 
-        switch Int(event.keyCode) {
-        // Use WASD to pan the camera,
-        case kVK_ANSI_W, kVK_ANSI_A, kVK_ANSI_S, kVK_ANSI_D:
-            pressedKeys.insert(Int(event.keyCode))
+        let keyCode = Int(event.keyCode)
+        let modifierFlags = NSEvent.ModifierFlags(
+            rawValue: event.modifierFlags.rawValue
+                & NSEvent.ModifierFlags.deviceIndependentFlagsMask.rawValue)
 
+        switch keyCode {
+        // Use WASD to pan the camera, but only unmodified.
+        case kVK_ANSI_W, kVK_ANSI_A, kVK_ANSI_S, kVK_ANSI_D:
+            if modifierFlags.isSubset(of: [.capsLock]) {
+                pressedKeys.insert(keyCode)
+            } else {
+                // Cancel that key and pass it on to the next responder.
+                pressedKeys.remove(keyCode)
+                super.keyDown(with: event)
+            }
         // Escape cancels any in-progress tool activity, without changing the tool.
         case kVK_Escape:
             tool?.cancel(in: scene)
@@ -116,7 +136,8 @@ class DungeonSceneView: SKView, SKSceneDelegate {
     override func keyUp(with event: NSEvent) {
         print("⌨️ keyUp \(event.keyCode) \(event.modifierFlags)")
 
-        if let index = pressedKeys.firstIndex(of: Int(event.keyCode)) {
+        let keyCode = Int(event.keyCode)
+        if let index = pressedKeys.firstIndex(of: keyCode) {
             pressedKeys.remove(at: index)
         } else {
             super.keyUp(with: event)
