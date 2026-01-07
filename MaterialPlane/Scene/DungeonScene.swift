@@ -48,6 +48,15 @@ class DungeonScene: SKScene {
     /// Camera scale that will fit `contentFrame` within `fittedArea`.
     var fittedScale = CGSize.zero
 
+    /// Active editing tool.
+    ///
+    /// The active editing tool receives events from the scene, and makes modifications to it.
+    var tool: (any Tool)? {
+        willSet {
+            tool?.cancel(in: self)
+        }
+    }
+
     init(dungeon: Dungeon, editor: Editor? = nil, size: CGSize = .zero) {
         self.dungeon = dungeon
         self.editor = editor
@@ -251,122 +260,26 @@ class DungeonScene: SKScene {
         }
     }
 
-    // MARK: - Mouse Dragging
+    // MARK: - Event Handling
 
-    enum DragState {
-        case hand(CGPoint)
-        case grid(GridNode)
-    }
-
-    var dragState: DragState?
+    // MARK: Mouse
 
     override func mouseDown(with event: NSEvent) {
-        let tool = editor?.tool ?? .hand
-
         print("🖱️ Down \(event.locationInWindow)")
-        switch tool {
-        case .hand:
-            // Record the mouse down location in camera space.
-            guard let camera else { return }
-
-            dragState = .hand(event.location(in: camera))
-        case .grid:
-            // Use the mouse down location in scene space to find the map, but then record the location in that map's
-            // space since that's what we'll be drawing on.
-            guard let map = map(at: event.location(in: self)),
-                  let grid = grid(for: map)
-            else { break }
-
-            dragState = .grid(grid)
-
-            grid.drawnGrid = CGRect(origin: event.location(in: map), size: .zero)
-            grid.draw()
-        default:
-            break
-        }
+        tool?.mouseDown(in: self, with: event)
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard let dragState else { return }
-
         print("🖱️ Dragged \(event.locationInWindow)")
-        switch dragState {
-        case let .hand(lastMouseLocation):
-            // The delta of movement since the last event in the camera's co-ordinate space, converted to a scene
-            // coordinate, gives the correct new location for the camera.
-            guard let camera else { return }
-
-            let currentMouseLocation = event.location(in: camera)
-            let delta = lastMouseLocation - currentMouseLocation
-
-            setCamera(position: convert(.zero + delta, from: camera))
-
-            self.dragState = .hand(currentMouseLocation)
-        case let .grid(grid):
-            // The total delta of movement since the original event, in the map's co-ordinate space, gives us the
-            // desired grid size.
-            let currentMouseLocation = event.location(in: grid.node!)
-            var mouseMovement = currentMouseLocation - grid.drawnGrid!.origin
-
-            // Constrain to a square, maintaining direction, unless ⌥ is being held.
-            if !event.modifierFlags.contains(.option) {
-                mouseMovement = mouseMovement.constrainedToSquare
-            }
-
-            grid.drawnGrid!.size = mouseMovement
-            grid.draw()
-        }
+        tool?.mouseDragged(in: self, with: event)
     }
 
     override func mouseUp(with event: NSEvent) {
-        guard let dragState else { return }
-
-        // TODO: releasing option doesn't release constraint
-        // TODO: escape should cancel the drag
-
         print("🖱️ Up \(event.locationInWindow)")
-        switch dragState {
-        case .hand: break
-        case let .grid(grid):
-            if let rect = grid.drawnGrid,
-               let node = grid.node as? AssetNode,
-               let map = node.userData?["map"] as? Map,
-               rect.size.minMagnitude > 0
-            {
-                // Calculate the ratio of the grid size to the drawn grid size, this gives us the factor to scale the
-                // node by. The ratio between the new and old scales is also the amount to scale the camera by.
-                map.scale = gridSize / abs(rect.size)
-                setCamera(scaleBy: .square((map.scale / node.scale).max))
-
-                // SKShapeNode changes .size when we scale it, but the coordinates are relative to the unscaled size,
-                // and we need the actual size to calculate the anchor point.
-                let actualSize = node.size / node.scale
-
-                // Our coordinates are relative to the current anchor point, and we don't need to care about that just
-                // to choose a new anchor point; but we don't just want any anchor point, we want the one closest to
-                // the true center. That keeps maps within a grid square of their center position, stops them drifting
-                // around, and makes housekeeping preventing overlap much easier.
-                let oldOffset = (node.anchorPoint - CGPoint.center) * actualSize
-                let newOffset = (rect.origin + oldOffset).truncatingRemainder(dividingBy: rect.size)
-
-                map.anchorPoint = .center + newOffset / actualSize
-
-                // The amount we need to move the camera is simply the amount we moved the anchor point, converted
-                // from node coordinates to scene coordinates, but only after we've scaled it. So update the node
-                // first.
-                _ = updateMap(map)
-
-                setCamera(moveBy: convert(oldOffset - newOffset, from: node))
-            }
-
-            grid.drawnGrid = nil
-            grid.draw()
-        }
-
-        self.dragState = nil
+        tool?.mouseUp(in: self, with: event)
     }
 
-    // MARK: Trackpad Scrolling
+    // MARK: Trackpad
 
     override func scrollWheel(with event: NSEvent) {
         guard let camera else { return }
@@ -383,8 +296,6 @@ class DungeonScene: SKScene {
         setCamera(position: convert(delta, from: camera))
     }
 
-    // MARK: Trackpad Zooming
-
     override func magnify(with event: NSEvent) {
         print("🖲️ magnify \(event.magnification)")
 
@@ -393,7 +304,7 @@ class DungeonScene: SKScene {
         setCamera(scaleBy: .square(1 - event.magnification))
     }
 
-    // MARK: Keyboard Panning
+    // MARK: Keyboard
 
     private var pressedKeys: Set<Int> = []
     private let keyboardPanningSpeed: CGFloat = 10
