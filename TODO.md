@@ -52,12 +52,12 @@
 - [x] Places straight onto the grid at the default position
 
 ### Pan Tool
-- [x] Hand toolbar icon
+- [x] Hand icon
 - [x] Click and drag with mouse
 - [ ] Cursor should be a hand while panning
 
 ### Grid Tool
-- [x] Grid toolbar icon
+- [x] Grid icon
 - [x] Click and drag a square over the map
 - [x] Rescale the map to match drawn grid square
     - [x] ⌥ for non-square maps (grid is always square)
@@ -67,10 +67,10 @@
 - [ ] Popover on grid tool button to adjust grid size
     - [ ] 5x5 by default
     - [ ] Sizes greater than 5x5, draws 5x5 grid in lighter lines
-- [ ] Escape to end tool while dragging
+- [x] Escape while dragging aborts drag
 
 ### Select Tool
-- [ ] Pointer icon
+- [x] Pointer icon
 - [ ] Click to select under cursor
 - [ ] ⇧ drag to box select
 - [ ] ⌘ click to add under cursor
@@ -80,10 +80,9 @@
 - [ ] ⌘ A to select all (menu)
 - [ ] ⌘ ⇧ I to invert selection (menu)
 - [ ] ⌘ * zoom to selection (menu)
-- [ ] Escape while dragging aborts drag
+- [x] Escape while dragging aborts drag
 - [ ] Pan camera while dragging
 - [ ] Zoom camera while dragging
-- [ ] Escape to end tool while dragging
 
 ### Selection
 - [ ] Black/white marching band box, or just white
@@ -176,19 +175,22 @@ Also should work exactly the same for vision and light character options, e.g. P
 Also should work for map creation of light/dark sources, or dropping torches
 
 ## Measure Tool
+- [x] Ruler icon
 - [ ] Works just like area of effect, draws a line, and shows the distance
 - [ ] Is an object on the map, selectable and deletable
 - [ ] Can adjust height of map points at each end separately
 - [ ] Attached to tokens, takes into account height, so shows X, Y and lateral
 
 ### Rooms
+- [ ] Good toolbar icon
+    - Not sure what works for this
 - [ ] Map starts off with default single room spanning the map
 - [ ] Tool when first used removes the default room to create a new one
 - [ ] Rooms are painted with tile brush, circle brush, rectangle, or circle
 - [ ] Each draw creates a new room
 - [ ] ⇧ draw to add to current last room
 - [ ] ⌃ draw to subtract from current room
-- [ ] Escape while dragging aborts drag
+- [x] Escape while dragging aborts drag
 - [ ] Rooms don’t overlap
 - [ ] Click to select room
 - [ ] Create joins between zones (Doors) that can be toggled
@@ -378,10 +380,9 @@ Also should work for map creation of light/dark sources, or dropping torches
     - DM should get shadow tokens for players too (where monsters think they are)
 
 # Tasks
-- [ ] Dirty flags, rather than remembering which functions to call
+- [ ] Don't allow zooming to zero/infinity
 
-- [ ] Refactor tool handling out of event functions
-    - Tool functions accept and return a state enum
+- [ ] node.map, node.token
 
 - [ ] Lift option to immediately constrain again
 
@@ -395,8 +396,6 @@ Also should work for map creation of light/dark sources, or dropping torches
     - [ ] Grid snapping should feel good
 - [ ] Show where were going to drop monsters and how big
 - [ ] BUG: Monsters dont snap right
-
-- [ ] Make sure we're doing the responder chain right, even though it seems to have no effect.
 
 - [ ] Map model, Dungeon.maps, load URL into Data, update() just syncs nodes with model
     - [ ] Place multiple maps left-to-right with spacing

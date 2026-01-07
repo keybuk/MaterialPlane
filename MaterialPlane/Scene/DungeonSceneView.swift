@@ -83,6 +83,10 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         case kVK_ANSI_W, kVK_ANSI_A, kVK_ANSI_S, kVK_ANSI_D:
             pressedKeys.insert(Int(event.keyCode))
 
+        // Escape cancels any in-progress tool activity, without changing the tool.
+        case kVK_Escape:
+            tool?.cancel(in: scene)
+
         // SwiftUI doesn't take part in the AppKit responder chain, but defers to it; so once DungeonSceneView
         // becomes the first responder (so we can receive key events), SwiftUI `.keyboardShortcut` without
         // modifiers stop working.
