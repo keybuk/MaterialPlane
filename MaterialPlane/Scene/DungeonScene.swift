@@ -10,7 +10,8 @@ import SpriteKit
 
 class DungeonScene: SKScene {
     let dungeon: Dungeon
-    let editor: Editor?
+
+    var sceneDelegate: DungeonSceneDelegate?
 
     let zPositionOfHoloGrid: CGFloat = -1
     let zPositionOfMaps: CGFloat = 0
@@ -51,15 +52,10 @@ class DungeonScene: SKScene {
     /// Active editing tool.
     ///
     /// The active editing tool receives events from the scene, and makes modifications to it.
-    var tool: (any Tool)? {
-        willSet {
-            tool?.cancel(in: self)
-        }
-    }
+    var tool: (any Tool)?
 
-    init(dungeon: Dungeon, editor: Editor? = nil, size: CGSize = .zero) {
+    init(dungeon: Dungeon, size: CGSize = .zero) {
         self.dungeon = dungeon
-        self.editor = editor
 
         super.init(size: size)
     }
@@ -81,31 +77,24 @@ class DungeonScene: SKScene {
         scaleMode = .resizeFill
 
         // Update the size from the view, triggering didChangeSize()
-        if size != view.frame.size {
-            size = view.frame.size
-            print("size ← \(view.frame.size)")
-        }
+        size = view.frame.size
+        print("size ← \(view.frame.size)")
     }
 
-    override func didChangeSize(_ oldSize: CGSize) {
+    override func didChangeSize(_: CGSize) {
         print("🪟 didChangeSize")
+        print("size = \(size)")
 
-        if size != oldSize {
-            print("size = \(size)")
-
-            updateView()
-        }
+        updateView()
     }
 
-    func updateInsets(insets: NSDirectionalEdgeInsets) {
-        print("🪟 updateInsets")
+    func didChangeInsets(_ insets: NSDirectionalEdgeInsets) {
+        print("🪟 didChangeInsets")
 
-        if safeAreaInsets != insets {
-            safeAreaInsets = insets
-            print("safeAreaInsets ← \(insets)")
+        safeAreaInsets = insets
+        print("safeAreaInsets ← \(insets)")
 
-            updateView()
-        }
+        updateView()
     }
 
     func updateView() {
@@ -129,10 +118,12 @@ class DungeonScene: SKScene {
         fittedPosition = CGPoint(x: contentFrame.midX, y: contentFrame.midY)
         print("fittedPosition ← \(fittedPosition)")
 
-        if let editor, let camera {
-            editor.isActualSize = camera.scale.isAlmostEqual(to: gridSize / displaySize, tolerance: 0.01)
-            editor.isFitted = camera.scale.isAlmostEqual(to: fittedScale, tolerance: 0.01)
+        if let camera {
+            let isActualSize = camera.scale.isAlmostEqual(to: gridSize / displaySize, tolerance: 0.01)
+            let isFitted = camera.scale.isAlmostEqual(to: fittedScale, tolerance: 0.01)
                 && camera.position.isAlmostEqual(to: fittedPosition, tolerance: 0.01)
+
+            sceneDelegate?.didChangeCamera(isActualSize: isActualSize, isFitted: isFitted)
         }
 
         drawGrids()
@@ -261,6 +252,13 @@ class DungeonScene: SKScene {
     }
 
     // MARK: - Event Handling
+
+    func setTool(_ tool: Tool?) {
+        print("🔨 \(tool.map { String(describing: type(of: $0)) } ?? "nil")")
+
+        self.tool?.cancel(in: self)
+        self.tool = tool
+    }
 
     // MARK: Mouse
 

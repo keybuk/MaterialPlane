@@ -56,6 +56,7 @@ struct GridTool: Tool {
         else {
             return
         }
+
         // Calculate the ratio of the grid size to the drawn grid size, this gives us the factor to scale the
         // node by. The ratio between the new and old scales is also the amount to scale the camera by.
         map.scale = scene.gridSize / abs(rect.size)

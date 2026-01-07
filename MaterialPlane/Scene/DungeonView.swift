@@ -14,7 +14,7 @@ struct DungeonView: NSViewRepresentable {
     let insets: EdgeInsets?
 
     func makeCoordinator() -> Coordinator {
-        Coordinator()
+        Coordinator(self)
     }
 
     func makeNSView(context: Context) -> DungeonSceneView {
@@ -22,11 +22,7 @@ struct DungeonView: NSViewRepresentable {
         let coordinator = context.coordinator
 
         let view = DungeonSceneView()
-        let scene = DungeonScene(dungeon: dungeon, editor: editor)
-
-        coordinator.scene = scene
-
-        view.presentScene(scene)
+        view.presentScene(coordinator.scene)
 
         view.showsFPS = true
         view.showsDrawCount = true
@@ -35,47 +31,21 @@ struct DungeonView: NSViewRepresentable {
         return view
     }
 
-    func updateNSView(_ nsView: DungeonSceneView, context: Context) {
+    func updateNSView(_: DungeonSceneView, context: Context) {
         // This function is called every time any observable property accessed by this function is changed.
-        guard let scene = nsView.scene as? DungeonScene else { return }
         print("🪟 updateNSView")
-
         let coordinator = context.coordinator
 
         // Update the insets we receive from SwiftUI.
         // This ensures updateNSView() is called if they change again.
-        if let insets {
-            scene.updateInsets(insets: NSDirectionalEdgeInsets(insets))
-        }
+        coordinator.updateInsets(insets)
 
         // Perform editor commands before updating the scene so results are included.
-        performEditorCommands(for: scene)
-
+        coordinator.performEditorCommands()
         coordinator.updateTool(editor?.tool)
 
-        scene.updateScene()
-    }
-
-    func performEditorCommands(for scene: DungeonScene) {
-        guard let editor else { return }
-
-        while !editor.commands.isEmpty {
-            switch editor.commands.removeFirst() {
-            case .zoomIn:
-                scene.setCamera(scaleBy: scene.zoomScaleFactor)
-            case .zoomOut:
-                scene.setCamera(scaleBy: .square(1) / scene.zoomScaleFactor)
-            case .zoomToFit:
-                scene.setCamera(position: scene.fittedPosition,
-                                scale: scene.fittedScale)
-            case .zoomToActualSize:
-                scene.setCamera(scale: scene.gridSize / scene.displaySize)
-            case .rotateLeft:
-                scene.setCamera(rotateBy: -.pi / 4)
-            case .rotateRight:
-                scene.setCamera(rotateBy: .pi / 4)
-            }
-        }
+        // Update the scene to reflect any model changes.
+        coordinator.updateScene()
     }
 }
 
@@ -90,21 +60,73 @@ extension DungeonView {
     /// that, a special `Coordinator` class is used. It's created before the view, accessible in both `makeNSView`
     /// and `updateNSView`, and since it's a class type, can be used as a delegate by `DungeonScene` to update
     /// bindings and observables.
-    class Coordinator {
-        var scene: DungeonScene!
+    class Coordinator: DungeonSceneDelegate {
+        var view: DungeonView
+        var scene: DungeonScene
 
-        var tool: Editor.Tool?
+        var currentInsets: EdgeInsets?
+        var currentTool: Editor.Tool?
 
-        func updateTool(_ newTool: Editor.Tool?) {
-            guard tool != newTool else { return }
-            print("🔨 \(newTool, default: "(none)")")
+        init(_ view: DungeonView) {
+            self.view = view
 
-            tool = newTool
-            switch tool {
-            case .hand: scene.tool = HandTool()
-            case .grid: scene.tool = GridTool()
-            default: scene.tool = nil
+            scene = DungeonScene(dungeon: view.dungeon)
+            scene.sceneDelegate = self
+        }
+
+        func didChangeCamera(isActualSize: Bool, isFitted: Bool) {
+            guard let editor = view.editor else { return }
+
+            editor.isActualSize = isActualSize
+            editor.isFitted = isFitted
+        }
+
+        func performEditorCommands() {
+            guard let editor = view.editor else { return }
+
+            while !editor.commands.isEmpty {
+                switch editor.commands.removeFirst() {
+                case .zoomIn:
+                    scene.setCamera(scaleBy: scene.zoomScaleFactor)
+                case .zoomOut:
+                    scene.setCamera(scaleBy: .square(1) / scene.zoomScaleFactor)
+                case .zoomToFit:
+                    scene.setCamera(position: scene.fittedPosition,
+                                    scale: scene.fittedScale)
+                case .zoomToActualSize:
+                    scene.setCamera(scale: scene.gridSize / scene.displaySize)
+                case .rotateLeft:
+                    scene.setCamera(rotateBy: -.pi / 4)
+                case .rotateRight:
+                    scene.setCamera(rotateBy: .pi / 4)
+                }
             }
+        }
+
+        func updateInsets(_ insets: EdgeInsets?) {
+            guard insets != currentInsets else { return }
+
+            if let insets {
+                scene.didChangeInsets(NSDirectionalEdgeInsets(insets))
+            }
+
+            currentInsets = insets
+        }
+
+        func updateTool(_ tool: Editor.Tool?) {
+            guard tool != currentTool else { return }
+
+            switch tool {
+            case .hand: scene.setTool(HandTool())
+            case .grid: scene.setTool(GridTool())
+            default: scene.setTool(nil)
+            }
+
+            currentTool = tool
+        }
+
+        func updateScene() {
+            scene.updateScene()
         }
     }
 }
