@@ -21,6 +21,7 @@ class Editor {
     /// So instead we have SwiftUI queue up commands that are observed by the SpriteKit view, which in turn reports back
     /// the results via properties that SwiftUI can observe.
     enum Command {
+        case home
         case zoomIn
         case zoomOut
         case zoomToActualSize

@@ -5,7 +5,6 @@
 //  Created by Scott James Remnant on 12/16/25.
 //
 
-import Carbon.HIToolbox.Events
 import SpriteKit
 
 class DungeonScene: SKScene {
@@ -48,11 +47,6 @@ class DungeonScene: SKScene {
 
     /// Camera scale that will fit `contentFrame` within `fittedArea`.
     var fittedScale = CGSize.zero
-
-    /// Active editing tool.
-    ///
-    /// The active editing tool receives events from the scene, and makes modifications to it.
-    var tool: (any Tool)?
 
     init(dungeon: Dungeon, size: CGSize = .zero) {
         self.dungeon = dungeon
@@ -167,7 +161,37 @@ class DungeonScene: SKScene {
         updateView()
     }
 
+    /// Returns the grid node overlaying the given node,
+    /// - Parameter node: Node the grid node is overlaying.
+    /// - Returns: Grid node that overlays the given node, or `nil` if none exists.
+    func grid(for node: SKNode) -> GridNode? {
+        guard let camera else { return nil }
+
+        return camera.children
+            .compactMap { $0 as? GridNode }
+            .filter { $0.node == node }
+            .first
+    }
+
+    /// Returns the map node at the point in this node’s coordinate system.
+    /// - Parameter point: Point in this node’s coordinate system.
+    /// - Returns: Map node at that point or `nil` if none was found.
+    func map(at point: CGPoint) -> SKNode? {
+        nodes(at: point)
+            .first { $0.userData?["map"] != nil }
+    }
+
     // MARK: Camera
+
+    /// Adds the camera node to the scene.
+    func addCamera() {
+        let cameraNode = SKCameraNode()
+        cameraNode.scale = gridSize / displaySize
+        addChild(cameraNode)
+        camera = cameraNode
+
+        addGrid()
+    }
 
     /// Set camera parameters.
     /// - Parameters:
@@ -238,6 +262,27 @@ class DungeonScene: SKScene {
         return point - point.truncatingRemainder(dividingBy: gridSize * multiple)
     }
 
+    /// Adds a grid node overlaying the given node.
+    /// - Parameter node: Node to overlay the grid onto.
+    ///
+    /// The grid node is added as a child node of the camera, but reflects the bounds of the given node.
+    /// When `node` is `nil`, the grid represents the infinite background scrolling grid.
+    func addGrid(for node: SKNode? = nil) {
+        guard let camera else { return }
+
+        let grid = GridNode(overlaying: node)
+        if node != nil {
+            grid.strokeColor = GridNode.overlayColor
+            grid.zPosition = zPositionOfMapGrids
+        } else {
+            grid.strokeColor = GridNode.holodeckColor
+            grid.zPosition = zPositionOfHoloGrid
+        }
+        camera.addChild(grid)
+
+        grid.draw()
+    }
+
     /// Draw grids.
     ///
     /// Call after the camera position, scale, or rotation have been changed to ensure grids reflect the changes.
@@ -248,125 +293,6 @@ class DungeonScene: SKScene {
             if let grid = node as? GridNode {
                 grid.draw()
             }
-        }
-    }
-
-    // MARK: - Event Handling
-
-    func setTool(_ tool: Tool?) {
-        print("🔨 \(tool.map { String(describing: type(of: $0)) } ?? "nil")")
-
-        self.tool?.cancel(in: self)
-        self.tool = tool
-    }
-
-    // MARK: Mouse
-
-    override func mouseDown(with event: NSEvent) {
-        print("🖱️ Down \(event.locationInWindow)")
-        tool?.mouseDown(in: self, with: event)
-    }
-
-    override func mouseDragged(with event: NSEvent) {
-        print("🖱️ Dragged \(event.locationInWindow)")
-        tool?.mouseDragged(in: self, with: event)
-    }
-
-    override func mouseUp(with event: NSEvent) {
-        print("🖱️ Up \(event.locationInWindow)")
-        tool?.mouseUp(in: self, with: event)
-    }
-
-    // MARK: Trackpad
-
-    override func scrollWheel(with event: NSEvent) {
-        guard let camera else { return }
-
-        print("🖲️ scrollWheel \(event.scrollingDeltaX), \(event.scrollingDeltaY)")
-
-        // Translate scrolling deltas (which move towards the bottom right) to the correct macOS feel for panning by
-        // inverting the X delta, to get the new location for the camera.
-        let delta = CGPoint(
-            x: -event.scrollingDeltaX,
-            y: event.scrollingDeltaY,
-        )
-
-        setCamera(position: convert(delta, from: camera))
-    }
-
-    override func magnify(with event: NSEvent) {
-        print("🖲️ magnify \(event.magnification)")
-
-        // Magnification is a multiplier where positive values mean zoom in and negative values mean zoom out, while the
-        // camera uses a scale where a larger magnification is a smaller camera scale.
-        setCamera(scaleBy: .square(1 - event.magnification))
-    }
-
-    // MARK: Keyboard
-
-    private var pressedKeys: Set<Int> = []
-    private let keyboardPanningSpeed: CGFloat = 10
-
-    override func keyDown(with event: NSEvent) {
-        print("⌨️ keyDown \(event.keyCode) \(event.modifierFlags)")
-
-        switch Int(event.keyCode) {
-        // Use WASD to pan the camera,
-        case kVK_ANSI_W, kVK_ANSI_A, kVK_ANSI_S, kVK_ANSI_D:
-            pressedKeys.insert(Int(event.keyCode))
-        // Home resets the camera to the origin;
-        case kVK_Home:
-            setCamera(position: .zero)
-        // Tools.
-        case kVK_Space: editor?.tool = .select
-        case kVK_ANSI_V: editor?.tool = .hand
-        case kVK_ANSI_G: editor?.tool = .grid
-        case kVK_ANSI_R: editor?.tool = .room
-        case kVK_ANSI_M: editor?.tool = .measure
-        // Areas of Effect.
-        case kVK_ANSI_O: editor?.tool = .effect(.sphere)
-        case kVK_ANSI_E: editor?.tool = .effect(.emanation)
-        case kVK_ANSI_Y: editor?.tool = .effect(.cylinder)
-        case kVK_ANSI_U: editor?.tool = .effect(.cube)
-        case kVK_ANSI_L: editor?.tool = .effect(.line)
-        case kVK_ANSI_I: editor?.tool = .effect(.lineOfSight)
-        case kVK_ANSI_C: editor?.tool = .effect(.cone)
-        default:
-            super.keyDown(with: event)
-        }
-    }
-
-    override func keyUp(with event: NSEvent) {
-        print("⌨️ keyUp \(event.keyCode) \(event.modifierFlags)")
-
-        if let index = pressedKeys.firstIndex(of: Int(event.keyCode)) {
-            pressedKeys.remove(at: index)
-        } else {
-            super.keyUp(with: event)
-        }
-    }
-
-    override func update(_: TimeInterval) {
-        if !pressedKeys.isEmpty,
-           let camera
-        {
-            // Use WASD to pan the camera, by calculating the delta of movement and translating from camera co-ordinate
-            // space to scene co-ordinate space to get the new location of the camera.
-            var delta = CGPoint.zero
-            if pressedKeys.contains(kVK_ANSI_W) {
-                delta.y += keyboardPanningSpeed
-            }
-            if pressedKeys.contains(kVK_ANSI_S) {
-                delta.y -= keyboardPanningSpeed
-            }
-            if pressedKeys.contains(kVK_ANSI_A) {
-                delta.x -= keyboardPanningSpeed
-            }
-            if pressedKeys.contains(kVK_ANSI_D) {
-                delta.x += keyboardPanningSpeed
-            }
-
-            setCamera(position: convert(delta, from: camera))
         }
     }
 }

@@ -11,65 +11,6 @@ import SpriteKit
 import UniformTypeIdentifiers
 
 extension DungeonScene {
-    /// Returns the grid node overlaying the given node,
-    /// - Parameter node: Node the grid node is overlaying.
-    /// - Returns: Grid node that overlays the given node, or `nil` if none exists.
-    func grid(for node: SKNode) -> GridNode? {
-        guard let camera else { return nil }
-
-        return camera.children
-            .compactMap { $0 as? GridNode }
-            .filter { $0.node == node }
-            .first
-    }
-
-    /// Returns the map node at the point in this node’s coordinate system.
-    /// - Parameter point: Point in this node’s coordinate system.
-    /// - Returns: Map node at that point or `nil` if none was found.
-    func map(at point: CGPoint) -> SKNode? {
-        nodes(at: point)
-            .first { $0.userData?["map"] != nil }
-    }
-
-    // MARK: - Construction
-
-    /// Adds the camera node to the scene.
-    func addCamera() {
-        let cameraNode = SKCameraNode()
-        cameraNode.scale = gridSize / displaySize
-        addChild(cameraNode)
-        camera = cameraNode
-
-        addGridForCamera()
-    }
-
-    /// Adds a grid node overlaying the given node.
-    /// - Parameter node: Node to overlay the grid onto.
-    ///
-    /// The grid node is added as a child node of the camera, but reflects the bounds of the given node.
-    func addGrid(for node: SKNode) {
-        guard let camera else { return }
-
-        let grid = GridNode(overlaying: node)
-        grid.strokeColor = GridNode.overlayColor
-        grid.zPosition = zPositionOfMapGrids
-        camera.addChild(grid)
-
-        grid.draw()
-    }
-
-    /// Adds an infinte scrolling grid attached to the camera.
-    func addGridForCamera() {
-        guard let camera else { return }
-
-        let grid = GridNode()
-        grid.strokeColor = GridNode.holodeckColor
-        grid.zPosition = zPositionOfHoloGrid
-        camera.addChild(grid)
-
-        grid.draw()
-    }
-
     func updateMap(_ map: Map) -> SKNode {
         let name = map.id.uuidString
             .replacingOccurrences(of: "-", with: "")
