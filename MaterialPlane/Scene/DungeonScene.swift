@@ -161,26 +161,6 @@ class DungeonScene: SKScene {
         updateView()
     }
 
-    /// Returns the grid node overlaying the given node,
-    /// - Parameter node: Node the grid node is overlaying.
-    /// - Returns: Grid node that overlays the given node, or `nil` if none exists.
-    func grid(for node: SKNode) -> GridNode? {
-        guard let camera else { return nil }
-
-        return camera.children
-            .compactMap { $0 as? GridNode }
-            .filter { $0.node == node }
-            .first
-    }
-
-    /// Returns the map node at the point in this node’s coordinate system.
-    /// - Parameter point: Point in this node’s coordinate system.
-    /// - Returns: Map node at that point or `nil` if none was found.
-    func map(at point: CGPoint) -> SKNode? {
-        nodes(at: point)
-            .first { $0.userData?["map"] != nil }
-    }
-
     // MARK: Camera
 
     /// Adds the camera node to the scene.
@@ -283,6 +263,18 @@ class DungeonScene: SKScene {
         grid.draw()
     }
 
+    /// Returns the grid node overlaying the given node,
+    /// - Parameter node: Node the grid node is overlaying.
+    /// - Returns: Grid node that overlays the given node, or `nil` if none exists.
+    func grid(for node: SKNode) -> GridNode? {
+        guard let camera else { return nil }
+
+        return camera.children
+            .compactMap { $0 as? GridNode }
+            .filter { $0.node == node }
+            .first
+    }
+
     /// Draw grids.
     ///
     /// Call after the camera position, scale, or rotation have been changed to ensure grids reflect the changes.
@@ -293,6 +285,57 @@ class DungeonScene: SKScene {
             if let grid = node as? GridNode {
                 grid.draw()
             }
+        }
+    }
+
+    // MARK: - Maps
+
+    /// Returns the map node at the point in this node’s coordinate system.
+    /// - Parameter point: Point in this node’s coordinate system.
+    /// - Returns: Map node at that point or `nil` if none was found.
+    func map(at point: CGPoint) -> SKNode? {
+        nodes(at: point)
+            .first { $0.map != nil }
+    }
+
+    /// Change a map's scale and anchor point.
+    /// - Parameters:
+    ///   - node: Map node to change..
+    ///   - scale: New scale factor.
+    ///   - anchorPoint: New anchor point.
+    func setMap(_ node: SKNode, scale: CGSize, anchorPoint: CGPoint) {
+        guard let node = node as? AssetNode,
+              let map = node.map else { return }
+
+        // Before moving anything, save the camera's position in the node coordinate space so we can adjust later.
+        let cameraPosition: CGPoint? = if let camera, camera.contains(node) {
+            convert(camera.position, to: node)
+        } else {
+            nil
+        }
+
+        let oldScale = map.scale
+        let oldAnchorPoint = map.anchorPoint
+
+        // Update the model and immediately update the node so we can convert on its coordinate space.
+        map.scale = scale
+        map.anchorPoint = anchorPoint
+
+        _ = updateMap(map)
+
+        // In order to give the illusion that we adjusted the grid, rather than the map, we scale and move the
+        // camera too.
+        if let cameraPosition {
+            // Scaling the camera by the ratio of change in the node scale gives the appearance it didn't change.
+            setCamera(scaleBy: .square((node.scale / oldScale).max))
+
+            // Moving the camera is trickier, we know where the camera's position was in node coordinate space, so
+            // converting this back should center the camera on the same position as before. But we have to take
+            // into account that changing the anchor point changes the zero point of the node's coordinate space.
+            setCamera(
+                position: convert(cameraPosition, from: node)
+                    + (oldAnchorPoint - node.anchorPoint) * node.size,
+            )
         }
     }
 }

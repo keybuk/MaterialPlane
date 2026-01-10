@@ -55,10 +55,7 @@ extension DungeonScene {
             node.name = name
             node.zPosition = zPositionOfMaps
 
-            if node.userData == nil {
-                node.userData = [:]
-            }
-            node.userData!["map"] = map
+            node.map = map
 
             addChild(node)
             addGrid(for: node)
@@ -114,9 +111,7 @@ extension DungeonScene {
             node.position = token.position
             node.zPosition = zPositionOfTokens
 
-            node.userData = [
-                "token": token,
-            ]
+            node.token = token
 
             addChild(node)
         }
