@@ -395,14 +395,14 @@ class DungeonScene: SKScene {
     }
 
     func node(forMap mapId: Map.ID) -> AssetNode? {
-        return children
+        children
             .compactMap { $0 as? AssetNode }
             .filter { $0.mapId == mapId }
             .first
     }
 
     func node(forToken tokenId: Token.ID) -> AssetNode? {
-        return children
+        children
             .compactMap { $0 as? AssetNode }
             .filter { $0.tokenId == tokenId }
             .first
@@ -461,7 +461,7 @@ class DungeonScene: SKScene {
             // into account that changing the anchor point changes the zero point of the node's coordinate space.
             setCamera(
                 position: convert(cameraPosition, from: node)
-                    + (oldNode.anchorPoint! - node.anchorPoint) * node.size
+                    + (oldNode.anchorPoint! - node.anchorPoint) * node.size,
             )
         }
     }
