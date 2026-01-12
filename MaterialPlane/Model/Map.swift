@@ -9,7 +9,7 @@ import Foundation
 
 struct Map: Codable, Identifiable {
     typealias ID = UUID
-    var id: ID = UUID()
+    var id: ID
 
     var assetId: Asset.ID?
     var node = Node()

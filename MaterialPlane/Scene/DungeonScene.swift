@@ -156,6 +156,18 @@ class DungeonScene: SKScene {
             print("contentFrame ← \(contentFrame)")
         }
 
+        let removeNodes = children
+            .compactMap { $0 as? AssetNode }
+            .filter { dungeon.assets[$0.assetId!] == nil }
+
+        for node in removeNodes {
+            if let grid = grid(for: node) {
+                grid.removeFromParent()
+            }
+        }
+
+        removeChildren(in: removeNodes)
+
         // Transform contentFrame to give a frame in the rotated camera space that fits the scene.
         if let camera {
             let transform = CGAffineTransform.identity
@@ -371,6 +383,20 @@ class DungeonScene: SKScene {
         }
     }
 
+    func node(forMap mapId: Map.ID) -> AssetNode? {
+        return children
+            .compactMap { $0 as? AssetNode }
+            .filter { $0.mapId == mapId }
+            .first
+    }
+
+    func node(forToken tokenId: Token.ID) -> AssetNode? {
+        return children
+            .compactMap { $0 as? AssetNode }
+            .filter { $0.tokenId == tokenId }
+            .first
+    }
+
     /// Returns the map node at the point in this node’s coordinate system.
     /// - Parameter point: Point in this node’s coordinate system.
     /// - Returns: Map node at that point or `nil` if none was found.
@@ -401,6 +427,7 @@ class DungeonScene: SKScene {
         let oldNode = dungeon.maps[mapId]!.node
 
         undoManager?.registerUndo(withTarget: self) { scene in
+            let node = scene.node(forMap: mapId)!
             scene.setMap(node, scale: oldNode.scale, anchorPoint: oldNode.anchorPoint)
         }
         undoManager?.setActionName("Grid")

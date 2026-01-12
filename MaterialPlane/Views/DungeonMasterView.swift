@@ -5,10 +5,12 @@
 //  Created by Scott James Remnant on 12/13/25.
 //
 
+import OrderedCollections
 import SwiftUI
 import UniformTypeIdentifiers
 
 struct DungeonMasterView: View {
+    @Environment(\.undoManager) private var undoManager
     @Environment(ScreenManager.self) private var screenManager
 
     let dungeon: Dungeon
@@ -150,13 +152,35 @@ struct DungeonMasterView: View {
         { result in
             switch result {
             case let .success(url):
-                try! dungeon.addMap(fromSecurityScopedResource: url)
+                addMap(fromSecurityScopedResource: url, to: dungeon)
             case let .failure(error):
                 // FIXME: Don't crash here
                 fatalError("Error: \(error.localizedDescription)")
             }
         }
         .importTask()
+    }
+
+    func addMap(id: Map.ID? = nil, fromSecurityScopedResource url: URL, to dungeon: Dungeon) {
+        let map = if let id {
+            try! dungeon.addMap(id: id, fromSecurityScopedResource: url)
+        } else {
+            try! dungeon.addMap(fromSecurityScopedResource: url)
+        }
+
+        undoManager?.registerUndo(withTarget: dungeon) { dungeon in
+            removeMap(fromSecurityScopedResource: url, map: map, from: dungeon)
+        }
+        undoManager?.setActionName("Import Map")
+    }
+
+    func removeMap(fromSecurityScopedResource url: URL, map: Map, from dungeon: Dungeon) {
+        try! dungeon.removeMap(map)
+
+        undoManager?.registerUndo(withTarget: dungeon) { dungeon in
+            addMap(id: map.id, fromSecurityScopedResource: url, to: dungeon)
+        }
+        undoManager?.setActionName("Import Map")
     }
 }
 

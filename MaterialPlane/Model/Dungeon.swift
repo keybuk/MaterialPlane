@@ -29,11 +29,11 @@ final class Dungeon: Identifiable {
     }
 
     @discardableResult
-    func addMap(fromSecurityScopedResource url: URL, at position: CGPoint = .zero) throws -> Map {
+    func addMap(id: Map.ID = UUID(), fromSecurityScopedResource url: URL, at position: CGPoint = .zero) throws -> Map {
         let asset = try Asset(fromSecurityScopedResource: url)
         addAsset(asset)
 
-        var map = Map(assetId: asset.id)
+        var map = Map(id: id, assetId: asset.id)
         map.node.position = position
 
         maps[map.id] = map
@@ -41,7 +41,7 @@ final class Dungeon: Identifiable {
     }
 
     @discardableResult
-    func addToken(for creature: Creature, at position: CGPoint = .zero) throws -> Token {
+    func addToken(id: Token.ID = UUID(), for creature: Creature, at position: CGPoint = .zero) throws -> Token {
         guard let tokenPath = creature.tokenPath else {
             throw CocoaError(.fileNoSuchFile)
         }
@@ -49,11 +49,21 @@ final class Dungeon: Identifiable {
         let asset = try Asset(fromCache: tokenPath)
         addAsset(asset)
 
-        var token = Token(assetId: asset.id, creature: creature)
+        var token = Token(id: id, assetId: asset.id, creature: creature)
         token.node.position = position
 
         tokens[token.id] = token
         return token
+    }
+
+    func removeMap(_ map: Map) throws {
+        assets.removeValue(forKey: map.assetId!)
+        maps.removeValue(forKey: map.id)
+    }
+
+    func removeToken(_ token: Token) throws {
+        assets.removeValue(forKey: token.assetId!)
+        maps.removeValue(forKey: token.id)
     }
 }
 

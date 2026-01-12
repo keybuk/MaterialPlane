@@ -10,7 +10,7 @@ import Foundation
 
 struct Token: Codable, Identifiable {
     typealias ID = UUID
-    var id: ID = UUID()
+    var id: ID
 
     var assetId: Asset.ID?
     var node = Node(anchorPoint: .bottomLeft)
