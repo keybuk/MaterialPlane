@@ -30,9 +30,12 @@ struct ScreenCommands: Commands {
                 Label("Show Player Screen", systemImage: "eye.square")
             }
             .disabled(screenManager.activeScreens.isEmpty)
+        }
 
+        CommandGroup(after: .singleWindowList) {
             Button {
-                openWindow(id: "player", value: dungeon!.id)
+                // FIXME: Should be a better way than using the Dungeon reference.
+                openWindow(id: "player", value: dungeon!)
             } label: {
                 Text("Player Window")
             }

@@ -13,16 +13,10 @@ struct MaterialPlaneApp: App {
     @State private var screenManager = ScreenManager.shared
 
     var body: some Scene {
-        WindowGroup(id: "dungeon-master", for: Dungeon.ID.self) { $dungeonID in
-            DungeonMasterView(dungeon: Dungeon.from(id: dungeonID))
-                .environment(screenManager)
-                .modelContainer(for: [
-                    ContentIndex.self,
-                    CreatureIndex.self,
-                ])
-        } defaultValue: {
-            Dungeon().id
+        DocumentGroup(newDocument: { DungeonDocument() }) { file in
+            DungeonMasterView(dungeon: file.document.dungeon)
         }
+        .defaultSize(width: 1536, height: 864)
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
             // View menu
@@ -37,10 +31,16 @@ struct MaterialPlaneApp: App {
             // Tools menu
             ToolsCommands()
         }
+        .environment(screenManager)
+        .modelContainer(for: [
+            ContentIndex.self,
+            CreatureIndex.self,
+        ])
 
-        WindowGroup(id: "player", for: Dungeon.ID.self) { $dungeonID in
-            if let dungeonID {
-                PlayerView(dungeon: Dungeon.from(id: dungeonID))
+        // FIXME: Should be a better way than sending the Dungeon reference.
+        WindowGroup(id: "player", for: Dungeon.self) { $dungeon in
+            if let dungeon {
+                PlayerView(dungeon: dungeon)
             } else {
                 Text("No dungeon selected")
             }

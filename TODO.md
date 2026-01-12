@@ -28,15 +28,18 @@
 - [ ] D&D Beyond sign-in (hopefully we can use auth cookies for API requests)
 - [ ] Shows campaigns
 - [ ] Create new campaign
-- [ ] Create new dungeon
+- [x] Create new dungeon
     - [ ] Name the dungeon
     - [ ] Select campaign (or none)
+- [x] Open dungeon from file
+- [x] Save dungeon to file
 
 ## Dungeon View
 - [x] Holodeck grid
     - [x] Grid appears beneath maps
     - [ ] Grids over maps use a blend mode or shader
 - [x] Toolbar
+- [ ] Save camera position in Dungeon
 
 ### Camera
 - [x] Pan using touchpad
@@ -68,6 +71,7 @@
     - [ ] 5x5 by default
     - [ ] Sizes greater than 5x5, draws 5x5 grid in lighter lines
 - [x] Escape while dragging aborts drag
+- [ ] Camera edge-panning while dragging
 
 ### Select Tool
 - [x] Pointer icon
@@ -81,6 +85,7 @@
 - [ ] ⌘ ⇧ I to invert selection (menu)
 - [ ] ⌘ * zoom to selection (menu)
 - [x] Escape while dragging aborts drag
+- [ ] Camera edge-panning while dragging
 - [ ] Pan camera while dragging
 - [ ] Zoom camera while dragging
 
@@ -380,30 +385,18 @@ Also should work for map creation of light/dark sources, or dropping torches
     - DM should get shadow tokens for players too (where monsters think they are)
 
 # Tasks
-- [ ] Don't allow zooming to zero/infinity
-
-- [ ] node.map, node.token
-
-- [ ] Lift option to immediately constrain again
-
-- [ ] BUG: Modifiers being held down sticks WASD
-- [ ] BUG: Keyboard keeps panning if we de-focus the window
-    - Probably have to always watch for lost focus in all drags etc.
-    - Check same for dragging operations
-    - Will probably make more sense how this should look once we're saving screens and their properties
-
 - [ ] Drag and drop tokens
     - [ ] Grid snapping should feel good
 - [ ] Show where were going to drop monsters and how big
 - [ ] BUG: Monsters dont snap right
 
-- [ ] Map model, Dungeon.maps, load URL into Data, update() just syncs nodes with model
-    - [ ] Place multiple maps left-to-right with spacing
-    - [ ] Zoom to fit map (maybe this is what the menu item should be)
-- [ ] Token model, Dungeon.tokens, load creature + token data, syncs nodes with model
-- [ ] Dungeon autosave URL, create folder, start saving, re-load on state restoration.
-- [ ] Save dungeon to file, open from file.
+- [ ] Keep Assets on disk until needed
+    - Should be able to cache the file wrapper
+    - Use temporary directory when dealing with scoped resources
 - [ ] Start undo now before we get too deep.
+
+- [ ] Place multiple maps left-to-right with spacing
+- [ ] Zoom to fit map (maybe this is what the menu item should be)
 
 - [ ] Fade in/out PlayerView toolbar gradient when there's no content under it
 

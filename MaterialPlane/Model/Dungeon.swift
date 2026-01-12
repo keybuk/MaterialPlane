@@ -8,93 +8,62 @@
 import CoreGraphics
 import FifthEdition
 import Foundation
-import UniformTypeIdentifiers
+import OrderedCollections
 
 @Observable
-class Dungeon {
+final class Dungeon: Identifiable {
     typealias ID = UUID
-    var id: ID
+    let id: ID
 
-    private static var dungeons: [UUID: Dungeon] = [:]
+    var assets: [Asset.ID: Asset] = [:]
+
+    var maps: OrderedDictionary<Map.ID, Map> = [:]
+    var tokens: OrderedDictionary<Token.ID, Token> = [:]
 
     init(id: UUID = UUID()) {
         self.id = id
-        Self.dungeons[self.id] = self
     }
 
-    static func from(id: UUID) -> Dungeon {
-        guard let dungeon = dungeons[id] else {
-            // FIXME: This happens because of state restoration, and is where we'd load the Dungeon again.
-            print("Dungeon \(id) came from different world")
-            return Dungeon(id: id)
-        }
-
-        return dungeon
+    func addAsset(_ asset: Asset) {
+        assets[asset.id] = asset
     }
 
-    var maps: [Map] = []
-    var tokens: [Token] = []
-}
+    @discardableResult
+    func addMap(fromSecurityScopedResource url: URL, at position: CGPoint = .zero) throws -> Map {
+        let asset = try Asset(fromSecurityScopedResource: url)
+        addAsset(asset)
 
-@Observable
-class Asset {
-    typealias ID = UUID
-    var id: ID
+        var map = Map(assetId: asset.id)
+        map.node.position = position
 
-    var name: String
-    var data: Data
-    var contentType: UTType
-
-    init(id: UUID = UUID(), name: String, contentType: UTType, data: Data) {
-        self.id = id
-        self.name = name
-        self.contentType = contentType
-        self.data = data
+        maps[map.id] = map
+        return map
     }
-}
 
-@Observable
-class Map: Asset {
-    var position: CGPoint
-    var anchorPoint: CGPoint = .center
-    var scale: CGSize = .square(1)
-
-    init(from url: URL, at point: CGPoint = .zero) throws {
-        position = point
-
-        guard url.startAccessingSecurityScopedResource() else {
-            // FIXME: Don't crash here
-            fatalError("Can't access the asset")
-        }
-        defer { url.stopAccessingSecurityScopedResource() }
-
-        guard let urlContentType = try url.resourceValues(forKeys: [.contentTypeKey]).contentType else {
-            fatalError("Couldn't get content type")
+    @discardableResult
+    func addToken(for creature: Creature, at position: CGPoint = .zero) throws -> Token {
+        guard let tokenPath = creature.tokenPath else {
+            throw CocoaError(.fileNoSuchFile)
         }
 
-        try super.init(name: url.lastPathComponent,
-                       contentType: urlContentType,
-                       data: Data(contentsOf: url))
+        let asset = try Asset(fromCache: tokenPath)
+        addAsset(asset)
+
+        var token = Token(assetId: asset.id, creature: creature)
+        token.node.position = position
+
+        tokens[token.id] = token
+        return token
     }
 }
 
-@Observable
-class Token: Asset {
-    var creature: Creature
-    var position: CGPoint
+// FIXME: Only for opening a Dungeon in the Player View WindowGroup.
+extension Dungeon: Equatable, Hashable {
+    static func == (lhs: Dungeon, rhs: Dungeon) -> Bool {
+        lhs.id == rhs.id
+    }
 
-    init(from creature: Creature, at point: CGPoint) throws {
-        self.creature = creature
-        position = point
-
-        let url = URL.applicationSupportDirectory.appending(path: creature.tokenPath!)
-
-        guard let urlContentType = try url.resourceValues(forKeys: [.contentTypeKey]).contentType else {
-            fatalError("Couldn't get content type")
-        }
-
-        try super.init(name: url.lastPathComponent,
-                       contentType: urlContentType,
-                       data: Data(contentsOf: url))
+    func hash(into hasher: inout Hasher) {
+        id.hash(into: &hasher)
     }
 }

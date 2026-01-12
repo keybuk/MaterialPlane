@@ -5,17 +5,14 @@
 //  Created by Scott James Remnant on 12/16/25.
 //
 
+import FifthEdition
+import OrderedCollections
 import SpriteKit
 
 class DungeonScene: SKScene {
     let dungeon: Dungeon
 
     var sceneDelegate: DungeonSceneDelegate?
-
-    let zPositionOfHoloGrid: CGFloat = -1
-    let zPositionOfMaps: CGFloat = 0
-    let zPositionOfMapGrids: CGFloat = 1
-    let zPositionOfTokens: CGFloat = 2
 
     /// Size of the grid in this node's coordinate system.
     ///
@@ -47,6 +44,14 @@ class DungeonScene: SKScene {
 
     /// Camera scale that will fit `contentFrame` within `fittedArea`.
     var fittedScale = CGSize.zero
+
+    /// Z positions assigned to nodes.
+    enum ZPosition: CGFloat {
+        case holoGrid
+        case maps
+        case mapGrids
+        case tokens
+    }
 
     init(dungeon: Dungeon, size: CGSize = .zero) {
         self.dungeon = dungeon
@@ -129,8 +134,8 @@ class DungeonScene: SKScene {
         print("👨🏼‍💻 updateScene")
 
         contentFrame = .zero
-        for map in dungeon.maps {
-            let node = updateMap(map)
+        for map in dungeon.maps.values {
+            let node = updateNode(for: map)
             let frame = node.calculateAccumulatedFrame()
             contentFrame = contentFrame.union(node.calculateAccumulatedFrame())
 
@@ -138,8 +143,8 @@ class DungeonScene: SKScene {
             print("contentFrame ← \(contentFrame)")
         }
 
-        for token in dungeon.tokens {
-            let node = updateToken(token)
+        for token in dungeon.tokens.values {
+            let node = updateNode(for: token)
             let frame = node.calculateAccumulatedFrame()
             contentFrame = contentFrame.union(node.calculateAccumulatedFrame())
 
@@ -253,10 +258,10 @@ class DungeonScene: SKScene {
         let grid = GridNode(overlaying: node)
         if node != nil {
             grid.strokeColor = GridNode.overlayColor
-            grid.zPosition = zPositionOfMapGrids
+            grid.zPosition = ZPosition.mapGrids.rawValue
         } else {
             grid.strokeColor = GridNode.holodeckColor
-            grid.zPosition = zPositionOfHoloGrid
+            grid.zPosition = ZPosition.holoGrid.rawValue
         }
         camera.addChild(grid)
 
@@ -288,14 +293,88 @@ class DungeonScene: SKScene {
         }
     }
 
-    // MARK: - Maps
+    // MARK: - Nodes
+
+    @discardableResult
+    func updateNode(for map: Map) -> AssetNode {
+        let asset = dungeon.assets[map.assetId!]!
+        print("🗺️ \(asset.path)")
+
+        let node: AssetNode
+        if let childNode = childNode(withName: asset.nodeName) as? AssetNode {
+            node = childNode
+        } else {
+            print("name = \(asset.nodeName)")
+
+            node = asset.makeNode()
+            node.mapId = map.id
+            addChild(node)
+
+            node.zPosition = ZPosition.maps.rawValue
+            addGrid(for: node)
+
+            node.addChild(DebugNode(.red))
+        }
+
+        updateNode(node, from: map.node)
+
+        return node
+    }
+
+    @discardableResult
+    func updateNode(for token: Token) -> AssetNode {
+        let asset = dungeon.assets[token.assetId!]!
+        print("🧌 \(token.creature!.name!)")
+
+        let node: AssetNode
+        if let childNode = childNode(withName: asset.nodeName) as? AssetNode {
+            node = childNode
+        } else {
+            print("name = \(asset.nodeName)")
+
+            node = asset.makeNode()
+            node.tokenId = token.id
+            addChild(node)
+
+            node.zPosition = ZPosition.tokens.rawValue
+        }
+
+        let size = gridSize * CGFloat(token.creature!.gridSquares)
+        if node.size != size {
+            node.size = size
+            print("size ← \(node.size)")
+        }
+
+        updateNode(node, from: token.node)
+
+        return node
+    }
+
+    func updateNode(_ node: AssetNode, from model: Node) {
+        if node.position != model.position {
+            node.position = model.position
+            print("scale ← \(node.scale)")
+        }
+
+        if node.scale != model.scale {
+            node.scale = model.scale
+            print("scale ← \(node.scale)")
+        }
+
+        if node.anchorPoint != model.anchorPoint {
+            node.anchorPoint = model.anchorPoint
+            print("anchorPoint ← \(node.anchorPoint)")
+        }
+    }
 
     /// Returns the map node at the point in this node’s coordinate system.
     /// - Parameter point: Point in this node’s coordinate system.
     /// - Returns: Map node at that point or `nil` if none was found.
     func map(at point: CGPoint) -> SKNode? {
         nodes(at: point)
-            .first { $0.map != nil }
+            .compactMap { $0 as? AssetNode }
+            .filter { $0.mapId != nil }
+            .first
     }
 
     /// Change a map's scale and anchor point.
@@ -305,7 +384,7 @@ class DungeonScene: SKScene {
     ///   - anchorPoint: New anchor point.
     func setMap(_ node: SKNode, scale: CGSize, anchorPoint: CGPoint) {
         guard let node = node as? AssetNode,
-              let map = node.map else { return }
+              let mapId = node.mapId else { return }
 
         // Before moving anything, save the camera's position in the node coordinate space so we can adjust later.
         let cameraPosition: CGPoint? = if let camera, camera.contains(node) {
@@ -314,27 +393,28 @@ class DungeonScene: SKScene {
             nil
         }
 
-        let oldScale = map.scale
-        let oldAnchorPoint = map.anchorPoint
-
         // Update the model and immediately update the node so we can convert on its coordinate space.
-        map.scale = scale
-        map.anchorPoint = anchorPoint
+        let oldNode = dungeon.maps[mapId]!.node
 
-        _ = updateMap(map)
+        var newNode = oldNode
+        newNode.scale = scale
+        newNode.anchorPoint = anchorPoint
+        dungeon.maps[mapId]!.node = newNode
+
+        updateNode(node, from: newNode)
 
         // In order to give the illusion that we adjusted the grid, rather than the map, we scale and move the
         // camera too.
         if let cameraPosition {
             // Scaling the camera by the ratio of change in the node scale gives the appearance it didn't change.
-            setCamera(scaleBy: .square((node.scale / oldScale).max))
+            setCamera(scaleBy: .square((node.scale / oldNode.scale).max))
 
             // Moving the camera is trickier, we know where the camera's position was in node coordinate space, so
             // converting this back should center the camera on the same position as before. But we have to take
             // into account that changing the anchor point changes the zero point of the node's coordinate space.
             setCamera(
                 position: convert(cameraPosition, from: node)
-                    + (oldAnchorPoint - node.anchorPoint) * node.size,
+                    + (oldNode.anchorPoint - node.anchorPoint) * node.size,
             )
         }
     }

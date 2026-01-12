@@ -12,6 +12,7 @@
 		D271B9252EF745C600117EAF /* HACKING.md in Resources */ = {isa = PBXBuildFile; fileRef = D271B9242EF745C600117EAF /* HACKING.md */; };
 		D29F088B2EFEB502008CFF52 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = D29F088A2EFEB502008CFF52 /* ZIPFoundation */; };
 		D29F097E2F00E0D5008CFF52 /* FifthEdition in Frameworks */ = {isa = PBXBuildFile; productRef = D29F097D2F00E0D5008CFF52 /* FifthEdition */; };
+		D2FB17F62F146C8300997467 /* OrderedCollections in Frameworks */ = {isa = PBXBuildFile; productRef = D2FB17F52F146C8300997467 /* OrderedCollections */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -33,9 +34,22 @@
 		D2E6119D2F08AE06004318F7 /* MaterialPlaneTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MaterialPlaneTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		D2FB15A62F12F10C00997467 /* Exceptions for "MaterialPlane" folder in "MaterialPlane" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = D2510B922EEE7D280082C741 /* MaterialPlane */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		D2510B952EEE7D280082C741 /* MaterialPlane */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				D2FB15A62F12F10C00997467 /* Exceptions for "MaterialPlane" folder in "MaterialPlane" target */,
+			);
 			path = MaterialPlane;
 			sourceTree = "<group>";
 		};
@@ -53,6 +67,7 @@
 			files = (
 				D29F088B2EFEB502008CFF52 /* ZIPFoundation in Frameworks */,
 				D29F097E2F00E0D5008CFF52 /* FifthEdition in Frameworks */,
+				D2FB17F62F146C8300997467 /* OrderedCollections in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -110,6 +125,7 @@
 			packageProductDependencies = (
 				D29F088A2EFEB502008CFF52 /* ZIPFoundation */,
 				D29F097D2F00E0D5008CFF52 /* FifthEdition */,
+				D2FB17F52F146C8300997467 /* OrderedCollections */,
 			);
 			productName = MaterialPlane;
 			productReference = D2510B932EEE7D280082C741 /* Material Plane.app */;
@@ -168,6 +184,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				D29F08862EFEB4D0008CFF52 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
+				D2FB17F42F146C8300997467 /* XCRemoteSwiftPackageReference "swift-collections" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D2510B942EEE7D280082C741 /* Products */;
@@ -357,8 +374,9 @@
 				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
 				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_PREVIEWS = YES;
-				ENABLE_USER_SELECTED_FILES = readonly;
+				ENABLE_USER_SELECTED_FILES = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MaterialPlane/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.role-playing-games";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -392,8 +410,9 @@
 				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
 				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_PREVIEWS = YES;
-				ENABLE_USER_SELECTED_FILES = readonly;
+				ENABLE_USER_SELECTED_FILES = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MaterialPlane/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.role-playing-games";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -495,6 +514,14 @@
 				minimumVersion = 0.9.20;
 			};
 		};
+		D2FB17F42F146C8300997467 /* XCRemoteSwiftPackageReference "swift-collections" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-collections.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.3.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -506,6 +533,11 @@
 		D29F097D2F00E0D5008CFF52 /* FifthEdition */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = FifthEdition;
+		};
+		D2FB17F52F146C8300997467 /* OrderedCollections */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D2FB17F42F146C8300997467 /* XCRemoteSwiftPackageReference "swift-collections" */;
+			productName = OrderedCollections;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
