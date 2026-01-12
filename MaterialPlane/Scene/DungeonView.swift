@@ -45,16 +45,18 @@ struct DungeonView: NSViewRepresentable {
         let coordinator = context.coordinator
         coordinator.editor = editor
 
+        let scene = nsView.scene
+
         // Update the insets we receive from SwiftUI.
         // This ensures updateNSView() is called if they change again.
-        coordinator.setInsets(insets, in: nsView.scene)
+        coordinator.setInsets(insets, in: scene)
 
         // Perform editor commands before updating the scene so results are included.
-        coordinator.performEditorCommands(in: nsView.scene)
-        coordinator.setTool(editor?.tool, in: nsView)
+        coordinator.performEditorCommands(in: scene)
+        coordinator.setTool(editor?.tool, in: scene)
 
         // Update the scene to reflect any model changes.
-        coordinator.updateScene(nsView.scene)
+        coordinator.updateScene(scene)
     }
 }
 
@@ -120,13 +122,13 @@ extension DungeonView {
             currentInsets = insets
         }
 
-        func setTool(_ tool: Editor.Tool?, in nsView: DungeonSceneView) {
+        func setTool(_ tool: Editor.Tool?, in scene: DungeonScene) {
             guard tool != currentTool else { return }
 
             switch tool {
-            case .hand: nsView.setTool(HandTool())
-            case .grid: nsView.setTool(GridTool())
-            default: nsView.setTool(nil)
+            case .hand: scene.setTool(HandTool())
+            case .grid: scene.setTool(GridTool())
+            default: scene.setTool(nil)
             }
 
             currentTool = tool

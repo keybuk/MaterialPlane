@@ -16,11 +16,6 @@ class DungeonSceneView: SKView, SKSceneDelegate {
 
     var viewDelegate: DungeonSceneViewDelegate?
 
-    /// Active editing tool.
-    ///
-    /// The active editing tool receives events, and makes modifications to the scene.
-    var tool: (any Tool)?
-
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
 
@@ -37,11 +32,18 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         super.presentScene(scene)
     }
 
-    func setTool(_ tool: Tool?) {
-        print("🔨 \(tool.map { String(describing: type(of: $0)) } ?? "nil")")
+    override var acceptsFirstResponder: Bool {
+        true
+    }
 
-        self.tool?.cancel(in: scene)
-        self.tool = tool
+    override func becomeFirstResponder() -> Bool {
+        print("🚒 becomeFirstResponder")
+        return super.becomeFirstResponder()
+    }
+
+    override func resignFirstResponder() -> Bool {
+        print("🚒 resignFirstResponder")
+        return super.resignFirstResponder()
     }
 
     // MARK: -
@@ -73,16 +75,6 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         }
     }
 
-    override func becomeFirstResponder() -> Bool {
-        print("🚒 becomeFirstResponder")
-        return super.becomeFirstResponder()
-    }
-
-    override func resignFirstResponder() -> Bool {
-        print("🚒 resignFirstResponder")
-        return super.resignFirstResponder()
-    }
-
     // MARK: Keyboard
 
     override func keyDown(with event: NSEvent) {
@@ -101,7 +93,7 @@ class DungeonSceneView: SKView, SKSceneDelegate {
             }
         // Escape cancels any in-progress tool activity, without changing the tool.
         case kVK_Escape:
-            tool?.cancel(in: scene)
+            scene.tool?.cancel(in: scene)
 
         // SwiftUI doesn't take part in the AppKit responder chain, but defers to it; so once DungeonSceneView
         // becomes the first responder (so we can receive key events), SwiftUI `.keyboardShortcut` without
@@ -148,24 +140,24 @@ class DungeonSceneView: SKView, SKSceneDelegate {
             pressedKeys.removeAll()
         }
 
-        tool?.flagsChanged(in: scene, with: event)
+        scene.tool?.flagsChanged(in: scene, with: event)
     }
 
     // MARK: Mouse
 
     override func mouseDown(with event: NSEvent) {
         print("🖱️ Down \(event.locationInWindow)")
-        tool?.mouseDown(in: scene, with: event)
+        scene.tool?.mouseDown(in: scene, with: event)
     }
 
     override func mouseDragged(with event: NSEvent) {
         print("🖱️ Dragged \(event.locationInWindow)")
-        tool?.mouseDragged(in: scene, with: event)
+        scene.tool?.mouseDragged(in: scene, with: event)
     }
 
     override func mouseUp(with event: NSEvent) {
         print("🖱️ Up \(event.locationInWindow)")
-        tool?.mouseUp(in: scene, with: event)
+        scene.tool?.mouseUp(in: scene, with: event)
     }
 
     // MARK: Trackpad

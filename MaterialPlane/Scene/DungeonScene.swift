@@ -45,6 +45,11 @@ class DungeonScene: SKScene {
     /// Camera scale that will fit `contentFrame` within `fittedArea`.
     var fittedScale = CGSize.zero
 
+    /// Active editing tool.
+    ///
+    /// The active editing tool receives events, and makes modifications to the scene.
+    var tool: (any Tool)?
+
     /// Z positions assigned to nodes.
     enum ZPosition: CGFloat {
         case holoGrid
@@ -318,6 +323,15 @@ class DungeonScene: SKScene {
                 grid.draw()
             }
         }
+    }
+
+    // MARK: Editing
+
+    func setTool(_ tool: Tool?) {
+        print("🔨 \(tool.map { String(describing: type(of: $0)) } ?? "nil")")
+
+        self.tool?.cancel(in: self)
+        self.tool = tool
     }
 
     // MARK: - Nodes
