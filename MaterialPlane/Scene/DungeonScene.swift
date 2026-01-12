@@ -59,6 +59,10 @@ class DungeonScene: SKScene {
         super.init(size: size)
     }
 
+    override var undoManager: UndoManager? {
+        view?.undoManager
+    }
+
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
@@ -396,6 +400,11 @@ class DungeonScene: SKScene {
         // Update the model and immediately update the node so we can convert on its coordinate space.
         let oldNode = dungeon.maps[mapId]!.node
 
+        undoManager?.registerUndo(withTarget: self) { scene in
+            scene.setMap(node, scale: oldNode.scale, anchorPoint: oldNode.anchorPoint)
+        }
+        undoManager?.setActionName("Grid")
+
         var newNode = oldNode
         newNode.scale = scale
         newNode.anchorPoint = anchorPoint
@@ -414,7 +423,7 @@ class DungeonScene: SKScene {
             // into account that changing the anchor point changes the zero point of the node's coordinate space.
             setCamera(
                 position: convert(cameraPosition, from: node)
-                    + (oldNode.anchorPoint - node.anchorPoint) * node.size,
+                    + (oldNode.anchorPoint - node.anchorPoint) * node.size
             )
         }
     }
