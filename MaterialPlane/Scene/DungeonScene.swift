@@ -79,11 +79,9 @@ class DungeonScene: SKScene {
         print("🪟 sceneDidLoad")
         addCamera()
 
-        if let camera {
-            camera.position = dungeon.camera.position
-            camera.scale = dungeon.camera.scale
-            camera.zRotation = dungeon.camera.zRotation
-        }
+        setCamera(position: dungeon.camera.position,
+                  scale: dungeon.camera.scale,
+                  zRotation: dungeon.camera.zRotation)
     }
 
     override func didMove(to view: SKView) {
@@ -211,7 +209,7 @@ class DungeonScene: SKScene {
     ///   - moveBy: Vector to move the camera position by, or `nil` to leave unchanged.
     ///   - scale: New scale for the camera, or `nil` to leave unchanged.
     ///   - scaleBy: Factor to scale the camera by, or `nil` to leave unchanged.
-    ///   - rotation: New rotation for the camera, or `nil` to leave unchanged.
+    ///   - zRotation: New rotation for the camera, or `nil` to leave unchanged.
     ///   - rotateBy: Angle to rotate the camera by, or `nil` to leave unchanged.
     ///
     /// Parameters are applied in argument order.
@@ -220,7 +218,7 @@ class DungeonScene: SKScene {
                    moveBy vector: CGSize? = nil,
                    scale: CGSize? = nil,
                    scaleBy factor: CGSize? = nil,
-                   rotation: CGFloat? = nil,
+                   zRotation: CGFloat? = nil,
                    rotateBy angle: CGFloat? = nil)
     {
         guard let camera else { return }
@@ -243,9 +241,9 @@ class DungeonScene: SKScene {
             camera.position = camera.position + vector
         }
 
-        if let rotation {
-            print("📐 ← \(rotation)")
-            camera.zRotation = rotation
+        if let zRotation {
+            print("📐 ← \(zRotation)")
+            camera.zRotation = zRotation
         }
         if let angle {
             print("📐 ← \(camera.zRotation) + \(angle)")
@@ -405,6 +403,11 @@ class DungeonScene: SKScene {
         if node.anchorPoint != model.anchorPoint! {
             node.anchorPoint = model.anchorPoint!
             print("anchorPoint ← \(node.anchorPoint)")
+        }
+
+        if node.zRotation != model.zRotation {
+            node.zRotation = model.zRotation
+            print("zRotation ← \(node.zRotation)")
         }
     }
 
