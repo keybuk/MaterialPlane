@@ -39,7 +39,7 @@
     - [x] Grid appears beneath maps
     - [ ] Grids over maps use a blend mode or shader
 - [x] Toolbar
-- [ ] Save camera position in Dungeon
+- [x] Save camera position in Dungeon
 
 ### Camera
 - [x] Pan using touchpad
@@ -49,10 +49,14 @@
 - [x] ⌘ - zoom out (toolbar, menu)
 - [x] ⌘ 0 reset zoom (toolbar, menu)
 - [x] ⌘ 9 zoom to fit (menu)
+- [ ] Zoom to fit map (menu)
+    - Fits one map to the view
+    - Could be what "Zoom to fit" should be, with all more being special
 
 ### Import Map
 - [x] Open dialog
 - [x] Places straight onto the grid at the default position
+- [ ] Place multiple maps left-to-right with spacing
 
 ### Pan Tool
 - [x] Hand icon
@@ -72,6 +76,8 @@
     - [ ] Sizes greater than 5x5, draws 5x5 grid in lighter lines
 - [x] Escape while dragging aborts drag
 - [ ] Camera edge-panning while dragging
+- [ ] Reorganize spacing of multiple maps
+    - Would need to bring tokens along too
 
 ### Select Tool
 - [x] Pointer icon
@@ -383,22 +389,6 @@ Also should work for map creation of light/dark sources, or dropping torches
 - [ ] Track monster vision in darkness too
     - DM needs to see what monster can see
     - DM should get shadow tokens for players too (where monsters think they are)
-
-# Tasks
-- [ ] Drag and drop tokens
-    - [ ] Grid snapping should feel good
-- [ ] Show where were going to drop monsters and how big
-- [ ] BUG: Monsters dont snap right
-
-- [ ] Keep Assets on disk until needed
-    - Should be able to cache the file wrapper
-    - Use temporary directory when dealing with scoped resources
-- [ ] Start undo now before we get too deep.
-
-- [ ] Place multiple maps left-to-right with spacing
-- [ ] Zoom to fit map (maybe this is what the menu item should be)
-
-- [ ] Fade in/out PlayerView toolbar gradient when there's no content under it
 
 # Later
 ## Welcome
