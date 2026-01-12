@@ -11,6 +11,7 @@ import Foundation
 struct Node: Codable {
     var size: CGSize?
     var position = CGPoint.zero
-    var anchorPoint = CGPoint.center
+    var anchorPoint: CGPoint?
     var scale = CGSize.square(1)
+    var zRotation: CGFloat = 0
 }

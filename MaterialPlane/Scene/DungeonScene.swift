@@ -73,6 +73,12 @@ class DungeonScene: SKScene {
     override func sceneDidLoad() {
         print("🪟 sceneDidLoad")
         addCamera()
+
+        if let camera {
+            camera.position = dungeon.camera.position
+            camera.scale = dungeon.camera.scale
+            camera.zRotation = dungeon.camera.zRotation
+        }
     }
 
     override func didMove(to view: SKView) {
@@ -241,8 +247,13 @@ class DungeonScene: SKScene {
             camera.zRotation += angle
         }
 
+        dungeon.camera.position = camera.position
         print("🎥 \(camera.position)")
+
+        dungeon.camera.scale = camera.scale
         print("📏 \(camera.scale)")
+
+        dungeon.camera.zRotation = camera.zRotation
         print("📐 \(camera.zRotation)")
 
         updateView()
@@ -377,8 +388,8 @@ class DungeonScene: SKScene {
             print("scale ← \(node.scale)")
         }
 
-        if node.anchorPoint != model.anchorPoint {
-            node.anchorPoint = model.anchorPoint
+        if node.anchorPoint != model.anchorPoint! {
+            node.anchorPoint = model.anchorPoint!
             print("anchorPoint ← \(node.anchorPoint)")
         }
     }
@@ -428,7 +439,7 @@ class DungeonScene: SKScene {
 
         undoManager?.registerUndo(withTarget: self) { scene in
             let node = scene.node(forMap: mapId)!
-            scene.setMap(node, scale: oldNode.scale, anchorPoint: oldNode.anchorPoint)
+            scene.setMap(node, scale: oldNode.scale, anchorPoint: oldNode.anchorPoint!)
         }
         undoManager?.setActionName("Grid")
 
@@ -450,7 +461,7 @@ class DungeonScene: SKScene {
             // into account that changing the anchor point changes the zero point of the node's coordinate space.
             setCamera(
                 position: convert(cameraPosition, from: node)
-                    + (oldNode.anchorPoint - node.anchorPoint) * node.size
+                    + (oldNode.anchorPoint! - node.anchorPoint) * node.size
             )
         }
     }

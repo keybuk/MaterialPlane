@@ -15,6 +15,8 @@ final class Dungeon: Identifiable {
     typealias ID = UUID
     let id: ID
 
+    var camera = Node()
+
     var assets: [Asset.ID: Asset] = [:]
 
     var maps: OrderedDictionary<Map.ID, Map> = [:]

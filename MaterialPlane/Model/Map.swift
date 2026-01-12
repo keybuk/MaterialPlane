@@ -12,5 +12,5 @@ struct Map: Codable, Identifiable {
     var id: ID
 
     var assetId: Asset.ID?
-    var node = Node()
+    var node = Node(anchorPoint: .center)
 }
