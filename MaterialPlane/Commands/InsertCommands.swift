@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct InsertCommands: Commands {
-    @FocusedValue(\.editor) private var editor: Editor?
+    @FocusedValue(\.editor) private var editor
 
     var body: some Commands {
         CommandMenu("Insert") {

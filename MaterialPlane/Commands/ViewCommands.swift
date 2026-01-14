@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ViewCommands: Commands {
-    @FocusedValue(\.editor) private var editor: Editor?
+    @FocusedValue(\.editor) private var editor
 
     var body: some Commands {
         CommandGroup(after: .sidebar) {

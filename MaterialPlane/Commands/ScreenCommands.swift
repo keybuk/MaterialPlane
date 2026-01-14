@@ -10,8 +10,8 @@ import SwiftUI
 struct ScreenCommands: Commands {
     @Environment(\.openWindow) private var openWindow
 
-    @FocusedBinding(\.dungeon) private var dungeon: Dungeon?
-    @FocusedValue(\.editor) private var editor: Editor?
+    @FocusedBinding(\.dungeon) private var dungeon
+    @FocusedValue(\.editor) private var editor
 
     let screenManager: ScreenManager
 
