@@ -13,7 +13,7 @@ struct DungeonMasterView: View {
     @Environment(\.undoManager) private var undoManager
     @Environment(ScreenManager.self) private var screenManager
 
-    let dungeon: Dungeon
+    @Binding var dungeon: Dungeon
 
     @State private var editor = Editor()
 
@@ -27,14 +27,14 @@ struct DungeonMasterView: View {
             CreatureList(searchText: creatureSearchText)
                 .searchable(text: $creatureSearchText, placement: .sidebar)
                 .navigationSplitViewColumnWidth(ideal: 256)
-                .environment(\.dungeon, dungeon)
+                .environment(\.dungeon, $dungeon)
         } detail: {
             GeometryReader { geometry in
-                DungeonView(dungeon: dungeon,
+                DungeonView(dungeon: $dungeon,
                             editor: editor,
                             insets: geometry.safeAreaInsets.edges([.leading, .trailing]))
                     .ignoresSafeArea(edges: [.leading, .trailing])
-                    .focusedSceneValue(\.dungeon, dungeon)
+                    .focusedSceneValue(\.dungeon, $dungeon)
                     .focusedSceneValue(\.editor, editor)
             }
         }
@@ -47,7 +47,7 @@ struct DungeonMasterView: View {
                         Label("Show Inspector", systemImage: "sidebar.right")
                     }
                 }
-                .environment(\.dungeon, dungeon)
+                .environment(\.dungeon, $dungeon)
         }
         .toolbar {
             ToolbarItemGroup(placement: .automatic) {
@@ -138,7 +138,7 @@ struct DungeonMasterView: View {
 
             ToolbarItemGroup(placement: .automatic) {
                 ScreenMenu(screenManager: screenManager) {
-                    PlayerView(dungeon: dungeon)
+                    PlayerView(dungeon: $dungeon)
                 }
 
                 Toggle(isOn: $editor.showPlayerScreen) {
@@ -185,6 +185,7 @@ struct DungeonMasterView: View {
 }
 
 #Preview {
-    DungeonMasterView(dungeon: Dungeon())
+    @Previewable @State var dungeon = Dungeon()
+    DungeonMasterView(dungeon: $dungeon)
         .environment(ScreenManager.shared)
 }

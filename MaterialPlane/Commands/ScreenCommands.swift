@@ -10,7 +10,7 @@ import SwiftUI
 struct ScreenCommands: Commands {
     @Environment(\.openWindow) private var openWindow
 
-    @FocusedValue(\.dungeon) private var dungeon: Dungeon?
+    @FocusedBinding(\.dungeon) private var dungeon: Dungeon?
     @FocusedValue(\.editor) private var editor: Editor?
 
     let screenManager: ScreenManager
@@ -18,7 +18,7 @@ struct ScreenCommands: Commands {
     var body: some Commands {
         CommandGroup(after: .sidebar) {
             ScreenMenu(screenManager: screenManager) {
-                PlayerView(dungeon: dungeon!)
+                PlayerView(dungeon: Binding($dungeon)!)
             }
             .disabled(dungeon == nil)
 

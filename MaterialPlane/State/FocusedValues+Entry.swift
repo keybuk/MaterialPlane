@@ -8,6 +8,6 @@
 import SwiftUI
 
 extension FocusedValues {
-    @Entry var dungeon: Dungeon?
+    @Entry var dungeon: Binding<Dungeon>?
     @Entry var editor: Editor?
 }

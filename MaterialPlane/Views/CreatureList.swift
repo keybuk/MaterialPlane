@@ -9,7 +9,6 @@ import SwiftData
 import SwiftUI
 
 struct CreatureList: View {
-    @Environment(\.dungeon) private var dungeon
     @Environment(\.modelContext) private var modelContext
 
     let searchText: String

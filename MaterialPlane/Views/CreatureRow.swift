@@ -9,8 +9,6 @@ import FifthEdition
 import SwiftUI
 
 struct CreatureRow: View {
-    @Environment(\.dungeon) private var dungeon
-
     let creature: Creature
 
     var body: some View {

@@ -14,9 +14,9 @@ struct MaterialPlaneApp: App {
 
     var body: some Scene {
         DocumentGroup(newDocument: { DungeonDocument() }) { file in
-            DungeonMasterView(dungeon: file.document.dungeon)
+            DungeonMasterView(dungeon: file.$document.dungeon)
         }
-        .defaultSize(width: 1536, height: 864)
+        .defaultSize(width: 1200, height: 675)
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
             // View menu
@@ -40,7 +40,7 @@ struct MaterialPlaneApp: App {
         // FIXME: Should be a better way than sending the Dungeon reference.
         WindowGroup(id: "player", for: Dungeon.self) { $dungeon in
             if let dungeon {
-                PlayerView(dungeon: dungeon)
+                PlayerView(dungeon: .constant(dungeon))
             } else {
                 Text("No dungeon selected")
             }

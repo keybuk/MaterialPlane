@@ -9,7 +9,7 @@ import SpriteKit
 import SwiftUI
 
 struct DungeonView: NSViewRepresentable {
-    let dungeon: Dungeon
+    @Binding var dungeon: Dungeon
     let editor: Editor?
     let insets: EdgeInsets?
 
@@ -45,6 +45,14 @@ struct DungeonView: NSViewRepresentable {
         let coordinator = context.coordinator
         coordinator.editor = editor
 
+        if nsView.scene.dungeon !== dungeon {
+            print("💾 Dungeon Changed!")
+
+            let scene = DungeonScene(dungeon: dungeon)
+            scene.sceneDelegate = coordinator
+
+            nsView.presentScene(scene)
+        }
         let scene = nsView.scene
 
         // Update the insets we receive from SwiftUI.

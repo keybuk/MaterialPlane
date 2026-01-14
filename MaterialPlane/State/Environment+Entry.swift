@@ -8,5 +8,5 @@
 import SwiftUI
 
 extension EnvironmentValues {
-    @Entry var dungeon: Dungeon? = nil
+    @Entry var dungeon: Binding<Dungeon>? = nil
 }
