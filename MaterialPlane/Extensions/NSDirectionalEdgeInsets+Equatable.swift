@@ -7,7 +7,7 @@
 
 import AppKit
 
-extension NSDirectionalEdgeInsets: @retroactive Equatable {
+nonisolated extension NSDirectionalEdgeInsets: @retroactive Equatable {
     public static func == (lhs: NSDirectionalEdgeInsets, rhs: NSDirectionalEdgeInsets) -> Bool {
         lhs.leading == rhs.leading
             && lhs.trailing == rhs.trailing

@@ -19,7 +19,9 @@ class DungeonSceneView: SKView, SKSceneDelegate {
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
 
-        registerForDraggedTypes([.creature])
+        registerForDraggedTypes([
+            .creature,
+        ])
     }
 
     @available(*, unavailable)
@@ -31,6 +33,8 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         scene?.delegate = self
         super.presentScene(scene)
     }
+
+    // MARK: - Event Handling
 
     override var acceptsFirstResponder: Bool {
         true
@@ -45,8 +49,6 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         print("🚒 resignFirstResponder")
         return super.resignFirstResponder()
     }
-
-    // MARK: -
 
     private var pressedKeys: Set<Int> = []
     private let keyboardPanningSpeed: CGFloat = 10
@@ -183,5 +185,180 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         // Magnification is a multiplier where positive values mean zoom in and negative values mean zoom out, while the
         // camera uses a scale where a larger magnification is a smaller camera scale.
         scene.setCamera(scaleBy: .square(1 - event.magnification))
+    }
+
+    // MARK: - Drag and Drop
+
+    let shadowNodeName = "draggingTarget"
+
+    override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        print("🫳🏻 draggingEntered")
+
+        let draggingLocation = convert(sender.draggingLocation, from: nil)
+        let draggingLocationInScene = scene.convertPoint(fromView: draggingLocation)
+
+        print("draggingLocation [view] = \(draggingLocation)")
+        print("draggingLocation [scene] = \(draggingLocationInScene)")
+
+        // When SwiftUI initiates the drag, it's from the entire CreatureRow, and it positions the image relatively
+        // within that box; so if you drag from the far right of the row, the image is offset by quite a long way
+        // to the left. We can't override that, the most we can do is adjust the dragging frame so at least the
+        // pointer is within the bounds of the image; in the example case, on the far right of the image.
+        //
+        // That also means we can't position the image according to where it's going to be dropped, which matters
+        // because we snap to the grid and want to show where it'll land. We can at least resize it though, and we
+        // have control of our own scene, so we place a "shadow" on the map where the token will actually land.
+        var dragOperation: NSDragOperation = []
+        sender.enumerateDraggingItems(for: self, classes: [NSPasteboardItem.self]) { draggingItem, _, _ in
+            if let item = draggingItem.item as? NSPasteboardItem,
+               let data = item.data(forType: .creature),
+               let creature = try? JSONDecoder().decode(Creature.self, from: data),
+               let tokenPath = creature.tokenPath,
+               let image = NSImage(contentsOf: URL.applicationSupportDirectory.appending(
+                   path: tokenPath,
+                   directoryHint: .notDirectory,
+               ))
+            {
+                let size = self.scene.gridSize * CGFloat(creature.gridSquares)
+                // FIXME: doesn't work while rotated, probably a bug in convert(CGSize/CGRect)
+                let cameraSize = self.scene.convert(size, to: self.scene.camera ?? self.scene)
+
+                print("size [scene] = \(size)")
+                print("size [view] = \(cameraSize)")
+
+                // Use camera size so the dragging image reflects the scale factor.
+                print("draggingFrame = \(draggingItem.draggingFrame)")
+                draggingItem.setDraggingFrame(
+                    CGRect(origin: draggingLocation, size: cameraSize),
+                    contents: image,
+                )
+                print("draggingFrame ← \(draggingItem.draggingFrame)")
+
+                // Make a shadow by using the token as the mask of a crop node.
+                let texture = SKTexture(image: image)
+                let spriteNode = SKSpriteNode(texture: texture, size: size)
+                spriteNode.anchorPoint = .bottomLeft
+
+                let backgroundNode = SKSpriteNode(color: .init(white: 0, alpha: 0.5), size: size)
+                backgroundNode.anchorPoint = .bottomLeft
+
+                let cropNode = SKCropNode()
+                cropNode.name = self.shadowNodeName
+                cropNode.position = draggingLocationInScene
+                cropNode.zPosition = DungeonScene.ZPosition.tokens.rawValue
+                cropNode.maskNode = spriteNode
+                cropNode.addChild(backgroundNode)
+
+                self.scene.addChild(cropNode)
+
+                // We can accept this drag.
+                dragOperation = .generic
+            }
+        }
+
+        return dragOperation
+    }
+
+    override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        print("🫳🏻 draggingUpdated")
+
+        print("draggingLocation [view] = \(sender.draggingLocation)")
+
+        // As discussed above, thanks to SwiftUI, the image is offset from draggingLocation (the mouse cursor).
+        // Since we want the image to drop where it seems to be, we need to get its actual dragging frame.
+        var draggingFrame = CGRect.zero
+        sender.enumerateDraggingItems(for: self, classes: [NSPasteboardItem.self]) { draggingItem, _, _ in
+            draggingFrame = draggingItem.draggingFrame
+            print("draggingFrame [view] = \(draggingFrame)")
+        }
+
+        if let shadowNode = scene.childNode(withName: shadowNodeName) {
+            shadowNode.position = scene.snap(scene.convertPoint(fromView: draggingFrame.origin),
+                                             to: scene.gridSize)
+            print("position ← \(shadowNode.position)")
+        }
+
+        return .generic
+    }
+
+    override func draggingExited(_: (any NSDraggingInfo)?) {
+        print("🫳🏻 draggingExited")
+
+        if let node = scene.childNode(withName: shadowNodeName) {
+            node.removeFromParent()
+        }
+    }
+
+    override func prepareForDragOperation(_ sender: any NSDraggingInfo) -> Bool {
+        print("🫳🏻 prepareForDragOperation")
+
+        // Animate the image falling onto its shadow.
+        sender.animatesToDestination = true
+        return true
+    }
+
+    override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
+        print("🫳🏻 performDragOperation")
+
+        print("draggingLocation [view] = \(sender.draggingLocation)")
+
+        // Because we set animatesToDestination to true in prepareForDragOperation, setting the dragging frame
+        // here actually does animate the image going to it. So we can have it fall onto its snapped to grid
+        // shadow.
+        var dropped = false
+        sender.enumerateDraggingItems(for: self, classes: [NSPasteboardItem.self]) { draggingItem, _, _ in
+            let draggingFrame = draggingItem.draggingFrame
+            let dropPosition = self.scene.snap(self.scene.convertPoint(fromView: draggingFrame.origin),
+                                               to: self.scene.gridSize)
+            print("dropPosition ← \(dropPosition)")
+
+            print("draggingFrame [view] = \(draggingFrame)")
+            draggingItem.setDraggingFrame(
+                CGRect(origin: self.scene.convertPoint(toView: dropPosition),
+                       size: draggingItem.draggingFrame.size),
+                contents: draggingItem.imageComponents?.first?.contents,
+            )
+            print("draggingFrame [view] ← \(draggingItem.draggingFrame)")
+
+            // Receive the Creature data.
+            if let data = sender.draggingPasteboard.data(forType: .creature),
+               let creature = try? JSONDecoder().decode(Creature.self, from: data)
+            {
+                self.addToken(for: creature, at: dropPosition)
+                dropped = true
+            }
+        }
+
+        return dropped
+    }
+
+    override func concludeDragOperation(_: (any NSDraggingInfo)?) {
+        print("🫳🏻 concludeDragOperation")
+
+        if let node = scene.childNode(withName: shadowNodeName) {
+            node.removeFromParent()
+        }
+    }
+
+    func addToken(id: Token.ID? = nil, for creature: Creature, at position: CGPoint) {
+        let token = if let id {
+            try! scene.dungeon.addToken(id: id, for: creature, at: position)
+        } else {
+            try! scene.dungeon.addToken(for: creature, at: position)
+        }
+
+        undoManager?.registerUndo(withTarget: scene.dungeon) { _ in
+            self.removeToken(token)
+        }
+        undoManager?.setActionName("Add Token")
+    }
+
+    func removeToken(_ token: Token) {
+        try! scene.dungeon.removeToken(token)
+
+        undoManager?.registerUndo(withTarget: scene.dungeon) { _ in
+            self.addToken(id: token.id, for: token.creature!, at: token.node.position)
+        }
+        undoManager?.setActionName("Add Token")
     }
 }

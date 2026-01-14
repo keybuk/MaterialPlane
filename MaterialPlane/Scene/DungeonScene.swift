@@ -264,19 +264,6 @@ class DungeonScene: SKScene {
 
     // MARK: Grid
 
-    /// Snaps a point from the coordinate system of another node in the node tree to the grid of this node.
-    /// - Parameters:
-    ///   - point: A point in the other node's coordinate system.
-    ///   - node: Another node in the same node tree as this node.
-    ///   - multiple: Multiple of grid size to snap to (defaults to 1).
-    /// - Returns: The nearest (towards zero) grid intersection point in this node's coordinate system.
-    func snapToGrid(_ point: CGPoint, from node: SKNode, multiple: CGFloat = 1)
-        -> CGPoint
-    {
-        let point = node.convert(point, to: self)
-        return point - point.truncatingRemainder(dividingBy: gridSize * multiple)
-    }
-
     /// Adds a grid node overlaying the given node.
     /// - Parameter node: Node to overlay the grid onto.
     ///

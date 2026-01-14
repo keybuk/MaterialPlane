@@ -1,0 +1,13 @@
+//
+//  NSPasteboard+Types.swift
+//  MaterialPlane
+//
+//  Created by Scott James Remnant on 1/11/26.
+//
+
+import AppKit
+import UniformTypeIdentifiers
+
+extension NSPasteboard.PasteboardType {
+    static let creature = NSPasteboard.PasteboardType(UTType.creature.identifier)
+}

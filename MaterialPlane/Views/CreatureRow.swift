@@ -16,9 +16,9 @@ struct CreatureRow: View {
     var body: some View {
         HStack {
             if let tokenPath = creature.tokenPath,
-               let image = NSImage(contentsOf: URL.applicationSupportDirectory.appending(path: tokenPath))
+               let tokenImage = NSImage(contentsOf: URL.applicationSupportDirectory.appending(path: tokenPath))
             {
-                Image(nsImage: image)
+                Image(nsImage: tokenImage)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 50, height: 50)
@@ -39,6 +39,17 @@ struct CreatureRow: View {
                     Text("CR: \(challengeRating)")
                         .font(.caption)
                 }
+            }
+        }
+        .draggable(creature) {
+            if let tokenPath = creature.tokenPath,
+               let tokenImage = NSImage(contentsOf: URL.applicationSupportDirectory.appending(path: tokenPath))
+            {
+                Image(nsImage: tokenImage)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 50 * CGFloat(creature.gridSquares),
+                           height: 50 * CGFloat(creature.gridSquares))
             }
         }
     }

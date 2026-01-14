@@ -3,6 +3,7 @@
 - [x] Check GitHub for release on startup
     - [x] API implementation
     - [x] Check for permission
+    - [ ] Display release notes
 - [x] Download releases from GitHub into cache
     - [x] API implementation
     - [ ] Downloading UI
@@ -33,6 +34,8 @@
     - [ ] Select campaign (or none)
 - [x] Open dungeon from file
 - [x] Save dungeon to file
+- [x] Autosave
+    - This is triggered by registering an undo action
 
 ## Dungeon View
 - [x] Holodeck grid
@@ -122,8 +125,8 @@
 - [ ] Delete
 
 ### History
-- [ ] ⌘ Z Undo
-- [ ] ⌘⇧ Z Redo
+- [x] ⌘ Z Undo
+- [x] ⌘⇧ Z Redo
 - [ ] History should be pervasive and stored with the map
 - [ ] History can be rendered as breadcrumbs for any token (where it’s been)
 
@@ -282,14 +285,14 @@ Also should work for map creation of light/dark sources, or dropping torches
 - [ ] Creature is added to campaign as a schema copy
     - Usually edit this one
 - [ ] Enter/button adds to encounter and goes to mouse-attached click to drop
-- [ ] Escape to cancel drop
     - Monster can be in encounter without adding to map (surprise guests)
 - [ ] Click + button to drop in middle of map, aligned to grid
-- [ ] Drag from encounter to drop on grid
+- [x] Drag from encounter to drop on grid
+- [x] Escape to cancel drop
 - [ ] ⌥ drop unconstrained
-- [ ] Snapping works by top-left-to-top-left since that works best for x2 etc. sizes
+- [x] Snapping works by bottom-left-to-bottom-left since that works best for x2 etc. sizes
     - Middle would be common sense, but doesn’t work
-- [ ] Size is automatic, and grid-specified
+- [x] Size is automatic, and grid-specified
 - [ ] Clicking + or dragging again creates another copy of the monster
 - [ ] Adjustable hit points
 - [ ] Default from Global setting

@@ -108,7 +108,8 @@ class GridNode: SKShapeNode {
             // grid position in scene coordinates back to the camera gives us the correct screen location.
             // Convert the scene reference grid size into our coordinates, including any multiple, to ignore the
             // camera's rotation.
-            position = camera.convert(scene.snapToGrid(.zero, from: node ?? camera, multiple: multiple),
+            position = camera.convert(scene.snap(scene.convert(.zero, from: node ?? camera),
+                                                 to: scene.gridSize * multiple),
                                       from: scene)
             gridSize = convert(scene.gridSize * multiple, from: scene)
 

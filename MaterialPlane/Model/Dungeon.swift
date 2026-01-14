@@ -65,7 +65,7 @@ final class Dungeon: Identifiable {
 
     func removeToken(_ token: Token) throws {
         assets.removeValue(forKey: token.assetId!)
-        maps.removeValue(forKey: token.id)
+        tokens.removeValue(forKey: token.id)
     }
 }
 

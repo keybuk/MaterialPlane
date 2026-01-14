@@ -71,3 +71,45 @@ struct AlmostEqualTests {
         #expect(15.isAlmostEqual(to: 20) == false)
     }
 }
+
+struct RoundedToMultipleOfTests {
+    @Test("Rounded towards nearest lower multiple")
+    func roundedToLowerMultiple() {
+        #expect(55.rounded(toMultipleOf: 25) == 50)
+    }
+
+    @Test("Rounded towards nearest higher multiple")
+    func roundedToHigherMultiple() {
+        #expect(55.rounded(toMultipleOf: 30) == 60)
+    }
+
+    @Test("Rounded negative number towards higher multiple")
+    func roundedNegativeToHigherMultiple() {
+        #expect(-55.rounded(toMultipleOf: 25) == -50)
+    }
+
+    @Test("Rounded negative number towards lower multiple")
+    func roundedNegativeToLowerMultiple() {
+        #expect(-55.rounded(toMultipleOf: 30) == -60)
+    }
+
+    @Test("Rounded already at multiple")
+    func roundedMultiple() {
+        #expect(50.rounded(toMultipleOf: 25) == 50)
+    }
+
+    @Test("Rounded at zero")
+    func roundedZero() {
+        #expect(0.rounded(toMultipleOf: 25) == 0)
+    }
+
+    @Test("Rounded away from zero")
+    func roundedAwayFromZero() {
+        #expect(55.rounded(toMultipleOf: 25, rule: .awayFromZero) == 75)
+    }
+
+    @Test("Rounded toward zero")
+    func roundedTowardZero() {
+        #expect(55.rounded(toMultipleOf: 30, rule: .towardZero) == 30)
+    }
+}
