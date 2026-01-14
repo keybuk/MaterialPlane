@@ -338,8 +338,6 @@ class DungeonScene: SKScene {
 
             node.zPosition = ZPosition.maps.rawValue
             addGrid(for: node)
-
-            node.addChild(DebugNode(.red))
         }
 
         updateNode(node, from: map.node)
