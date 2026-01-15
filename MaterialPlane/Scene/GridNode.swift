@@ -123,7 +123,9 @@ class GridNode: SKShapeNode {
         if let node, let parent = node.parent {
             // For overlay grids convert the node's frame from its parent's coordinates, to our own coordinates to
             // ignore the camera's rotation.
-            bounds = convert(node.frame, from: parent)
+            // FIXME: This won't work when the node is rotated.
+            bounds = CGRect(origin: convert(node.frame.origin, from: parent),
+                            size: convert(node.frame.size, from: parent))
             print("bounds ← \(bounds)")
 
         } else {

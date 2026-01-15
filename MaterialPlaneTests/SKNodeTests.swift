@@ -15,6 +15,7 @@ struct SKNodeTests {
     var larger: SKSpriteNode!
     var offset: SKSpriteNode!
     var rotated: SKSpriteNode!
+    var angled: SKSpriteNode!
 
     init() {
         scene = SKNode()
@@ -31,7 +32,6 @@ struct SKNodeTests {
 
         offset = SKSpriteNode(color: .green, size: CGSize(width: 40, height: 120))
         offset.position = CGPoint(x: -20, y: 15)
-        offset.setScale(1 / 2)
         offset.anchorPoint = CGPoint(x: 0.25, y: 0.75)
         scene.addChild(offset)
 
@@ -39,6 +39,11 @@ struct SKNodeTests {
         rotated.position = CGPoint(x: 5, y: 10)
         rotated.zRotation = .pi / 2
         scene.addChild(rotated)
+
+        angled = SKSpriteNode(color: .orange, size: CGSize(width: 20, height: 20))
+        angled.position = CGPoint(x: -30, y: -10)
+        angled.zRotation = .pi / 4
+        scene.addChild(angled)
     }
 
     // MARK: CGPoint
@@ -85,10 +90,10 @@ struct SKNodeTests {
 
     @Test("Offset frame")
     func offsetFrame() {
-        // Check that the frame includes both the scale and the anchor point.
+        // Check that the frame includes the anchor point.
         #expect(offset.position == CGPoint(x: -20, y: 15))
-        #expect(offset.frame == CGRect(origin: CGPoint(x: -25, y: -30),
-                                       size: CGSize(width: 20, height: 60)))
+        #expect(offset.frame == CGRect(origin: CGPoint(x: -30, y: -75),
+                                       size: CGSize(width: 40, height: 120)))
 
         // Anchor point doesn't change the size.
         #expect(offset.size == offset.frame.size)
@@ -99,8 +104,8 @@ struct SKNodeTests {
         #expect(point == offset.position)
 
         // Converting another point from this node to the scene should be adjusted based on the position of the
-        // anchor point, as well as its scale.
-        #expect(scene.convert(CGPoint(x: 20, y: -40), from: offset) == CGPoint(x: -10, y: -5))
+        // anchor point.
+        #expect(scene.convert(CGPoint(x: 20, y: -40), from: offset) == CGPoint(x: 0, y: -25))
     }
 
     @Test("Rotated frame")
@@ -122,25 +127,33 @@ struct SKNodeTests {
         #expect(scene.convert(CGPoint(x: 5, y: 0), from: rotated) == CGPoint(x: 5, y: 15))
     }
 
-    // MARK: CGRect
+    @Test("Angled frame")
+    func angledFrame() {
+        // Check that the frame references its rotation, which is the inverse of its size.
+        let angledSide: CGFloat = 20 * 2.squareRoot()
+        #expect(angled.position == CGPoint(x: -30, y: -10))
+        #expect(angled.frame
+            .isAlmostEqual(to: CGRect(origin: CGPoint(x: -30 - angledSide / 2, y: -10 - angledSide / 2),
+                                      size: CGSize(width: angledSide, height: angledSide)),
+                           tolerance: 0.001))
 
-    @Test("Convert rect between coordinate systems")
-    func convertRect() {
-        let smallerRect = CGRect(origin: CGPoint(x: -15, y: -7.5),
-                                 size: CGSize(width: 30, height: 15))
-        let sceneRect = CGRect(origin: CGPoint(x: 20, y: 0),
-                               size: CGSize(width: 20, height: 10))
+        // The size property of SKSpiteNote does not reflect its rotation.
+        #expect(angled.size == CGSize(width: 20, height: 20))
 
-        #expect(scene.convert(smallerRect, from: smaller)
-            .isAlmostEqual(to: sceneRect, tolerance: 0.001))
-        #expect(scene.convert(sceneRect, to: smaller)
-            .isAlmostEqual(to: smallerRect, tolerance: 0.001))
+        // Converting the zero point of this node to the scene should give us its position.
+        let point = scene.convert(CGPoint.zero, from: angled)
+        #expect(point == angled.position)
+
+        // Converting another point from this node to the scene takes in account the rotation.
+        #expect(scene.convert(CGPoint(x: 5, y: 0), from: angled)
+            .isAlmostEqual(to: CGPoint(x: -30 + angledSide / 8, y: -10 + angledSide / 8),
+                           tolerance: 0.001))
     }
 
     // MARK: CGSize
 
-    @Test("Convert size between coordinate systems")
-    func convertSize() {
+    @Test("Convert size from smaller frame")
+    func smallerFrameSize() {
         let smallerSize = CGSize(width: 30, height: 15)
         let sceneSize = CGSize(width: 20, height: 10)
 
@@ -148,5 +161,53 @@ struct SKNodeTests {
             .isAlmostEqual(to: sceneSize, tolerance: 0.001))
         #expect(scene.convert(sceneSize, to: smaller)
             .isAlmostEqual(to: smallerSize, tolerance: 0.001))
+    }
+
+    @Test("Convert size from larger frame")
+    func largerFrameSize() {
+        let largerSize = CGSize(width: 30, height: 15)
+        let sceneSize = CGSize(width: 60, height: 30)
+
+        #expect(scene.convert(largerSize, from: larger)
+            .isAlmostEqual(to: sceneSize, tolerance: 0.001))
+        #expect(scene.convert(sceneSize, to: larger)
+            .isAlmostEqual(to: largerSize, tolerance: 0.001))
+    }
+
+    @Test("Convert size between frames")
+    func interFrameSize() {
+        let largerSize = CGSize(width: 30, height: 15)
+        let smallerSize = CGSize(width: 90, height: 45)
+
+        #expect(smaller.convert(largerSize, from: larger)
+            .isAlmostEqual(to: smallerSize, tolerance: 0.001))
+        #expect(smaller.convert(smallerSize, to: larger)
+            .isAlmostEqual(to: largerSize, tolerance: 0.001))
+    }
+
+    @Test("Convert size from offset frame")
+    func offsetFrameSize() {
+        let size = CGSize(width: 30, height: 60)
+
+        #expect(scene.convert(size, from: offset) == size)
+        #expect(scene.convert(size, to: offset) == size)
+    }
+
+    @Test("Convert size from rotated frame")
+    func rotatedFrameSize() {
+        let size = CGSize(width: 15, height: 5)
+
+        // Rotation shouldn't matter to size.
+        #expect(scene.convert(size, from: rotated) == size)
+        #expect(scene.convert(size, to: rotated) == size)
+    }
+
+    @Test("Convert size from angled frame")
+    func angledFrameSize() {
+        let size = CGSize(width: 15, height: 15)
+
+        // Rotation shouldn't matter to size.
+        #expect(scene.convert(size, from: angled) == size)
+        #expect(scene.convert(size, to: angled) == size)
     }
 }

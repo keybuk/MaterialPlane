@@ -15,11 +15,27 @@ extension SKNode {
     ///   - size: A size in the other node’s coordinate system.
     ///   - node: Another node in the same node tree as this node.
     /// - Returns: The same size converted to this node’s coordinate system.
+    ///
+    /// Only the relative scale is taken into account when converting a size, not rotation.
     func convert(_ size: CGSize, from node: SKNode) -> CGSize {
-        let origin = convert(CGPoint.zero, from: node)
-        let head = convert(CGPoint.zero + size, from: node)
+        var size = size
+        var ancestor = self
+        while !node.inParentHierarchy(ancestor) {
+            size = size / ancestor.scale
 
-        return head - origin
+            guard let parent = ancestor.parent else { break }
+            ancestor = parent
+        }
+
+        var node = node
+        while node != ancestor {
+            size = size * node.scale
+
+            guard let parent = node.parent else { break }
+            node = parent
+        }
+
+        return size
     }
 
     /// Converts a size in this node’s coordinate system to the coordinate system of another node in the node tree.
@@ -28,10 +44,9 @@ extension SKNode {
     ///   - rect: A size in this node’s coordinate system.
     ///   - node: Another node in the same node tree as this node.
     /// - Returns: The same size converted to the other node’s coordinate system.
+    ///
+    /// Only the relative scale is taken into account when converting a size, not rotation.
     func convert(_ size: CGSize, to node: SKNode) -> CGSize {
-        let origin = convert(CGPoint.zero, to: node)
-        let head = convert(CGPoint.zero + size, to: node)
-
-        return head - origin
+        node.convert(size, from: self)
     }
 }
