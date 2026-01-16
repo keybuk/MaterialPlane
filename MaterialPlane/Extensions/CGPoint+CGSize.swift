@@ -21,16 +21,36 @@ extension CGPoint {
         Self(x: point.x + size.width, y: point.y + size.height)
     }
 
+    static func += (point: inout Self, size: CGSize) {
+        point.x += size.width
+        point.y += size.height
+    }
+
     static func - (point: Self, size: CGSize) -> Self {
         Self(x: point.x - size.width, y: point.y - size.height)
+    }
+
+    static func -= (point: inout Self, size: CGSize) {
+        point.x -= size.width
+        point.y -= size.height
     }
 
     static func * (point: Self, size: CGSize) -> Self {
         Self(x: point.x * size.width, y: point.y * size.height)
     }
 
+    static func *= (point: inout Self, size: CGSize) {
+        point.x *= size.width
+        point.y *= size.height
+    }
+
     static func / (point: Self, size: CGSize) -> Self {
         Self(x: point.x / size.width, y: point.y / size.height)
+    }
+
+    static func /= (point: inout Self, size: CGSize) {
+        point.x /= size.width
+        point.y /= size.height
     }
 
     /// Returns the remainder of this point divided by the given size using truncating division.

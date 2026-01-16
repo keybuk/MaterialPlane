@@ -21,6 +21,10 @@ struct CGSizeTests {
         let lhs = CGSize(width: 10, height: 15)
         let rhs = CGSize(width: 12.5, height: 5)
         #expect(lhs + rhs == CGSize(width: lhs.width + rhs.width, height: lhs.height + rhs.height))
+
+        var size = lhs
+        size += rhs
+        #expect(size == lhs + rhs)
     }
 
     @Test("CGSizes can be subtracted")
@@ -28,6 +32,10 @@ struct CGSizeTests {
         let lhs = CGSize(width: 22.5, height: 20)
         let rhs = CGSize(width: 12.5, height: 5)
         #expect(lhs - rhs == CGSize(width: lhs.width - rhs.width, height: lhs.height - rhs.height))
+
+        var size = lhs
+        size -= rhs
+        #expect(size == lhs - rhs)
     }
 
     @Test("CGSizes can be multiplied")
@@ -35,6 +43,10 @@ struct CGSizeTests {
         let lhs = CGSize(width: 10, height: 15)
         let rhs = CGSize(width: 2.5, height: 5)
         #expect(lhs * rhs == CGSize(width: lhs.width * rhs.width, height: lhs.height * rhs.height))
+
+        var size = lhs
+        size *= rhs
+        #expect(size == lhs * rhs)
     }
 
     @Test("CGSizes can be divided")
@@ -42,6 +54,10 @@ struct CGSizeTests {
         let lhs = CGSize(width: 10, height: 15)
         let rhs = CGSize(width: 2.5, height: 5)
         #expect(lhs / rhs == CGSize(width: lhs.width / rhs.width, height: lhs.height / rhs.height))
+
+        var size = lhs
+        size /= rhs
+        #expect(size == lhs / rhs)
     }
 
     @Test("CGSizes can be remaindered")
@@ -59,6 +75,10 @@ struct CGSizeTests {
         let size = CGSize(width: 10, height: 15)
         let multiplier: CGFloat = 2.5
         #expect(size * multiplier == CGSize(width: size.width * multiplier, height: size.height * multiplier))
+
+        var mutated = size
+        mutated *= multiplier
+        #expect(mutated == size * multiplier)
     }
 
     @Test("CGSize can be divided by CGFloat")
@@ -66,6 +86,10 @@ struct CGSizeTests {
         let size = CGSize(width: 22.5, height: 20)
         let divisor = 2.5
         #expect(size / divisor == CGSize(width: size.width / divisor, height: size.height / divisor))
+
+        var mutated = size
+        mutated /= divisor
+        #expect(mutated == size / divisor)
     }
 
     @Test("CGSize can be remaindered by CGFloat")

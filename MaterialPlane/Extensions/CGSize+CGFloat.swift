@@ -12,8 +12,18 @@ extension CGSize {
         Self(width: size.width * multiplier, height: size.height * multiplier)
     }
 
+    static func *= (size: inout Self, multiplier: CGFloat) {
+        size.width *= multiplier
+        size.height *= multiplier
+    }
+
     static func / (size: Self, multiplier: CGFloat) -> Self {
         Self(width: size.width / multiplier, height: size.height / multiplier)
+    }
+
+    static func /= (size: inout Self, multiplier: CGFloat) {
+        size.width /= multiplier
+        size.height /= multiplier
     }
 
     /// Returns the smaller of the width or height of the size.

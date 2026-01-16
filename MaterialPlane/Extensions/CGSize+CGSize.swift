@@ -16,16 +16,36 @@ extension CGSize {
         Self(width: lhs.width + rhs.width, height: lhs.height + rhs.height)
     }
 
-    static func - (lhs: Self, rhs: Self) -> CGSize {
+    static func += (lhs: inout Self, rhs: Self) {
+        lhs.width += rhs.width
+        lhs.height += rhs.height
+    }
+
+    static func - (lhs: Self, rhs: Self) -> Self {
         Self(width: lhs.width - rhs.width, height: lhs.height - rhs.height)
+    }
+
+    static func -= (lhs: inout Self, rhs: Self) {
+        lhs.width -= rhs.width
+        lhs.height -= rhs.height
     }
 
     static func * (lhs: Self, rhs: Self) -> Self {
         Self(width: lhs.width * rhs.width, height: lhs.height * rhs.height)
     }
 
+    static func *= (lhs: inout Self, rhs: Self) {
+        lhs.width *= rhs.width
+        lhs.height *= rhs.height
+    }
+
     static func / (lhs: Self, rhs: Self) -> Self {
         Self(width: lhs.width / rhs.width, height: lhs.height / rhs.height)
+    }
+
+    static func /= (lhs: inout Self, rhs: Self) {
+        lhs.width /= rhs.width
+        lhs.height /= rhs.height
     }
 
     /// Returns the remainder of this size divided by the given size using truncating division.
@@ -50,7 +70,6 @@ extension CGSize {
     ///   - other: Size to compare to.
     ///   - tolerance: Tolerance for comparison.
     /// - Returns: `true` if the two sizes are equal within `tolerance.`
-    @inlinable
     func isAlmostEqual(to other: Self,
                        tolerance: CGFloat = CGFloat.ulpOfOne.squareRoot())
         -> Bool

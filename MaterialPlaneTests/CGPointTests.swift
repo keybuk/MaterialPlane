@@ -35,6 +35,10 @@ struct CGPointTests {
         let point = CGPoint(x: 10, y: 15)
         let size = CGSize(width: 12.5, height: 5)
         #expect(point + size == CGPoint(x: point.x + size.width, y: point.y + size.height))
+
+        var mutated = point
+        mutated += size
+        #expect(mutated == point + size)
     }
 
     @Test("CGPoints can have a CGSize subtracted")
@@ -42,6 +46,10 @@ struct CGPointTests {
         let point = CGPoint(x: 22.5, y: 20)
         let size = CGSize(width: 12.5, height: 5)
         #expect(point - size == CGPoint(x: point.x - size.width, y: point.y - size.height))
+
+        var mutated = point
+        mutated -= size
+        #expect(mutated == point - size)
     }
 
     @Test("CGPoint can be multiplied by a CGSize")
@@ -49,6 +57,10 @@ struct CGPointTests {
         let point = CGPoint(x: 10, y: 15)
         let size = CGSize(width: 2.5, height: 5)
         #expect(point * size == CGPoint(x: point.x * size.width, y: point.y * size.height))
+
+        var mutated = point
+        mutated *= size
+        #expect(mutated == point * size)
     }
 
     @Test("CGPoint can be divided by a CGSize")
@@ -56,6 +68,10 @@ struct CGPointTests {
         let point = CGPoint(x: 10, y: 15)
         let size = CGSize(width: 2.5, height: 5)
         #expect(point / size == CGPoint(x: point.x / size.width, y: point.y / size.height))
+
+        var mutated = point
+        mutated /= size
+        #expect(mutated == point / size)
     }
 
     @Test("CGPoint can be remaindered by a CGSize")

@@ -229,7 +229,7 @@ class DungeonScene: SKScene {
         }
         if let factor, factor.min > 0 {
             print("📏 ← \(camera.scale) * \(factor)")
-            camera.scale = camera.scale * factor
+            camera.scale *= factor
         }
 
         if let position {
@@ -238,7 +238,7 @@ class DungeonScene: SKScene {
         }
         if let vector {
             print("🎥 ← \(camera.position) + \(vector)")
-            camera.position = camera.position + vector
+            camera.position += vector
         }
 
         if let zRotation {

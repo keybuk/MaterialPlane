@@ -17,7 +17,6 @@ extension CGPoint {
     ///   - other: Point to compare to.
     ///   - tolerance: Tolerance for comparison.
     /// - Returns: `true` if the two point are equal within `tolerance.`
-    @inlinable
     func isAlmostEqual(to other: Self,
                        tolerance: CGFloat = CGFloat.ulpOfOne.squareRoot())
         -> Bool
