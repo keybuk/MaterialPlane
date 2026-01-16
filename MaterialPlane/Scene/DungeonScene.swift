@@ -138,7 +138,7 @@ class DungeonScene: SKScene {
             sceneDelegate?.didChangeCamera(isActualSize: isActualSize, isFitted: isFitted)
         }
 
-        drawGrids()
+        redrawNodes()
     }
 
     // MARK: Scene
@@ -262,6 +262,17 @@ class DungeonScene: SKScene {
         updateView()
     }
 
+    /// Redraw camera nodes.
+    ///
+    /// Call after the camera position, scale, or rotation have been changed to ensure child nodes reflect the changes.
+    func redrawNodes() {
+        guard let camera else { return }
+
+        for case let node as RedrawableNode in camera.children {
+            node.draw()
+        }
+    }
+
     // MARK: Grid
 
     /// Adds a grid node overlaying the given node.
@@ -295,19 +306,6 @@ class DungeonScene: SKScene {
             .compactMap { $0 as? GridNode }
             .filter { $0.node == node }
             .first
-    }
-
-    /// Draw grids.
-    ///
-    /// Call after the camera position, scale, or rotation have been changed to ensure grids reflect the changes.
-    func drawGrids() {
-        guard let camera else { return }
-
-        for node in camera.children {
-            if let grid = node as? GridNode {
-                grid.draw()
-            }
-        }
     }
 
     // MARK: Editing

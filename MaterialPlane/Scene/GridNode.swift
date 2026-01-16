@@ -17,7 +17,7 @@ import SpriteKit
 ///
 /// The background grid has no associated node, and instead it's drawn with bounds big enough to fully rotate the camera
 /// within, and its position adjusted based on the camera's own position.
-class GridNode: SKShapeNode {
+class GridNode: SKShapeNode, RedrawableNode {
     /// Node onto which this grid is overlayed.
     ///
     /// When set, the grid's position and bounds tracks the given node, when unset the grid's position reflects the
