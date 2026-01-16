@@ -22,7 +22,7 @@ class GridNode: SKShapeNode, RedrawableNode {
     ///
     /// When set, the grid's position and bounds tracks the given node, when unset the grid's position reflects the
     /// camera's position.
-    var node: SKNode?
+    var node: AssetNode?
 
     /// Grid rectangle being explicitly drawn by the user.
     ///
@@ -41,7 +41,7 @@ class GridNode: SKShapeNode, RedrawableNode {
     /// Node used to draw intermediate grid lines when zoomed out.
     private let subGrid = SKShapeNode()
 
-    init(overlaying node: SKNode? = nil) {
+    init(overlaying node: AssetNode? = nil) {
         self.node = node
 
         super.init()
@@ -120,12 +120,11 @@ class GridNode: SKShapeNode, RedrawableNode {
         }
 
         let bounds: CGRect
-        if let node, let parent = node.parent {
-            // For overlay grids convert the node's frame from its parent's coordinates, to our own coordinates to
-            // ignore the camera's rotation.
-            // FIXME: This won't work when the node is rotated.
-            bounds = CGRect(origin: convert(node.frame.origin, from: parent),
-                            size: convert(node.frame.size, from: parent))
+        if let node {
+            // For overlay grids convert the node's bounds to our own coordinates to ignore the camera's rotation.
+            // FIXME: If this node is rotated, we need a crop node.
+            bounds = project(node.bounds, from: node)
+                .frame
             print("bounds ← \(bounds)")
 
         } else {

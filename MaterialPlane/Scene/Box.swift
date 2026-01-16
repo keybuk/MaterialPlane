@@ -40,6 +40,18 @@ extension Box: CustomDebugStringConvertible {
 }
 
 extension Box {
+    /// Applies both the ``zRotation`` and translation to ``anchor``.
+    var frame: CGRect {
+        bounds.applying(
+            CGAffineTransform
+                .identity
+                .translatedBy(x: anchor.x, y: anchor.y)
+                .rotated(by: zRotation),
+        )
+    }
+}
+
+extension Box {
     /// The origin of the box, relative to ``anchor``.
     var origin: CGPoint {
         get { bounds.origin }
@@ -64,16 +76,11 @@ extension Box {
 
     /// Height of the box.
     var height: CGFloat { bounds.height }
+}
 
-    /// Returns a frame that can fit the box, including any rotation.
-    var frame: CGRect {
-        bounds.applying(
-            CGAffineTransform
-                .identity
-                .rotated(by: zRotation),
-        )
-    }
-
+extension Box {
+    /// Returns a frame that can fit the box.
+    ///
     /// Compare two boxes for near quality.
     /// - Parameters:
     ///   - other: Box to compare to.

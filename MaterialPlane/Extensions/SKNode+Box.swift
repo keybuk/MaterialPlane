@@ -8,6 +8,47 @@
 import SpriteKit
 
 extension SKNode {
+    /// Transformation from this node's coordinate space to its parent.
+    var transform: CGAffineTransform {
+        // Coincidentally, node coordinate space transformations are perfectly applied using CGAffineTransform.
+        CGAffineTransform
+            .identity
+            .translatedBy(x: position.x, y: position.y)
+            .scaledBy(x: scale.width, y: scale.height)
+            .rotated(by: zRotation)
+    }
+
+    /// Returns the common ancestor of this node and another.
+    /// - Parameter node: Another node in the same node tree as this node.
+    /// - Returns: The common ancestor of this node and ``node`` or ``nil``.
+    func ancestor(with node: SKNode) -> SKNode? {
+        var ancestor: SKNode? = node
+        while let node = ancestor, node !== self, !inParentHierarchy(node) {
+            ancestor = node.parent
+        }
+        return ancestor
+    }
+
+    /// Returns the cumulative transformation from another node to this.
+    /// - Parameter node: Another node that is a descendent of this node.
+    /// - Returns: An affine transform, scale, and float combining those between this node and the other.
+    private func transform(from node: SKNode) -> (CGAffineTransform, CGSize, CGFloat) {
+        var transform = CGAffineTransform.identity
+        var scale = CGSize.square(1)
+        var zRotation: CGFloat = 0
+
+        var current: SKNode? = node
+        while let node = current, node !== self {
+            transform = transform.concatenating(node.transform)
+            scale *= node.scale
+            zRotation += node.zRotation
+
+            current = node.parent
+        }
+
+        return (transform, scale, zRotation)
+    }
+
     /// Projects a rect from the coordinate system of another node in the node tree to the coordinate system of this
     /// node.
     ///
@@ -20,46 +61,19 @@ extension SKNode {
     /// node, with ``bounds`` relative to that point and an ``origin`` and ``size`` in the coordinate system
     /// of this node, rotated around ``anchor`` by ``zRotation`` relative to this node.
     func project(_ rect: CGRect, from node: SKNode) -> Box {
-        var node = node
         var box = Box(bounds: rect)
-        while node !== self, !inParentHierarchy(node) {
-            // Coincidentally, node coordinate space transformations are perfectly applied using CGAffineTransform.
-            box.anchor = box.anchor.applying(
-                CGAffineTransform
-                    .identity
-                    .translatedBy(x: node.position.x, y: node.position.y)
-                    .scaledBy(x: node.scale.width, y: node.scale.height)
-                    .rotated(by: node.zRotation),
-            )
+        guard let ancestor = ancestor(with: node) else { return box }
 
-            box.origin *= node.scale
-            box.size *= node.scale
-            box.zRotation += node.zRotation
+        let (nodeTransform, nodeScale, nodeZRotation) = ancestor.transform(from: node)
+        let (selfTransform, selfScale, selfZRotation) = ancestor.transform(from: self)
 
-            guard let parent = node.parent else { break }
-            node = parent
-        }
+        box.anchor = box.anchor
+            .applying(nodeTransform)
+            .applying(selfTransform.inverted())
 
-        while node !== self {
-            guard let child = node.children
-                .filter({ $0 === self || inParentHierarchy($0) })
-                .first
-            else { break }
-            node = child
-
-            // Do everything inverse and in the opposite order.
-            box.anchor = box.anchor.applying(
-                CGAffineTransform
-                    .identity
-                    .rotated(by: -node.zRotation)
-                    .scaledBy(x: 1 / node.scale.width, y: 1 / node.scale.height)
-                    .translatedBy(x: -node.position.x, y: -node.position.y),
-            )
-
-            box.origin /= node.scale
-            box.size /= node.scale
-            box.zRotation -= node.zRotation
-        }
+        box.origin *= nodeScale / selfScale
+        box.size *= nodeScale / selfScale
+        box.zRotation += nodeZRotation - selfZRotation
 
         return box
     }
