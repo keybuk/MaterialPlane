@@ -9,28 +9,28 @@ import Foundation
 
 /// Extensions to CGPoint to perform numerical operations with CGSize representing a vector.
 extension CGPoint {
-    static func + (lhs: CGPoint, rhs: CGPoint) -> CGSize {
+    static func + (lhs: Self, rhs: Self) -> CGSize {
         CGSize(width: lhs.x + rhs.x, height: lhs.y + rhs.y)
     }
 
-    static func - (lhs: CGPoint, rhs: CGPoint) -> CGSize {
+    static func - (lhs: Self, rhs: Self) -> CGSize {
         CGSize(width: lhs.x - rhs.x, height: lhs.y - rhs.y)
     }
 
-    static func + (point: CGPoint, size: CGSize) -> CGPoint {
-        CGPoint(x: point.x + size.width, y: point.y + size.height)
+    static func + (point: Self, size: CGSize) -> Self {
+        Self(x: point.x + size.width, y: point.y + size.height)
     }
 
-    static func - (point: CGPoint, size: CGSize) -> CGPoint {
-        CGPoint(x: point.x - size.width, y: point.y - size.height)
+    static func - (point: Self, size: CGSize) -> Self {
+        Self(x: point.x - size.width, y: point.y - size.height)
     }
 
-    static func * (point: CGPoint, size: CGSize) -> CGPoint {
-        CGPoint(x: point.x * size.width, y: point.y * size.height)
+    static func * (point: Self, size: CGSize) -> Self {
+        Self(x: point.x * size.width, y: point.y * size.height)
     }
 
-    static func / (point: CGPoint, size: CGSize) -> CGPoint {
-        CGPoint(x: point.x / size.width, y: point.y / size.height)
+    static func / (point: Self, size: CGSize) -> Self {
+        Self(x: point.x / size.width, y: point.y / size.height)
     }
 
     /// Returns the remainder of this point divided by the given size using truncating division.

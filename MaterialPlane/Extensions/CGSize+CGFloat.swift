@@ -8,12 +8,12 @@
 import Foundation
 
 extension CGSize {
-    static func * (point: CGSize, multiplier: CGFloat) -> CGSize {
-        CGSize(width: point.width * multiplier, height: point.height * multiplier)
+    static func * (size: Self, multiplier: CGFloat) -> Self {
+        Self(width: size.width * multiplier, height: size.height * multiplier)
     }
 
-    static func / (point: CGSize, multiplier: CGFloat) -> CGSize {
-        CGSize(width: point.width / multiplier, height: point.height / multiplier)
+    static func / (size: Self, multiplier: CGFloat) -> Self {
+        Self(width: size.width / multiplier, height: size.height / multiplier)
     }
 
     /// Returns the smaller of the width or height of the size.
@@ -42,15 +42,15 @@ extension CGSize {
     ///
     /// For values ``width`` and ``value`` and their truncated integer quotient `qₓ`, the retained remainder `rₓ`
     /// satisfies `width == value * qₓ + rₓ`; the same holds true for `height`, `qᵧ`, and `rᵧ`.
-    func truncatingRemainder(dividingBy value: CGFloat) -> CGSize {
-        CGSize(width: width.truncatingRemainder(dividingBy: value),
-               height: height.truncatingRemainder(dividingBy: value))
+    func truncatingRemainder(dividingBy value: CGFloat) -> Self {
+        Self(width: width.truncatingRemainder(dividingBy: value),
+             height: height.truncatingRemainder(dividingBy: value))
     }
 
     /// Creates a size representing a square of the given size.
     /// - Parameter size: A size.
     /// - Returns: A CGSize with width and height equal to ``size``.
-    static func square(_ size: CGFloat) -> CGSize {
-        CGSize(width: size, height: size)
+    static func square(_ size: CGFloat) -> Self {
+        Self(width: size, height: size)
     }
 }

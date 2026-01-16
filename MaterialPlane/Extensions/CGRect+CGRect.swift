@@ -14,7 +14,7 @@ extension CGRect {
     ///   - tolerance: Tolerance for comparison.
     /// - Returns: `true` if the two rects are equal within `tolerance.`
     @inlinable
-    func isAlmostEqual(to other: CGRect,
+    func isAlmostEqual(to other: Self,
                        tolerance: CGFloat = CGFloat.ulpOfOne.squareRoot())
         -> Bool
     {

@@ -8,24 +8,24 @@
 import Foundation
 
 extension CGSize {
-    static prefix func - (size: CGSize) -> CGSize {
-        CGSize(width: -size.width, height: -size.height)
+    static prefix func - (size: Self) -> Self {
+        Self(width: -size.width, height: -size.height)
     }
 
-    static func + (lhs: CGSize, rhs: CGSize) -> CGSize {
-        CGSize(width: lhs.width + rhs.width, height: lhs.height + rhs.height)
+    static func + (lhs: Self, rhs: Self) -> Self {
+        Self(width: lhs.width + rhs.width, height: lhs.height + rhs.height)
     }
 
-    static func - (lhs: CGSize, rhs: CGSize) -> CGSize {
-        CGSize(width: lhs.width - rhs.width, height: lhs.height - rhs.height)
+    static func - (lhs: Self, rhs: Self) -> CGSize {
+        Self(width: lhs.width - rhs.width, height: lhs.height - rhs.height)
     }
 
-    static func * (lhs: CGSize, rhs: CGSize) -> CGSize {
-        CGSize(width: lhs.width * rhs.width, height: lhs.height * rhs.height)
+    static func * (lhs: Self, rhs: Self) -> Self {
+        Self(width: lhs.width * rhs.width, height: lhs.height * rhs.height)
     }
 
-    static func / (lhs: CGSize, rhs: CGSize) -> CGSize {
-        CGSize(width: lhs.width / rhs.width, height: lhs.height / rhs.height)
+    static func / (lhs: Self, rhs: Self) -> Self {
+        Self(width: lhs.width / rhs.width, height: lhs.height / rhs.height)
     }
 
     /// Returns the remainder of this size divided by the given size using truncating division.
@@ -34,15 +34,15 @@ extension CGSize {
     ///
     /// For values ``x`` and ``y`` and their truncated integer quotient `q`, the retained remainder `r`
     /// satisfies `x == y * q + r` for ``width`` and ``height``.
-    func truncatingRemainder(dividingBy size: CGSize) -> CGSize {
+    func truncatingRemainder(dividingBy size: Self) -> Self {
         CGSize(width: width.truncatingRemainder(dividingBy: size.width),
                height: height.truncatingRemainder(dividingBy: size.height))
     }
 
     /// Returns this size constrained to a square aspect ratio.
-    var constrainedToSquare: CGSize {
-        CGSize(width: width.limitedTo(height),
-               height: height.limitedTo(width))
+    var constrainedToSquare: Self {
+        Self(width: width.limitedTo(height),
+             height: height.limitedTo(width))
     }
 
     /// Compare two sizes for near quality.
@@ -51,7 +51,7 @@ extension CGSize {
     ///   - tolerance: Tolerance for comparison.
     /// - Returns: `true` if the two sizes are equal within `tolerance.`
     @inlinable
-    func isAlmostEqual(to other: CGSize,
+    func isAlmostEqual(to other: Self,
                        tolerance: CGFloat = CGFloat.ulpOfOne.squareRoot())
         -> Bool
     {

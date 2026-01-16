@@ -8,8 +8,8 @@
 import Foundation
 
 extension CGPoint {
-    static prefix func - (point: CGPoint) -> CGPoint {
-        CGPoint(x: -point.x, y: -point.y)
+    static prefix func - (point: Self) -> Self {
+        Self(x: -point.x, y: -point.y)
     }
 
     /// Compare two points for near quality.
@@ -18,7 +18,7 @@ extension CGPoint {
     ///   - tolerance: Tolerance for comparison.
     /// - Returns: `true` if the two point are equal within `tolerance.`
     @inlinable
-    func isAlmostEqual(to other: CGPoint,
+    func isAlmostEqual(to other: Self,
                        tolerance: CGFloat = CGFloat.ulpOfOne.squareRoot())
         -> Bool
     {
