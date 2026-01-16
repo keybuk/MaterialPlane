@@ -15,6 +15,14 @@ protocol AssetNode: SKNode {
 extension SKSpriteNode: AssetNode {}
 extension SKVideoNode: AssetNode {}
 
+extension AssetNode {
+    var actualSize: CGSize { size / scale }
+
+    var bounds: CGRect {
+        CGRect(bounds: actualSize, anchorPoint: anchorPoint)
+    }
+}
+
 extension SKNode {
     var scale: CGSize {
         get { CGSize(width: xScale, height: yScale) }

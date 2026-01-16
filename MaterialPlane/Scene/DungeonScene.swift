@@ -280,7 +280,7 @@ class DungeonScene: SKScene {
     ///
     /// The grid node is added as a child node of the camera, but reflects the bounds of the given node.
     /// When `node` is `nil`, the grid represents the infinite background scrolling grid.
-    func addGrid(for node: SKNode? = nil) {
+    func addGrid(for node: AssetNode? = nil) {
         guard let camera else { return }
 
         let grid = GridNode(overlaying: node)

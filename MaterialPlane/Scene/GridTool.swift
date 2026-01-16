@@ -66,22 +66,18 @@ struct GridTool: Tool {
             return
         }
 
-        // SKShapeNode changes .size when we scale it, but the coordinates are relative to the unscaled size,
-        // and we need the actual size to calculate the anchor point.
-        let actualSize = node.size / node.scale
-
         // Our coordinates are relative to the current anchor point, and we don't need to care about that just
         // to choose a new anchor point; but we don't just want any anchor point, we want the one closest to
         // the true center. That keeps maps within a grid square of their center position, stops them drifting
         // around, and makes housekeeping preventing overlap much easier.
-        let oldOffset = (node.anchorPoint - CGPoint.center) * actualSize
+        let oldOffset = (node.anchorPoint - CGPoint.center) * node.actualSize
         let newOffset = (rect.origin + oldOffset).truncatingRemainder(dividingBy: rect.size)
 
         // The new node scale factor is the ratio of the grid size to the drawn grid size. The new anchorPoint
         // is the new offset from the center, converted to unit coordinates.
         scene.setMap(node,
                      scale: scene.gridSize / abs(rect.size),
-                     anchorPoint: .center + newOffset / actualSize)
+                     anchorPoint: .center + newOffset / node.actualSize)
     }
 
     func flagsChanged(in _: DungeonScene, with event: NSEvent) {
