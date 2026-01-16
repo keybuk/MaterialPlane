@@ -210,4 +210,189 @@ struct SKNodeTests {
         #expect(scene.convert(size, from: angled) == size)
         #expect(scene.convert(size, to: angled) == size)
     }
+
+    // MARK: Project (CGRect)
+
+    @Test("Project from smaller frame")
+    func projectSmallerFrame() {
+        let smallerRect = CGRect(origin: CGPoint(x: 5, y: -5),
+                                 size: CGSize(width: 30, height: 15))
+        let sceneRect = CGRect(origin: smallerRect.origin * smaller.scale,
+                               size: smallerRect.size * smaller.scale)
+
+        var box = scene.project(smallerRect, from: smaller)
+        #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, from: smaller),
+                                         tolerance: 0.001))
+        #expect(box.origin.isAlmostEqual(to: sceneRect.origin, tolerance: 0.001))
+        #expect(box.size.isAlmostEqual(to: sceneRect.size, tolerance: 0.001))
+        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 0.001))
+
+        box = scene.project(sceneRect, to: smaller)
+        #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, to: smaller),
+                                         tolerance: 0.001))
+        #expect(box.origin.isAlmostEqual(to: smallerRect.origin, tolerance: 0.001))
+        #expect(box.size.isAlmostEqual(to: smallerRect.size, tolerance: 0.001))
+        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 0.001))
+    }
+
+    @Test("Project from larger frame")
+    func projectLargerFrame() {
+        let largerRect = CGRect(origin: CGPoint(x: -10, y: 15),
+                                size: CGSize(width: 30, height: 15))
+        let sceneRect = CGRect(origin: largerRect.origin * larger.scale,
+                               size: largerRect.size * larger.scale)
+
+        var box = scene.project(largerRect, from: larger)
+        #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, from: larger),
+                                         tolerance: 0.001))
+        #expect(box.origin.isAlmostEqual(to: sceneRect.origin, tolerance: 0.001))
+        #expect(box.size.isAlmostEqual(to: sceneRect.size, tolerance: 0.001))
+        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 0.001))
+
+        box = scene.project(sceneRect, to: larger)
+        #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, to: larger),
+                                         tolerance: 0.001))
+        #expect(box.origin.isAlmostEqual(to: largerRect.origin, tolerance: 0.001))
+        #expect(box.size.isAlmostEqual(to: largerRect.size, tolerance: 0.001))
+        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 0.001))
+    }
+
+    @Test("Project between frames")
+    func projectInterFrames() {
+        let largerRect = CGRect(origin: CGPoint(x: -10, y: 15),
+                                size: CGSize(width: 30, height: 15))
+        let smallerRect = CGRect(origin: largerRect.origin * larger.scale / smaller.scale,
+                                 size: largerRect.size * larger.scale / smaller.scale)
+
+        var box = smaller.project(largerRect, from: larger)
+        #expect(box.anchor.isAlmostEqual(to: smaller.convert(CGPoint.zero, from: larger),
+                                         tolerance: 0.001))
+        #expect(box.origin.isAlmostEqual(to: smallerRect.origin, tolerance: 0.001))
+        #expect(box.size.isAlmostEqual(to: smallerRect.size, tolerance: 0.001))
+        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 0.001))
+
+        box = smaller.project(smallerRect, to: larger)
+        #expect(box.anchor.isAlmostEqual(to: smaller.convert(CGPoint.zero, to: larger),
+                                         tolerance: 0.001))
+        #expect(box.origin.isAlmostEqual(to: largerRect.origin, tolerance: 0.001))
+        #expect(box.size.isAlmostEqual(to: largerRect.size, tolerance: 0.001))
+        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 0.001))
+    }
+
+    @Test("Project from offset frame")
+    func projectOffsetFrame() {
+        let offsetRect = CGRect(origin: CGPoint(x: 10, y: -10),
+                                size: CGSize(width: 30, height: 60))
+        let sceneRect = CGRect(origin: offsetRect.origin * offset.scale,
+                               size: offsetRect.size * offset.scale)
+
+        var box = scene.project(offsetRect, from: offset)
+        #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, from: offset),
+                                         tolerance: 0.001))
+        #expect(box.origin.isAlmostEqual(to: sceneRect.origin, tolerance: 0.001))
+        #expect(box.size.isAlmostEqual(to: sceneRect.size, tolerance: 0.001))
+        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 0.001))
+
+        box = scene.project(sceneRect, to: offset)
+        #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, to: offset),
+                                         tolerance: 0.001))
+        #expect(box.origin.isAlmostEqual(to: offsetRect.origin, tolerance: 0.001))
+        #expect(box.size.isAlmostEqual(to: offsetRect.size, tolerance: 0.001))
+        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 0.001))
+    }
+
+    @Test("Project from rotated frame")
+    func projectRotatedFrame() {
+        let rotatedRect = CGRect(origin: CGPoint(x: -5, y: 5),
+                                 size: CGSize(width: 15, height: 5))
+        let sceneRect = CGRect(origin: rotatedRect.origin * rotated.scale,
+                               size: rotatedRect.size * rotated.scale)
+
+        var box = scene.project(rotatedRect, from: rotated)
+        #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, from: rotated),
+                                         tolerance: 0.001))
+        #expect(box.origin.isAlmostEqual(to: sceneRect.origin, tolerance: 0.001))
+        #expect(box.size.isAlmostEqual(to: sceneRect.size, tolerance: 0.001))
+        #expect(box.zRotation.isAlmostEqual(to: rotated.zRotation, tolerance: 0.001))
+
+        box = scene.project(sceneRect, to: rotated)
+        #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, to: rotated),
+                                         tolerance: 0.001))
+        #expect(box.origin.isAlmostEqual(to: rotatedRect.origin, tolerance: 0.001))
+        #expect(box.size.isAlmostEqual(to: rotatedRect.size, tolerance: 0.001))
+        #expect(box.zRotation.isAlmostEqual(to: -rotated.zRotation, tolerance: 0.001))
+    }
+
+    @Test("Project from angled frame")
+    func projectAngledFrame() {
+        let angledRect = CGRect(origin: CGPoint(x: 5, y: -5),
+                                size: CGSize(width: 15, height: 15))
+        let sceneRect = CGRect(origin: angledRect.origin * angled.scale,
+                               size: angledRect.size * angled.scale)
+
+        var box = scene.project(angledRect, from: angled)
+        #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, from: angled),
+                                         tolerance: 0.001))
+        #expect(box.origin.isAlmostEqual(to: sceneRect.origin, tolerance: 0.001))
+        #expect(box.size.isAlmostEqual(to: sceneRect.size, tolerance: 0.001))
+        #expect(box.zRotation.isAlmostEqual(to: angled.zRotation, tolerance: 0.001))
+
+        box = scene.project(sceneRect, to: angled)
+        #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, to: angled),
+                                         tolerance: 0.001))
+        #expect(box.origin.isAlmostEqual(to: angledRect.origin, tolerance: 0.001))
+        #expect(box.size.isAlmostEqual(to: angledRect.size, tolerance: 0.001))
+        #expect(box.zRotation.isAlmostEqual(to: -angled.zRotation, tolerance: 0.001))
+    }
+
+    @Test("Project from rotated frame to angled frame")
+    func projectInterRotatedFrames() {
+        let rotatedRect = CGRect(origin: CGPoint(x: -5, y: 5),
+                                 size: CGSize(width: 15, height: 5))
+        let angledRect = CGRect(origin: rotatedRect.origin * rotated.scale / angled.scale,
+                                size: rotatedRect.size * rotated.scale / angled.scale)
+
+        var box = angled.project(rotatedRect, from: rotated)
+        #expect(box.anchor.isAlmostEqual(to: angled.convert(CGPoint.zero, from: rotated),
+                                         tolerance: 0.001))
+        #expect(box.origin.isAlmostEqual(to: angledRect.origin, tolerance: 0.001))
+        #expect(box.size.isAlmostEqual(to: angledRect.size, tolerance: 0.001))
+        #expect(box.zRotation.isAlmostEqual(to: rotated.zRotation - angled.zRotation, tolerance: 0.001))
+
+        box = angled.project(angledRect, to: rotated)
+        #expect(box.anchor.isAlmostEqual(to: angled.convert(CGPoint.zero, to: rotated),
+                                         tolerance: 0.001))
+        #expect(box.origin.isAlmostEqual(to: rotatedRect.origin, tolerance: 0.001))
+        #expect(box.size.isAlmostEqual(to: rotatedRect.size, tolerance: 0.001))
+        #expect(box.zRotation.isAlmostEqual(to: angled.zRotation - rotated.zRotation, tolerance: 0.001))
+    }
+
+    @Test("Project from frame that has scale, offset, and rotation")
+    func projectEverythingFrame() {
+        let everything = SKSpriteNode(color: .magenta, size: CGSize(width: 25, height: 30))
+        everything.position = CGPoint(x: 20, y: 10)
+        everything.scale = .square(1 / 5)
+        everything.zRotation = .pi / 4 * 3
+        everything.anchorPoint = CGPoint(x: 0.25, y: 0.75)
+        scene.addChild(everything)
+
+        let everythingRect = CGRect(origin: CGPoint(x: 7.5, y: -5),
+                                    size: CGSize(width: 20, height: 10))
+        let sceneRect = CGRect(origin: everythingRect.origin * everything.scale,
+                               size: everythingRect.size * everything.scale)
+
+        var box = scene.project(everythingRect, from: everything)
+        #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, from: everything),
+                                         tolerance: 0.001))
+        #expect(box.origin.isAlmostEqual(to: sceneRect.origin, tolerance: 0.001))
+        #expect(box.size.isAlmostEqual(to: sceneRect.size, tolerance: 0.001))
+        #expect(box.zRotation.isAlmostEqual(to: everything.zRotation, tolerance: 0.001))
+
+        box = scene.project(sceneRect, to: everything)
+        #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, to: everything),
+                                         tolerance: 0.001))
+        #expect(box.origin.isAlmostEqual(to: everythingRect.origin, tolerance: 0.001))
+        #expect(box.size.isAlmostEqual(to: everythingRect.size, tolerance: 0.001))
+        #expect(box.zRotation.isAlmostEqual(to: -everything.zRotation, tolerance: 0.001))
+    }
 }

@@ -18,21 +18,23 @@ extension SKNode {
     ///
     /// Only the relative scale is taken into account when converting a size, not rotation.
     func convert(_ size: CGSize, from node: SKNode) -> CGSize {
-        var size = size
-        var ancestor = self
-        while !node.inParentHierarchy(ancestor) {
-            size = size / ancestor.scale
-
-            guard let parent = ancestor.parent else { break }
-            ancestor = parent
-        }
-
         var node = node
-        while node != ancestor {
-            size = size * node.scale
+        var size = size
+        while node !== self, !inParentHierarchy(node) {
+            size *= node.scale
 
             guard let parent = node.parent else { break }
             node = parent
+        }
+
+        while node !== self {
+            guard let child = node.children
+                .filter({ $0 === self || inParentHierarchy($0) })
+                .first
+            else { break }
+            node = child
+
+            size /= node.scale
         }
 
         return size
