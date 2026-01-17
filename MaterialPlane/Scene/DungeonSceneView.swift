@@ -220,7 +220,6 @@ class DungeonSceneView: SKView, SKSceneDelegate {
                ))
             {
                 let size = self.scene.gridSize * CGFloat(creature.gridSquares)
-                // FIXME: doesn't work while rotated, probably a bug in convert(CGSize/CGRect)
                 let cameraSize = self.scene.convert(size, to: self.scene.camera ?? self.scene)
 
                 print("size [scene] = \(size)")

@@ -1,11 +1,12 @@
 //
-//  CGRect+NSDirectionalEdgeInsets.swift
+//  CGRect+Insets.swift
 //  MaterialPlane
 //
 //  Created by Scott James Remnant on 1/4/26.
 //
 
 import AppKit
+import CoreGraphics
 
 extension CGRect {
     /// Insets a rect by the given edge insets.

@@ -1,11 +1,11 @@
 //
-//  CGPoint+CGFloat.swift
+//  CGPoint+Diagonal.swift
 //  MaterialPlane
 //
 //  Created by Scott James Remnant on 1/4/26.
 //
 
-import Foundation
+import CoreGraphics
 
 extension CGPoint {
     /// Creates a point representing a diagonal of equal axes.

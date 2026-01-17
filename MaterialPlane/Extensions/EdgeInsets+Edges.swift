@@ -1,5 +1,5 @@
 //
-//  EdgeInsets+EdgeSet.swift
+//  EdgeInsets+Edges.swift
 //  MaterialPlane
 //
 //  Created by Scott James Remnant on 1/4/26.

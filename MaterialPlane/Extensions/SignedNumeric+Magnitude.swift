@@ -1,5 +1,5 @@
 //
-//  SignedNumeric+Limit.swift
+//  SignedNumeric+Magnitude.swift
 //  MaterialPlane
 //
 //  Created by Scott James Remnant on 1/2/26.

@@ -150,7 +150,7 @@ class DungeonScene: SKScene {
         for map in dungeon.maps.values {
             let node = updateNode(for: map)
             let frame = node.calculateAccumulatedFrame()
-            contentFrame = contentFrame.union(node.calculateAccumulatedFrame())
+            contentFrame = contentFrame.union(frame)
 
             print("frame = \(frame)")
             print("contentFrame ← \(contentFrame)")
@@ -159,7 +159,7 @@ class DungeonScene: SKScene {
         for token in dungeon.tokens.values {
             let node = updateNode(for: token)
             let frame = node.calculateAccumulatedFrame()
-            contentFrame = contentFrame.union(node.calculateAccumulatedFrame())
+            contentFrame = contentFrame.union(frame)
 
             print("frame = \(frame)")
             print("contentFrame ← \(contentFrame)")

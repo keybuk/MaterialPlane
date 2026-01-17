@@ -1,11 +1,11 @@
 //
-//  CGRect+CGRect.swift
+//  CGRect+Math.swift
 //  MaterialPlane
 //
 //  Created by Scott James Remnant on 1/6/26.
 //
 
-import Foundation
+import CoreGraphics
 
 extension CGRect {
     /// Compare two rects for near quality.

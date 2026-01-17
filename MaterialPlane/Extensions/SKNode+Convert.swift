@@ -1,5 +1,5 @@
 //
-//  SKNode+Box.swift
+//  SKNode+Convert.swift
 //  MaterialPlane
 //
 //  Created by Scott James Remnant on 1/14/26.
@@ -19,7 +19,7 @@ extension SKNode {
     }
 
     /// Returns the common ancestor of this node and another.
-    /// - Parameter node: Another node in the same node tree as this node.
+    /// - Parameter nod e: Another node in the same node tree as this node.
     /// - Returns: The common ancestor of this node and ``node`` or ``nil``.
     func ancestor(with node: SKNode) -> SKNode? {
         var ancestor: SKNode? = node
@@ -32,7 +32,7 @@ extension SKNode {
     /// Returns the cumulative transformation from another node to this.
     /// - Parameter node: Another node that is a descendent of this node.
     /// - Returns: An affine transform, scale, and float combining those between this node and the other.
-    private func transform(from node: SKNode) -> (CGAffineTransform, CGSize, CGFloat) {
+    private func transform(from node: SKNode) -> (transform: CGAffineTransform, scale: CGSize, zRotation: CGFloat) {
         var transform = CGAffineTransform.identity
         var scale = CGSize.square(1)
         var zRotation: CGFloat = 0
@@ -47,6 +47,32 @@ extension SKNode {
         }
 
         return (transform, scale, zRotation)
+    }
+
+    /// Converts a size from the coordinate system of another node in the node tree to the coordinate system of this
+    /// node.
+    ///
+    /// - Parameters:
+    ///   - size: A size in the other node’s coordinate system.
+    ///   - node: Another node in the same node tree as this node.
+    /// - Returns: The same size converted to this node’s coordinate system.
+    ///
+    /// Only the relative scale is taken into account when converting a size, not rotation.
+    func convert(_ size: CGSize, from node: SKNode) -> CGSize {
+        guard let ancestor = ancestor(with: node) else { return size }
+        return size * ancestor.transform(from: node).scale / ancestor.transform(from: self).scale
+    }
+
+    /// Converts a size in this node’s coordinate system to the coordinate system of another node in the node tree.
+    ///
+    /// - Parameters:
+    ///   - rect: A size in this node’s coordinate system.
+    ///   - node: Another node in the same node tree as this node.
+    /// - Returns: The same size converted to the other node’s coordinate system.
+    ///
+    /// Only the relative scale is taken into account when converting a size, not rotation.
+    func convert(_ size: CGSize, to node: SKNode) -> CGSize {
+        node.convert(size, from: self)
     }
 
     /// Projects a rect from the coordinate system of another node in the node tree to the coordinate system of this

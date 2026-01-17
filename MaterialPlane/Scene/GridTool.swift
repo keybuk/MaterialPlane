@@ -60,7 +60,7 @@ struct GridTool: Tool {
         defer { cancel(in: scene) }
 
         guard let rect = grid.drawnGrid,
-              let node = grid.node as? AssetNode,
+              let node = grid.node,
               rect.size.minMagnitude > 0.1
         else {
             return

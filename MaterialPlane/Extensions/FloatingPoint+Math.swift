@@ -1,5 +1,5 @@
 //
-//  FloatingPoint+Other.swift
+//  FloatingPoint+Math.swift
 //  MaterialPlane
 //
 //  Created by Scott James Remnant on 1/2/26.
