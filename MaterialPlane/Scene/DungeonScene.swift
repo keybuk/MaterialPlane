@@ -204,6 +204,8 @@ class DungeonScene: SKScene {
         camera = cameraNode
 
         addGrid()
+
+        camera?.debugNode("Marker", node: MarkerNode())
     }
 
     /// Set camera parameters.
@@ -338,13 +340,16 @@ class DungeonScene: SKScene {
         } else {
             print("name = \(name)")
 
-            node = dungeon.assets[map.assetId]!.makeNode(name: name)
+            node = asset.makeNode(name: name)
             node.mapId = map.id
             addChild(node)
 
             node.zPosition = ZPosition.maps.rawValue
             if let node = node as? BoundableNode {
                 addGrid(for: node)
+
+                camera?.debugNode(name, node: ProjectionNode(projecting: node))
+                camera?.debugNode(name, node: FrameNode(projecting: node, color: .cyan))
             }
         }
 
@@ -445,6 +450,7 @@ class DungeonScene: SKScene {
 
     @discardableResult
     func updateNode(for token: Token) -> SKNode {
+        let asset = dungeon.assets[token.assetId]!
         print("🧌 \(token.creature!.name!)")
 
         let name = token.id
@@ -458,7 +464,7 @@ class DungeonScene: SKScene {
         } else {
             print("name = \(name)")
 
-            node = dungeon.assets[token.assetId]!.makeNode(name: name)
+            node = asset.makeNode(name: name)
             node.tokenId = token.id
             addChild(node)
 

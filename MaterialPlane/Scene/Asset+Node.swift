@@ -10,7 +10,38 @@ import SpriteKit
 import UniformTypeIdentifiers
 
 extension Asset {
-    mutating func makeNode(name: String) -> SKNode {
+    var skTexture: SKTexture? {
+        guard contentType.isSubtype(of: .image) else { return nil }
+
+        var image: NSImage?
+        if let url {
+            image = NSImage(contentsOf: url)
+        } else if let fileData = fileWrapper?.regularFileContents {
+            image = NSImage(data: fileData)
+        } else if let data {
+            image = NSImage(data: data)
+        }
+        guard let image else { return nil }
+
+        return SKTexture(image: image)
+    }
+
+    var avAsset: AVAsset? {
+        guard contentType.isSubtype(of: .video) else { return nil }
+
+        if let url {
+            return AVURLAsset(url: url)
+        } else if let data = fileWrapper?.regularFileContents ?? data {
+            let tempURL = URL.temporaryDirectory.appending(path: path, directoryHint: .notDirectory)
+            guard let _ = try? data.write(to: tempURL) else { return nil }
+
+            return AVURLAsset(url: tempURL)
+        } else {
+            return nil
+        }
+    }
+
+    func makeNode(name: String) -> SKNode {
         let node: SKNode
         if let texture = skTexture {
             node = SKSpriteNode(texture: texture)
