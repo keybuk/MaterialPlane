@@ -53,11 +53,11 @@ final class DungeonDocument: ReferenceFileDocument {
             throw CocoaError(.fileReadCorruptFile)
         }
         for var asset in assets {
-            guard let assetFileData = assetFiles.fileWrappers?[asset.path]?.regularFileContents else {
+            guard let assetFileWrapper = assetFiles.fileWrappers?[asset.path] else {
                 throw CocoaError(.fileReadCorruptFile)
             }
 
-            asset.data = assetFileData
+            asset.fileWrapper = assetFileWrapper
             dungeon.assets[asset.id] = asset
         }
 

@@ -162,6 +162,7 @@ struct DungeonMasterView: View {
     }
 
     func addMap(id: Map.ID? = nil, fromSecurityScopedResource url: URL, to dungeon: Dungeon) {
+        // FIXME: Operates entirely on dungeon, with an UndoManager; but we don't have scene here.
         let map = if let id {
             try! dungeon.addMap(id: id, fromSecurityScopedResource: url)
         } else {
@@ -175,6 +176,7 @@ struct DungeonMasterView: View {
     }
 
     func removeMap(fromSecurityScopedResource url: URL, map: Map, from dungeon: Dungeon) {
+        // FIXME: Operates entirely on dungeon, with an UndoManager; but we don't have scene here.
         try! dungeon.removeMap(map)
 
         undoManager?.registerUndo(withTarget: dungeon) { dungeon in

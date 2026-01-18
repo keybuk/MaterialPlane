@@ -15,7 +15,9 @@ final class Dungeon: Identifiable {
     typealias ID = UUID
     let id: ID
 
-    var camera = Node()
+    var cameraPosition = CGPoint.zero
+    var cameraScale = CGSize.zero
+    var cameraZRotation: CGFloat = 0
 
     var assets: [Asset.ID: Asset] = [:]
 
@@ -36,7 +38,7 @@ final class Dungeon: Identifiable {
         addAsset(asset)
 
         var map = Map(id: id, assetId: asset.id)
-        map.node.position = position
+        map.position = position
 
         maps[map.id] = map
         return map
@@ -52,19 +54,19 @@ final class Dungeon: Identifiable {
         addAsset(asset)
 
         var token = Token(id: id, assetId: asset.id, creature: creature)
-        token.node.position = position
+        token.position = position
 
         tokens[token.id] = token
         return token
     }
 
     func removeMap(_ map: Map) throws {
-        assets.removeValue(forKey: map.assetId!)
+        assets.removeValue(forKey: map.assetId)
         maps.removeValue(forKey: map.id)
     }
 
     func removeToken(_ token: Token) throws {
-        assets.removeValue(forKey: token.assetId!)
+        assets.removeValue(forKey: token.assetId)
         tokens.removeValue(forKey: token.id)
     }
 }

@@ -14,11 +14,11 @@ extension Asset {
             throw URLError(.unsupportedURL)
         }
 
-        try self.init(
+        self.init(
             id: UUID(),
             name: url.lastPathComponent,
             contentType: contentType,
-            data: Data(contentsOf: url),
+            url: url,
         )
     }
 
@@ -28,11 +28,11 @@ extension Asset {
             throw URLError(.unsupportedURL)
         }
 
-        try self.init(
+        self.init(
             id: UUID(),
             name: path,
             contentType: contentType,
-            data: Data(contentsOf: url),
+            url: url,
         )
     }
 
@@ -43,6 +43,15 @@ extension Asset {
         }
         defer { url.stopAccessingSecurityScopedResource() }
 
-        try self.init(from: url)
+        guard let contentType = try url.resourceValues(forKeys: [.contentTypeKey]).contentType else {
+            throw URLError(.unsupportedURL)
+        }
+
+        try self.init(
+            id: UUID(),
+            name: url.lastPathComponent,
+            contentType: contentType,
+            data: Data(contentsOf: url),
+        )
     }
 }

@@ -79,9 +79,9 @@ class DungeonScene: SKScene {
         print("🪟 sceneDidLoad")
         addCamera()
 
-        setCamera(position: dungeon.camera.position,
-                  scale: dungeon.camera.scale,
-                  zRotation: dungeon.camera.zRotation)
+        setCamera(position: dungeon.cameraPosition,
+                  scale: dungeon.cameraScale,
+                  zRotation: dungeon.cameraZRotation)
     }
 
     override func didMove(to view: SKView) {
@@ -166,8 +166,11 @@ class DungeonScene: SKScene {
         }
 
         let removeNodes = children
-            .compactMap { $0 as? AssetNode }
-            .filter { dungeon.assets[$0.assetId!] == nil }
+            .filter {
+                if let mapId = $0.mapId, dungeon.maps[mapId] == nil { true }
+                else if let tokenId = $0.tokenId, dungeon.tokens[tokenId] == nil { true }
+                else { false }
+            }
 
         for node in removeNodes {
             if let grid = grid(for: node) {
@@ -250,13 +253,13 @@ class DungeonScene: SKScene {
             camera.zRotation += angle
         }
 
-        dungeon.camera.position = camera.position
+        dungeon.cameraPosition = camera.position
         print("🎥 \(camera.position)")
 
-        dungeon.camera.scale = camera.scale
+        dungeon.cameraScale = camera.scale
         print("📏 \(camera.scale)")
 
-        dungeon.camera.zRotation = camera.zRotation
+        dungeon.cameraZRotation = camera.zRotation
         print("📐 \(camera.zRotation)")
 
         updateView()
@@ -280,7 +283,7 @@ class DungeonScene: SKScene {
     ///
     /// The grid node is added as a child node of the camera, but reflects the bounds of the given node.
     /// When `node` is `nil`, the grid represents the infinite background scrolling grid.
-    func addGrid(for node: AssetNode? = nil) {
+    func addGrid(for node: BoundableNode? = nil) {
         guard let camera else { return }
 
         let grid = GridNode(overlaying: node)
@@ -308,7 +311,7 @@ class DungeonScene: SKScene {
             .first
     }
 
-    // MARK: Editing
+    // MARK: - Editing
 
     func setTool(_ tool: Tool?) {
         print("🔨 \(tool.map { String(describing: type(of: $0)) } ?? "nil")")
@@ -317,94 +320,62 @@ class DungeonScene: SKScene {
         self.tool = tool
     }
 
-    // MARK: - Nodes
+    // MARK: Maps
 
     @discardableResult
-    func updateNode(for map: Map) -> AssetNode {
-        let asset = dungeon.assets[map.assetId!]!
-        print("🗺️ \(asset.path)")
+    func updateNode(for map: Map) -> SKNode {
+        let asset = dungeon.assets[map.assetId]!
+        print("🗺️ \(asset.name)")
 
-        let node: AssetNode
-        if let childNode = childNode(withName: asset.nodeName) as? AssetNode {
+        let name = map.id
+            .uuidString
+            .replacingOccurrences(of: "-", with: "")
+            .lowercased()
+
+        let node: SKNode
+        if let childNode = childNode(withName: name) {
             node = childNode
         } else {
-            print("name = \(asset.nodeName)")
+            print("name = \(name)")
 
-            node = asset.makeNode()
+            node = dungeon.assets[map.assetId]!.makeNode(name: name)
             node.mapId = map.id
             addChild(node)
 
             node.zPosition = ZPosition.maps.rawValue
-            addGrid(for: node)
+            if let node = node as? BoundableNode {
+                addGrid(for: node)
+            }
         }
 
-        updateNode(node, from: map.node)
+        if let node = node as? BoundableNode {
+            if node.position != map.position {
+                node.position = map.position
+                print("position ← \(node.position)")
+            }
+
+            if node.scale != map.scale {
+                node.scale = map.scale
+                print("scale ← \(node.scale)")
+            }
+
+            if node.anchorPoint != map.anchorPoint {
+                node.anchorPoint = map.anchorPoint
+                print("anchorPoint ← \(node.anchorPoint)")
+            }
+
+            if node.zRotation != map.zRotation {
+                node.zRotation = map.zRotation
+                print("zRotation ← \(node.zRotation)")
+            }
+        }
 
         return node
     }
 
-    @discardableResult
-    func updateNode(for token: Token) -> AssetNode {
-        let asset = dungeon.assets[token.assetId!]!
-        print("🧌 \(token.creature!.name!)")
-
-        let node: AssetNode
-        if let childNode = childNode(withName: asset.nodeName) as? AssetNode {
-            node = childNode
-        } else {
-            print("name = \(asset.nodeName)")
-
-            node = asset.makeNode()
-            node.tokenId = token.id
-            addChild(node)
-
-            node.zPosition = ZPosition.tokens.rawValue
-        }
-
-        let size = gridSize * CGFloat(token.creature!.gridSquares)
-        if node.size != size {
-            node.size = size
-            print("size ← \(node.size)")
-        }
-
-        updateNode(node, from: token.node)
-
-        return node
-    }
-
-    func updateNode(_ node: AssetNode, from model: Node) {
-        if node.position != model.position {
-            node.position = model.position
-            print("scale ← \(node.scale)")
-        }
-
-        if node.scale != model.scale {
-            node.scale = model.scale
-            print("scale ← \(node.scale)")
-        }
-
-        if node.anchorPoint != model.anchorPoint! {
-            node.anchorPoint = model.anchorPoint!
-            print("anchorPoint ← \(node.anchorPoint)")
-        }
-
-        if node.zRotation != model.zRotation {
-            node.zRotation = model.zRotation
-            print("zRotation ← \(node.zRotation)")
-        }
-    }
-
-    func node(forMap mapId: Map.ID) -> AssetNode? {
+    func node(forMap mapId: Map.ID) -> SKNode? {
         children
-            .compactMap { $0 as? AssetNode }
             .filter { $0.mapId == mapId }
-            .first
-    }
-
-    func node(forToken tokenId: Token.ID) -> AssetNode? {
-        children
-            .compactMap { $0 as? AssetNode }
-            .filter { $0.tokenId == tokenId }
             .first
     }
 
@@ -413,19 +384,17 @@ class DungeonScene: SKScene {
     /// - Returns: Map node at that point or `nil` if none was found.
     func map(at point: CGPoint) -> SKNode? {
         nodes(at: point)
-            .compactMap { $0 as? AssetNode }
             .filter { $0.mapId != nil }
             .first
     }
 
-    /// Change a map's scale and anchor point.
+    /// Change a node's scale and anchor point.
     /// - Parameters:
-    ///   - node: Map node to change..
+    ///   - node: Node to change.
     ///   - scale: New scale factor.
     ///   - anchorPoint: New anchor point.
-    func setMap(_ node: SKNode, scale: CGSize, anchorPoint: CGPoint) {
-        guard let node = node as? AssetNode,
-              let mapId = node.mapId else { return }
+    func gridScale(_ node: BoundableNode, scale: CGSize, anchorPoint: CGPoint) {
+        guard let mapId = node.mapId else { return }
 
         // Before moving anything, save the camera's position in the node coordinate space so we can adjust later.
         let cameraPosition: CGPoint? = if let camera, camera.contains(node) {
@@ -435,34 +404,113 @@ class DungeonScene: SKScene {
         }
 
         // Update the model and immediately update the node so we can convert on its coordinate space.
-        let oldNode = dungeon.maps[mapId]!.node
+        let oldMap = dungeon.maps[mapId]!
 
         undoManager?.registerUndo(withTarget: self) { scene in
-            let node = scene.node(forMap: mapId)!
-            scene.setMap(node, scale: oldNode.scale, anchorPoint: oldNode.anchorPoint!)
+            if let node = scene.node(forMap: mapId) as? BoundableNode {
+                scene.gridScale(node, scale: oldMap.scale, anchorPoint: oldMap.anchorPoint)
+            }
         }
         undoManager?.setActionName("Grid")
 
-        var newNode = oldNode
-        newNode.scale = scale
-        newNode.anchorPoint = anchorPoint
-        dungeon.maps[mapId]!.node = newNode
+        dungeon.maps[mapId]!.scale = scale
+        if node.scale != scale {
+            node.scale = scale
+            print("scale ← \(node.scale)")
+        }
 
-        updateNode(node, from: newNode)
+        dungeon.maps[mapId]!.anchorPoint = anchorPoint
+        if node.anchorPoint != anchorPoint {
+            node.anchorPoint = anchorPoint
+            print("anchorPoint ← \(node.anchorPoint)")
+        }
 
         // In order to give the illusion that we adjusted the grid, rather than the map, we scale and move the
         // camera too.
         if let cameraPosition {
             // Scaling the camera by the ratio of change in the node scale gives the appearance it didn't change.
-            setCamera(scaleBy: .square((node.scale / oldNode.scale).max))
+            setCamera(scaleBy: .square((node.scale / oldMap.scale).max))
 
             // Moving the camera is trickier, we know where the camera's position was in node coordinate space, so
             // converting this back should center the camera on the same position as before. But we have to take
             // into account that changing the anchor point changes the zero point of the node's coordinate space.
             setCamera(
                 position: convert(cameraPosition, from: node)
-                    + (oldNode.anchorPoint! - node.anchorPoint) * node.size,
+                    + (oldMap.anchorPoint - node.anchorPoint) * node.size,
             )
         }
+    }
+
+    // MARK: Tokens
+
+    @discardableResult
+    func updateNode(for token: Token) -> SKNode {
+        print("🧌 \(token.creature!.name!)")
+
+        let name = token.id
+            .uuidString
+            .replacingOccurrences(of: "-", with: "")
+            .lowercased()
+
+        let node: SKNode
+        if let childNode = childNode(withName: name) {
+            node = childNode
+        } else {
+            print("name = \(name)")
+
+            node = dungeon.assets[token.assetId]!.makeNode(name: name)
+            node.tokenId = token.id
+            addChild(node)
+
+            node.zPosition = ZPosition.tokens.rawValue
+            if let node = node as? BoundableNode {
+                node.anchorPoint = .bottomLeft
+            }
+        }
+
+        if let node = node as? BoundableNode {
+            let size = gridSize * CGFloat(token.creature!.gridSquares)
+            if node.size != size {
+                node.size = size
+                print("size ← \(node.size)")
+            }
+
+            if node.position != token.position {
+                node.position = token.position
+                print("position ← \(node.position)")
+            }
+        }
+
+        return node
+    }
+
+    func node(forToken tokenId: Token.ID) -> SKNode? {
+        children
+            .filter { $0.tokenId == tokenId }
+            .first
+    }
+
+    func addToken(id: Token.ID? = nil, for creature: Creature, at position: CGPoint) throws {
+        // FIXME: Operates entirely on dungeon, with an UndoManager
+        let token = if let id {
+            try dungeon.addToken(id: id, for: creature, at: position)
+        } else {
+            try dungeon.addToken(for: creature, at: position)
+        }
+
+        undoManager?.registerUndo(withTarget: self) { scene in
+            try? scene.removeToken(token)
+        }
+        undoManager?.setActionName("Add Token")
+    }
+
+    func removeToken(_ token: Token) throws {
+        // FIXME: Operates entirely on dungeon, with an UndoManager
+        try dungeon.removeToken(token)
+
+        undoManager?.registerUndo(withTarget: self) { scene in
+            try? scene.addToken(id: token.id, for: token.creature!, at: token.position)
+        }
+        undoManager?.setActionName("Add Token")
     }
 }

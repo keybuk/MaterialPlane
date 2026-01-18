@@ -22,7 +22,7 @@ class GridNode: SKShapeNode, RedrawableNode {
     ///
     /// When set, the grid's position and bounds tracks the given node, when unset the grid's position reflects the
     /// camera's position.
-    var node: AssetNode?
+    var node: BoundableNode?
 
     /// Grid rectangle being explicitly drawn by the user.
     ///
@@ -41,7 +41,7 @@ class GridNode: SKShapeNode, RedrawableNode {
     /// Node used to draw intermediate grid lines when zoomed out.
     private let subGrid = SKShapeNode()
 
-    init(overlaying node: AssetNode? = nil) {
+    init(overlaying node: BoundableNode? = nil) {
         self.node = node
 
         super.init()

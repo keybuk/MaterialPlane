@@ -323,7 +323,7 @@ class DungeonSceneView: SKView, SKSceneDelegate {
             if let data = sender.draggingPasteboard.data(forType: .creature),
                let creature = try? JSONDecoder().decode(Creature.self, from: data)
             {
-                self.addToken(for: creature, at: dropPosition)
+                scene.addToken(for: creature, at: dropPosition)
                 dropped = true
             }
         }
@@ -337,27 +337,5 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         if let node = scene.childNode(withName: shadowNodeName) {
             node.removeFromParent()
         }
-    }
-
-    func addToken(id: Token.ID? = nil, for creature: Creature, at position: CGPoint) {
-        let token = if let id {
-            try! scene.dungeon.addToken(id: id, for: creature, at: position)
-        } else {
-            try! scene.dungeon.addToken(for: creature, at: position)
-        }
-
-        undoManager?.registerUndo(withTarget: scene.dungeon) { _ in
-            self.removeToken(token)
-        }
-        undoManager?.setActionName("Add Token")
-    }
-
-    func removeToken(_ token: Token) {
-        try! scene.dungeon.removeToken(token)
-
-        undoManager?.registerUndo(withTarget: scene.dungeon) { _ in
-            self.addToken(id: token.id, for: token.creature!, at: token.node.position)
-        }
-        undoManager?.setActionName("Add Token")
     }
 }
