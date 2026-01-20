@@ -321,9 +321,9 @@ class DungeonSceneView: SKView, SKSceneDelegate {
 
             // Receive the Creature data.
             if let data = sender.draggingPasteboard.data(forType: .creature),
-               let creature = try? JSONDecoder().decode(Creature.self, from: data)
+               let creature = try? JSONDecoder().decode(Creature.self, from: data),
+               let _ = try? self.scene.dungeon.addToken(for: creature, at: dropPosition)
             {
-                try? self.scene.addToken(for: creature, at: dropPosition)
                 dropped = true
             }
         }

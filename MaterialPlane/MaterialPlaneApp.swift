@@ -14,7 +14,7 @@ struct MaterialPlaneApp: App {
 
     var body: some Scene {
         DocumentGroup(newDocument: { DungeonDocument() }) { file in
-            DungeonMasterView(dungeon: file.$document.dungeon)
+            DungeonMasterView(document: file.document)
         }
         .defaultSize(width: 1200, height: 675)
         .windowToolbarStyle(.unified(showsTitle: false))

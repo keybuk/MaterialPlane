@@ -101,6 +101,7 @@ extension DungeonView {
         func performEditorCommands(in scene: DungeonScene) {
             guard let editor else { return }
 
+            // FIXME: These could very arguably be Dungeon operations now...
             while !editor.commands.isEmpty {
                 switch editor.commands.removeFirst() {
                 case .home:

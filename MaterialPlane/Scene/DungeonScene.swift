@@ -335,8 +335,16 @@ class DungeonScene: SKScene {
             .lowercased()
 
         let node: SKNode
+        let cameraPosition: CGPoint?
         if let childNode = childNode(withName: name) {
             node = childNode
+
+            // Save the camera's position in the node coordinate space so we can adjust later.
+            cameraPosition = if let camera, camera.contains(node) {
+                convert(camera.position, to: node)
+            } else {
+                nil
+            }
         } else {
             print("name = \(name)")
 
@@ -351,6 +359,8 @@ class DungeonScene: SKScene {
                 camera?.debugNode(name, node: ProjectionNode(projecting: node))
                 camera?.debugNode(name, node: FrameNode(projecting: node, color: .cyan))
             }
+
+            cameraPosition = nil
         }
 
         if let node = node as? BoundableNode {
@@ -359,11 +369,13 @@ class DungeonScene: SKScene {
                 print("position ← \(node.position)")
             }
 
+            let oldScale = node.scale
             if node.scale != map.scale {
                 node.scale = map.scale
                 print("scale ← \(node.scale)")
             }
 
+            let oldAnchorPoint = node.anchorPoint
             if node.anchorPoint != map.anchorPoint {
                 node.anchorPoint = map.anchorPoint
                 print("anchorPoint ← \(node.anchorPoint)")
@@ -372,6 +384,21 @@ class DungeonScene: SKScene {
             if node.zRotation != map.zRotation {
                 node.zRotation = map.zRotation
                 print("zRotation ← \(node.zRotation)")
+            }
+
+            // In order to give the illusion that we adjusted the grid, rather than the map, we scale and move the
+            // camera too.
+            if let cameraPosition {
+                // Scaling the camera by the ratio of change in the node scale gives the appearance it didn't change.
+                setCamera(scaleBy: .square((node.scale / oldScale).max))
+
+                // Moving the camera is trickier, we know where the camera's position was in node coordinate space, so
+                // converting this back should center the camera on the same position as before. But we have to take
+                // into account that changing the anchor point changes the zero point of the node's coordinate space.
+                setCamera(
+                    position: convert(cameraPosition, from: node)
+                        + (oldAnchorPoint - node.anchorPoint) * node.size,
+                )
             }
         }
 
@@ -391,59 +418,6 @@ class DungeonScene: SKScene {
         nodes(at: point)
             .filter { $0.mapId != nil }
             .first
-    }
-
-    /// Change a node's scale and anchor point.
-    /// - Parameters:
-    ///   - node: Node to change.
-    ///   - scale: New scale factor.
-    ///   - anchorPoint: New anchor point.
-    func gridScale(_ node: BoundableNode, scale: CGSize, anchorPoint: CGPoint) {
-        guard let mapId = node.mapId else { return }
-
-        // Before moving anything, save the camera's position in the node coordinate space so we can adjust later.
-        let cameraPosition: CGPoint? = if let camera, camera.contains(node) {
-            convert(camera.position, to: node)
-        } else {
-            nil
-        }
-
-        // Update the model and immediately update the node so we can convert on its coordinate space.
-        let oldMap = dungeon.maps[mapId]!
-
-        undoManager?.registerUndo(withTarget: self) { scene in
-            if let node = scene.node(forMap: mapId) as? BoundableNode {
-                scene.gridScale(node, scale: oldMap.scale, anchorPoint: oldMap.anchorPoint)
-            }
-        }
-        undoManager?.setActionName("Grid")
-
-        dungeon.maps[mapId]!.scale = scale
-        if node.scale != scale {
-            node.scale = scale
-            print("scale ← \(node.scale)")
-        }
-
-        dungeon.maps[mapId]!.anchorPoint = anchorPoint
-        if node.anchorPoint != anchorPoint {
-            node.anchorPoint = anchorPoint
-            print("anchorPoint ← \(node.anchorPoint)")
-        }
-
-        // In order to give the illusion that we adjusted the grid, rather than the map, we scale and move the
-        // camera too.
-        if let cameraPosition {
-            // Scaling the camera by the ratio of change in the node scale gives the appearance it didn't change.
-            setCamera(scaleBy: .square((node.scale / oldMap.scale).max))
-
-            // Moving the camera is trickier, we know where the camera's position was in node coordinate space, so
-            // converting this back should center the camera on the same position as before. But we have to take
-            // into account that changing the anchor point changes the zero point of the node's coordinate space.
-            setCamera(
-                position: convert(cameraPosition, from: node)
-                    + (oldMap.anchorPoint - node.anchorPoint) * node.size,
-            )
-        }
     }
 
     // MARK: Tokens
@@ -494,29 +468,5 @@ class DungeonScene: SKScene {
         children
             .filter { $0.tokenId == tokenId }
             .first
-    }
-
-    func addToken(id: Token.ID? = nil, for creature: Creature, at position: CGPoint) throws {
-        // FIXME: Operates entirely on dungeon, with an UndoManager
-        let token = if let id {
-            try dungeon.addToken(id: id, for: creature, at: position)
-        } else {
-            try dungeon.addToken(for: creature, at: position)
-        }
-
-        undoManager?.registerUndo(withTarget: self) { scene in
-            try? scene.removeToken(token)
-        }
-        undoManager?.setActionName("Add Token")
-    }
-
-    func removeToken(_ token: Token) throws {
-        // FIXME: Operates entirely on dungeon, with an UndoManager
-        try dungeon.removeToken(token)
-
-        undoManager?.registerUndo(withTarget: self) { scene in
-            try? scene.addToken(id: token.id, for: token.creature!, at: token.position)
-        }
-        undoManager?.setActionName("Add Token")
     }
 }
