@@ -219,7 +219,7 @@ class DungeonSceneView: SKView, SKSceneDelegate {
                    directoryHint: .notDirectory,
                ))
             {
-                let size = self.scene.gridSize * CGFloat(creature.gridSquares)
+                let size = self.scene.dungeon.gridSize * CGFloat(creature.gridSquares)
                 let cameraSize = self.scene.convert(size, to: self.scene.camera ?? self.scene)
 
                 print("size [scene] = \(size)")
@@ -273,7 +273,7 @@ class DungeonSceneView: SKView, SKSceneDelegate {
 
         if let shadowNode = scene.childNode(withName: shadowNodeName) {
             shadowNode.position = scene.snap(scene.convertPoint(fromView: draggingFrame.origin),
-                                             to: scene.gridSize)
+                                             to: scene.dungeon.gridSize)
             print("position ← \(shadowNode.position)")
         }
 
@@ -308,7 +308,7 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         sender.enumerateDraggingItems(for: self, classes: [NSPasteboardItem.self]) { draggingItem, _, _ in
             let draggingFrame = draggingItem.draggingFrame
             let dropPosition = self.scene.snap(self.scene.convertPoint(fromView: draggingFrame.origin),
-                                               to: self.scene.gridSize)
+                                               to: self.scene.dungeon.gridSize)
             print("dropPosition ← \(dropPosition)")
 
             print("draggingFrame [view] = \(draggingFrame)")

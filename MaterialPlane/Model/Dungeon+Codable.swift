@@ -7,11 +7,11 @@
 
 import Foundation
 
-// Non-isolated because this only encodes and decodes `id` which is a read-only property.
-extension Dungeon: nonisolated Codable {
+extension Dungeon: Codable {
     enum CodingKeys: String, CodingKey {
         case id
         case camera
+        case gridSize
     }
 
     enum CameraCodingKeys: String, CodingKey {
@@ -23,6 +23,7 @@ extension Dungeon: nonisolated Codable {
     convenience init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         try self.init(id: container.decode(ID.self, forKey: .id))
+        gridSize = try container.decode(CGSize.self, forKey: .gridSize)
 
         let nestedContainer = try container.nestedContainer(keyedBy: CameraCodingKeys.self, forKey: .camera)
         cameraPosition = try nestedContainer.decode(CGPoint.self, forKey: .position)
@@ -33,6 +34,7 @@ extension Dungeon: nonisolated Codable {
     func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(id, forKey: .id)
+        try container.encode(gridSize, forKey: .gridSize)
 
         var nestedContainer = container.nestedContainer(keyedBy: CameraCodingKeys.self, forKey: .camera)
         try nestedContainer.encode(cameraPosition, forKey: .position)

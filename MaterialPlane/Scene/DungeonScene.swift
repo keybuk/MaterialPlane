@@ -14,11 +14,6 @@ class DungeonScene: SKScene {
 
     var sceneDelegate: DungeonSceneDelegate?
 
-    /// Size of the grid in this node's coordinate system.
-    ///
-    /// Each grid square represents a 5 ft square.
-    let gridSize = CGSize.square(50)
-
     /// Size of a grid square when rendered to the display.
     ///
     /// Assuming 72 dpi means 5 ft square per inch.
@@ -131,7 +126,7 @@ class DungeonScene: SKScene {
         print("fittedPosition ← \(fittedPosition)")
 
         if let camera {
-            let isActualSize = camera.scale.isAlmostEqual(to: gridSize / displaySize, tolerance: 0.01)
+            let isActualSize = camera.scale.isAlmostEqual(to: dungeon.gridSize / displaySize, tolerance: 0.01)
             let isFitted = camera.scale.isAlmostEqual(to: fittedScale, tolerance: 0.01)
                 && camera.position.isAlmostEqual(to: fittedPosition, tolerance: 0.01)
 
@@ -199,7 +194,7 @@ class DungeonScene: SKScene {
     /// Adds the camera node to the scene.
     func addCamera() {
         let cameraNode = SKCameraNode()
-        cameraNode.scale = gridSize / displaySize
+        cameraNode.scale = dungeon.gridSize / displaySize
         addChild(cameraNode)
         camera = cameraNode
 
@@ -449,7 +444,7 @@ class DungeonScene: SKScene {
         }
 
         if let node = node as? BoundableNode {
-            let size = gridSize * CGFloat(token.creature!.gridSquares)
+            let size = dungeon.gridSize * CGFloat(token.creature!.gridSquares)
             if node.size != size {
                 node.size = size
                 print("size ← \(node.size)")

@@ -114,7 +114,7 @@ extension DungeonView {
                     scene.setCamera(position: scene.fittedPosition,
                                     scale: scene.fittedScale)
                 case .zoomToActualSize:
-                    scene.setCamera(scale: scene.gridSize / scene.displaySize)
+                    scene.setCamera(scale: scene.dungeon.gridSize / scene.displaySize)
                 case .rotateLeft:
                     scene.setCamera(rotateBy: -.pi / 4)
                 case .rotateRight:

@@ -109,9 +109,9 @@ class GridNode: SKShapeNode, RedrawableNode {
             // Convert the scene reference grid size into our coordinates, including any multiple, to ignore the
             // camera's rotation.
             position = camera.convert(scene.snap(scene.convert(.zero, from: node ?? camera),
-                                                 to: scene.gridSize * multiple),
+                                                 to: scene.dungeon.gridSize * multiple),
                                       from: scene)
-            gridSize = convert(scene.gridSize * multiple, from: scene)
+            gridSize = convert(scene.dungeon.gridSize * multiple, from: scene)
 
             print("position ← \(position)")
             print("gridSize ← \(gridSize)")

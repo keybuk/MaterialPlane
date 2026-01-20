@@ -19,6 +19,11 @@ final class Dungeon: Identifiable {
     var cameraScale = CGSize.zero
     var cameraZRotation: CGFloat = 0
 
+    /// Size of the grid.
+    ///
+    /// Each grid square represents a 5 ft square.
+    var gridSize = CGSize.square(50)
+
     var assets: [Asset.ID: Asset] = [:]
 
     var maps: OrderedDictionary<Map.ID, Map> = [:]

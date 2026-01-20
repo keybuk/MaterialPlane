@@ -76,7 +76,7 @@ struct GridTool: Tool {
         // The new node scale factor is the ratio of the grid size to the drawn grid size. The new anchorPoint
         // is the new offset from the center, converted to unit coordinates.
         scene.dungeon.scaleMap(node.mapId!,
-                               scale: scene.gridSize / abs(rect.size),
+                               scale: scene.dungeon.gridSize / abs(rect.size),
                                anchorPoint: .center + newOffset / node.actualSize)
     }
 
