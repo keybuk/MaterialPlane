@@ -8,7 +8,7 @@
 import AppKit
 import CoreGraphics
 
-extension CGRect {
+nonisolated extension CGRect {
     /// Insets a rect by the given edge insets.
     /// - Parameter insets: Directional edge insets.
     /// - Returns: A rect with each side inset by insets.

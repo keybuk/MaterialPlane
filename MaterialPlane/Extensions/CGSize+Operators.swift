@@ -7,7 +7,7 @@
 
 import CoreGraphics
 
-extension CGSize {
+nonisolated extension CGSize {
     static prefix func - (size: Self) -> Self {
         Self(width: -size.width, height: -size.height)
     }

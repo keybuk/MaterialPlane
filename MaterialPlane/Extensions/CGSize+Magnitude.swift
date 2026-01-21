@@ -7,7 +7,7 @@
 
 import CoreGraphics
 
-extension CGSize {
+nonisolated extension CGSize {
     /// Returns the smaller of the width or height of the size.
     var min: CGFloat {
         Swift.min(width, height)

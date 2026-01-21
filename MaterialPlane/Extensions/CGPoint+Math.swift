@@ -7,7 +7,7 @@
 
 import CoreGraphics
 
-extension CGPoint {
+nonisolated extension CGPoint {
     /// Returns the remainder of this point divided by the given size using truncating division.
     /// - Parameter size: The size to use when dividing this point.
     /// - Returns: The remainder of this point divided by ``size`` using truncating division.

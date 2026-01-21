@@ -7,7 +7,7 @@
 
 import CoreGraphics
 
-extension CGRect {
+nonisolated extension CGRect {
     /// Compare two rects for near quality.
     /// - Parameters:
     ///   - other: Rect to compare to.

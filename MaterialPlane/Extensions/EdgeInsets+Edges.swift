@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-extension EdgeInsets {
+nonisolated extension EdgeInsets {
     func edges(_ edges: Edge.Set) -> Self {
         EdgeInsets(top: edges.contains(.top) ? top : 0,
                    leading: edges.contains(.leading) ? leading : 0,
