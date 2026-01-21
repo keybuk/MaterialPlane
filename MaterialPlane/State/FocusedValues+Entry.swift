@@ -10,5 +10,8 @@ import SwiftUI
 extension FocusedValues {
     @Entry var camera: Binding<Camera>?
     @Entry var dungeon: Binding<Dungeon>?
-    @Entry var editor: Editor?
+
+    @Entry var editingTool: Binding<EditingTool>?
+    @Entry var showMapImporter: Binding<Bool>?
+    @Entry var showPlayerScreen: Binding<Bool>?
 }

@@ -11,12 +11,14 @@ struct PlayerView: View {
     @Binding var dungeon: Dungeon
 
     @State private var camera = Camera()
-    @State private var editor = Editor(isPlayerView: true)
 
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
-                DungeonView(dungeon: $dungeon, camera: $camera, editor: editor, insets: geometry.safeAreaInsets)
+                DungeonView(dungeon: $dungeon,
+                            camera: $camera,
+                            editingTool: .constant(.hand),
+                            insets: geometry.safeAreaInsets)
                     .contentShape(
                         Rectangle()
                             .offset(x: 0, y: geometry.safeAreaInsets.top),
@@ -35,7 +37,6 @@ struct PlayerView: View {
             .ignoresSafeArea()
         }
         .focusedSceneValue(\.dungeon, $dungeon)
-        .focusedSceneValue(\.editor, editor)
         .toolbarBackground(.hidden, for: .windowToolbar)
     }
 }

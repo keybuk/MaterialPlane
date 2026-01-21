@@ -8,64 +8,61 @@
 import SwiftUI
 
 struct InsertCommands: Commands {
-    @FocusedValue(\.editor) private var editor
+    @FocusedBinding(\.editingTool) private var editingTool
+    @FocusedBinding(\.showMapImporter) private var showMapImporter
 
     var body: some Commands {
         CommandMenu("Insert") {
             Button {
-                editor?.showMapImporter = true
+                showMapImporter = true
             } label: {
                 Label("Map...", systemImage: "map")
             }
             .help("Insert a map into the dungeon")
             .keyboardShortcut("M")
-            .disabled(editor?.isPlayerView ?? true)
+            .disabled(showMapImporter == nil)
 
             Divider()
 
-            Picker("Area of Effect", selection: Binding {
-                editor?.tool ?? .select
-            } set: { tool in
-                editor?.tool = tool
-            }) {
+            Picker("Area of Effect", selection: $editingTool) {
                 Label("Sphere", systemImage: "circle")
-                    .tag(Editor.Tool.effect(.sphere))
+                    .tag(EditingTool.effect(.sphere))
                     .help("Add a Sphere area effect")
                     .keyboardShortcut("O", modifiers: [])
 
                 Label("Emanation", systemImage: "smallcircle.filled.circle")
-                    .tag(Editor.Tool.effect(.emanation))
+                    .tag(EditingTool.effect(.emanation))
                     .help("Add an Emanation area effect")
                     .keyboardShortcut("E", modifiers: [])
 
                 Label("Cylinder", systemImage: "cylinder")
-                    .tag(Editor.Tool.effect(.cylinder))
+                    .tag(EditingTool.effect(.cylinder))
                     .help("Add a Cylinder area effect")
                     .keyboardShortcut("Y", modifiers: [])
 
                 Label("Cube", systemImage: "cube")
-                    .tag(Editor.Tool.effect(.cube))
+                    .tag(EditingTool.effect(.cube))
                     .help("Add a Cube area effect")
                     .keyboardShortcut("U", modifiers: [])
 
                 Label("Line", systemImage: "line.diagonal")
-                    .tag(Editor.Tool.effect(.line))
+                    .tag(EditingTool.effect(.line))
                     .help("Add a Line area effect")
                     .keyboardShortcut("L", modifiers: [])
 
                 Label("Line of Sight", systemImage: "eye")
-                    .tag(Editor.Tool.effect(.lineOfSight))
+                    .tag(EditingTool.effect(.lineOfSight))
                     .help("Add a Line of Sight area effect")
                     .keyboardShortcut("I", modifiers: [])
 
                 Label("Cone", systemImage: "cone")
-                    .tag(Editor.Tool.effect(.cone))
+                    .tag(EditingTool.effect(.cone))
                     .help("Add a Cone area effect")
                     .keyboardShortcut("C", modifiers: [])
             }
             .pickerStyle(.inline)
             .labelsHidden()
-            .disabled(editor?.isPlayerView ?? true)
+            .disabled(editingTool == nil)
         }
     }
 }

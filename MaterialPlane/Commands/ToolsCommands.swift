@@ -8,43 +8,39 @@
 import SwiftUI
 
 struct ToolsCommands: Commands {
-    @FocusedValue(\.editor) private var editor
+    @FocusedBinding(\.editingTool) private var editingTool
 
     var body: some Commands {
         CommandMenu("Tools") {
-            Picker("Area of Effect", selection: Binding {
-                editor?.tool ?? .select
-            } set: { tool in
-                editor?.tool = tool
-            }) {
+            Picker("Area of Effect", selection: $editingTool) {
                 Label("Select", systemImage: "pointer.arrow")
-                    .tag(Editor.Tool.select)
+                    .tag(EditingTool.select)
                     .help("Select Tokens")
                     .keyboardShortcut(" ", modifiers: [])
 
                 Label("Hand", systemImage: "hand.raised.fill")
-                    .tag(Editor.Tool.hand)
+                    .tag(EditingTool.hand)
                     .help("Pan The Map")
                     .keyboardShortcut("V", modifiers: [])
 
                 Label("Grid", systemImage: "grid")
-                    .tag(Editor.Tool.grid)
+                    .tag(EditingTool.grid)
                     .help("Scale Map to Grid")
                     .keyboardShortcut("G", modifiers: [])
 
                 Label("Room", systemImage: "square.split.bottomrightquarter.fill")
-                    .tag(Editor.Tool.room)
+                    .tag(EditingTool.room)
                     .help("Create Rooms")
                     .keyboardShortcut("R", modifiers: [])
 
                 Label("Measure", systemImage: "ruler.fill")
-                    .tag(Editor.Tool.measure)
+                    .tag(EditingTool.measure)
                     .help("Measure Distances")
                     .keyboardShortcut("M", modifiers: [])
             }
             .pickerStyle(.inline)
             .labelsHidden()
-            .disabled(editor?.isPlayerView ?? true)
+            .disabled(editingTool == nil)
         }
     }
 }

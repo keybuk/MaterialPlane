@@ -15,10 +15,12 @@ struct DungeonMasterView: View {
 
     @ObservedObject var document: DungeonDocument
 
-    @State private var editor = Editor()
+    @State private var editingTool = EditingTool.hand
 
-    @State private var showSidebar: NavigationSplitViewVisibility = .all
     @State private var showInspector: Bool = true
+    @State private var showMapImporter: Bool = false
+    @State private var showPlayerScreen: Bool = false
+    @State private var showSidebar: NavigationSplitViewVisibility = .all
 
     @State private var creatureSearchText: String = ""
 
@@ -31,7 +33,7 @@ struct DungeonMasterView: View {
             GeometryReader { geometry in
                 DungeonView(dungeon: $document.dungeon,
                             camera: $document.camera,
-                            editor: editor,
+                            editingTool: $editingTool,
                             insets: geometry.safeAreaInsets.edges([.leading, .trailing]))
                     .ignoresSafeArea(edges: [.leading, .trailing])
             }
@@ -48,56 +50,56 @@ struct DungeonMasterView: View {
         }
         .toolbar {
             ToolbarItemGroup(placement: .automatic) {
-                Picker("Tools", selection: $editor.tool) {
+                Picker("Tools", selection: $editingTool) {
                     Label("Select", systemImage: "pointer.arrow")
-                        .tag(Editor.Tool.select)
+                        .tag(EditingTool.select)
                         .help("Select Tokens")
 
                     Label("Hand", systemImage: "hand.raised.fill")
-                        .tag(Editor.Tool.hand)
+                        .tag(EditingTool.hand)
                         .help("Pan The Map")
 
                     Label("Grid", systemImage: "grid")
-                        .tag(Editor.Tool.grid)
+                        .tag(EditingTool.grid)
                         .help("Scale Map to Grid")
 
                     Label("Room", systemImage: "square.split.bottomrightquarter.fill")
-                        .tag(Editor.Tool.room)
+                        .tag(EditingTool.room)
                         .help("Create Rooms")
 
                     Label("Measure", systemImage: "ruler.fill")
-                        .tag(Editor.Tool.measure)
+                        .tag(EditingTool.measure)
                         .help("Measure Distances")
                 }
                 .pickerStyle(.segmented)
 
-                Picker("Area of Effect", selection: $editor.tool) {
+                Picker("Area of Effect", selection: $editingTool) {
                     Label("Sphere", systemImage: "circle")
-                        .tag(Editor.Tool.effect(.sphere))
+                        .tag(EditingTool.effect(.sphere))
                         .help("Add a Sphere area effect")
 
                     Label("Emanation", systemImage: "smallcircle.filled.circle")
-                        .tag(Editor.Tool.effect(.emanation))
+                        .tag(EditingTool.effect(.emanation))
                         .help("Add an Emanation area effect")
 
                     Label("Cylinder", systemImage: "cylinder")
-                        .tag(Editor.Tool.effect(.cylinder))
+                        .tag(EditingTool.effect(.cylinder))
                         .help("Add a Cylinder area effect")
 
                     Label("Cube", systemImage: "cube")
-                        .tag(Editor.Tool.effect(.cube))
+                        .tag(EditingTool.effect(.cube))
                         .help("Add a Cube area effect")
 
                     Label("Line", systemImage: "line.diagonal")
-                        .tag(Editor.Tool.effect(.line))
+                        .tag(EditingTool.effect(.line))
                         .help("Add a Line area effect")
 
                     Label("Line of Sight", systemImage: "eye")
-                        .tag(Editor.Tool.effect(.lineOfSight))
+                        .tag(EditingTool.effect(.lineOfSight))
                         .help("Add a Line of Sight area effect")
 
                     Label("Cone", systemImage: "cone")
-                        .tag(Editor.Tool.effect(.cone))
+                        .tag(EditingTool.effect(.cone))
                         .help("Add a Cone area effect")
                 }
                 .pickerStyle(.segmented)
@@ -138,13 +140,13 @@ struct DungeonMasterView: View {
                     PlayerView(dungeon: $document.dungeon)
                 }
 
-                Toggle(isOn: $editor.showPlayerScreen) {
+                Toggle(isOn: $showPlayerScreen) {
                     Label("Show Player Screen", systemImage: "eye.square")
                 }
                 .disabled(screenManager.activeScreens.isEmpty)
             }
         }
-        .fileImporter(isPresented: $editor.showMapImporter,
+        .fileImporter(isPresented: $showMapImporter,
                       allowedContentTypes: [.image, .movie])
         { result in
             switch result {
@@ -164,7 +166,9 @@ struct DungeonMasterView: View {
         .environment(\.dungeon, $document.dungeon)
         .focusedSceneValue(\.camera, $document.camera)
         .focusedSceneValue(\.dungeon, $document.dungeon)
-        .focusedSceneValue(\.editor, editor)
+        .focusedSceneValue(\.editingTool, $editingTool)
+        .focusedSceneValue(\.showMapImporter, $showMapImporter)
+        .focusedSceneValue(\.showPlayerScreen, $showPlayerScreen)
         .onChange(of: undoManager, initial: true) { _, newValue in
             // In the AppKit world, DungeonDocument (as an NSDocument subclass) would have an undoManager already;
             // but in SwiftUI we have to obtain it from the Environment (where it's placed because we use Document).

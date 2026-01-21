@@ -11,7 +11,7 @@ struct ScreenCommands: Commands {
     @Environment(\.openWindow) private var openWindow
 
     @FocusedBinding(\.dungeon) private var dungeon
-    @FocusedValue(\.editor) private var editor
+    @FocusedBinding(\.showPlayerScreen) private var showPlayerScreen
 
     let screenManager: ScreenManager
 
@@ -22,11 +22,7 @@ struct ScreenCommands: Commands {
             }
             .disabled(dungeon == nil)
 
-            Toggle(isOn: Binding {
-                editor?.showPlayerScreen ?? false
-            } set: { isActive in
-                editor?.showPlayerScreen = isActive
-            }) {
+            Toggle(isOn: Binding($showPlayerScreen) ?? .constant(false)) {
                 Label("Show Player Screen", systemImage: "eye.square")
             }
             .disabled(screenManager.activeScreens.isEmpty)

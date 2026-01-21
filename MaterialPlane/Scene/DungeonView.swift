@@ -11,25 +11,22 @@ import SwiftUI
 struct DungeonView: NSViewRepresentable {
     @Binding var dungeon: Dungeon
     @Binding var camera: Camera
+    @Binding var editingTool: EditingTool
 
-    let editor: Editor?
     let insets: EdgeInsets?
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(camera: $camera)
+        Coordinator(camera: $camera, editingTool: $editingTool)
     }
 
     func makeNSView(context: Context) -> DungeonSceneView {
         print("🪟 makeNSView")
 
-        let coordinator = context.coordinator
-        coordinator.editor = editor
-
         let nsView = DungeonSceneView()
-        nsView.viewDelegate = coordinator
+        nsView.viewDelegate = context.coordinator
 
         let scene = DungeonScene(dungeon: dungeon)
-        scene.sceneDelegate = coordinator
+        scene.sceneDelegate = context.coordinator
 
         nsView.presentScene(scene)
 
@@ -44,14 +41,11 @@ struct DungeonView: NSViewRepresentable {
         // This function is called every time any observable property accessed by this function is changed.
         print("🪟 updateNSView")
 
-        let coordinator = context.coordinator
-        coordinator.editor = editor
-
         if nsView.scene.dungeon !== dungeon {
             print("💾 Dungeon Changed!")
 
             let scene = DungeonScene(dungeon: dungeon)
-            scene.sceneDelegate = coordinator
+            scene.sceneDelegate = context.coordinator
 
             nsView.presentScene(scene)
         }
@@ -66,8 +60,8 @@ struct DungeonView: NSViewRepresentable {
                         scale: camera.scale,
                         zRotation: camera.zRotation)
 
-        // Perform editor commands before updating the scene so results are included.
-        coordinator.setTool(editor?.tool, in: scene)
+        // Update the tool from SwiftUI.
+        scene.setTool(editingTool)
 
         // Update the scene to reflect any model changes.
         scene.updateScene()
@@ -87,13 +81,11 @@ extension DungeonView {
     /// bindings and observables.
     class Coordinator: DungeonSceneDelegate, DungeonSceneViewDelegate {
         @Binding var camera: Camera
+        @Binding var editingTool: EditingTool
 
-        var editor: Editor?
-
-        var currentTool: Editor.Tool?
-
-        init(camera: Binding<Camera>) {
+        init(camera: Binding<Camera>, editingTool: Binding<EditingTool>) {
             _camera = camera
+            _editingTool = editingTool
         }
 
         func cameraDidChange(position: CGPoint, scale: CGSize, zRotation: CGFloat) {
@@ -116,20 +108,8 @@ extension DungeonView {
             }
         }
 
-        func shouldSetTool(_ tool: Editor.Tool) {
-            editor?.tool = tool
-        }
-
-        func setTool(_ tool: Editor.Tool?, in scene: DungeonScene) {
-            guard tool != currentTool else { return }
-
-            switch tool {
-            case .hand: scene.setTool(HandTool())
-            case .grid: scene.setTool(GridTool())
-            default: scene.setTool(nil)
-            }
-
-            currentTool = tool
+        func shouldSetTool(_ tool: EditingTool) {
+            editingTool = tool
         }
     }
 }

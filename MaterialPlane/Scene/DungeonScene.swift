@@ -43,6 +43,9 @@ class DungeonScene: SKScene {
     /// Time interval last camera change occurred.
     private var cameraChangeTime: TimeInterval?
 
+    /// Selected editing tool.
+    var editingTool: EditingTool?
+
     /// Active editing tool.
     ///
     /// The active editing tool receives events, and makes modifications to the scene.
@@ -347,11 +350,18 @@ class DungeonScene: SKScene {
 
     // MARK: - Editing
 
-    func setTool(_ tool: Tool?) {
-        print("🔨 \(tool.map { String(describing: type(of: $0)) } ?? "nil")")
+    func setTool(_ editingTool: EditingTool) {
+        guard editingTool != self.editingTool else { return }
+        print("🔨 \(editingTool)")
 
-        self.tool?.cancel(in: self)
-        self.tool = tool
+        tool?.cancel(in: self)
+        tool = switch editingTool {
+        case .hand: HandTool()
+        case .grid: GridTool()
+        default: nil
+        }
+
+        self.editingTool = editingTool
     }
 
     // MARK: Maps
