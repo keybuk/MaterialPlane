@@ -19,7 +19,7 @@ extension SKNode {
     }
 
     /// Returns the common ancestor of this node and another.
-    /// - Parameter nod e: Another node in the same node tree as this node.
+    /// - Parameter node: Another node in the same node tree as this node.
     /// - Returns: The common ancestor of this node and ``node`` or ``nil``.
     func ancestor(with node: SKNode) -> SKNode? {
         var ancestor: SKNode? = node

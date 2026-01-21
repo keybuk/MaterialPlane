@@ -9,7 +9,7 @@ import SpriteKit
 
 /// Tool that rescales and repositions a map so that grid squres on the map match the scene grid.
 struct GridTool: Tool {
-    var grid: GridNode?
+    var gridNode: GridNode?
     var lastMouseMovement: CGSize?
 
     // TODO: hide grid of map we're hovering over while the grid tool is selected but not in use
@@ -18,22 +18,22 @@ struct GridTool: Tool {
         // Use the mouse down location in scene space to find the map, but then record the location in that map's
         // space since that's what we'll be drawing on.
         guard let map = scene.map(at: event.location(in: scene)),
-              let grid = scene.grid(for: map)
+              let gridNode = scene.grid(for: map)
         else { return }
 
-        grid.drawnGrid = CGRect(origin: event.location(in: map), size: .zero)
-        grid.draw()
+        gridNode.rect = CGRect(origin: event.location(in: map), size: .zero)
+        gridNode.draw()
 
-        self.grid = grid
+        self.gridNode = gridNode
     }
 
     mutating func mouseDragged(in _: DungeonScene, with event: NSEvent) {
-        guard let grid else { return }
+        guard let gridNode else { return }
 
         // The total delta of movement since the original event, in the map's co-ordinate space, gives us the
         // desired grid size.
-        let currentMouseLocation = event.location(in: grid.node!)
-        let mouseMovement = currentMouseLocation - grid.drawnGrid!.origin
+        let currentMouseLocation = event.location(in: gridNode.node!)
+        let mouseMovement = currentMouseLocation - gridNode.rect!.origin
 
         // Save the mouse movement before constraining so we can toggle back and forth with ⌥ without
         // having to wiggle the mouse.
@@ -43,24 +43,24 @@ struct GridTool: Tool {
     }
 
     func setGridSize(_ size: CGSize, from event: NSEvent) {
-        guard let grid else { return }
+        guard let gridNode else { return }
 
         // Constrain to a square, maintaining direction, unless ⌥ is being held.
         if event.modifierFlags.contains(.option) {
-            grid.drawnGrid!.size = size
+            gridNode.rect!.size = size
         } else {
-            grid.drawnGrid!.size = size.constrainedToSquare
+            gridNode.rect!.size = size.constrainedToSquare
         }
 
-        grid.draw()
+        gridNode.draw()
     }
 
     mutating func mouseUp(in scene: DungeonScene, with _: NSEvent) {
-        guard let grid else { return }
+        guard let gridNode else { return }
         defer { cancel(in: scene) }
 
-        guard let rect = grid.drawnGrid,
-              let node = grid.node,
+        guard let node = gridNode.node,
+              let rect = gridNode.rect,
               rect.size.minMagnitude > 0.1
         else {
             return
@@ -87,8 +87,8 @@ struct GridTool: Tool {
     }
 
     mutating func cancel(in _: DungeonScene) {
-        grid?.drawnGrid = nil
-        grid?.draw()
-        grid = nil
+        gridNode?.rect = nil
+        gridNode?.draw()
+        gridNode = nil
     }
 }

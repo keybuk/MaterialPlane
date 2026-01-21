@@ -30,7 +30,7 @@ class GridNode: SKShapeNode, RedrawableNode {
     /// the explicit first square of the grid.
     ///
     /// Ignored if `node` is `nil`.
-    var drawnGrid: CGRect?
+    var rect: CGRect?
 
     /// Default ``strokeColor`` of the background grid.
     static let holodeckColor: NSColor = .yellow
@@ -85,16 +85,16 @@ class GridNode: SKShapeNode, RedrawableNode {
 
         let gridSize: CGSize
         let subGridDivider: CGFloat
-        if let drawnGrid, let node {
-            print("drawnGrid ← \(drawnGrid)")
+        if let node, let rect {
+            print("rect ← \(rect)")
 
             // When drawing, convert the origin to camera coordinates for a correct screen location.
             // Convert the size to our coordinates to ignore the camera's rotation.
-            position = camera.convert(drawnGrid.origin, from: node)
-            gridSize = convert(drawnGrid.size, from: node)
+            position = camera.convert(rect.origin, from: node)
+            gridSize = convert(rect.size, from: node)
 
-            print("position ← \(position)")
-            print("gridSize ← \(gridSize)")
+            print("rect ← \(position)")
+            print("rect ← \(gridSize)")
 
             subGridDivider = 0
         } else {

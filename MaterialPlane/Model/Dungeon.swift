@@ -30,7 +30,6 @@ final class Dungeon: Identifiable {
 
     init(id: UUID = UUID()) {
         self.id = id
-        print("id [init] = \(self.id)")
     }
 
     // MARK: - Editing

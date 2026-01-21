@@ -12,8 +12,8 @@ extension CGPoint {
     /// - Parameter size: The size to use when dividing this point.
     /// - Returns: The remainder of this point divided by ``size`` using truncating division.
     ///
-    /// For values `x` and `width` and their truncated integer quotient `qₓ`, the retained remainder `rₓ` satisfies `x
-    /// == width * qₓ + rₓ`; the same holds true for `y`, `height`, `qᵧ`, and `rᵧ`.
+    /// For values `x` and `width` and their truncated integer quotient `qₓ`, the retained remainder `rₓ` satisfies
+    /// `x == width * qₓ + rₓ`; the same holds true for `y`, `height`, `qᵧ`, and `rᵧ`.
     func truncatingRemainder(dividingBy size: CGSize) -> CGSize {
         CGSize(width: x.truncatingRemainder(dividingBy: size.width),
                height: y.truncatingRemainder(dividingBy: size.height))

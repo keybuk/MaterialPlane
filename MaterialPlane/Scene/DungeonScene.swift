@@ -79,7 +79,6 @@ class DungeonScene: SKScene {
     override func sceneDidLoad() {
         print("🪟 sceneDidLoad")
         addCamera()
-
     }
 
     override func didMove(to view: SKView) {

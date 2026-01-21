@@ -7,7 +7,6 @@
 
 import Foundation
 
-// Simplified version of SE-0259
 extension FloatingPoint {
     func isAlmostEqual(to other: Self,
                        tolerance: Self = Self.ulpOfOne.squareRoot())
