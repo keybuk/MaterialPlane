@@ -242,20 +242,12 @@ class DungeonSceneView: SKView, SKSceneDelegate {
 
                 // Make a shadow by using the token as the mask of a crop node.
                 let texture = SKTexture(image: image)
-                let spriteNode = SKSpriteNode(texture: texture, size: size)
-                spriteNode.anchorPoint = .bottomLeft
-
-                let backgroundNode = SKSpriteNode(color: .init(white: 0, alpha: 0.5), size: size)
-                backgroundNode.anchorPoint = .bottomLeft
-
-                let cropNode = SKCropNode()
-                cropNode.name = self.shadowNodeName
-                cropNode.position = draggingLocationInScene
-                cropNode.zPosition = DungeonScene.ZPosition.tokens.rawValue
-                cropNode.maskNode = spriteNode
-                cropNode.addChild(backgroundNode)
-
-                self.scene.addChild(cropNode)
+                let shadowNode = ShadowNode(texture: texture, size: size)
+                shadowNode.name = self.shadowNodeName
+                shadowNode.anchorPoint = .bottomLeft
+                shadowNode.position = draggingLocationInScene
+                shadowNode.zPosition = DungeonScene.ZPosition.tokens.rawValue
+                self.scene.addChild(shadowNode)
 
                 // We can accept this drag.
                 dragOperation = .generic
