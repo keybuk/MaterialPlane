@@ -17,6 +17,9 @@ nonisolated extension NSDirectionalEdgeInsets: @retroactive Equatable {
 }
 
 extension NSDirectionalEdgeInsets {
+    /// A directional edge insets structure whose top, leading, bottom, and trailing fields all have a value of 0.
+    static let zero = NSDirectionalEdgeInsetsZero
+
     /// A directional edge insets structure balanced in each direction for centering within a view.
     ///
     /// ``top`` and ``bottom`` are both set to the larger of the two fields, as are ``leading`` and ``trailing`` giving

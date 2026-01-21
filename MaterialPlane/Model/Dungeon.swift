@@ -15,10 +15,6 @@ final class Dungeon: Identifiable {
     typealias ID = UUID
     let id: ID
 
-    var cameraPosition = CGPoint.zero
-    var cameraScale = CGSize.zero
-    var cameraZRotation: CGFloat = 0
-
     /// Size of the grid.
     ///
     /// Each grid square represents a 5 ft square.

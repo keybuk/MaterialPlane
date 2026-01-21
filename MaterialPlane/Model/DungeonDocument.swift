@@ -16,6 +16,7 @@ final class DungeonDocument: ReferenceFileDocument {
 
     enum Path: String {
         case dungeon = "Dungeon.json"
+        case camera = "Camera.json"
         case assets = "Assets.json"
         case maps = "Maps.json"
         case tokens = "Tokens.json"
@@ -24,6 +25,7 @@ final class DungeonDocument: ReferenceFileDocument {
 
     struct Snapshot {
         let dungeonData: Data
+        let cameraData: Data
         let assetsData: Data
         let mapsData: Data
         let tokensData: Data
@@ -31,6 +33,11 @@ final class DungeonDocument: ReferenceFileDocument {
     }
 
     @Published var dungeon: Dungeon
+
+    /// Camera position, scale, and rotation.
+    ///
+    /// This represents the camera for the Dungeon Master.
+    @Published var camera = Camera()
 
     init() {
         dungeon = Dungeon()
@@ -43,6 +50,11 @@ final class DungeonDocument: ReferenceFileDocument {
             throw CocoaError(.fileReadCorruptFile)
         }
         dungeon = try JSONDecoder().decode(Dungeon.self, from: dungeonData)
+
+        guard let cameraData = fileWrappers[Path.camera.rawValue]?.regularFileContents else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        camera = try JSONDecoder().decode(Camera.self, from: cameraData)
 
         guard let assetsData = fileWrappers[Path.assets.rawValue]?.regularFileContents else {
             throw CocoaError(.fileReadCorruptFile)
@@ -82,6 +94,7 @@ final class DungeonDocument: ReferenceFileDocument {
 
         return try Snapshot(
             dungeonData: encoder.encode(dungeon),
+            cameraData: encoder.encode(camera),
             assetsData: encoder.encode(dungeon.assets.map { $1 }),
             mapsData: encoder.encode(dungeon.maps.map { $1 }),
             tokensData: encoder.encode(dungeon.tokens.map { $1 }),
@@ -94,6 +107,7 @@ final class DungeonDocument: ReferenceFileDocument {
     func fileWrapper(snapshot: Snapshot, configuration _: WriteConfiguration) throws -> FileWrapper {
         FileWrapper(directoryWithFileWrappers: [
             Path.dungeon.rawValue: FileWrapper(regularFileWithContents: snapshot.dungeonData),
+            Path.camera.rawValue: FileWrapper(regularFileWithContents: snapshot.cameraData),
             Path.assets.rawValue: FileWrapper(regularFileWithContents: snapshot.assetsData),
             Path.maps.rawValue: FileWrapper(regularFileWithContents: snapshot.mapsData),
             Path.tokens.rawValue: FileWrapper(regularFileWithContents: snapshot.tokensData),

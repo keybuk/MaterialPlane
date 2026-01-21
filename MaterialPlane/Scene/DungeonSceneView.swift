@@ -53,8 +53,8 @@ class DungeonSceneView: SKView, SKSceneDelegate {
     private var pressedKeys: Set<Int> = []
     private let keyboardPanningSpeed: CGFloat = 10
 
-    func update(_: TimeInterval, for _: SKScene) {
-        guard let camera = scene.camera else { return }
+    func update(currentTime: TimeInterval, for _: SKScene) {
+        scene.update(currentTime)
 
         if !pressedKeys.isEmpty {
             // Use WASD to pan the camera, by calculating the delta of movement and translating from camera co-ordinate
@@ -73,7 +73,10 @@ class DungeonSceneView: SKView, SKSceneDelegate {
                 delta.x += keyboardPanningSpeed
             }
 
-            scene.setCamera(position: scene.convert(delta, from: camera))
+            if let camera = scene.camera {
+                scene.setCamera(position: scene.convert(delta, from: camera),
+                                coalesceUpdates: true)
+            }
         }
     }
 
@@ -96,6 +99,9 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         // Escape cancels any in-progress tool activity, without changing the tool.
         case kVK_Escape:
             scene.tool?.cancel(in: scene)
+        // Home sets the scene camera.
+        case kVK_Home:
+            scene.setCamera(position: scene.fittedPosition)
 
         // SwiftUI doesn't take part in the AppKit responder chain, but defers to it; so once DungeonSceneView
         // becomes the first responder (so we can receive key events), SwiftUI `.keyboardShortcut` without
@@ -103,7 +109,6 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         //
         // Workaround that here by capturing things that should come from SwiftUI and send them back so that
         // the source of truth state object gets changed, and then we get informed the right way.
-        case kVK_Home: viewDelegate?.shouldSendCommand(.home)
         // Tools.
         case kVK_Space: viewDelegate?.shouldSetTool(.select)
         case kVK_ANSI_V: viewDelegate?.shouldSetTool(.hand)
@@ -176,7 +181,8 @@ class DungeonSceneView: SKView, SKSceneDelegate {
             y: event.scrollingDeltaY,
         )
 
-        scene.setCamera(position: scene.convert(delta, from: camera))
+        scene.setCamera(position: scene.convert(delta, from: camera),
+                        coalesceUpdates: true)
     }
 
     override func magnify(with event: NSEvent) {
@@ -184,7 +190,8 @@ class DungeonSceneView: SKView, SKSceneDelegate {
 
         // Magnification is a multiplier where positive values mean zoom in and negative values mean zoom out, while the
         // camera uses a scale where a larger magnification is a smaller camera scale.
-        scene.setCamera(scaleBy: .square(1 - event.magnification))
+        scene.setCamera(scaleBy: .square(1 - event.magnification),
+                        coalesceUpdates: true)
     }
 
     // MARK: - Drag and Drop

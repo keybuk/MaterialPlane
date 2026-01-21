@@ -30,6 +30,7 @@ struct DungeonMasterView: View {
         } detail: {
             GeometryReader { geometry in
                 DungeonView(dungeon: $document.dungeon,
+                            camera: $document.camera,
                             editor: editor,
                             insets: geometry.safeAreaInsets.edges([.leading, .trailing]))
                     .ignoresSafeArea(edges: [.leading, .trailing])
@@ -110,22 +111,22 @@ struct DungeonMasterView: View {
 
             ToolbarItemGroup(placement: .automatic) {
                 Button {
-                    editor.zoomOut()
+                    document.camera.zoomOut()
                 } label: {
                     Label("Zoom Out", systemImage: "minus.magnifyingglass")
                 }
                 .help("Zoom Out")
 
                 Button {
-                    editor.zoomToActualSize()
+                    document.camera.isActualSize = true
                 } label: {
                     Label("Actual Size", systemImage: "1.magnifyingglass")
                 }
                 .help("Actual Size")
-                .disabled(editor.isActualSize)
+                .disabled(document.camera.isActualSize)
 
                 Button {
-                    editor.zoomIn()
+                    document.camera.zoomIn()
                 } label: {
                     Label("Zoom In", systemImage: "plus.magnifyingglass")
                 }
@@ -161,6 +162,7 @@ struct DungeonMasterView: View {
         }
         .importTask()
         .environment(\.dungeon, $document.dungeon)
+        .focusedSceneValue(\.camera, $document.camera)
         .focusedSceneValue(\.dungeon, $document.dungeon)
         .focusedSceneValue(\.editor, editor)
         .onChange(of: undoManager, initial: true) { _, newValue in

@@ -7,7 +7,7 @@
 
 import SpriteKit
 
-/// Tool that allows the user to pan around the scene using the left mouse button.
+/// Tool that allows pans around the scene using the left mouse button.
 struct HandTool: Tool {
     var lastMouseLocation: CGPoint = .zero
 
@@ -25,7 +25,8 @@ struct HandTool: Tool {
         let currentMouseLocation = event.location(in: camera)
         let delta = lastMouseLocation - currentMouseLocation
 
-        scene.setCamera(position: scene.convert(.zero + delta, from: camera))
+        scene.setCamera(position: scene.convert(.zero + delta, from: camera),
+                        coalesceUpdates: true)
 
         lastMouseLocation = currentMouseLocation
     }

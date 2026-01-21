@@ -19,9 +19,6 @@ class DungeonScene: SKScene {
     /// Assuming 72 dpi means 5 ft square per inch.
     let displaySize = CGSize.square(72)
 
-    /// Factor to change the camera scale when zooming in and out.
-    let zoomScaleFactor = CGSize.square(0.75)
-
     /// Safe area insets received from SwiftUI.
     var safeAreaInsets = NSDirectionalEdgeInsetsZero
 
@@ -39,6 +36,12 @@ class DungeonScene: SKScene {
 
     /// Camera scale that will fit `contentFrame` within `fittedArea`.
     var fittedScale = CGSize.zero
+
+    /// Returns whether a camera change has occurred.
+    private var cameraDidChange = false
+
+    /// Time interval last camera change occurred.
+    private var cameraChangeTime: TimeInterval?
 
     /// Active editing tool.
     ///
@@ -74,9 +77,6 @@ class DungeonScene: SKScene {
         print("🪟 sceneDidLoad")
         addCamera()
 
-        setCamera(position: dungeon.cameraPosition,
-                  scale: dungeon.cameraScale,
-                  zRotation: dungeon.cameraZRotation)
     }
 
     override func didMove(to view: SKView) {
@@ -96,6 +96,7 @@ class DungeonScene: SKScene {
     }
 
     func didChangeInsets(_ insets: NSDirectionalEdgeInsets) {
+        guard safeAreaInsets != insets else { return }
         print("🪟 didChangeInsets")
 
         safeAreaInsets = insets
@@ -119,21 +120,46 @@ class DungeonScene: SKScene {
         print("safeArea ← \(safeArea)")
         print("fittedArea ← \(fittedArea)")
 
-        fittedScale = .square((contentFrame.size / fittedArea.size).max)
-        print("fittedScale ← \(fittedScale)")
+        var viewDidChange = false
+        let fittedScale = CGSize.square((contentFrame.size / fittedArea.size).max)
+        if self.fittedScale != fittedScale {
+            self.fittedScale = fittedScale
+            print("fittedScale ← \(fittedScale)")
+            viewDidChange = true
+        }
 
-        fittedPosition = CGPoint(x: contentFrame.midX, y: contentFrame.midY)
-        print("fittedPosition ← \(fittedPosition)")
+        let fittedPosition = CGPoint(x: contentFrame.midX, y: contentFrame.midY)
+        if self.fittedPosition != fittedPosition {
+            self.fittedPosition = fittedPosition
+            print("fittedPosition ← \(fittedPosition)")
+            viewDidChange = true
+        }
 
-        if let camera {
-            let isActualSize = camera.scale.isAlmostEqual(to: dungeon.gridSize / displaySize, tolerance: 0.01)
-            let isFitted = camera.scale.isAlmostEqual(to: fittedScale, tolerance: 0.01)
-                && camera.position.isAlmostEqual(to: fittedPosition, tolerance: 0.01)
-
-            sceneDelegate?.didChangeCamera(isActualSize: isActualSize, isFitted: isFitted)
+        if viewDidChange {
+            print("👷🏻‍♂️ viewDidChange")
+            sceneDelegate?.viewDidChange(fittedPosition: fittedPosition,
+                                         fittedScale: fittedScale,
+                                         actualSizeScale: dungeon.gridSize / displaySize)
         }
 
         redrawNodes()
+    }
+
+    override func update(_ timeInterval: TimeInterval) {
+        // Call the delegate method once we have an update without a camera change, otherwise we overwhelm
+        // SwiftUI with updates.
+        if cameraDidChange {
+            if cameraChangeTime == nil {
+                cameraChangeTime = timeInterval
+            }
+            cameraDidChange = false
+        } else if cameraChangeTime != nil, let camera {
+            print("👷🏻‍♂️ cameraDidChange")
+            sceneDelegate?.cameraDidChange(position: camera.position,
+                                           scale: camera.scale,
+                                           zRotation: camera.zRotation)
+            cameraChangeTime = nil
+        }
     }
 
     // MARK: Scene
@@ -211,55 +237,66 @@ class DungeonScene: SKScene {
     ///   - scaleBy: Factor to scale the camera by, or `nil` to leave unchanged.
     ///   - zRotation: New rotation for the camera, or `nil` to leave unchanged.
     ///   - rotateBy: Angle to rotate the camera by, or `nil` to leave unchanged.
+    ///   - coalesceUpdates: Set to `true` to coalesce multiple camera updates to one delegate call.
     ///
     /// Parameters are applied in argument order.
-    /// Updates view state after call.
     func setCamera(position: CGPoint? = nil,
                    moveBy vector: CGSize? = nil,
                    scale: CGSize? = nil,
                    scaleBy factor: CGSize? = nil,
                    zRotation: CGFloat? = nil,
-                   rotateBy angle: CGFloat? = nil)
+                   rotateBy angle: CGFloat? = nil,
+                   coalesceUpdates: Bool = false)
     {
         guard let camera else { return }
 
-        if let scale, scale.min > 0 {
-            print("📏 ← \(scale)")
+        if let scale, scale.min > 0, camera.scale != scale {
             camera.scale = scale
+            print("📏 ← \(camera.scale)")
+            cameraDidChange = true
         }
-        if let factor, factor.min > 0 {
-            print("📏 ← \(camera.scale) * \(factor)")
+
+        if let factor, factor.min > 0, camera.scale != camera.scale * factor {
             camera.scale *= factor
+            print("📏 ← \(camera.scale) = \(camera.scale / factor) * \(factor)")
+            cameraDidChange = true
         }
 
-        if let position {
-            print("🎥 ← \(position)")
+        if let position, camera.position != position {
             camera.position = position
+            print("🎥 ← \(camera.position)")
+            cameraDidChange = true
         }
-        if let vector {
-            print("🎥 ← \(camera.position) + \(vector)")
+
+        if let vector, camera.position != camera.position + vector {
             camera.position += vector
+            print("🎥 ← \(camera.position) = \(camera.position - vector) + \(vector)")
+            cameraDidChange = true
         }
 
-        if let zRotation {
-            print("📐 ← \(zRotation)")
+        if let zRotation, camera.zRotation != zRotation {
             camera.zRotation = zRotation
+            print("📐 ← \(camera.zRotation)")
+            cameraDidChange = true
         }
-        if let angle {
-            print("📐 ← \(camera.zRotation) + \(angle)")
+
+        if let angle, camera.zRotation != camera.zRotation + angle {
             camera.zRotation += angle
+            print("📐 ← \(camera.zRotation) = \(camera.zRotation - angle) + \(angle)")
+            cameraDidChange = true
         }
 
-        dungeon.cameraPosition = camera.position
-        print("🎥 \(camera.position)")
+        if cameraDidChange {
+            redrawNodes()
 
-        dungeon.cameraScale = camera.scale
-        print("📏 \(camera.scale)")
-
-        dungeon.cameraZRotation = camera.zRotation
-        print("📐 \(camera.zRotation)")
-
-        updateView()
+            if !coalesceUpdates {
+                print("👷🏻‍♂️ cameraDidChange")
+                sceneDelegate?.cameraDidChange(position: camera.position,
+                                               scale: camera.scale,
+                                               zRotation: camera.zRotation)
+                cameraDidChange = false
+            }
+        }
     }
 
     /// Redraw camera nodes.
@@ -359,6 +396,7 @@ class DungeonScene: SKScene {
         }
 
         if let node = node as? BoundableNode {
+            let oldPosition = node.position
             if node.position != map.position {
                 node.position = map.position
                 print("position ← \(node.position)")
@@ -383,17 +421,17 @@ class DungeonScene: SKScene {
 
             // In order to give the illusion that we adjusted the grid, rather than the map, we scale and move the
             // camera too.
-            if let cameraPosition {
+            if let cameraPosition,
+               node.position != oldPosition || node.scale != oldScale || node.anchorPoint != oldAnchorPoint
+            {
                 // Scaling the camera by the ratio of change in the node scale gives the appearance it didn't change.
                 setCamera(scaleBy: .square((node.scale / oldScale).max))
 
                 // Moving the camera is trickier, we know where the camera's position was in node coordinate space, so
                 // converting this back should center the camera on the same position as before. But we have to take
                 // into account that changing the anchor point changes the zero point of the node's coordinate space.
-                setCamera(
-                    position: convert(cameraPosition, from: node)
-                        + (oldAnchorPoint - node.anchorPoint) * node.size,
-                )
+                setCamera(position: convert(cameraPosition, from: node)
+                    + (oldAnchorPoint - node.anchorPoint) * node.size)
             }
         }
 
