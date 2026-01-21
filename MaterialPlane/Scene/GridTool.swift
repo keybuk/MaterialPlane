@@ -9,8 +9,8 @@ import SpriteKit
 
 /// Tool that rescales and repositions a map so that grid squres on the map match the scene grid.
 struct GridTool: Tool {
-    var gridNode: GridNode?
-    var lastMouseMovement: CGSize?
+    private var gridNode: GridNode?
+    private var lastMouseMovement: CGSize?
 
     // TODO: hide grid of map we're hovering over while the grid tool is selected but not in use
 

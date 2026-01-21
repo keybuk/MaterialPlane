@@ -9,7 +9,7 @@ import SpriteKit
 
 /// Tool that allows pans around the scene using the left mouse button.
 struct HandTool: Tool {
-    var lastMouseLocation: CGPoint = .zero
+    private var lastMouseLocation: CGPoint = .zero
 
     mutating func mouseDown(in scene: DungeonScene, with event: NSEvent) {
         guard let camera = scene.camera else { return }

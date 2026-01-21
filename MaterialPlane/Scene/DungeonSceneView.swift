@@ -101,7 +101,7 @@ class DungeonSceneView: SKView, SKSceneDelegate {
             scene.tool?.cancel(in: scene)
         // Home sets the scene camera.
         case kVK_Home:
-            scene.setCamera(position: scene.fittedPosition)
+            scene.setCamera(position: .zero)
 
         // SwiftUI doesn't take part in the AppKit responder chain, but defers to it; so once DungeonSceneView
         // becomes the first responder (so we can receive key events), SwiftUI `.keyboardShortcut` without

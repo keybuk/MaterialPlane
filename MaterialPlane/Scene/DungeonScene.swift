@@ -20,22 +20,22 @@ class DungeonScene: SKScene {
     let displaySize = CGSize.square(72)
 
     /// Safe area insets received from SwiftUI.
-    var safeAreaInsets = NSDirectionalEdgeInsetsZero
+    private var safeAreaInsets = NSDirectionalEdgeInsetsZero
 
     /// Safe area in camera coordinates.
-    var safeArea = CGRect.zero
+    private var safeArea = CGRect.zero
 
     /// Area within we fit the scene in camera coordinates.
-    var fittedArea = CGRect.zero
+    private var fittedArea = CGRect.zero
 
     /// Calculated frame containing the contents of the scene.
-    var contentFrame = CGRect.zero
+    private var contentFrame = CGRect.zero
 
     /// Camera position that will center `contentFrame` within `fittedArea`.
-    var fittedPosition = CGPoint.zero
+    private var fittedPosition = CGPoint.zero
 
     /// Camera scale that will fit `contentFrame` within `fittedArea`.
-    var fittedScale = CGSize.zero
+    private var fittedScale = CGSize.zero
 
     /// Returns whether a camera change has occurred.
     private var cameraDidChange = false
@@ -44,7 +44,7 @@ class DungeonScene: SKScene {
     private var cameraChangeTime: TimeInterval?
 
     /// Selected editing tool.
-    var editingTool: EditingTool?
+    private var editingTool: EditingTool?
 
     /// Active editing tool.
     ///
