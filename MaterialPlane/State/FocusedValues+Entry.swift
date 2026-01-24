@@ -11,7 +11,7 @@ extension FocusedValues {
     @Entry var camera: Binding<Camera>?
     @Entry var dungeon: Binding<Dungeon>?
 
-    @Entry var editingTool: Binding<EditingTool>?
+    @Entry var selectedTool: Binding<ToolSelection>?
     @Entry var showMapImporter: Binding<Bool>?
     @Entry var showPlayerScreen: Binding<Bool>?
 }

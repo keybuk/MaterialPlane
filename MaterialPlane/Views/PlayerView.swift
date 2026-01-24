@@ -17,7 +17,7 @@ struct PlayerView: View {
             ZStack(alignment: .top) {
                 DungeonView(dungeon: $dungeon,
                             camera: $camera,
-                            editingTool: .constant(.hand),
+                            selectedTool: .constant(.hand),
                             insets: geometry.safeAreaInsets)
                     .contentShape(
                         Rectangle()

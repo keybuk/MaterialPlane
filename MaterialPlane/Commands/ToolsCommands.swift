@@ -8,39 +8,39 @@
 import SwiftUI
 
 struct ToolsCommands: Commands {
-    @FocusedBinding(\.editingTool) private var editingTool
+    @FocusedBinding(\.selectedTool) private var selectedTool
 
     var body: some Commands {
         CommandMenu("Tools") {
-            Picker("Area of Effect", selection: $editingTool) {
+            Picker("Area of Effect", selection: $selectedTool) {
                 Label("Select", systemImage: "pointer.arrow")
-                    .tag(EditingTool.select)
+                    .tag(ToolSelection.select)
                     .help("Select Tokens")
                     .keyboardShortcut(" ", modifiers: [])
 
                 Label("Hand", systemImage: "hand.raised.fill")
-                    .tag(EditingTool.hand)
+                    .tag(ToolSelection.hand)
                     .help("Pan The Map")
                     .keyboardShortcut("V", modifiers: [])
 
                 Label("Grid", systemImage: "grid")
-                    .tag(EditingTool.grid)
+                    .tag(ToolSelection.grid)
                     .help("Scale Map to Grid")
                     .keyboardShortcut("G", modifiers: [])
 
                 Label("Room", systemImage: "square.split.bottomrightquarter.fill")
-                    .tag(EditingTool.room)
+                    .tag(ToolSelection.room)
                     .help("Create Rooms")
                     .keyboardShortcut("R", modifiers: [])
 
                 Label("Measure", systemImage: "ruler.fill")
-                    .tag(EditingTool.measure)
+                    .tag(ToolSelection.measure)
                     .help("Measure Distances")
                     .keyboardShortcut("M", modifiers: [])
             }
             .pickerStyle(.inline)
             .labelsHidden()
-            .disabled(editingTool == nil)
+            .disabled(selectedTool == nil)
         }
     }
 }

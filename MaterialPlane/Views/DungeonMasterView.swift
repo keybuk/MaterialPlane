@@ -15,8 +15,7 @@ struct DungeonMasterView: View {
 
     @ObservedObject var document: DungeonDocument
 
-    @State private var editingTool = EditingTool.hand
-
+    @State private var selectedTool = ToolSelection.hand
     @State private var showInspector: Bool = true
     @State private var showMapImporter: Bool = false
     @State private var showPlayerScreen: Bool = false
@@ -33,7 +32,7 @@ struct DungeonMasterView: View {
             GeometryReader { geometry in
                 DungeonView(dungeon: $document.dungeon,
                             camera: $document.camera,
-                            editingTool: $editingTool,
+                            selectedTool: $selectedTool,
                             insets: geometry.safeAreaInsets.edges([.leading, .trailing]))
                     .ignoresSafeArea(edges: [.leading, .trailing])
             }
@@ -50,56 +49,56 @@ struct DungeonMasterView: View {
         }
         .toolbar {
             ToolbarItemGroup(placement: .automatic) {
-                Picker("Tools", selection: $editingTool) {
+                Picker("Tools", selection: $selectedTool) {
                     Label("Select", systemImage: "pointer.arrow")
-                        .tag(EditingTool.select)
+                        .tag(ToolSelection.select)
                         .help("Select Tokens")
 
                     Label("Hand", systemImage: "hand.raised.fill")
-                        .tag(EditingTool.hand)
+                        .tag(ToolSelection.hand)
                         .help("Pan The Map")
 
                     Label("Grid", systemImage: "grid")
-                        .tag(EditingTool.grid)
+                        .tag(ToolSelection.grid)
                         .help("Scale Map to Grid")
 
                     Label("Room", systemImage: "square.split.bottomrightquarter.fill")
-                        .tag(EditingTool.room)
+                        .tag(ToolSelection.room)
                         .help("Create Rooms")
 
                     Label("Measure", systemImage: "ruler.fill")
-                        .tag(EditingTool.measure)
+                        .tag(ToolSelection.measure)
                         .help("Measure Distances")
                 }
                 .pickerStyle(.segmented)
 
-                Picker("Area of Effect", selection: $editingTool) {
+                Picker("Area of Effect", selection: $selectedTool) {
                     Label("Sphere", systemImage: "circle")
-                        .tag(EditingTool.effect(.sphere))
+                        .tag(ToolSelection.effect(.sphere))
                         .help("Add a Sphere area effect")
 
                     Label("Emanation", systemImage: "smallcircle.filled.circle")
-                        .tag(EditingTool.effect(.emanation))
+                        .tag(ToolSelection.effect(.emanation))
                         .help("Add an Emanation area effect")
 
                     Label("Cylinder", systemImage: "cylinder")
-                        .tag(EditingTool.effect(.cylinder))
+                        .tag(ToolSelection.effect(.cylinder))
                         .help("Add a Cylinder area effect")
 
                     Label("Cube", systemImage: "cube")
-                        .tag(EditingTool.effect(.cube))
+                        .tag(ToolSelection.effect(.cube))
                         .help("Add a Cube area effect")
 
                     Label("Line", systemImage: "line.diagonal")
-                        .tag(EditingTool.effect(.line))
+                        .tag(ToolSelection.effect(.line))
                         .help("Add a Line area effect")
 
                     Label("Line of Sight", systemImage: "eye")
-                        .tag(EditingTool.effect(.lineOfSight))
+                        .tag(ToolSelection.effect(.lineOfSight))
                         .help("Add a Line of Sight area effect")
 
                     Label("Cone", systemImage: "cone")
-                        .tag(EditingTool.effect(.cone))
+                        .tag(ToolSelection.effect(.cone))
                         .help("Add a Cone area effect")
                 }
                 .pickerStyle(.segmented)
@@ -166,7 +165,7 @@ struct DungeonMasterView: View {
         .environment(\.dungeon, $document.dungeon)
         .focusedSceneValue(\.camera, $document.camera)
         .focusedSceneValue(\.dungeon, $document.dungeon)
-        .focusedSceneValue(\.editingTool, $editingTool)
+        .focusedSceneValue(\.selectedTool, $selectedTool)
         .focusedSceneValue(\.showMapImporter, $showMapImporter)
         .focusedSceneValue(\.showPlayerScreen, $showPlayerScreen)
         .onChange(of: undoManager, initial: true) { _, newValue in

@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct InsertCommands: Commands {
-    @FocusedBinding(\.editingTool) private var editingTool
+    @FocusedBinding(\.selectedTool) private var selectedTool
     @FocusedBinding(\.showMapImporter) private var showMapImporter
 
     var body: some Commands {
@@ -24,45 +24,45 @@ struct InsertCommands: Commands {
 
             Divider()
 
-            Picker("Area of Effect", selection: $editingTool) {
+            Picker("Area of Effect", selection: $selectedTool) {
                 Label("Sphere", systemImage: "circle")
-                    .tag(EditingTool.effect(.sphere))
+                    .tag(ToolSelection.effect(.sphere))
                     .help("Add a Sphere area effect")
                     .keyboardShortcut("O", modifiers: [])
 
                 Label("Emanation", systemImage: "smallcircle.filled.circle")
-                    .tag(EditingTool.effect(.emanation))
+                    .tag(ToolSelection.effect(.emanation))
                     .help("Add an Emanation area effect")
                     .keyboardShortcut("E", modifiers: [])
 
                 Label("Cylinder", systemImage: "cylinder")
-                    .tag(EditingTool.effect(.cylinder))
+                    .tag(ToolSelection.effect(.cylinder))
                     .help("Add a Cylinder area effect")
                     .keyboardShortcut("Y", modifiers: [])
 
                 Label("Cube", systemImage: "cube")
-                    .tag(EditingTool.effect(.cube))
+                    .tag(ToolSelection.effect(.cube))
                     .help("Add a Cube area effect")
                     .keyboardShortcut("U", modifiers: [])
 
                 Label("Line", systemImage: "line.diagonal")
-                    .tag(EditingTool.effect(.line))
+                    .tag(ToolSelection.effect(.line))
                     .help("Add a Line area effect")
                     .keyboardShortcut("L", modifiers: [])
 
                 Label("Line of Sight", systemImage: "eye")
-                    .tag(EditingTool.effect(.lineOfSight))
+                    .tag(ToolSelection.effect(.lineOfSight))
                     .help("Add a Line of Sight area effect")
                     .keyboardShortcut("I", modifiers: [])
 
                 Label("Cone", systemImage: "cone")
-                    .tag(EditingTool.effect(.cone))
+                    .tag(ToolSelection.effect(.cone))
                     .help("Add a Cone area effect")
                     .keyboardShortcut("C", modifiers: [])
             }
             .pickerStyle(.inline)
             .labelsHidden()
-            .disabled(editingTool == nil)
+            .disabled(selectedTool == nil)
         }
     }
 }

@@ -45,7 +45,7 @@ class DungeonScene: SKScene {
     private var cameraChangeTime: TimeInterval?
 
     /// Selected editing tool.
-    private var editingTool: EditingTool?
+    private var selectedTool: ToolSelection?
 
     /// Active editing tool.
     ///
@@ -378,18 +378,14 @@ class DungeonScene: SKScene {
 
     // MARK: - Editing
 
-    func setTool(_ editingTool: EditingTool) {
-        guard editingTool != self.editingTool else { return }
-        print("🔨 \(editingTool)")
+    func setTool(_ selection: ToolSelection) {
+        guard selectedTool != selection else { return }
+        print("🔨 \(selection)")
 
         tool?.cancel(in: self)
-        tool = switch editingTool {
-        case .hand: HandTool()
-        case .grid: GridTool()
-        default: nil
-        }
 
-        self.editingTool = editingTool
+        tool = selection.tool()
+        selectedTool = selection
     }
 
     // MARK: Maps
