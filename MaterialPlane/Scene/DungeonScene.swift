@@ -15,9 +15,7 @@ class DungeonScene: SKScene {
     var sceneDelegate: DungeonSceneDelegate?
 
     /// Size of a grid square when rendered to the display.
-    ///
-    /// Assuming 72 dpi means 5 ft square per inch.
-    let displaySize = CGSize.square(72)
+    private var displaySize = CGSize.square(72)
 
     /// Safe area insets received from SwiftUI.
     private var safeAreaInsets = NSDirectionalEdgeInsetsZero
@@ -36,6 +34,9 @@ class DungeonScene: SKScene {
 
     /// Camera scale that will fit `contentFrame` within `fittedArea`.
     private var fittedScale = CGSize.zero
+
+    /// Camera scale that matches ``displaySize`` to the dungeon ``gridSize``.
+    private var actualSizeScale = CGSize.square(1)
 
     /// Returns whether a camera change has occurred.
     private var cameraDidChange = false
@@ -107,6 +108,22 @@ class DungeonScene: SKScene {
         updateView()
     }
 
+    func setDisplaySize(_ size: CGSize) {
+        guard displaySize != size else { return }
+        print("🪟 setDisplaySize")
+
+        // Only use a non-square grid if the screen is truly non-square.
+        if size.width.isAlmostEqual(to: size.height, tolerance: 2.0) {
+            displaySize = size.constrainedToSquare
+        } else {
+            displaySize = size
+        }
+
+        print("displaySize ← \(displaySize)")
+
+        updateView()
+    }
+
     func updateView() {
         print("🪟 updateView")
         print("size = \(size)")
@@ -137,11 +154,23 @@ class DungeonScene: SKScene {
             viewDidChange = true
         }
 
+        let actualSizeScale = dungeon.gridSize / displaySize
+        if self.actualSizeScale != actualSizeScale {
+            // Update camera if at 1:1 scale.
+            if let camera, camera.scale.isAlmostEqual(to: self.actualSizeScale, tolerance: 0.01) {
+                setCamera(scale: actualSizeScale)
+            }
+
+            self.actualSizeScale = actualSizeScale
+            print("actualSizeScale ← \(actualSizeScale)")
+            viewDidChange = true
+        }
+
         if viewDidChange {
             print("👷🏻‍♂️ viewDidChange")
             sceneDelegate?.viewDidChange(fittedPosition: fittedPosition,
                                          fittedScale: fittedScale,
-                                         actualSizeScale: dungeon.gridSize / displaySize)
+                                         actualSizeScale: actualSizeScale)
         }
 
         redrawNodes()

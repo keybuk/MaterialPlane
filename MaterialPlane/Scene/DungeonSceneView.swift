@@ -16,6 +16,8 @@ class DungeonSceneView: SKView, SKSceneDelegate {
 
     var viewDelegate: DungeonSceneViewDelegate?
 
+    private var didChangeScreenObserver: Any?
+
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
 
@@ -29,9 +31,56 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         fatalError("init(coder:) has not been implemented")
     }
 
+    deinit {
+        if let didChangeScreenObserver {
+            NotificationCenter.default.removeObserver(didChangeScreenObserver)
+        }
+    }
+
     override func presentScene(_ scene: SKScene?) {
         scene?.delegate = self
         super.presentScene(scene)
+    }
+
+    override func viewDidMoveToWindow() {
+        print("🪟 viewDidMoveToWindow")
+
+        if let didChangeScreenObserver {
+            NotificationCenter.default.removeObserver(didChangeScreenObserver)
+            self.didChangeScreenObserver = nil
+        }
+
+        if let window {
+            didChangeScreenObserver = NotificationCenter.default.addObserver(
+                forName: NSWindow.didChangeScreenNotification,
+                object: window,
+                queue: .main,
+            ) { [weak self] _ in
+                print("🪟 NSWindow.didChangeScreenNotification")
+                self?.didChangeScreen()
+            }
+        }
+
+        didChangeScreen()
+    }
+
+    func didChangeScreen() {
+        guard let screen = window?.screen,
+              let displayId = screen.cgDirectDisplayID else { return }
+
+        let physicalSizeMetric = CGDisplayScreenSize(displayId)
+        guard physicalSizeMetric != .zero else { return }
+
+        let physicalSizeImperial = CGSize(
+            width: Measurement(value: physicalSizeMetric.width, unit: UnitLength.millimeters)
+                .converted(to: .inches)
+                .value,
+            height: Measurement(value: physicalSizeMetric.height, unit: UnitLength.millimeters)
+                .converted(to: .inches)
+                .value,
+        )
+
+        scene.setDisplaySize(screen.frame.size / physicalSizeImperial)
     }
 
     // MARK: - Event Handling
