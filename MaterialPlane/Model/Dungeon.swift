@@ -20,8 +20,6 @@ final class Dungeon: Identifiable {
     /// Each grid square represents a 5 ft square.
     var gridSize = CGSize.square(50)
 
-    var assets: [Asset.ID: Asset] = [:]
-
     var maps: OrderedDictionary<Map.ID, Map> = [:]
     var tokens: OrderedDictionary<Token.ID, Token> = [:]
 
@@ -34,121 +32,117 @@ final class Dungeon: Identifiable {
 
     // MARK: - Editing
 
-    // MARK: Assets
-
-    @discardableResult
-    func addAsset(id: Asset.ID = UUID(), fromCache path: String) throws -> Asset {
-        let asset = try Asset(id: id, fromCache: path)
-        assets[asset.id] = asset
-        return asset
-    }
-
-    @discardableResult
-    func addAsset(id: Asset.ID = UUID(), fromSecurityScopedResource url: URL) throws -> Asset {
-        let asset = try Asset(id: id, fromSecurityScopedResource: url)
-        assets[asset.id] = asset
-        return asset
-    }
-
     // MARK: Maps
 
+    /// Add map to the dungeon from a security scoped URL.
+    /// - Parameter url: URL containing the map file.
+    /// - Returns: Map added to dungeon.
+    ///
+    /// The contents of ``url`` are copied to a temporary directory until the dungeon is saved.
+    ///
+    /// Registers an undoable action.
     @discardableResult
-    func addMap(id: Map.ID = UUID(), fromSecurityScopedResource url: URL, at position: CGPoint = .zero) throws -> Map {
-        let asset = try addAsset(fromSecurityScopedResource: url)
-        return try addMap(id: id, from: asset, at: position)
+    func addMap(fromSecurityScopedResource url: URL) throws -> Map {
+        let map = try Map(fromSecurityScopedResource: url)
+        addMap(map)
+
+        return map
     }
 
-    @discardableResult
-    func addMap(id: Map.ID = UUID(), from asset: Asset, at position: CGPoint = .zero) throws -> Map {
-        var map = Map(id: id, assetId: asset.id)
-        map.position = position
+    /// Add map to the dungeon.
+    /// - Parameter map: Map to add.
+    ///
+    /// Registers an undoable action.
+    private func addMap(_ map: Map) {
+        guard maps[map.id] == nil else { return }
 
         maps[map.id] = map
 
         undoManager?.registerUndo(withTarget: self) { dungeon in
-            do {
-                try dungeon.removeMap(map)
-            } catch {
-                // FIXME: Don't crash here
-                fatalError("\(error.localizedDescription)")
-            }
+            dungeon.removeMap(map)
         }
         undoManager?.setActionName("Import Map")
-        return map
     }
 
-    func removeMap(_ map: Map) throws {
-        // FIXME: Cleanup the asset.
+    /// Remove map from the dungeon.
+    /// - Parameter map: Remove map.
+    ///
+    /// Registers an undoable action.
+    func removeMap(_ map: Map) {
+        guard maps[map.id] != nil else { return }
+
         maps.removeValue(forKey: map.id)
 
         undoManager?.registerUndo(withTarget: self) { dungeon in
-            guard let asset = dungeon.assets[map.assetId] else { return }
-            do {
-                try dungeon.addMap(id: map.id, from: asset, at: map.position)
-            } catch {
-                // FIXME: Don't crash here.
-                fatalError("\(error.localizedDescription)")
-            }
+            dungeon.addMap(map)
         }
         undoManager?.setActionName("Import Map")
     }
 
     /// Change a map's scale and anchor point.
     /// - Parameters:
-    ///   - id: Identifier of map to change.
+    ///   - map: Map to change.
     ///   - scale: New scale factor.
     ///   - anchorPoint: New anchor point.
-    func scaleMap(_ id: Map.ID, scale: CGSize, anchorPoint: CGPoint) {
-        guard let map = maps[id] else { return }
+    ///
+    /// Registers an undoable action.
+    func scaleMap(_ map: Map, scale: CGSize, anchorPoint: CGPoint) {
+        guard maps[map.id] != nil else { return }
 
         maps[map.id]!.scale = scale
         maps[map.id]!.anchorPoint = anchorPoint
 
         undoManager?.registerUndo(withTarget: self) { dungeon in
-            dungeon.scaleMap(map.id, scale: map.scale, anchorPoint: map.anchorPoint)
+            dungeon.scaleMap(map, scale: map.scale, anchorPoint: map.anchorPoint)
         }
         undoManager?.setActionName("Scale Map")
     }
 
     // MARK: Tokens
 
+    /// Add token to the dungeon for a creature.
+    ///   - creature: Creature to add to the dungeon.
+    ///   - position: Position to place token.
+    /// - Returns: Token added to dungeon.
+    ///
+    /// Registers an undoable action.
     @discardableResult
-    func addToken(id: Token.ID = UUID(), for creature: Creature, at position: CGPoint = .zero) throws -> Token {
-        guard let tokenPath = creature.tokenPath else {
-            throw CocoaError(.fileNoSuchFile)
-        }
-
-        let asset = try addAsset(fromCache: tokenPath)
-
-        var token = Token(id: id, assetId: asset.id, creature: creature)
+    func addToken(for creature: Creature, at position: CGPoint = .zero) throws -> Token {
+        var token = try Token(creature: creature)
         token.position = position
+        token.size = gridSize * CGFloat(creature.gridSquares)
 
-        tokens[token.id] = token
-
-        undoManager?.registerUndo(withTarget: self) { dungeon in
-            do {
-                try dungeon.removeToken(token)
-            } catch {
-                // FIXME: Don't crash here
-                fatalError("\(error.localizedDescription)")
-            }
-        }
-        undoManager?.setActionName("Add Token")
+        addToken(token)
 
         return token
     }
 
-    func removeToken(_ token: Token) throws {
-        assets.removeValue(forKey: token.assetId)
+    /// Add token to the dungeon.
+    /// - Parameter token: Token to add.
+    ///
+    /// Registers an undoable action.
+    private func addToken(_ token: Token) {
+        guard tokens[token.id] == nil else { return }
+
+        tokens[token.id] = token
+
+        undoManager?.registerUndo(withTarget: self) { dungeon in
+            dungeon.removeToken(token)
+        }
+        undoManager?.setActionName("Add Token")
+    }
+
+    /// Remove token from the dungeon.
+    /// - Parameter token: Token to remove.
+    ///
+    /// Registers an undoable action.
+    func removeToken(_ token: Token) {
+        guard tokens[token.id] != nil else { return }
+
         tokens.removeValue(forKey: token.id)
 
         undoManager?.registerUndo(withTarget: self) { dungeon in
-            do {
-                try dungeon.addToken(id: token.id, for: token.creature!, at: token.position)
-            } catch {
-                // FIXME: Don't crash here.
-                fatalError("\(error.localizedDescription)")
-            }
+            dungeon.addToken(token)
         }
         undoManager?.setActionName("Add Token")
     }

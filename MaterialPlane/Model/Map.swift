@@ -7,17 +7,18 @@
 
 import CoreGraphics
 import Foundation
+import UniformTypeIdentifiers
 
 struct Map: Identifiable {
     typealias ID = UUID
     var id: ID
 
-    var assetId: Asset.ID
+    var name: String
+    var contentType: UTType
+    var fileWrapper: FileWrapper?
 
     var position = CGPoint.zero
     var anchorPoint = CGPoint.center
     var scale = CGSize.square(1)
     var zRotation: CGFloat = 0
 }
-
-extension Map: Codable {}

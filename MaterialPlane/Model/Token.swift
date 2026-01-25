@@ -13,10 +13,13 @@ struct Token: Identifiable {
     typealias ID = UUID
     var id: ID
 
-    var assetId: Asset.ID
-    var position = CGPoint.zero
-
     var creature: Creature?
-}
 
-extension Token: Codable {}
+    var name: String
+    var fileWrapper: FileWrapper?
+
+    var position = CGPoint.zero
+    var size = CGSize.zero
+    var anchorPoint = CGPoint.center
+    var zRotation: CGFloat = 0
+}

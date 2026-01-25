@@ -17,19 +17,19 @@ final class DungeonDocument: ReferenceFileDocument {
     enum Path: String {
         case dungeon = "Dungeon.json"
         case camera = "Camera.json"
-        case assets = "Assets.json"
         case maps = "Maps.json"
+        case mapsDir = "Maps"
         case tokens = "Tokens.json"
-        case assetsDir = "Assets"
+        case tokensDir = "Tokens"
     }
 
     struct Snapshot {
         let dungeonData: Data
         let cameraData: Data
-        let assetsData: Data
         let mapsData: Data
+        let mapsFiles: [String: FileWrapper]
         let tokensData: Data
-        let assetFiles: [String: Data]
+        let tokensFiles: [String: FileWrapper]
     }
 
     @Published var dungeon: Dungeon
@@ -44,9 +44,12 @@ final class DungeonDocument: ReferenceFileDocument {
     }
 
     init(configuration: ReadConfiguration) throws {
-        guard let fileWrappers = configuration.file.fileWrappers,
-              let dungeonData = fileWrappers[Path.dungeon.rawValue]?.regularFileContents
-        else {
+        guard let fileWrappers = configuration.file.fileWrappers else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+
+        // Parse top-level data.
+        guard let dungeonData = fileWrappers[Path.dungeon.rawValue]?.regularFileContents else {
             throw CocoaError(.fileReadCorruptFile)
         }
         dungeon = try JSONDecoder().decode(Dungeon.self, from: dungeonData)
@@ -56,36 +59,35 @@ final class DungeonDocument: ReferenceFileDocument {
         }
         camera = try JSONDecoder().decode(Camera.self, from: cameraData)
 
-        guard let assetsData = fileWrappers[Path.assets.rawValue]?.regularFileContents else {
+        // Maps.
+        guard let mapsData = fileWrappers[Path.maps.rawValue]?.regularFileContents,
+              let mapsFileWrappers = fileWrappers[Path.mapsDir.rawValue]?.fileWrappers
+        else {
             throw CocoaError(.fileReadCorruptFile)
         }
-        let assets = try JSONDecoder().decode([Asset].self, from: assetsData)
-
-        guard let assetFiles = fileWrappers[Path.assetsDir.rawValue] else {
-            throw CocoaError(.fileReadCorruptFile)
-        }
-        for var asset in assets {
-            guard let assetFileWrapper = assetFiles.fileWrappers?[asset.path] else {
+        for var map in try JSONDecoder().decode([Map].self, from: mapsData) {
+            guard let mapFile = mapsFileWrappers[map.name] else {
                 throw CocoaError(.fileReadCorruptFile)
             }
 
-            asset.fileWrapper = assetFileWrapper
-            dungeon.assets[asset.id] = asset
+            map.fileWrapper = mapFile
+            dungeon.maps[map.id] = map
         }
 
-        guard let mapsData = fileWrappers[Path.maps.rawValue]?.regularFileContents else {
+        // Tokens.
+        guard let tokensData = fileWrappers[Path.tokens.rawValue]?.regularFileContents,
+              let tokensFileWrappers = fileWrappers[Path.tokensDir.rawValue]?.fileWrappers
+        else {
             throw CocoaError(.fileReadCorruptFile)
         }
-        dungeon.maps = try .init(uniqueKeysWithValues: JSONDecoder().decode([Map].self, from: mapsData).map {
-            ($0.id, $0)
-        })
+        for var token in try JSONDecoder().decode([Token].self, from: tokensData) {
+            guard let tokenFile = tokensFileWrappers[token.name] else {
+                throw CocoaError(.fileReadCorruptFile)
+            }
 
-        guard let tokensData = fileWrappers[Path.tokens.rawValue]?.regularFileContents else {
-            throw CocoaError(.fileReadCorruptFile)
+            token.fileWrapper = tokenFile
+            dungeon.tokens[token.id] = token
         }
-        dungeon.tokens = try .init(uniqueKeysWithValues: JSONDecoder().decode([Token].self, from: tokensData).map {
-            ($0.id, $0)
-        })
     }
 
     func snapshot(contentType _: UTType) throws -> Snapshot {
@@ -95,12 +97,10 @@ final class DungeonDocument: ReferenceFileDocument {
         return try Snapshot(
             dungeonData: encoder.encode(dungeon),
             cameraData: encoder.encode(camera),
-            assetsData: encoder.encode(dungeon.assets.map { $1 }),
-            mapsData: encoder.encode(dungeon.maps.map { $1 }),
-            tokensData: encoder.encode(dungeon.tokens.map { $1 }),
-            assetFiles: .init(uniqueKeysWithValues: dungeon.assets.map {
-                ($1.path, $1.data!)
-            }),
+            mapsData: encoder.encode([Map](dungeon.maps.values)),
+            mapsFiles: .init(uniqueKeysWithValues: dungeon.maps.values.map { ($0.name, $0.fileWrapper!) }),
+            tokensData: encoder.encode([Token](dungeon.tokens.values)),
+            tokensFiles: .init(uniqueKeysWithValues: dungeon.tokens.values.map { ($0.name, $0.fileWrapper!) }),
         )
     }
 
@@ -108,12 +108,10 @@ final class DungeonDocument: ReferenceFileDocument {
         FileWrapper(directoryWithFileWrappers: [
             Path.dungeon.rawValue: FileWrapper(regularFileWithContents: snapshot.dungeonData),
             Path.camera.rawValue: FileWrapper(regularFileWithContents: snapshot.cameraData),
-            Path.assets.rawValue: FileWrapper(regularFileWithContents: snapshot.assetsData),
             Path.maps.rawValue: FileWrapper(regularFileWithContents: snapshot.mapsData),
+            Path.mapsDir.rawValue: FileWrapper(directoryWithFileWrappers: snapshot.mapsFiles),
             Path.tokens.rawValue: FileWrapper(regularFileWithContents: snapshot.tokensData),
-            Path.assetsDir.rawValue: FileWrapper(directoryWithFileWrappers: snapshot.assetFiles.mapValues {
-                FileWrapper(regularFileWithContents: $0)
-            }),
+            Path.tokensDir.rawValue: FileWrapper(directoryWithFileWrappers: snapshot.tokensFiles),
         ])
     }
 }

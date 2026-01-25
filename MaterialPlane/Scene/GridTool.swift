@@ -5,6 +5,7 @@
 //  Created by Scott James Remnant on 1/6/26.
 //
 
+import OrderedCollections
 import SpriteKit
 
 /// Tool that rescales and repositions a map so that grid squres on the map match the scene grid.
@@ -17,11 +18,11 @@ struct GridTool: Tool {
     mutating func mouseDown(in scene: DungeonScene, with event: NSEvent) {
         // Use the mouse down location in scene space to find the map, but then record the location in that map's
         // space since that's what we'll be drawing on.
-        guard let map = scene.map(at: event.location(in: scene)),
-              let gridNode = scene.grid(for: map)
+        guard let mapNode = scene.mapNode(at: event.location(in: scene)),
+              let gridNode = scene.grid(for: mapNode)
         else { return }
 
-        gridNode.rect = CGRect(origin: event.location(in: map), size: .zero)
+        gridNode.rect = CGRect(origin: event.location(in: mapNode), size: .zero)
         gridNode.draw()
 
         self.gridNode = gridNode
@@ -60,6 +61,7 @@ struct GridTool: Tool {
         defer { cancel(in: scene) }
 
         guard let node = gridNode.node,
+              let map = scene.dungeon.maps[node.mapId],
               let rect = gridNode.rect,
               rect.size.minMagnitude > 0.1
         else {
@@ -70,14 +72,14 @@ struct GridTool: Tool {
         // to choose a new anchor point; but we don't just want any anchor point, we want the one closest to
         // the true center. That keeps maps within a grid square of their center position, stops them drifting
         // around, and makes housekeeping preventing overlap much easier.
-        let oldOffset = (node.anchorPoint - CGPoint.center) * node.actualSize
+        let oldOffset = (node.anchorPoint - CGPoint.center) * node.bounds.size
         let newOffset = (rect.origin + oldOffset).truncatingRemainder(dividingBy: rect.size)
 
         // The new node scale factor is the ratio of the grid size to the drawn grid size. The new anchorPoint
         // is the new offset from the center, converted to unit coordinates.
-        scene.dungeon.scaleMap(node.mapId!,
+        scene.dungeon.scaleMap(map,
                                scale: scene.dungeon.gridSize / abs(rect.size),
-                               anchorPoint: .center + newOffset / node.actualSize)
+                               anchorPoint: .center + newOffset / node.bounds.size)
     }
 
     func flagsChanged(in _: DungeonScene, with event: NSEvent) {

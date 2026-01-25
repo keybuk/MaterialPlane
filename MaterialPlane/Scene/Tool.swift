@@ -45,10 +45,8 @@ enum ToolSelection: Hashable {
 
     func tool() -> (any Tool)? {
         switch self {
-        case .select: SelectTool()
         case .hand: HandTool()
         case .grid: GridTool()
-        case let .effect(effect): EffectTool(effect: effect)
         default: nil
         }
     }
