@@ -106,8 +106,8 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         scene.update(currentTime)
 
         if !pressedKeys.isEmpty {
-            // Use WASD to pan the camera, by calculating the delta of movement and translating from camera co-ordinate
-            // space to scene co-ordinate space to get the new location of the camera.
+            // Use WASD to pan the camera, by calculating the delta of movement and translating from camera coordinates
+            // to scene coordinates to get the new location of the camera.
             var delta = CGPoint.zero
             if pressedKeys.contains(kVK_ANSI_W) {
                 delta.y += keyboardPanningSpeed
@@ -202,17 +202,17 @@ class DungeonSceneView: SKView, SKSceneDelegate {
     // MARK: Mouse
 
     override func mouseDown(with event: NSEvent) {
-        print("🖱️ Down \(event.locationInWindow)")
+        print("🖱️ mouseDown \(event.locationInWindow)")
         scene.tool?.mouseDown(in: scene, with: event)
     }
 
     override func mouseDragged(with event: NSEvent) {
-        print("🖱️ Dragged \(event.locationInWindow)")
+        print("🖱️ mouseDragged \(event.locationInWindow)")
         scene.tool?.mouseDragged(in: scene, with: event)
     }
 
     override func mouseUp(with event: NSEvent) {
-        print("🖱️ Up \(event.locationInWindow)")
+        print("🖱️ mouseUp \(event.locationInWindow)")
         scene.tool?.mouseUp(in: scene, with: event)
     }
 

@@ -8,9 +8,9 @@
 import SpriteKit
 
 extension SKNode {
-    /// Transformation from this node's coordinate space to its parent.
+    /// Transformation from this node's coordinate system to its parent.
     var transform: CGAffineTransform {
-        // Coincidentally, node coordinate space transformations are perfectly applied using CGAffineTransform.
+        // Coincidentally, node coordinate transformations are perfectly applied using CGAffineTransform.
         CGAffineTransform
             .identity
             .translatedBy(x: position.x, y: position.y)

@@ -98,13 +98,15 @@ extension DungeonView {
             }
         }
 
-        func viewDidChange(fittedPosition: CGPoint, fittedScale: CGSize, actualSizeScale: CGSize) {
+        func viewDidChange(in scene: DungeonScene) {
             Task {
                 // Update camera values through the @Binding, we can't check against existing values though
                 // because it doesn't receive updates.
-                camera.fittedPosition = fittedPosition
-                camera.fittedScale = fittedScale
-                camera.actualSizeScale = actualSizeScale
+                camera.fittedPosition = scene.fittedPosition
+                camera.fittedScale = scene.fittedScale
+                camera.selectedPosition = scene.selectedPosition
+                camera.selectedScale = scene.selectedScale
+                camera.actualSizeScale = scene.actualSizeScale
             }
         }
 

@@ -16,10 +16,10 @@ struct GridTool: Tool {
     // TODO: hide grid of map we're hovering over while the grid tool is selected but not in use
 
     mutating func mouseDown(in scene: DungeonScene, with event: NSEvent) {
-        // Use the mouse down location in scene space to find the map, but then record the location in that map's
-        // space since that's what we'll be drawing on.
+        // Use the mouse down location in scene coordinates to find the map, but then record the location in
+        // map node coordinates, since that's what we'll be drawing on.
         guard let mapNode = scene.mapNode(at: event.location(in: scene)),
-              let gridNode = scene.grid(for: mapNode)
+              let gridNode = scene.gridNode(for: mapNode)
         else { return }
 
         gridNode.rect = CGRect(origin: event.location(in: mapNode), size: .zero)
@@ -31,7 +31,7 @@ struct GridTool: Tool {
     mutating func mouseDragged(in _: DungeonScene, with event: NSEvent) {
         guard let gridNode else { return }
 
-        // The total delta of movement since the original event, in the map's co-ordinate space, gives us the
+        // The total delta of movement since the original event, in map node coordinates, gives us the
         // desired grid size.
         let currentMouseLocation = event.location(in: gridNode.node!)
         let mouseMovement = currentMouseLocation - gridNode.rect!.origin

@@ -13,5 +13,5 @@ protocol DungeonSceneDelegate {
     mutating func cameraDidChange(position: CGPoint, scale: CGSize, zRotation: CGFloat)
 
     /// Informs the delegate that the view parameters changed.
-    mutating func viewDidChange(fittedPosition: CGPoint, fittedScale: CGSize, actualSizeScale: CGSize)
+    mutating func viewDidChange(in scene: DungeonScene)
 }

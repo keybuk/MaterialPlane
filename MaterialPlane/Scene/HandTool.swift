@@ -20,8 +20,8 @@ struct HandTool: Tool {
     mutating func mouseDragged(in scene: DungeonScene, with event: NSEvent) {
         guard let camera = scene.camera else { return }
 
-        // The delta of movement since the last event in the camera's co-ordinate space, converted to a scene
-        // coordinate, gives the correct new location for the camera.
+        // The delta of movement since the last event in camera coordinates, converted to scene
+        // coordinates, gives the correct new location for the camera.
         let currentMouseLocation = event.location(in: camera)
         let delta = lastMouseLocation - currentMouseLocation
 

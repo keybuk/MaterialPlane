@@ -7,7 +7,7 @@
 
 import CoreGraphics
 
-/// Box in a coordinate space.
+/// Box in a coordinate system.
 ///
 /// Box describes a rectangular shape, drawn from a reference ``anchor`` with bounds of ``bounds``,
 /// rotated ``zRotation`` radians around the anchor point.
@@ -40,6 +40,8 @@ extension Box: CustomDebugStringConvertible {
 }
 
 extension Box {
+    /// Returns a frame that can fit the box.
+    ///
     /// Applies both the ``zRotation`` and translation to ``anchor``.
     var frame: CGRect {
         bounds.applying(
@@ -79,8 +81,6 @@ extension Box {
 }
 
 extension Box {
-    /// Returns a frame that can fit the box.
-    ///
     /// Compare two boxes for near quality.
     /// - Parameters:
     ///   - other: Box to compare to.
