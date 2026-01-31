@@ -44,14 +44,6 @@ class DungeonScene: SKScene {
     /// Time interval last camera change occurred.
     private var cameraChangeTime: TimeInterval?
 
-    /// Selected editing tool.
-    private var selectedTool: ToolSelection?
-
-    /// Active editing tool.
-    ///
-    /// The active editing tool receives events, and makes modifications to the scene.
-    var tool: (any Tool)?
-
     /// Z positions assigned to nodes.
     enum ZPosition: CGFloat {
         case holoGrid
@@ -382,16 +374,6 @@ class DungeonScene: SKScene {
     }
 
     // MARK: - Editing
-
-    func setTool(_ selection: ToolSelection) {
-        guard selectedTool != selection else { return }
-        print("🔨 \(selection)")
-
-        tool?.cancel(in: self)
-
-        tool = selection.tool()
-        selectedTool = selection
-    }
 
     // MARK: Maps
 

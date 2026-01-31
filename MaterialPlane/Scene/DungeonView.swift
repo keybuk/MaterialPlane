@@ -11,7 +11,7 @@ import SwiftUI
 struct DungeonView: NSViewRepresentable {
     @Binding var dungeon: Dungeon
     @Binding var camera: Camera
-    @Binding var selectedTool: ToolSelection
+    @Binding var selectedTool: Tool
 
     let insets: EdgeInsets?
 
@@ -61,7 +61,7 @@ struct DungeonView: NSViewRepresentable {
                         zRotation: camera.zRotation)
 
         // Update the tool from SwiftUI.
-        scene.setTool(selectedTool)
+        nsView.setTool(selectedTool)
 
         // Update the scene to reflect any model changes.
         scene.updateScene()
@@ -81,9 +81,9 @@ extension DungeonView {
     /// bindings and observables.
     class Coordinator: DungeonSceneDelegate, DungeonSceneViewDelegate {
         @Binding var camera: Camera
-        @Binding var selectedTool: ToolSelection
+        @Binding var selectedTool: Tool
 
-        init(camera: Binding<Camera>, selectedTool: Binding<ToolSelection>) {
+        init(camera: Binding<Camera>, selectedTool: Binding<Tool>) {
             _camera = camera
             _selectedTool = selectedTool
         }
@@ -110,8 +110,8 @@ extension DungeonView {
             }
         }
 
-        func shouldSetTool(_ selection: ToolSelection) {
-            selectedTool = selection
+        func shouldSetTool(_ tool: Tool) {
+            selectedTool = tool
         }
     }
 }

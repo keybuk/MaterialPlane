@@ -9,13 +9,26 @@ import OrderedCollections
 import SpriteKit
 
 /// Tool that rescales and repositions a map so that grid squres on the map match the scene grid.
-struct GridTool: Tool {
+class GridTool: NSResponder {
+    let scene: DungeonScene
+
     private var gridNode: GridNode?
     private var lastMouseMovement: CGSize?
 
     // TODO: hide grid of map we're hovering over while the grid tool is selected but not in use
 
-    mutating func mouseDown(in scene: DungeonScene, with event: NSEvent) {
+    init(scene: DungeonScene) {
+        self.scene = scene
+
+        super.init()
+    }
+
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func mouseDown(with event: NSEvent) {
         // Use the mouse down location in scene coordinates to find the map, but then record the location in
         // map node coordinates, since that's what we'll be drawing on.
         guard let mapNode = scene.mapNode(at: event.location(in: scene)),
@@ -28,7 +41,7 @@ struct GridTool: Tool {
         self.gridNode = gridNode
     }
 
-    mutating func mouseDragged(in _: DungeonScene, with event: NSEvent) {
+    override func mouseDragged(with event: NSEvent) {
         guard let gridNode else { return }
 
         // The total delta of movement since the original event, in map node coordinates, gives us the
@@ -56,17 +69,15 @@ struct GridTool: Tool {
         gridNode.draw()
     }
 
-    mutating func mouseUp(in scene: DungeonScene, with _: NSEvent) {
+    override func mouseUp(with event: NSEvent) {
         guard let gridNode else { return }
-        defer { cancel(in: scene) }
+        defer { mouseCancelled(with: event) }
 
         guard let node = gridNode.node,
               let map = scene.dungeon.maps[node.mapId],
               let rect = gridNode.rect,
               rect.size.minMagnitude > 0.1
-        else {
-            return
-        }
+        else { return }
 
         // Our coordinates are relative to the current anchor point, and we don't need to care about that just
         // to choose a new anchor point; but we don't just want any anchor point, we want the one closest to
@@ -82,13 +93,13 @@ struct GridTool: Tool {
                                anchorPoint: .center + newOffset / node.bounds.size)
     }
 
-    func flagsChanged(in _: DungeonScene, with event: NSEvent) {
+    override func flagsChanged(with event: NSEvent) {
         guard let lastMouseMovement else { return }
 
         setGridSize(lastMouseMovement, from: event)
     }
 
-    mutating func cancel(in _: DungeonScene) {
+    override func mouseCancelled(with _: NSEvent) {
         gridNode?.rect = nil
         gridNode?.draw()
         gridNode = nil

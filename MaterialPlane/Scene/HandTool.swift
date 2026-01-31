@@ -8,16 +8,29 @@
 import SpriteKit
 
 /// Tool that allows pans around the scene using the left mouse button.
-struct HandTool: Tool {
+class HandTool: NSResponder {
+    let scene: DungeonScene
+
     private var lastMouseLocation: CGPoint = .zero
 
-    mutating func mouseDown(in scene: DungeonScene, with event: NSEvent) {
+    init(scene: DungeonScene) {
+        self.scene = scene
+
+        super.init()
+    }
+
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func mouseDown(with event: NSEvent) {
         guard let camera = scene.camera else { return }
 
         lastMouseLocation = event.location(in: camera)
     }
 
-    mutating func mouseDragged(in scene: DungeonScene, with event: NSEvent) {
+    override func mouseDragged(with event: NSEvent) {
         guard let camera = scene.camera else { return }
 
         // The delta of movement since the last event in camera coordinates, converted to scene

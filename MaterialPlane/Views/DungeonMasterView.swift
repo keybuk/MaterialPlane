@@ -15,7 +15,7 @@ struct DungeonMasterView: View {
 
     @ObservedObject var document: DungeonDocument
 
-    @State private var selectedTool = ToolSelection.hand
+    @State private var selectedTool = Tool.hand
     @State private var showInspector: Bool = true
     @State private var showMapImporter: Bool = false
     @State private var showPlayerScreen: Bool = false
@@ -51,54 +51,54 @@ struct DungeonMasterView: View {
             ToolbarItemGroup(placement: .automatic) {
                 Picker("Tools", selection: $selectedTool) {
                     Label("Select", systemImage: "pointer.arrow")
-                        .tag(ToolSelection.select)
+                        .tag(Tool.select)
                         .help("Select Tokens")
 
                     Label("Hand", systemImage: "hand.raised.fill")
-                        .tag(ToolSelection.hand)
+                        .tag(Tool.hand)
                         .help("Pan The Map")
 
                     Label("Grid", systemImage: "grid")
-                        .tag(ToolSelection.grid)
+                        .tag(Tool.grid)
                         .help("Scale Map to Grid")
 
                     Label("Room", systemImage: "square.split.bottomrightquarter.fill")
-                        .tag(ToolSelection.room)
+                        .tag(Tool.room)
                         .help("Create Rooms")
 
                     Label("Measure", systemImage: "ruler.fill")
-                        .tag(ToolSelection.measure)
+                        .tag(Tool.measure)
                         .help("Measure Distances")
                 }
                 .pickerStyle(.segmented)
 
                 Picker("Area of Effect", selection: $selectedTool) {
                     Label("Sphere", systemImage: "circle")
-                        .tag(ToolSelection.effect(.sphere))
+                        .tag(Tool.effect(.sphere))
                         .help("Add a Sphere area effect")
 
                     Label("Emanation", systemImage: "smallcircle.filled.circle")
-                        .tag(ToolSelection.effect(.emanation))
+                        .tag(Tool.effect(.emanation))
                         .help("Add an Emanation area effect")
 
                     Label("Cylinder", systemImage: "cylinder")
-                        .tag(ToolSelection.effect(.cylinder))
+                        .tag(Tool.effect(.cylinder))
                         .help("Add a Cylinder area effect")
 
                     Label("Cube", systemImage: "cube")
-                        .tag(ToolSelection.effect(.cube))
+                        .tag(Tool.effect(.cube))
                         .help("Add a Cube area effect")
 
                     Label("Line", systemImage: "line.diagonal")
-                        .tag(ToolSelection.effect(.line))
+                        .tag(Tool.effect(.line))
                         .help("Add a Line area effect")
 
                     Label("Line of Sight", systemImage: "eye")
-                        .tag(ToolSelection.effect(.lineOfSight))
+                        .tag(Tool.effect(.lineOfSight))
                         .help("Add a Line of Sight area effect")
 
                     Label("Cone", systemImage: "cone")
-                        .tag(ToolSelection.effect(.cone))
+                        .tag(Tool.effect(.cone))
                         .help("Add a Cone area effect")
                 }
                 .pickerStyle(.segmented)

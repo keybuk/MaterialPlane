@@ -16,7 +16,22 @@ class DungeonSceneView: SKView, SKSceneDelegate {
 
     var viewDelegate: DungeonSceneViewDelegate?
 
+    /// Selected editing tool.
+    private var selectedTool: Tool?
+
+    /// Default responder for events.
+    ///
+    /// Set to a tool instance that matches ``selectedTool``.
+    private var defaultResponder: NSResponder?
+
+    /// Observer for ``NSWindow.didChangeScreenNotification``
     private var didChangeScreenObserver: Any?
+
+    /// Set of pressed leys that are panning the camera.
+    private var pressedKeys: Set<Int> = []
+
+    /// Camera panning movement per frame.
+    private let keyboardPanningSpeed: CGFloat = 10
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -99,8 +114,23 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         return super.resignFirstResponder()
     }
 
-    private var pressedKeys: Set<Int> = []
-    private let keyboardPanningSpeed: CGFloat = 10
+    /// Set the active editing tool.
+    /// - Parameter tool: Selected tool to set.
+    func setTool(_ tool: Tool) {
+        guard selectedTool != tool else { return }
+        print("🔨 \(tool)")
+
+        defaultResponder?.mouseCancelled(with: NSEvent())
+
+        defaultResponder = switch tool {
+        case .select: SelectTool(scene: scene)
+        case .hand: HandTool(scene: scene)
+        case .grid: GridTool(scene: scene)
+        default: nil
+        }
+
+        selectedTool = tool
+    }
 
     func update(currentTime: TimeInterval, for _: SKScene) {
         scene.update(currentTime)
@@ -135,19 +165,16 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         print("⌨️ keyDown \(event.keyCode) \(event.modifierFlags)")
 
         let keyCode = Int(event.keyCode)
-        let modifierFlags = NSEvent.ModifierFlags(
-            rawValue: event.modifierFlags.rawValue
-                & NSEvent.ModifierFlags.deviceIndependentFlagsMask.rawValue)
 
         switch keyCode {
         // Use WASD to pan the camera, but only if unmodified.
         case kVK_ANSI_W, kVK_ANSI_A, kVK_ANSI_S, kVK_ANSI_D:
-            if modifierFlags.isSubset(of: [.capsLock]) {
+            if event.keyModifierFlags.isSubset(of: [.capsLock]) {
                 pressedKeys.insert(keyCode)
             }
-        // Escape cancels any in-progress tool activity, without changing the tool.
+        // Escape cancels any in-progress event activity.
         case kVK_Escape:
-            scene.tool?.cancel(in: scene)
+            defaultResponder?.mouseCancelled(with: event)
         // Home sets the scene camera.
         case kVK_Home:
             scene.setCamera(position: .zero)
@@ -172,7 +199,9 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         case kVK_ANSI_L: viewDelegate?.shouldSetTool(.effect(.line))
         case kVK_ANSI_I: viewDelegate?.shouldSetTool(.effect(.lineOfSight))
         case kVK_ANSI_C: viewDelegate?.shouldSetTool(.effect(.cone))
-        default: break
+
+        // Call the default responder to handle the key.
+        default: defaultResponder?.keyDown(with: event)
         }
     }
 
@@ -181,39 +210,48 @@ class DungeonSceneView: SKView, SKSceneDelegate {
 
         let keyCode = Int(event.keyCode)
 
-        pressedKeys.remove(keyCode)
+        if let index = pressedKeys.firstIndex(of: keyCode) {
+            pressedKeys.remove(at: index)
+        } else {
+            defaultResponder?.keyUp(with: event)
+        }
     }
 
     override func flagsChanged(with event: NSEvent) {
         print("⌨️ flagsChanged \(event.modifierFlags)")
 
-        let modifierFlags = NSEvent.ModifierFlags(
-            rawValue: event.modifierFlags.rawValue
-                & NSEvent.ModifierFlags.deviceIndependentFlagsMask.rawValue)
-
         // If modifier keys get pressed, stop WASD panning so we don't get stuck.
-        if modifierFlags.isSubset(of: [.capsLock]) {
+        if event.keyModifierFlags.isSubset(of: [.capsLock]) {
             pressedKeys.removeAll()
         }
 
-        scene.tool?.flagsChanged(in: scene, with: event)
+        defaultResponder?.flagsChanged(with: event)
     }
 
     // MARK: Mouse
 
     override func mouseDown(with event: NSEvent) {
         print("🖱️ mouseDown \(event.locationInWindow)")
-        scene.tool?.mouseDown(in: scene, with: event)
+
+        defaultResponder?.mouseDown(with: event)
     }
 
     override func mouseDragged(with event: NSEvent) {
         print("🖱️ mouseDragged \(event.locationInWindow)")
-        scene.tool?.mouseDragged(in: scene, with: event)
+
+        defaultResponder?.mouseDragged(with: event)
     }
 
     override func mouseUp(with event: NSEvent) {
         print("🖱️ mouseUp \(event.locationInWindow)")
-        scene.tool?.mouseUp(in: scene, with: event)
+
+        defaultResponder?.mouseUp(with: event)
+    }
+
+    override func mouseCancelled(with event: NSEvent) {
+        print("🖱️ mouseCancelled \(event.locationInWindow)")
+
+        defaultResponder?.mouseUp(with: event)
     }
 
     // MARK: Trackpad

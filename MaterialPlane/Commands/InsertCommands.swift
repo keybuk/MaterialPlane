@@ -26,37 +26,37 @@ struct InsertCommands: Commands {
 
             Picker("Area of Effect", selection: $selectedTool) {
                 Label("Sphere", systemImage: "circle")
-                    .tag(ToolSelection.effect(.sphere))
+                    .tag(Tool.effect(.sphere))
                     .help("Add a Sphere area effect")
                     .keyboardShortcut("O", modifiers: [])
 
                 Label("Emanation", systemImage: "smallcircle.filled.circle")
-                    .tag(ToolSelection.effect(.emanation))
+                    .tag(Tool.effect(.emanation))
                     .help("Add an Emanation area effect")
                     .keyboardShortcut("E", modifiers: [])
 
                 Label("Cylinder", systemImage: "cylinder")
-                    .tag(ToolSelection.effect(.cylinder))
+                    .tag(Tool.effect(.cylinder))
                     .help("Add a Cylinder area effect")
                     .keyboardShortcut("Y", modifiers: [])
 
                 Label("Cube", systemImage: "cube")
-                    .tag(ToolSelection.effect(.cube))
+                    .tag(Tool.effect(.cube))
                     .help("Add a Cube area effect")
                     .keyboardShortcut("U", modifiers: [])
 
                 Label("Line", systemImage: "line.diagonal")
-                    .tag(ToolSelection.effect(.line))
+                    .tag(Tool.effect(.line))
                     .help("Add a Line area effect")
                     .keyboardShortcut("L", modifiers: [])
 
                 Label("Line of Sight", systemImage: "eye")
-                    .tag(ToolSelection.effect(.lineOfSight))
+                    .tag(Tool.effect(.lineOfSight))
                     .help("Add a Line of Sight area effect")
                     .keyboardShortcut("I", modifiers: [])
 
                 Label("Cone", systemImage: "cone")
-                    .tag(ToolSelection.effect(.cone))
+                    .tag(Tool.effect(.cone))
                     .help("Add a Cone area effect")
                     .keyboardShortcut("C", modifiers: [])
             }

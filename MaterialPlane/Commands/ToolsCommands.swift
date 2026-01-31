@@ -14,27 +14,27 @@ struct ToolsCommands: Commands {
         CommandMenu("Tools") {
             Picker("Area of Effect", selection: $selectedTool) {
                 Label("Select", systemImage: "pointer.arrow")
-                    .tag(ToolSelection.select)
+                    .tag(Tool.select)
                     .help("Select Tokens")
                     .keyboardShortcut(" ", modifiers: [])
 
                 Label("Hand", systemImage: "hand.raised.fill")
-                    .tag(ToolSelection.hand)
+                    .tag(Tool.hand)
                     .help("Pan The Map")
                     .keyboardShortcut("V", modifiers: [])
 
                 Label("Grid", systemImage: "grid")
-                    .tag(ToolSelection.grid)
+                    .tag(Tool.grid)
                     .help("Scale Map to Grid")
                     .keyboardShortcut("G", modifiers: [])
 
                 Label("Room", systemImage: "square.split.bottomrightquarter.fill")
-                    .tag(ToolSelection.room)
+                    .tag(Tool.room)
                     .help("Create Rooms")
                     .keyboardShortcut("R", modifiers: [])
 
                 Label("Measure", systemImage: "ruler.fill")
-                    .tag(ToolSelection.measure)
+                    .tag(Tool.measure)
                     .help("Measure Distances")
                     .keyboardShortcut("M", modifiers: [])
             }
