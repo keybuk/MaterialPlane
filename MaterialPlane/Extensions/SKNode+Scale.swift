@@ -1,5 +1,5 @@
 //
-//  SKNode+Bounds.swift
+//  SKNode+Scale.swift
 //  MaterialPlane
 //
 //  Created by Scott James Remnant on 1/4/26.
@@ -13,10 +13,4 @@ extension SKNode {
         get { CGSize(width: xScale, height: yScale) }
         set { xScale = newValue.width; yScale = newValue.height }
     }
-}
-
-/// A node from which bounds can be calculated.
-protocol BoundableNode: SKNode {
-    /// The bounds of the node in its own coordinate space.
-    var bounds: CGRect { get }
 }

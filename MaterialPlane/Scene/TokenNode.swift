@@ -8,8 +8,8 @@
 import FifthEdition
 import SpriteKit
 
-class TokenNode: SKNode, BoundableNode {
-    var tokenId: Map.ID
+class TokenNode: SKNode {
+    var tokenId: Token.ID
 
     let spriteNode: SKSpriteNode
 

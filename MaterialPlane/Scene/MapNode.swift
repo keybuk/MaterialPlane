@@ -8,7 +8,7 @@
 import AVFoundation
 import SpriteKit
 
-class MapNode: SKNode, BoundableNode {
+class MapNode: SKNode {
     var mapId: Map.ID
 
     var spriteNode: SKSpriteNode?
