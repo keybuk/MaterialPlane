@@ -198,7 +198,7 @@ class DungeonScene: SKScene {
         }
 
         let removedMapNodes = children
-            .compactMap { $0 as? MapNode }
+            .map(MapNode.self)
             .filter { dungeon.maps[$0.mapId] == nil }
         removeChildren(in: removedMapNodes)
 
@@ -218,7 +218,7 @@ class DungeonScene: SKScene {
         }
 
         let removedTokenNodes = children
-            .compactMap { $0 as? TokenNode }
+            .map(TokenNode.self)
             .filter { dungeon.tokens[$0.tokenId] == nil }
         removeChildren(in: removedTokenNodes)
 
@@ -368,7 +368,7 @@ class DungeonScene: SKScene {
         guard let camera else { return nil }
 
         return camera.children
-            .compactMap { $0 as? GridNode }
+            .map(GridNode.self)
             .filter { $0.node == node }
             .first
     }
@@ -450,7 +450,7 @@ class DungeonScene: SKScene {
 
     func node(forMap mapId: Map.ID) -> MapNode? {
         children
-            .compactMap { $0 as? MapNode }
+            .map(MapNode.self)
             .filter { $0.mapId == mapId }
             .first
     }
@@ -460,8 +460,7 @@ class DungeonScene: SKScene {
     /// - Returns: Map node at that point or `nil` if none was found.
     func mapNode(at point: CGPoint) -> MapNode? {
         nodes(at: point)
-            .compactMap { $0 as? MapNode }
-            .first
+            .first(MapNode.self)
     }
 
     // MARK: Tokens
@@ -500,7 +499,7 @@ class DungeonScene: SKScene {
 
     var tokenNodes: [TokenNode] {
         children
-            .compactMap { $0 as? TokenNode }
+            .map(TokenNode.self)
     }
 
     func node(forToken tokenId: Token.ID) -> TokenNode? {
@@ -511,7 +510,6 @@ class DungeonScene: SKScene {
 
     func tokenNode(at point: CGPoint) -> TokenNode? {
         nodes(at: point)
-            .compactMap { $0 as? TokenNode }
-            .first
+            .first(TokenNode.self)
     }
 }
