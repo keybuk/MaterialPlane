@@ -56,9 +56,9 @@ struct DungeonView: NSViewRepresentable {
         scene.didChangeInsets(insets.map { NSDirectionalEdgeInsets($0) } ?? .zero)
 
         // Update the scene camera from SwiftUI.
-        scene.setCamera(position: camera.position,
-                        scale: camera.scale,
-                        zRotation: camera.zRotation)
+        scene.setCamera(position: camera.pendingPosition,
+                        scale: camera.pendingScale,
+                        zRotation: camera.pendingZRotation)
 
         // Update the tool from SwiftUI.
         nsView.setTool(selectedTool)
@@ -93,8 +93,11 @@ extension DungeonView {
                 // Update camera values through the @Binding, we can't check against existing values though
                 // because it doesn't receive updates.
                 camera.position = position
+                camera.pendingPosition = nil
                 camera.scale = scale
+                camera.pendingScale = nil
                 camera.zRotation = zRotation
+                camera.pendingZRotation = nil
             }
         }
 

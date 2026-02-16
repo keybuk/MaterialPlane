@@ -13,6 +13,10 @@ struct Camera {
     var scale = CGSize.zero
     var zRotation: CGFloat = 0
 
+    var pendingPosition: CGPoint?
+    var pendingScale: CGSize?
+    var pendingZRotation: CGFloat?
+
     /// Camera position when ``isFitted``.
     var fittedPosition = CGPoint.zero
 
@@ -37,7 +41,7 @@ extension Camera {
     var isActualSize: Bool {
         get { scale.isAlmostEqual(to: actualSizeScale, tolerance: 0.01) }
         mutating set {
-            scale = actualSizeScale
+            pendingScale = actualSizeScale
         }
     }
 
@@ -48,24 +52,24 @@ extension Camera {
                 && position.isAlmostEqual(to: fittedPosition, tolerance: 0.01)
         }
         mutating set {
-            scale = fittedScale
-            position = fittedPosition
+            pendingScale = fittedScale
+            pendingPosition = fittedPosition
         }
     }
 
     mutating func zoomIn() {
-        scale *= Camera.zoomScaleFactor
+        pendingScale = scale * Camera.zoomScaleFactor
     }
 
     mutating func zoomOut() {
-        scale /= Camera.zoomScaleFactor
+        pendingScale = scale / Camera.zoomScaleFactor
     }
 
     mutating func rotateLeft() {
-        zRotation -= Camera.rotationAngle
+        pendingZRotation = zRotation - Camera.rotationAngle
     }
 
     mutating func rotateRight() {
-        zRotation += Camera.rotationAngle
+        pendingZRotation = zRotation + Camera.rotationAngle
     }
 }

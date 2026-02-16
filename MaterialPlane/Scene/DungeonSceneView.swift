@@ -132,7 +132,7 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         selectedTool = tool
     }
 
-    func update(currentTime: TimeInterval, for _: SKScene) {
+    func update(_ currentTime: TimeInterval, for _: SKScene) {
         scene.update(currentTime)
 
         if !pressedKeys.isEmpty {
