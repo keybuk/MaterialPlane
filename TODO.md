@@ -1,9 +1,22 @@
+# Today
+- [ ] Have an idea how to resolve PlayerView
+    - DungeonMasterView registers a Game/Session on creation, removes on close
+    - PlayerView is opened by Game/Session id, looking up in list
+    - It's observable, with a binding to the Dungeon, so it can be changed
+    - and if the DM view is closed, the player view can close itself too
+
+- [ ] isPlayerView
+
+- [ ] Move Toolbar into Commands
+
 # Features
 ## 5eTools Parsing
 - [x] Check GitHub for release on startup
     - [x] API implementation
     - [x] Check for permission
-    - [ ] Display release notes
+    - [ ] Display or link to release notes
+        - Can't obviously do this with the confirmation/alert dialog.
+        - Maybe we don't want to popup every release anyway.
 - [x] Download releases from GitHub into cache
     - [x] API implementation
     - [ ] Downloading UI
@@ -26,20 +39,23 @@
 - [ ] Homebrew Editor
 
 ## Welcome
-- [ ] D&D Beyond sign-in (hopefully we can use auth cookies for API requests)
-- [ ] Shows campaigns
+- [ ] Most recently played campaigns
 - [ ] Create new campaign
 - [x] Create new dungeon
     - [ ] Name the dungeon
     - [ ] Select campaign (or none)
+- [ ] Most recently opened dungeons
 - [x] Open dungeon from file
 - [x] Save dungeon to file
 - [x] Autosave
     - This is triggered by registering an undo action
+- [ ] D&D Beyond sign-in (hopefully we can use auth cookies for API requests)
+- [ ] 5eTools update check
 
-## Dungeon View
+## Dungeon Master View
 - [x] Holodeck grid
     - [x] Grid appears beneath maps
+    - [ ] NEXT: Don't show hologrid on player view
     - [ ] Grids over maps use a blend mode or shader
 - [x] Toolbar
 - [x] Save camera position in Dungeon
@@ -51,20 +67,30 @@
 - [x] ⌘ + zoom in (toolbar, menu)
 - [x] ⌘ - zoom out (toolbar, menu)
 - [x] ⌘ 0 reset zoom (toolbar, menu)
+    - [x] ⌘ 0 uses physical screen size so a 5 ft grid square is 1 inch
 - [x] ⌘ 9 zoom to fit (menu)
 - [ ] Zoom to fit map (menu)
     - Fits one map to the view
     - Could be what "Zoom to fit" should be, with all more being special
 
 ### Import Map
-- [x] Open dialog
+- [x] Import from dialog box
+    - [ ] Copy file into temporary directory, then to final location on save
+- [ ] Drag and drop map from Finder as image/video
+- [ ] Drag and drop map from Safari/Mail/etc. as FilePromise
 - [x] Places straight onto the grid at the default position
 - [ ] Place multiple maps left-to-right with spacing
+- [ ] Line-up maps to create floors
+    - Should be easy by snapping to each other’s grids
+- [ ] Floor UI
+    - Think this is just a general map UI that doesn't care whether on same floor or different
+- [ ] Break up a map into multiple maps
+    - [ ] Inherit scaling and grid alignment
 
 ### Pan Tool
 - [x] Hand icon
 - [x] Click and drag with mouse
-- [ ] Cursor should be a hand while panning
+- [ ] NEXT: Cursor should be a hand while panning
 
 ### Grid Tool
 - [x] Grid icon
@@ -72,147 +98,178 @@
 - [x] Rescale the map to match drawn grid square
     - [x] ⌥ for non-square maps (grid is always square)
 - [x] Grid is a property of the map
-- [ ] Cursor should be a crosshair while gridding
-- [ ] Grid disappears while near an intersection
-- [ ] Popover on grid tool button to adjust grid size
-    - [ ] 5x5 by default
-    - [ ] Sizes greater than 5x5, draws 5x5 grid in lighter lines
+- [ ] NEXT: Cursor should be a crosshair while gridding
+- [ ] NEXT: Grid disappears while near an intersection
+- [ ] Popover on grid tool button to adjust drawn grid size
+    - Underlying grid is always 5x5, but lets you draw on maps using 10x10 etc.
 - [x] Escape while dragging aborts drag
-- [ ] Camera edge-panning while dragging
-- [ ] Reorganize spacing of multiple maps
-    - Would need to bring tokens along too
+- [ ] NEXT: Camera edge-panning while dragging
+- [ ] Rearrange maps and tokens when scaling
+    - This kinda starts to suggest tokens are sitting on a map.
+
+### Add Token
+- [ ] Import from dialog box
+    - [ ] Copy file into temporary directory, then to final location on save
+    - [ ] Creates a Player token without a Creature
+- [ ] Drag and drop map from Finder as image
+    - Tokens are square and <= 1024px to distinguish from maps
+    - Can we detect transparency too?
+- [ ] Drag and drop map from Safari/Mail/etc. as FilePromise
+- [x] Drag from sidebar to drop on grid
+    - [ ] ⌥ drop unconstrained
+    - Snapping works on bottom left since that works best for x2 etc. sizes
+- [x] Escape to cancel drop
+- [x] Size is automatic, and grid-specified
+- [ ] NEXT: Tokens should appear on player view while being dropped
+- [ ] NEXT: BUG: Drop location doesn't look right when view is rotated
+
+#### Inspector
+- [ ] While selected, show stat block in Inspector
+- [ ] Visibility: DM-only or All
 
 ### Select Tool
 - [x] Pointer icon
-- [ ] Click to select under cursor
-- [ ] ⇧ drag to box select
-- [ ] ⌘ click to add under cursor
-- [ ] ⌘ ⇧ drag to add more box
-- [ ] ⌃ click to remove under cursor
-- [ ] ⌃ ⇧ drag to box remove by box
+- [x] Click to select under cursor
+- [x] ⌘ click to add under cursor
+- [x] ⌃ click to remove under cursor
+- [x] Drag to box select
+- [x] ⌘ drag to add more box
+- [x] ⌃ drag to box remove by box
+- [x] Drag to directly move
+    - Selects under pointer if nothing selected
+    - If something selected, drag has to be on selected token
 - [ ] ⌘ A to select all (menu)
 - [ ] ⌘ ⇧ I to invert selection (menu)
-- [ ] ⌘ * zoom to selection (menu)
+    - Not sure how useful this is compared to "Select None"
+- [x] ⌘ * zoom to selection (menu)
 - [x] Escape while dragging aborts drag
-- [ ] Camera edge-panning while dragging
-- [ ] Pan camera while dragging
-- [ ] Zoom camera while dragging
+- [ ] NEXT: Camera edge-panning while dragging
+- [x] Pan camera while dragging
+- [x] Zoom camera while dragging
+- [x] Selection is an undoable action
+- [ ] NEXT: BUG: Selecting an offset token immediately snaps it to the grid with minimal drag
 
 ### Selection
-- [ ] Black/white marching band box, or just white
-- [ ] Blue/white circles on corners, or white boxes
-- [ ] Mouse cursor changes over handles to resizing
-- [ ] Mouse cursor changes over selection to hand (moves)
+- [x] During selection, outline tokens that will be selected
+- [ ] NEXT: Don't outline tokens on player view (or maybe do?)
+- [ ] NEXT: Don't draw selecting box on player view
+- [x] After selection, draw selection box around entire area selection
+    - Experiment whether outline looks good or not
+- [ ] NEXT: Selection box does not appear on player view
+    - Maybe player view shows selection outlined?
+- [ ] NEXT: Mouse cursor changes over selection to hand (moves)
+- [x] Drag selection to move, snapped to grid
+    - [x] ⌥ drag for unconstrained
+    - [x] Save as an undo action
+    - [ ] Show total movement in feet
+        - [ ] Exact or diagonal ruling
+- [ ] NEXT: Tokens move on player view during drag
+- [x] Grid movement using arrow keys
+    - [ ] Treat all movement of an object as a single action
+    - [ ] Show total movement
+
+### Editing
+- [ ] Resize handles on corners when single object (or group)
+    - [ ] Mouse cursor changes over handles to resizing
 - [ ] Drag out handles to resize by grid
     - [ ] ⌥ drag unconstrained
-    - [ ] Corners drag fixed aspect unless ⌥ held down at click time (after which ⌥ means unconstrained)
-- [ ] Show anchor point and allow to be moved to standard positions
-    - [ ] ⌥ drag to anywhere, even outside of object
-- [ ] Rotate and anchor appear when single object (or group)
-- [ ] Rotate handle is a line and a box
-- [ ] Drag to rotate snapping to 45° increments
-    - [ ] ⌥ drag for unconstrained
-- [ ] Anchor point is a circle
-- [ ] Drag to move to standard points
-    - [ ] ⌥ drag to move anywhere, including outside the item
-- [ ] ⌘ D Duplicate (menu item)
-- [ ] Grid movement using arrow keys
+    - [ ] Drag fixed aspect unless ⌥ held down at click time (after which ⌥ means unconstrained)
+- [ ] Show anchor point when single object (or group)
+    - [ ] Drag to move to standard points
+        - [ ] ⌥ drag to anywhere, even outside of object
+- [ ] Rotate handle appears when single object (or group)
+    - [ ] Rotate handle is a line and a box
+    - [ ] Drag to rotate snapping to 45° increments
+        - [ ] ⌥ drag for unconstrained
+- [ ] NEXT: FIXME: Remember what the mouse went down on better, hand from SelectTool to SelectionNode
 
 ### Clipboard
 - [ ] ⌘ X Cut
 - [ ] ⌘ C Copy
 - [ ] ⌘ V Paste
 - [ ] Delete
+- [ ] ⌘ D Duplicate (with menu item)
 
 ### History
 - [x] ⌘ Z Undo
 - [x] ⌘⇧ Z Redo
-- [ ] History should be pervasive and stored with the map
+- [ ] History should be pervasive and stored with the dungeon
 - [ ] History can be rendered as breadcrumbs for any token (where it’s been)
 
 ### Area of Effect Tool
-- [ ] Cone: drag from origin point to distance, then set width with second drag
-- [ ] Cylinder: drag from center point to radius, then set height with second drag
-- [ ] Line: drag from origin to distance, set width
+- [ ] Cone: drag from origin point to distance
 - [ ] Cube: drag from point to distance
-- [ ] Sphere/Emanation: drag from point to radius
+- [ ] Cylinder: drag from center point to radius
+    - [ ] Display height, default to width
+    - [ ] Drag or type to change height
+- [ ] Emanation: drag from point to radius
+    - [ ] Secondary drag to change object radius if not on token
+- [ ] Line: drag from origin to distance
+    - [ ] 5 ft width, drag or type to change
 - [ ] Line of sight: acts as a line, from grid squares, shows corner-to-corner box
     - Token to token acts as “is in my line of sight” - e.g. Fear
     - Token/grid to grid acts as “can I see this space/this space see me”
+- [ ] Sphere: drag from point to radius
 - [ ] All drags are in grid size unless ⌥ held for unconstrained
-- [ ] Snaps to token points or grid, unless ⌥ held at initial click
-    - Prioritize points while snapping
-    - Corners (high priority)
-    - Center (middle priority)
-    - Mid-sides (low priority)
+- [ ] Snaps to token or grid, unless ⌥ held at initial click
+    - [ ] Grid snapping is intersections
+    - [ ] Token snapping is center
 - [ ] When snapped to a token, effect becomes attached to that token
 - [ ] When snapped to the grid, effect becomes attached to the map
-- [ ] Becomes a selectable object (under tokens)
-- [ ] When selected, handles for tokens appear under mouse, as do grid key points
-- [ ] Map-attached effects retain grab handles to move and rotate them
-- [ ] Change the height above the grid just like a token
-- [ ] Tool to change the light of an effect (same as room)
+- [ ] Effects are drawn as a layer under tokens
+- [ ] Effects are selectable and editable objects
+- [ ] Effects highlight tokens while being drawn and while selected
+    - [ ] Takes heights into account
+- [ ] Effects highlight grid squares while being drawn and while selected
+- [ ] Click on radius or height text to edit directly
+- [ ] Before drawing, handles for grid intersection points appear to indicate snap points
+- [ ] Before drawing, handles for tokens near mouse appear to indicate snap/associate point
+- [ ] Base height above the map, defaults to room height, adjustable
+
+#### Inspector
+- [ ] While selected, show effect details in Inspector
+- [ ] Toggle on/off
+- [ ] Effects applying lighting to their area (see Rooms)
 - [ ] Dot color picker
+- [ ] Visibility: DM-only or All
 - [ ] Associate effect with spell
-    - Title search
-    - Filter
+    - [ ] Title search
+    - [ ] Filter
+    - [ ] Show spell text in inspector when selected
 - [ ] Associate effect with custom label
     - Pressing enter on the search box with no results just sets that as the text
 - [ ] Create and add effect, or choose effect and create
-- [ ] Effect is DM-visible or Player-visible
-    - default based on who's turn it is
-    - show boundaries of player-visible effects regardless of vision
 
-### Attached Tokens
-- [ ] Attached tokens show their current effects in the inspector
-- [ ] Can toggle the effects without deleting
-- [ ] Can delete
-- [ ] Can be detached (drops on map at current location)
-- [ ] Map attached can be token-attached (ie. Picked up the torch)
-
-#### Affected Tokens
-- [ ] While creating an area of effect, all affected tokens are highlighted
-- [ ] Takes into account height
-- [ ] Placed area of effects also highlight the token
-    - DM-visible just for DM, Player-visible for player
-- [ ] Toggleable, off by default for lighting effects
-- [ ] When selected the affected monsters can be iterated in the inspector
-- [ ] Shows token on map, shows stat block in inspector, etc.
-- [ ] If condition, damage, etc. applied with effect selected, the effect is recorded as the source
-- [ ] Area effect can stay on the map, or be removed
-- [ ] When removed, option to remove conditions or leave them (still remembers where)
-
-Make sure that this works for all of the spells and features we can think of; e.g. fire spells, ray of frost, moonbeam, difficult terrain, fear.
-
-Also should work exactly the same for vision and light character options, e.g. Phlope pulls out sun sword, just turn on the bright/dim light effects for it
-
-Also should work for map creation of light/dark sources, or dropping torches
-
-## Measure Tool
+### Measure Tool
 - [x] Ruler icon
 - [ ] Works just like area of effect, draws a line, and shows the distance
 - [ ] Is an object on the map, selectable and deletable
+- [ ] Base height above the map, defaults to room height, adjustable
 - [ ] Can adjust height of map points at each end separately
-- [ ] Attached to tokens, takes into account height, so shows X, Y and lateral
+- [ ] Ends can be attached to tokens, takes into account height, so shows X, Y and lateral
 
-### Rooms
+### Rooms Tool
 - [ ] Good toolbar icon
     - Not sure what works for this
 - [ ] Map starts off with default single room spanning the map
 - [ ] Tool when first used removes the default room to create a new one
 - [ ] Rooms are painted with tile brush, circle brush, rectangle, or circle
 - [ ] Each draw creates a new room
-- [ ] ⇧ draw to add to current last room
+- [ ] ⌘ draw to add to current last room
 - [ ] ⌃ draw to subtract from current room
 - [x] Escape while dragging aborts drag
 - [ ] Rooms don’t overlap
 - [ ] Click to select room
 - [ ] Create joins between zones (Doors) that can be toggled
-- [ ] Draw across grid squares, snapping to key points
-- [ ] Drag to make wider than one grid square
-- [ ] ⌥ drag for free-form
+    - [ ] Draw across grid squares, snapping to key points
+    - [ ] Drag to make wider than one grid square
+    - [ ] ⌥ drag for free-form
 - [ ] Render rooms and breaks with feathering so we can see the map walls
-- [ ] Tool to change the light of a room
+- [ ] Rooms have a floor height
+
+#### Inspector
+- [ ] While selected, show room details in Inspector
+- [ ] Rooms have ambient light
     - Environment
     - Bright
     - Dim
@@ -245,6 +302,7 @@ Also should work for map creation of light/dark sources, or dropping torches
 - [ ] Change physical size of screen (even if not attached)
     - macOS gives us the physical size in mm via EDID, but just in case
 - [ ] Closing DM view should close out associated player screens
+- [ ] BUG: Restoring or reverting document loses player screen association
 
 ### Player Maps
 - [ ] Spoiler reveal button, player view starts out with holodeck grid
@@ -263,6 +321,34 @@ Also should work for map creation of light/dark sources, or dropping torches
     - [ ] Or alternate token by searching
 - [ ] Multiple alternates per object, select which one (separate player selection)
 - [ ] Shows alternate player versions of objects
+
+### Vision
+- [ ] Rendered on DM screen as opacity overlays
+- [ ] Player screen, fully affects what is visible
+- [ ] Time of day sets Environment light (bright/dim/dark) that’s the default for a room
+- [ ] Darkness is black
+- [ ] Dim light is grey scale
+- [ ] Bright light is normal rendering
+- [ ] Use actual D&D vision rules
+- [ ] Any room that has a player token in it is visible (according to its light)
+    - But corners
+- [ ] Any room with a connected door to a visible room (that’s open) is also visible
+    - But not around corners?
+- [ ] Rooms without tokens are invisible (but may have been visited)
+- [ ] Apply area of effects (especially from players)
+    - These have ranges, so a dark room with dark vision is only partially revealed, while a dim room is partially bright with the remainder dim
+
+### Fog of War
+- [ ] Once a room or area has been revealed, the reveal is sticky
+- [ ] Revealed, but outside current vision, is rendered as a sketch/line drawn effect
+- [ ] Tokens within this area are not updated, they are shown where last seen (shadow)
+- [ ] If token becomes visible somewhere else, then its shadow is removed
+- [ ] DM sees real token and also shadow token (draw arrow between them?)
+- [ ] Invisible monsters are rendered the same way, Player sees last seen as shadow, DM sees actual location
+- [ ] Invisible players are rendered translucent/glassy in actual location for both
+- [ ] Track monster vision in darkness too
+    - DM needs to see what monster can see
+    - DM should get shadow tokens for players too (where monsters think they are)
 
 ## Encounters
 - [ ] Dungeons start with a default encounter
@@ -287,12 +373,6 @@ Also should work for map creation of light/dark sources, or dropping torches
 - [ ] Enter/button adds to encounter and goes to mouse-attached click to drop
     - Monster can be in encounter without adding to map (surprise guests)
 - [ ] Click + button to drop in middle of map, aligned to grid
-- [x] Drag from encounter to drop on grid
-- [x] Escape to cancel drop
-- [ ] ⌥ drop unconstrained
-- [x] Snapping works by bottom-left-to-bottom-left since that works best for x2 etc. sizes
-    - Middle would be common sense, but doesn’t work
-- [x] Size is automatic, and grid-specified
 - [ ] Clicking + or dragging again creates another copy of the monster
 - [ ] Adjustable hit points
 - [ ] Default from Global setting
@@ -366,62 +446,46 @@ Also should work for map creation of light/dark sources, or dropping torches
     - Show text name if room
 - [ ] Each additional condition adds a segment to that ring
 
-## Vision
-- [ ] Rendered on DM screen as opacity overlays
-- [ ] Player screen, fully affects what is visible
-- [ ] Time of day sets Environment light (bright/dim/dark) that’s the default for a room
-- [ ] Darkness is black
-- [ ] Dim light is grey scale
-- [ ] Bright light is normal rendering
-- [ ] Use actual D&D vision rules
-- [ ] Any room that has a player token in it is visible (according to its light)
-    - But corners
-- [ ] Any room with a connected door to a visible room (that’s open) is also visible
-- [ ] Rooms without tokens are invisible (but may have been visited)
-- [ ] Apply area of effects (especially from players)
-    - These have ranges, so a dark room with dark vision is only partially revealed, while a dim room is partially bright with the remainder dim
+### Affected Tokens
+- [ ] Attached tokens show their current effects in the inspector
+- [ ] Can toggle the effects without deleting
+- [ ] Can delete
+- [ ] Can be detached (drops on map at current location)
+- [ ] Map attached can be token-attached (ie. Picked up the torch)
 
-### Fog of War
-- [ ] Once a room or area has been revealed, the reveal is sticky
-- [ ] Revealed, but outside current vision, is rendered as a sketch/line drawn effect
-- [ ] Tokens within this area are not updated, they are shown where last seen (shadow)
-- [ ] If token becomes visible somewhere else, then its shadow is removed
-- [ ] DM sees real token and also shadow token (draw arrow between them?)
-- [ ] Invisible monsters are rendered the same way, Player sees last seen as shadow, DM sees actual location
-- [ ] Invisible players are rendered translucent/glassy in actual location for both
-- [ ] Track monster vision in darkness too
-    - DM needs to see what monster can see
-    - DM should get shadow tokens for players too (where monsters think they are)
+### Effects
+- [ ] When selected the affected monsters can be iterated in the inspector
+- [ ] Shows token on map, shows stat block in inspector, etc.
+- [ ] If condition, damage, etc. applied with effect selected, the effect is recorded as the source
+- [ ] Area effect can stay on the map, or be removed
+- [ ] When removed, option to remove conditions or leave them (still remembers where)
+
+Make sure that this works for all of the spells and features we can think of; e.g. fire spells, ray of frost, moonbeam, difficult terrain, fear.
+
+Also should work exactly the same for vision and light character options, e.g. Phlope pulls out sun sword, just turn on the bright/dim light effects for it
+
+Also should work for map creation of light/dark sources, or dropping torches
 
 # Later
+## Touch Screen
+- [ ] Should mostly work, but filter events a lot to the grid to match tokens.
+
 ## Welcome
 - [ ] Tutorial pop-overs (shown first time they would be seen)
-- [ ] Can update their ID to re-show on upgrade
-- [ ] Pop-over group (if you’ve see V1 you see V1-V2 else V2)
 
-## Map Tool
-- [ ] Break up a map into multiple maps
-- [ ] Maps have their own grids (but inherit when broken up)
-- [ ] Show them separated in 2d space
-- [ ] Line-up maps to create floors
-    - Should be easy by snapping to each other’s grids
-
-## Player View
+## Player App
 - [ ] Other apps/iPads could be a player view
 - [ ] Send the map bundle (player assets to keep down on size)
     - Trust them for vision/fog
-- [ ] Send model changes from the history system
-    - Map is at V73, app requests updates from there, gets each one until V82
+- [ ] Send model changes from the undo manager
 - [ ] They control their own camera
 - [ ] Could be given control of their own token too
 - [ ] Add area effects on their turn
 
-## Touch Screen
-- [ ] Should mostly work, but filter events a lot to the grid to match tokens.
-
-## iPad App
+### iPad App
 - [ ] Ideally shares much of the code
-- [ ] NSImage vs UIImage in SpriteKit but that’s about it
+- [ ] NSImage vs UIImage
+- [ ] NSColor vs UIColor
 - [ ] DungeonSceneView is AppKit, but could make a UIKit version with shared code
 - [ ] Most of everything else is SwiftUI anyway
 
@@ -431,19 +495,29 @@ Also should work for map creation of light/dark sources, or dropping torches
 ## Select Tool
 - [ ] Select and resize the map
     - Not sure I want this, grid tool is the right way
-- [ ] Rotate maps?
-- [ ] Grouping
+- [ ] Rotate maps
+
+### Grouping
+- [ ] Group selection together
+- [ ] Ungroup selection
+- [ ] Group is selected as single entity
+    - [ ] ⇧ click to select within group?
 
 ## Layers
-- [ ] Start off with: Map, Grid, Tokens
+- [ ] Start off with: Map, Grid, Effects, Tokens
 - [ ] Later we can add an object layer
 - [ ] To Front, Forward, Backwards, To Back
 - [ ] Layer UI to select items and re-order by dragging
     - Since updates selection, other tools work
+- [ ] Group and ungroup from layer UI
 - [ ] Move to other layers
 
 ## Room Tool
 - [ ] Merge rooms
+- [ ] Impassable squares
+    - Use for measure and distance calculations
+- [ ] Difficult terrain
+    - Use for measure and distance calculations
 
 ## Area of Effect Tool
 - [ ] Animated/shader effects
