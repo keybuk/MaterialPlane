@@ -1,0 +1,193 @@
+//
+//  SelectionNode.swift
+//  MaterialPlane
+//
+//  Created by Scott James Remnant on 1/25/26.
+//
+
+import Carbon.HIToolbox.Events
+import OrderedCollections
+import SpriteKit
+
+/// A node that draws a box with editing controls for the selection
+///
+/// This is a UI element attached to the camera node that draws a box for the scene's selection.
+class SelectionNode: SKShapeNode, RedrawableNode {
+    /// Width of the selection border around scene ``selectedFrame`` in view coordinates.
+    let borderWidth: CGFloat = 2
+
+    /// Location of mouseDown event in scene coordinates.
+    private var mouseDownLocation: CGPoint?
+
+    /// Token mouseDown event occurred within.
+    private var mouseDownToken: Token?
+
+    /// Distance of last mouseDragged event from ``mouseDownLocation`` in scene coordinates.
+    private var lastDragMovement: CGSize?
+
+    override init() {
+        super.init()
+
+        isAntialiased = false
+
+        lineCap = .square
+        lineJoin = .miter
+        lineWidth = 0.5
+        miterLimit = 0.5
+
+        strokeColor = .black
+        fillColor = .white
+
+        zPosition = DungeonScene.ZPosition.ui.rawValue
+    }
+
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    func draw() {
+        guard let scene = scene as? DungeonScene,
+              let camera = scene.camera else { return }
+
+        zRotation = -camera.zRotation
+
+        let bounds = CGRect(origin: convert(scene.selectedFrame.origin, from: scene),
+                            size: convert(scene.selectedFrame.size, from: scene))
+
+        // To make sure the white box stands out on all backgrounds, draw it as a filled rectangle
+        // with a 0.5 pt (1 true px) black stroke around it.
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: bounds.minX + lineWidth, y: bounds.minY + lineWidth))
+        path.addLine(to: CGPoint(x: bounds.maxX, y: bounds.minY + lineWidth))
+        path.addLine(to: CGPoint(x: bounds.maxX, y: bounds.maxY))
+        path.addLine(to: CGPoint(x: bounds.minX + lineWidth, y: bounds.maxY))
+        path.addLine(to: CGPoint(x: bounds.minX + lineWidth, y: bounds.minY + lineWidth))
+
+        path.move(to: CGPoint(x: bounds.minX - borderWidth, y: bounds.minY - borderWidth))
+        path.addLine(to: CGPoint(x: bounds.maxX + borderWidth + lineWidth, y: bounds.minY - borderWidth))
+        path.addLine(to: CGPoint(x: bounds.maxX + borderWidth + lineWidth, y: bounds.maxY + borderWidth + lineWidth))
+        path.addLine(to: CGPoint(x: bounds.minX - borderWidth, y: bounds.maxY + borderWidth + lineWidth))
+        path.addLine(to: CGPoint(x: bounds.minX - borderWidth, y: bounds.minY - borderWidth))
+
+        self.path = path
+    }
+
+    // MARK: - Responder
+
+    // SelectionNode implements responder methods but does not set isUserInteractionEnabled, instead these methods
+    // are called by SelectTool when active as the default responder. This allows other tools to operate within the
+    // selection area while preserving the selection.
+
+    override func mouseDown(with event: NSEvent) {
+        guard let scene = scene as? DungeonScene else { return }
+
+        mouseDownLocation = event.location(in: scene)
+        mouseDownToken = scene.tokenNode(at: mouseDownLocation!)
+            .flatMap { scene.dungeon.tokens[$0.tokenId] }
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard let scene = scene as? DungeonScene,
+              let mouseDownLocation else { return }
+
+        let dragMovement = event.location(in: scene) - mouseDownLocation
+        guard lastDragMovement != nil || dragMovement.maxMagnitude >= 1 else { return }
+
+        // Save the mouse movement before constraining so we can toggle back and forth with ⌥ without
+        // having to wiggle the mouse.
+        lastDragMovement = dragMovement
+
+        dragSelection(by: dragMovement, from: event)
+    }
+
+    private func snapMovement(_ movement: CGSize, from event: NSEvent) -> CGSize {
+        guard let scene = scene as? DungeonScene else { return movement }
+
+        // Snap dragging to the grid, unless ⌥ is being held.
+        // What we snap to the grid depends on the mouse down location, if on a token we use that token,
+        // otherwise we use the frame itself.
+        return if event.modifierFlags.contains(.option) {
+            movement
+        } else if let mouseDownToken {
+            (mouseDownToken.position + movement)
+                .snapTo(scene.dungeon.gridSize)
+                - mouseDownToken.position
+        } else {
+            (scene.selectedFrame.origin + movement)
+                .snapTo(scene.dungeon.gridSize)
+                - scene.selectedFrame.origin
+        }
+    }
+
+    private func dragSelection(by dragMovement: CGSize, from event: NSEvent) {
+        guard let scene = scene as? DungeonScene else { return }
+
+        let movement = snapMovement(dragMovement, from: event)
+
+        // Move our position, rather than recalculate the selectedFrame, since the relative position of
+        // selected tokens remains unchanged.
+        position = .zero + convert(movement, from: scene)
+
+        for tokenId in scene.dungeon.selectedTokens {
+            guard let token = scene.dungeon.tokens[tokenId],
+                  let tokenNode = scene.node(forToken: token.id) else { continue }
+
+            tokenNode.position = token.position + movement
+        }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        guard let scene = scene as? DungeonScene,
+              let lastDragMovement else { return }
+
+        position = .zero
+
+        let movement = snapMovement(lastDragMovement, from: event)
+        scene.dungeon.moveSelection(by: movement)
+
+        mouseDownLocation = nil
+        self.lastDragMovement = nil
+    }
+
+    override func mouseCancelled(with _: NSEvent) {
+        guard let scene = scene as? DungeonScene else { return }
+
+        position = .zero
+
+        for tokenId in scene.dungeon.selectedTokens {
+            guard let token = scene.dungeon.tokens[tokenId],
+                  let tokenNode = scene.node(forToken: token.id) else { continue }
+
+            tokenNode.position = token.position
+        }
+
+        mouseDownLocation = nil
+        lastDragMovement = nil
+    }
+
+    override func flagsChanged(with event: NSEvent) {
+        guard let lastDragMovement else { return }
+
+        dragSelection(by: lastDragMovement, from: event)
+    }
+
+    override func keyDown(with event: NSEvent) {
+        guard let scene = scene as? DungeonScene else { return }
+
+        let keyCode = Int(event.keyCode)
+
+        // Arrow keys move selection by grid squares.
+        switch keyCode {
+        case kVK_LeftArrow:
+            scene.dungeon.moveSelection(by: CGSize(width: -scene.dungeon.gridSize.width, height: 0))
+        case kVK_RightArrow:
+            scene.dungeon.moveSelection(by: CGSize(width: scene.dungeon.gridSize.width, height: 0))
+        case kVK_UpArrow:
+            scene.dungeon.moveSelection(by: CGSize(width: 0, height: scene.dungeon.gridSize.height))
+        case kVK_DownArrow:
+            scene.dungeon.moveSelection(by: CGSize(width: 0, height: -scene.dungeon.gridSize.height))
+        default: break
+        }
+    }
+}

@@ -35,6 +35,15 @@ class DungeonScene: SKScene {
     /// Camera scale that will fit `contentFrame` within `fittedArea`.
     var fittedScale = CGSize.zero
 
+    /// Calculated frame containing the contents of the selection.
+    var selectedFrame = CGRect.zero
+
+    /// Camera position that will center `selectionFrame` within `fittedArea`.
+    var selectedPosition = CGPoint.zero
+
+    /// Camera scale that will fit `selectionFrame` within `fittedArea`.
+    var selectedScale = CGSize.zero
+
     /// Camera scale that matches ``displaySize`` to the dungeon ``gridSize``.
     var actualSizeScale = CGSize.square(1)
 
@@ -50,6 +59,7 @@ class DungeonScene: SKScene {
         case maps
         case mapGrids
         case tokens
+        case ui
     }
 
     init(dungeon: Dungeon, size: CGSize = .zero) {
@@ -120,6 +130,7 @@ class DungeonScene: SKScene {
         print("size = \(size)")
         print("safeAreaInsets = \(safeAreaInsets)")
         print("contentFrame = \(contentFrame)")
+        print("selectedFrame = \(selectedFrame)")
 
         // Ideally we'd use the safe area for fitting content, with the camera center in the center of the safe area,
         // rather than the view. Unfortunately it doesn't seem that there's any way to get SpriteKit to do that, the
@@ -142,6 +153,20 @@ class DungeonScene: SKScene {
         if !self.fittedPosition.isAlmostEqual(to: fittedPosition) {
             self.fittedPosition = fittedPosition
             print("fittedPosition ← \(fittedPosition)")
+            viewDidChange = true
+        }
+
+        let selectedScale = CGSize.square((selectedFrame.size / fittedArea.size).max)
+        if !self.selectedScale.isAlmostEqual(to: selectedScale) {
+            self.selectedScale = selectedScale
+            print("selectedScale ← \(selectedScale)")
+            viewDidChange = true
+        }
+
+        let selectedPosition = selectedFrame.mid
+        if !self.selectedPosition.isAlmostEqual(to: selectedPosition) {
+            self.selectedPosition = selectedPosition
+            print("selectedPosition ← \(selectedPosition)")
             viewDidChange = true
         }
 
@@ -208,6 +233,7 @@ class DungeonScene: SKScene {
             }
         }
 
+        var selectedFrame: CGRect?
         for token in dungeon.tokens.values {
             let node = updateNode(for: token)
             let frame = node.calculateAccumulatedFrame()
@@ -215,6 +241,11 @@ class DungeonScene: SKScene {
 
             print("frame = \(frame)")
             print("contentFrame ← \(contentFrame!)")
+
+            if dungeon.selectedTokens.contains(token.id) {
+                selectedFrame = selectedFrame.map { $0.union(frame) } ?? frame
+                print("selectedFrame ← \(selectedFrame!)")
+            }
         }
 
         let removedTokenNodes = children
@@ -235,6 +266,24 @@ class DungeonScene: SKScene {
             self.contentFrame = .zero
         }
         print("contentFrame ← \(self.contentFrame)")
+
+        // Transform selectedFrame, applying the inverse of the camera rotation, to provide an unrotated frame
+        // that fits the selection.
+        if let selectedFrame, let camera {
+            let transform = CGAffineTransform.identity
+                .translatedBy(x: selectedFrame.midX, y: selectedFrame.midY)
+                .rotated(by: -camera.zRotation)
+                .translatedBy(x: -selectedFrame.midX, y: -selectedFrame.midY)
+
+            self.selectedFrame = selectedFrame.applying(transform)
+
+            addSelectionNode()
+        } else {
+            self.selectedFrame = .zero
+
+            removeSelectionNode()
+        }
+        print("selectedFrame ← \(self.selectedFrame)")
 
         updateView()
     }
@@ -374,6 +423,30 @@ class DungeonScene: SKScene {
     }
 
     // MARK: - Editing
+
+    // MARK: Selection
+
+    var selectionNode: SelectionNode? {
+        camera?.children
+            .first(SelectionNode.self)
+    }
+
+    @discardableResult
+    func addSelectionNode() -> SelectionNode? {
+        guard let camera else { return nil }
+        guard selectionNode == nil else { return selectionNode }
+
+        let node = SelectionNode()
+        camera.addChild(node)
+
+        return node
+    }
+
+    func removeSelectionNode() {
+        guard let selectionNode else { return }
+
+        selectionNode.removeFromParent()
+    }
 
     // MARK: Maps
 

@@ -1,5 +1,5 @@
 //
-//  Array+First.swift
+//  Array+Type.swift
 //  MaterialPlane
 //
 //  Created by Scott James Remnant on 2/8/26.
@@ -11,7 +11,7 @@ extension Array {
     /// Returns an array containing the sequence’s elements that have the given type.
     /// - Parameter type: An element type.
     /// - Returns: An array of the elements matching ``type``.
-    func map<T>(_ type: T.Type) -> [T] {
+    func map<T>(_: T.Type) -> [T] {
         compactMap { $0 as? T }
     }
 

@@ -12,7 +12,10 @@ import SpriteKit
 class GridTool: NSResponder {
     let scene: DungeonScene
 
+    /// Grid node while redrawing the grid.
     private var gridNode: GridNode?
+
+    /// Distance of last event in target node coordinates.
     private var lastMouseMovement: CGSize?
 
     // TODO: hide grid of map we're hovering over while the grid tool is selected but not in use

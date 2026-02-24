@@ -1,0 +1,97 @@
+//
+//  SelectTool.swift
+//  MaterialPlane
+//
+//  Created by Scott James Remnant on 1/14/26.
+//
+
+import SpriteKit
+
+/// Tool that selects things in the scene.
+///
+/// Selection is the default editing tool when no other tool is selected, either selecting tokens by creating a
+/// ``SelectNode``, or performing operations on a selection within the scene's ``SelectionNode``.
+class SelectTool: NSResponder {
+    let scene: DungeonScene
+
+    /// Select node while selecting tokens.
+    private var selectNode: SelectNode?
+
+    init(scene: DungeonScene) {
+        self.scene = scene
+
+        super.init()
+    }
+
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        guard let camera = scene.camera else { return }
+
+        let mouseDownLocation = event.location(in: scene)
+        let nodesAtLocation = scene.nodes(at: mouseDownLocation)
+        let operation = SelectNode.Operation(modifierFlags: event.keyModifierFlags)
+
+        if operation == .replace, let selectionNode = nodesAtLocation.first(SelectionNode.self) {
+            // Mouse down within selection.
+            selectionNode.mouseDown(with: event)
+        } else if operation == .replace, let tokenNode = nodesAtLocation.first(TokenNode.self) {
+            // Mouse down on token outside selection selects the token and then continues as selected.
+            scene.dungeon.selectTokens([tokenNode.tokenId])
+
+            let selectionNode = scene.addSelectionNode()
+            selectionNode?.mouseDown(with: event)
+        } else {
+            // Otherwise begin a selection box.
+            selectNode = SelectNode(location: mouseDownLocation, operation: operation)
+            camera.addChild(selectNode!)
+        }
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        if let selectNode {
+            selectNode.mouseDragged(with: event)
+        } else if let selectionNode = scene.selectionNode {
+            selectionNode.mouseDragged(with: event)
+        }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        if let selectNode {
+            selectNode.mouseUp(with: event)
+            selectNode.removeFromParent()
+            self.selectNode = nil
+        } else if let selectionNode = scene.selectionNode {
+            selectionNode.mouseUp(with: event)
+        }
+    }
+
+    override func mouseCancelled(with event: NSEvent) {
+        if let selectNode {
+            selectNode.mouseCancelled(with: event)
+            selectNode.removeFromParent()
+            self.selectNode = nil
+        } else if let selectionNode = scene.selectionNode {
+            selectionNode.mouseCancelled(with: event)
+        }
+    }
+
+    override func flagsChanged(with event: NSEvent) {
+        if let selectNode {
+            selectNode.flagsChanged(with: event)
+        } else if let selectionNode = scene.selectionNode {
+            selectionNode.flagsChanged(with: event)
+        }
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if let selectNode {
+            selectNode.keyDown(with: event)
+        } else if let selectionNode = scene.selectionNode {
+            selectionNode.keyDown(with: event)
+        }
+    }
+}

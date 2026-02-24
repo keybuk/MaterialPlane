@@ -15,7 +15,7 @@ struct DungeonMasterView: View {
 
     @ObservedObject var document: DungeonDocument
 
-    @State private var selectedTool = Tool.hand
+    @State private var selectedTool = Tool.select
     @State private var showInspector: Bool = true
     @State private var showMapImporter: Bool = false
     @State private var showPlayerScreen: Bool = false

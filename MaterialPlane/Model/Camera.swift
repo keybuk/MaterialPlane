@@ -23,6 +23,12 @@ struct Camera {
     /// Camera scale when ``isFitted``.
     var fittedScale = CGSize.zero
 
+    /// Camera position when ``isSelected``.
+    var selectedPosition = CGPoint.zero
+
+    /// Camera scale when ``isSelected``.
+    var selectedScale = CGSize.zero
+
     /// Camera scale when ``isActualSize``.
     var actualSizeScale = CGSize.square(1)
 }
@@ -54,6 +60,18 @@ extension Camera {
         mutating set {
             pendingScale = fittedScale
             pendingPosition = fittedPosition
+        }
+    }
+
+    /// Whether the view is fitted to the selection.
+    var isSelected: Bool {
+        get {
+            scale.isAlmostEqual(to: selectedScale, tolerance: 0.01)
+                && position.isAlmostEqual(to: selectedPosition, tolerance: 0.01)
+        }
+        mutating set {
+            pendingScale = selectedScale
+            pendingPosition = selectedPosition
         }
     }
 

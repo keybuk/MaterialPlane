@@ -1,0 +1,152 @@
+//
+//  SelectNode.swift
+//  MaterialPlane
+//
+//  Created by Scott James Remnant on 1/17/26.
+//
+
+import SpriteKit
+
+/// A node that draws a box while selecting.
+///
+/// This is a UI element attached to the camera node that draws a box for ``rect`` in scene coordinates.
+class SelectNode: SKShapeNode, RedrawableNode {
+    enum Operation {
+        case replace
+        case add
+        case subtract
+
+        init(modifierFlags: NSEvent.ModifierFlags) {
+            // Reset the selection unless ⌘ or ⌃ are held.
+            self = if modifierFlags.contains(.command) {
+                .add
+            } else if modifierFlags.contains(.control) {
+                .subtract
+            } else {
+                .replace
+            }
+        }
+    }
+
+    /// Rectangle of selection box in scene coordinates.
+    private var rect = CGRect.zero
+
+    /// Whether adding to, subtracting from, or replacing the selection.
+    private var operation: Operation
+
+    /// True once the mouse has been dragged sufficient distance to draw the box.
+    private var drawingBox = false
+
+    init(location: CGPoint, operation: Operation) {
+        rect = CGRect(origin: location, size: .zero)
+        self.operation = operation
+
+        super.init()
+
+        isAntialiased = false
+
+        lineCap = .square
+        lineJoin = .miter
+        lineWidth = 2
+        miterLimit = 2
+
+        strokeColor = .systemBlue.withAlphaComponent(0.8)
+        fillColor = .systemBlue.withAlphaComponent(0.4)
+
+        zPosition = DungeonScene.ZPosition.ui.rawValue
+    }
+
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    func draw() {
+        guard let scene = scene as? DungeonScene,
+              let camera = scene.camera
+        else { return }
+
+        // Remove camera rotation, and draw a box matching the bounds of the selection.
+        zRotation = -camera.zRotation
+
+        let bounds = CGRect(origin: convert(rect.origin, from: scene),
+                            size: convert(rect.size, from: scene))
+
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: bounds.minX, y: bounds.minY))
+        path.addLine(to: CGPoint(x: bounds.maxX, y: bounds.minY))
+        path.addLine(to: CGPoint(x: bounds.maxX, y: bounds.maxY))
+        path.addLine(to: CGPoint(x: bounds.minX, y: bounds.maxY))
+        path.addLine(to: CGPoint(x: bounds.minX, y: bounds.minY))
+        self.path = path
+    }
+
+    // MARK: - Responder
+
+    // SelectNode implements responder methods but does not set isUserInteractionEnabled, instead these methods
+    // are called by SelectTool when active as the default responder. This is because SelectNode is created by
+    // SelectTool.mouseDown() itself, meaning SelectTool remains the mouse responder.
+
+    override func mouseDragged(with event: NSEvent) {
+        guard let scene = scene as? DungeonScene else { return }
+
+        rect.size = event.location(in: scene) - rect.origin
+        if rect.size.maxMagnitude >= 1 {
+            drawingBox = true
+        }
+
+        guard drawingBox else { return }
+        draw()
+
+        // Outline any tokens within the box.
+        for tokenNode in scene.tokenNodes {
+            if rect.contains(scene.convert(tokenNode.bounds.center, from: tokenNode)) {
+                tokenNode.outlineNode?.color = strokeColor
+                tokenNode.outlineNode?.isHidden = false
+            } else {
+                tokenNode.outlineNode?.isHidden = true
+            }
+        }
+    }
+
+    override func mouseUp(with _: NSEvent) {
+        guard let scene = scene as? DungeonScene else { return }
+
+        var selectedTokens = scene.dungeon.selectedTokens
+        if operation == .replace {
+            selectedTokens.removeAll()
+        }
+
+        if drawingBox {
+            // When drawing a box, select all the tokens within it.
+            for tokenNode in scene.tokenNodes {
+                tokenNode.outlineNode?.isHidden = true
+
+                guard rect.contains(scene.convert(tokenNode.bounds.center, from: tokenNode)) else { continue }
+
+                if operation == .subtract {
+                    selectedTokens.remove(tokenNode.tokenId)
+                } else {
+                    selectedTokens.insert(tokenNode.tokenId)
+                }
+            }
+        } else if let tokenNode = scene.tokenNode(at: rect.origin) {
+            // If the mouse didn't move far enough to draw a box, select the token where clicked.
+            if operation == .subtract {
+                selectedTokens.remove(tokenNode.tokenId)
+            } else {
+                selectedTokens.insert(tokenNode.tokenId)
+            }
+        }
+
+        scene.dungeon.selectTokens(selectedTokens)
+    }
+
+    override func mouseCancelled(with _: NSEvent) {
+        guard let scene = scene as? DungeonScene else { return }
+
+        for tokenNode in scene.tokenNodes {
+            tokenNode.outlineNode?.isHidden = true
+        }
+    }
+}

@@ -12,6 +12,7 @@ class TokenNode: SKNode {
     var tokenId: Token.ID
 
     let spriteNode: SKSpriteNode
+    var outlineNode: SKSpriteNode?
 
     init(for token: Token) {
         tokenId = token.id
@@ -32,11 +33,34 @@ class TokenNode: SKNode {
         zPosition = DungeonScene.ZPosition.tokens.rawValue
 
         addChild(spriteNode)
+
+        Task.detached {
+            if let (texture, size) = await texture.generateOutlineTexture(size: token.size, lineWidth: 2) {
+                await MainActor.run { [weak self] in
+                    let outlineNode = SKSpriteNode(texture: texture, color: .clear, size: size)
+                    outlineNode.colorBlendFactor = 1
+
+                    // Position the outlineNode's center point exactly over the spriteNode's so they line up.
+                    outlineNode.anchorPoint = .center
+                    outlineNode.position = spriteNode.position
+
+                    self?.addChild(outlineNode)
+                    self?.outlineNode = outlineNode
+                }
+            }
+        }
     }
 
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    override func calculateAccumulatedFrame() -> CGRect {
+        // Don't include outlineNode in accumulated frame calculations.
+        spriteNode
+            .calculateAccumulatedFrame()
+            .applying(transform)
     }
 
     /// The bounds of the node in its own coordinate space.

@@ -11,6 +11,7 @@ import SpriteKit
 class HandTool: NSResponder {
     let scene: DungeonScene
 
+    /// Location of last mouse event in scene coordinates.
     private var lastMouseLocation: CGPoint = .zero
 
     init(scene: DungeonScene) {

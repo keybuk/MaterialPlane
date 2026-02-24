@@ -41,21 +41,31 @@
 ## Welcome
 - [ ] Most recently played campaigns
 - [ ] Create new campaign
-- [x] Create new dungeon
+- [ ] Create new dungeon
     - [ ] Name the dungeon
     - [ ] Select campaign (or none)
-- [ ] Most recently opened dungeons
-- [x] Open dungeon from file
+- [ ] Most recently opened dungeons in welcome list
+- [ ] D&D Beyond sign-in (hopefully we can use auth cookies for API requests)
+- [ ] 5eTools update check
+
+### Document Management
+- [x] New dungeon file
+- [x] Open dungeon file
+- [x] Open recent dungeon file from menu
 - [x] Save dungeon to file
 - [x] Autosave
     - This is triggered by registering an undo action
-- [ ] D&D Beyond sign-in (hopefully we can use auth cookies for API requests)
-- [ ] 5eTools update check
+- [x] Duplicate dungeon file
+    - [ ] BUG: Permission Error
+- [x] Save As new dungeon file
+- [x] Restore old version
+    - [ ] BUG: Restoring old version of document loses Tool association
+- [x] Tabs/Windows
 
 ## Dungeon Master View
 - [x] Holodeck grid
     - [x] Grid appears beneath maps
-    - [ ] NEXT: Don't show hologrid on player view
+    - [ ] Don't show hologrid on player view
     - [ ] Grids over maps use a blend mode or shader
 - [x] Toolbar
 - [x] Save camera position in Dungeon
@@ -90,7 +100,7 @@
 ### Pan Tool
 - [x] Hand icon
 - [x] Click and drag with mouse
-- [ ] NEXT: Cursor should be a hand while panning
+- [ ] Cursor should be a hand while panning
 
 ### Grid Tool
 - [x] Grid icon
@@ -98,12 +108,12 @@
 - [x] Rescale the map to match drawn grid square
     - [x] ⌥ for non-square maps (grid is always square)
 - [x] Grid is a property of the map
-- [ ] NEXT: Cursor should be a crosshair while gridding
-- [ ] NEXT: Grid disappears while near an intersection
+- [ ] Cursor should be a crosshair while gridding
+- [ ] Grid disappears while near an intersection
 - [ ] Popover on grid tool button to adjust drawn grid size
     - Underlying grid is always 5x5, but lets you draw on maps using 10x10 etc.
 - [x] Escape while dragging aborts drag
-- [ ] NEXT: Camera edge-panning while dragging
+- [ ] Camera edge-panning while dragging
 - [ ] Rearrange maps and tokens when scaling
     - This kinda starts to suggest tokens are sitting on a map.
 
@@ -120,12 +130,13 @@
     - Snapping works on bottom left since that works best for x2 etc. sizes
 - [x] Escape to cancel drop
 - [x] Size is automatic, and grid-specified
-- [ ] NEXT: Tokens should appear on player view while being dropped
-- [ ] NEXT: BUG: Drop location doesn't look right when view is rotated
+- [ ] ~~Tokens should appear on player view while being dropped~~
+- [ ] BUG: Drop location doesn't look right when view is rotated
 
 #### Inspector
 - [ ] While selected, show stat block in Inspector
 - [ ] Visibility: DM-only or All
+    - Selectable before dropping
 
 ### Select Tool
 - [x] Pointer icon
@@ -143,27 +154,26 @@
     - Not sure how useful this is compared to "Select None"
 - [x] ⌘ * zoom to selection (menu)
 - [x] Escape while dragging aborts drag
-- [ ] NEXT: Camera edge-panning while dragging
+- [ ] Camera edge-panning while dragging
 - [x] Pan camera while dragging
 - [x] Zoom camera while dragging
 - [x] Selection is an undoable action
-- [ ] NEXT: BUG: Selecting an offset token immediately snaps it to the grid with minimal drag
 
 ### Selection
 - [x] During selection, outline tokens that will be selected
-- [ ] NEXT: Don't outline tokens on player view (or maybe do?)
-- [ ] NEXT: Don't draw selecting box on player view
+- [ ] Don't outline tokens on player view (or maybe do?)
+- [ ] Don't draw selecting box on player view
 - [x] After selection, draw selection box around entire area selection
     - Experiment whether outline looks good or not
-- [ ] NEXT: Selection box does not appear on player view
+- [ ] Selection box does not appear on player view
     - Maybe player view shows selection outlined?
-- [ ] NEXT: Mouse cursor changes over selection to hand (moves)
+- [ ] Mouse cursor changes over selection to hand (moves)
 - [x] Drag selection to move, snapped to grid
     - [x] ⌥ drag for unconstrained
     - [x] Save as an undo action
     - [ ] Show total movement in feet
         - [ ] Exact or diagonal ruling
-- [ ] NEXT: Tokens move on player view during drag
+- [ ] ~~Tokens move on player view during drag~~
 - [x] Grid movement using arrow keys
     - [ ] Treat all movement of an object as a single action
     - [ ] Show total movement
@@ -181,7 +191,6 @@
     - [ ] Rotate handle is a line and a box
     - [ ] Drag to rotate snapping to 45° increments
         - [ ] ⌥ drag for unconstrained
-- [ ] NEXT: FIXME: Remember what the mouse went down on better, hand from SelectTool to SelectionNode
 
 ### Clipboard
 - [ ] ⌘ X Cut
@@ -257,7 +266,7 @@
 - [ ] Each draw creates a new room
 - [ ] ⌘ draw to add to current last room
 - [ ] ⌃ draw to subtract from current room
-- [x] Escape while dragging aborts drag
+- [ ] Escape while dragging aborts drag
 - [ ] Rooms don’t overlap
 - [ ] Click to select room
 - [ ] Create joins between zones (Doors) that can be toggled

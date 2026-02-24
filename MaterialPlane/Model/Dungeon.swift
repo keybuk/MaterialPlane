@@ -23,6 +23,8 @@ final class Dungeon: Identifiable {
     var maps: OrderedDictionary<Map.ID, Map> = [:]
     var tokens: OrderedDictionary<Token.ID, Token> = [:]
 
+    var selectedTokens: Set<Token.ID> = []
+
     /// Object that the dungeon uses to support undo/redo actions.
     @ObservationIgnored var undoManager: UndoManager?
 
@@ -145,6 +147,43 @@ final class Dungeon: Identifiable {
             dungeon.addToken(token)
         }
         undoManager?.setActionName("Add Token")
+    }
+
+    // MARK: Selection
+
+    /// Select set of tokens.
+    /// - Parameter selection: Set of tokens to select.
+    ///
+    /// This replaces any previously selected set of tokens with ``selection``.
+    ///
+    /// Registers an undoable action.
+    func selectTokens(_ selection: Set<Token.ID>) {
+        guard selection != selectedTokens else { return }
+
+        let selectedTokens = selectedTokens
+        self.selectedTokens = selection
+
+        undoManager?.registerUndo(withTarget: self) { dungeon in
+            dungeon.selectTokens(selectedTokens)
+        }
+        undoManager?.setActionName("Selection")
+    }
+
+    /// Move the selected set of tokens.
+    /// - Parameter offset: Offset to move the tokens by.
+    ///
+    /// Registers an undoable action.
+    func moveSelection(by offset: CGSize) {
+        for tokenId in selectedTokens {
+            guard let token = tokens[tokenId] else { continue }
+
+            tokens[token.id]!.position = token.position + offset
+        }
+
+        undoManager?.registerUndo(withTarget: self) { dungeon in
+            dungeon.moveSelection(by: -offset)
+        }
+        undoManager?.setActionName("Move")
     }
 }
 
