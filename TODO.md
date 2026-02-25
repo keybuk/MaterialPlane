@@ -161,12 +161,10 @@
 
 ### Selection
 - [x] During selection, outline tokens that will be selected
-- [ ] Don't outline tokens on player view (or maybe do?)
-- [ ] Don't draw selecting box on player view
 - [x] After selection, draw selection box around entire area selection
-    - Experiment whether outline looks good or not
-- [ ] Selection box does not appear on player view
-    - Maybe player view shows selection outlined?
+    - [x] Selection box does not appear on player view
+    - [ ] BUG: Selection box isn't perfectly aligned to grid
+        - Maybe depends on token size and camera scale
 - [ ] Mouse cursor changes over selection to hand (moves)
 - [x] Drag selection to move, snapped to grid
     - [x] ⌥ drag for unconstrained

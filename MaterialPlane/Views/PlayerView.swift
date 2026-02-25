@@ -18,6 +18,7 @@ struct PlayerView: View {
                 DungeonView(dungeon: $dungeon,
                             camera: $camera,
                             selectedTool: .constant(.hand),
+                            isDungeonMaster: false,
                             insets: geometry.safeAreaInsets)
                     .contentShape(
                         Rectangle()

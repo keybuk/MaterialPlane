@@ -12,6 +12,10 @@ import SpriteKit
 class DungeonScene: SKScene {
     let dungeon: Dungeon
 
+    /// True if the scene should show Dungeon Master objects.
+    var isDungeonMaster: Bool
+
+    /// Delegate notified of changes to the scene.
     var sceneDelegate: DungeonSceneDelegate?
 
     /// Size of a grid square when rendered to the display.
@@ -62,8 +66,9 @@ class DungeonScene: SKScene {
         case ui
     }
 
-    init(dungeon: Dungeon, size: CGSize = .zero) {
+    init(dungeon: Dungeon, isDungeonMaster: Bool, size: CGSize = .zero) {
         self.dungeon = dungeon
+        self.isDungeonMaster = isDungeonMaster
 
         super.init(size: size)
     }
@@ -277,11 +282,15 @@ class DungeonScene: SKScene {
 
             self.selectedFrame = selectedFrame.applying(transform)
 
-            addSelectionNode()
+            if isDungeonMaster {
+                addSelectionNode()
+            }
         } else {
             self.selectedFrame = .zero
 
-            removeSelectionNode()
+            if isDungeonMaster {
+                removeSelectionNode()
+            }
         }
         print("selectedFrame ← \(self.selectedFrame)")
 
@@ -298,7 +307,9 @@ class DungeonScene: SKScene {
         addChild(cameraNode)
         camera = cameraNode
 
-        addGridNode()
+        if isDungeonMaster {
+            addGridNode()
+        }
 
         return cameraNode
     }

@@ -33,6 +33,7 @@ struct DungeonMasterView: View {
                 DungeonView(dungeon: $document.dungeon,
                             camera: $document.camera,
                             selectedTool: $selectedTool,
+                            isDungeonMaster: true,
                             insets: geometry.safeAreaInsets.edges([.leading, .trailing]))
                     .ignoresSafeArea(edges: [.leading, .trailing])
             }

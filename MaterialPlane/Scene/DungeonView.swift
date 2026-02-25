@@ -13,6 +13,7 @@ struct DungeonView: NSViewRepresentable {
     @Binding var camera: Camera
     @Binding var selectedTool: Tool
 
+    let isDungeonMaster: Bool
     let insets: EdgeInsets?
 
     func makeCoordinator() -> Coordinator {
@@ -25,7 +26,7 @@ struct DungeonView: NSViewRepresentable {
         let nsView = DungeonSceneView()
         nsView.viewDelegate = context.coordinator
 
-        let scene = DungeonScene(dungeon: dungeon)
+        let scene = DungeonScene(dungeon: dungeon, isDungeonMaster: isDungeonMaster)
         scene.sceneDelegate = context.coordinator
 
         nsView.presentScene(scene)
@@ -44,7 +45,7 @@ struct DungeonView: NSViewRepresentable {
         if nsView.scene.dungeon !== dungeon {
             print("💾 Dungeon Changed!")
 
-            let scene = DungeonScene(dungeon: dungeon)
+            let scene = DungeonScene(dungeon: dungeon, isDungeonMaster: isDungeonMaster)
             scene.sceneDelegate = context.coordinator
 
             nsView.presentScene(scene)
