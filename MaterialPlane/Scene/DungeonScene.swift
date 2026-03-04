@@ -73,10 +73,6 @@ class DungeonScene: SKScene {
         super.init(size: size)
     }
 
-    override var undoManager: UndoManager? {
-        view?.undoManager
-    }
-
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
