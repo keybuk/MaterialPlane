@@ -165,13 +165,17 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         print("⌨️ keyDown \(event.keyCode) \(event.modifierFlags)")
 
         let keyCode = Int(event.keyCode)
+        let keyModifierFlags = event.keyModifierFlags.subtracting([.capsLock])
+
+        if !keyModifierFlags.isEmpty {
+            defaultResponder?.keyDown(with: event)
+            return
+        }
 
         switch keyCode {
-        // Use WASD to pan the camera, but only if unmodified.
+        // Use WASD to pan the camera.
         case kVK_ANSI_W, kVK_ANSI_A, kVK_ANSI_S, kVK_ANSI_D:
-            if event.keyModifierFlags.isSubset(of: [.capsLock]) {
-                pressedKeys.insert(keyCode)
-            }
+            pressedKeys.insert(keyCode)
         // Escape cancels any in-progress event activity.
         case kVK_Escape:
             defaultResponder?.mouseCancelled(with: event)
