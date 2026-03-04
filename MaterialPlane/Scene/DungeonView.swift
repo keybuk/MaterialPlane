@@ -31,6 +31,11 @@ struct DungeonView: NSViewRepresentable {
 
         nsView.presentScene(scene)
 
+        // Set the initial camera.
+        scene.setCamera(position: camera.position,
+                        scale: camera.scale,
+                        zRotation: camera.zRotation)
+
         nsView.showsFPS = true
         nsView.showsDrawCount = true
         nsView.showsNodeCount = true
