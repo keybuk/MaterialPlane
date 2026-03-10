@@ -175,7 +175,7 @@ class DungeonSceneView: SKView, SKSceneDelegate, NSMenuItemValidation {
 
         switch keyCode {
         // Use WASD to pan the camera.
-        case kVK_ANSI_W, kVK_ANSI_A, kVK_ANSI_S, kVK_ANSI_D:
+        case kVK_ANSI_A, kVK_ANSI_D, kVK_ANSI_S, kVK_ANSI_W:
             pressedKeys.insert(keyCode)
         // Escape cancels any in-progress event activity.
         case kVK_Escape:

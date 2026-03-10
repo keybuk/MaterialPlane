@@ -10,12 +10,12 @@ import Testing
 @testable import MaterialPlane
 
 struct SKNodeTests {
-    var scene: SKNode!
-    var smaller: SKSpriteNode!
-    var larger: SKSpriteNode!
-    var offset: SKSpriteNode!
-    var rotated: SKSpriteNode!
-    var angled: SKSpriteNode!
+    private var scene: SKNode!
+    private var smaller: SKSpriteNode!
+    private var larger: SKSpriteNode!
+    private var offset: SKSpriteNode!
+    private var rotated: SKSpriteNode!
+    private var angled: SKSpriteNode!
 
     init() {
         scene = SKNode()
@@ -51,8 +51,8 @@ struct SKNodeTests {
     // These aren't about testing SpriteKit is working correctly, rather they're about documenting some things about
     // node coordinate systems using the Apple-implemented points.
 
-    @Test("Smaller frame")
-    func smallerFrame() {
+    @Test
+    func `Smaller frame`() {
         // Position and frame are in parent coordinates, so the frame size is scales, and since the node anchorPoint
         // is the center, the frame origin is offset by half the scaled size.
         #expect(smaller.position == CGPoint(x: 30, y: 5))
@@ -70,8 +70,8 @@ struct SKNodeTests {
         #expect(scene.convert(CGPoint(x: 15, y: 7.5), from: smaller) == CGPoint(x: 40, y: 10))
     }
 
-    @Test("Larger frame")
-    func largerFrame() {
+    @Test
+    func `Larger frame`() {
         // Check that the inverse is true when the scale of the node is greater too.
         #expect(larger.position == CGPoint(x: -5, y: 10))
         #expect(larger.frame == CGRect(origin: CGPoint(x: -45, y: -10),
@@ -88,8 +88,8 @@ struct SKNodeTests {
         #expect(scene.convert(CGPoint(x: -15, y: -7.5), from: larger) == CGPoint(x: -35, y: -5))
     }
 
-    @Test("Offset frame")
-    func offsetFrame() {
+    @Test
+    func `Offset frame`() {
         // Check that the frame includes the anchor point.
         #expect(offset.position == CGPoint(x: -20, y: 15))
         #expect(offset.frame == CGRect(origin: CGPoint(x: -30, y: -75),
@@ -108,8 +108,8 @@ struct SKNodeTests {
         #expect(scene.convert(CGPoint(x: 20, y: -40), from: offset) == CGPoint(x: 0, y: -25))
     }
 
-    @Test("Rotated frame")
-    func rotatedFrame() {
+    @Test
+    func `Rotated frame`() {
         // Check that the frame references its rotation, which is the inverse of its size.
         #expect(rotated.position == CGPoint(x: 5, y: 10))
         #expect(rotated.frame == CGRect(origin: CGPoint(x: 0, y: 0),
@@ -127,8 +127,8 @@ struct SKNodeTests {
         #expect(scene.convert(CGPoint(x: 5, y: 0), from: rotated) == CGPoint(x: 5, y: 15))
     }
 
-    @Test("Angled frame")
-    func angledFrame() {
+    @Test
+    func `Angled frame`() {
         // Check that the frame references its rotation, which is the inverse of its size.
         let angledSide: CGFloat = 20 * 2.squareRoot()
         #expect(angled.position == CGPoint(x: -30, y: -10))
@@ -152,8 +152,8 @@ struct SKNodeTests {
 
     // MARK: CGSize
 
-    @Test("Convert size from smaller frame")
-    func smallerFrameSize() {
+    @Test
+    func `Convert size from smaller frame`() {
         let smallerSize = CGSize(width: 30, height: 15)
         let sceneSize = CGSize(width: 20, height: 10)
 
@@ -163,8 +163,8 @@ struct SKNodeTests {
             .isAlmostEqual(to: smallerSize, tolerance: 0.001))
     }
 
-    @Test("Convert size from larger frame")
-    func largerFrameSize() {
+    @Test
+    func `Convert size from larger frame`() {
         let largerSize = CGSize(width: 30, height: 15)
         let sceneSize = CGSize(width: 60, height: 30)
 
@@ -174,8 +174,8 @@ struct SKNodeTests {
             .isAlmostEqual(to: largerSize, tolerance: 0.001))
     }
 
-    @Test("Convert size between frames")
-    func interFrameSize() {
+    @Test
+    func `Convert size between frames`() {
         let largerSize = CGSize(width: 30, height: 15)
         let smallerSize = CGSize(width: 90, height: 45)
 
@@ -185,16 +185,16 @@ struct SKNodeTests {
             .isAlmostEqual(to: largerSize, tolerance: 0.001))
     }
 
-    @Test("Convert size from offset frame")
-    func offsetFrameSize() {
+    @Test
+    func `Convert size from offset frame`() {
         let size = CGSize(width: 30, height: 60)
 
         #expect(scene.convert(size, from: offset) == size)
         #expect(scene.convert(size, to: offset) == size)
     }
 
-    @Test("Convert size from rotated frame")
-    func rotatedFrameSize() {
+    @Test
+    func `Convert size from rotated frame`() {
         let size = CGSize(width: 15, height: 5)
 
         // Rotation shouldn't matter to size.
@@ -202,8 +202,8 @@ struct SKNodeTests {
         #expect(scene.convert(size, to: rotated) == size)
     }
 
-    @Test("Convert size from angled frame")
-    func angledFrameSize() {
+    @Test
+    func `Convert size from angled frame`() {
         let size = CGSize(width: 15, height: 15)
 
         // Rotation shouldn't matter to size.
@@ -213,8 +213,8 @@ struct SKNodeTests {
 
     // MARK: Project (CGRect)
 
-    @Test("Project from smaller frame")
-    func projectSmallerFrame() {
+    @Test
+    func `Project from smaller frame`() {
         let smallerRect = CGRect(origin: CGPoint(x: 5, y: -5),
                                  size: CGSize(width: 30, height: 15))
         let sceneRect = CGRect(origin: smallerRect.origin * smaller.scale,
@@ -235,8 +235,8 @@ struct SKNodeTests {
         #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 0.001))
     }
 
-    @Test("Project from larger frame")
-    func projectLargerFrame() {
+    @Test
+    func `Project from larger frame`() {
         let largerRect = CGRect(origin: CGPoint(x: -10, y: 15),
                                 size: CGSize(width: 30, height: 15))
         let sceneRect = CGRect(origin: largerRect.origin * larger.scale,
@@ -257,8 +257,8 @@ struct SKNodeTests {
         #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 0.001))
     }
 
-    @Test("Project between frames")
-    func projectInterFrames() {
+    @Test
+    func `Project between frames`() {
         let largerRect = CGRect(origin: CGPoint(x: -10, y: 15),
                                 size: CGSize(width: 30, height: 15))
         let smallerRect = CGRect(origin: largerRect.origin * larger.scale / smaller.scale,
@@ -279,8 +279,8 @@ struct SKNodeTests {
         #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 0.001))
     }
 
-    @Test("Project from offset frame")
-    func projectOffsetFrame() {
+    @Test
+    func `Project from offset frame`() {
         let offsetRect = CGRect(origin: CGPoint(x: 10, y: -10),
                                 size: CGSize(width: 30, height: 60))
         let sceneRect = CGRect(origin: offsetRect.origin * offset.scale,
@@ -301,8 +301,8 @@ struct SKNodeTests {
         #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 0.001))
     }
 
-    @Test("Project from rotated frame")
-    func projectRotatedFrame() {
+    @Test
+    func `Project from rotated frame`() {
         let rotatedRect = CGRect(origin: CGPoint(x: -5, y: 5),
                                  size: CGSize(width: 15, height: 5))
         let sceneRect = CGRect(origin: rotatedRect.origin * rotated.scale,
@@ -323,8 +323,8 @@ struct SKNodeTests {
         #expect(box.zRotation.isAlmostEqual(to: -rotated.zRotation, tolerance: 0.001))
     }
 
-    @Test("Project from angled frame")
-    func projectAngledFrame() {
+    @Test
+    func `Project from angled frame`() {
         let angledRect = CGRect(origin: CGPoint(x: 5, y: -5),
                                 size: CGSize(width: 15, height: 15))
         let sceneRect = CGRect(origin: angledRect.origin * angled.scale,
@@ -345,8 +345,8 @@ struct SKNodeTests {
         #expect(box.zRotation.isAlmostEqual(to: -angled.zRotation, tolerance: 0.001))
     }
 
-    @Test("Project from rotated frame to angled frame")
-    func projectInterRotatedFrames() {
+    @Test
+    func `Project from rotated frame to angled frame`() {
         let rotatedRect = CGRect(origin: CGPoint(x: -5, y: 5),
                                  size: CGSize(width: 15, height: 5))
         let angledRect = CGRect(origin: rotatedRect.origin * rotated.scale / angled.scale,
@@ -367,8 +367,8 @@ struct SKNodeTests {
         #expect(box.zRotation.isAlmostEqual(to: angled.zRotation - rotated.zRotation, tolerance: 0.001))
     }
 
-    @Test("Project from frame that has scale, offset, and rotation")
-    func projectEverythingFrame() {
+    @Test
+    func `Project from frame that has scale, offset, and rotation`() {
         let everything = SKSpriteNode(color: .magenta, size: CGSize(width: 25, height: 30))
         everything.position = CGPoint(x: 20, y: 10)
         everything.scale = .square(1 / 5)

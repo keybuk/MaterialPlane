@@ -38,9 +38,17 @@ extension CGRect {
         self.init(origin: origin + (.zero + anchorPoint * -size), size: size)
     }
 
-    var min: CGPoint { CGPoint(x: minX, y: minY) }
-    var mid: CGPoint { CGPoint(x: midX, y: midY) }
-    var max: CGPoint { CGPoint(x: maxX, y: maxY) }
+    var min: CGPoint {
+        CGPoint(x: minX, y: minY)
+    }
+
+    var mid: CGPoint {
+        CGPoint(x: midX, y: midY)
+    }
+
+    var max: CGPoint {
+        CGPoint(x: maxX, y: maxY)
+    }
 
     /// Center point
     var center: CGPoint {

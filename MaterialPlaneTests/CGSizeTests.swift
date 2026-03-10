@@ -10,14 +10,14 @@ import Testing
 @testable import MaterialPlane
 
 struct CGSizeTests {
-    @Test("CGSizes can be negated")
-    func negate() {
+    @Test
+    func `CGSizes can be negated`() {
         let size = CGSize(width: 22.5, height: 20)
         #expect(-size == CGSize(width: -size.width, height: -size.height))
     }
 
-    @Test("CGSizes can be added")
-    func add() {
+    @Test
+    func `CGSizes can be added`() {
         let lhs = CGSize(width: 10, height: 15)
         let rhs = CGSize(width: 12.5, height: 5)
         #expect(lhs + rhs == CGSize(width: lhs.width + rhs.width, height: lhs.height + rhs.height))
@@ -27,8 +27,8 @@ struct CGSizeTests {
         #expect(size == lhs + rhs)
     }
 
-    @Test("CGSizes can be subtracted")
-    func subtract() {
+    @Test
+    func `CGSizes can be subtracted`() {
         let lhs = CGSize(width: 22.5, height: 20)
         let rhs = CGSize(width: 12.5, height: 5)
         #expect(lhs - rhs == CGSize(width: lhs.width - rhs.width, height: lhs.height - rhs.height))
@@ -38,8 +38,8 @@ struct CGSizeTests {
         #expect(size == lhs - rhs)
     }
 
-    @Test("CGSizes can be multiplied")
-    func multiply() {
+    @Test
+    func `CGSizes can be multiplied`() {
         let lhs = CGSize(width: 10, height: 15)
         let rhs = CGSize(width: 2.5, height: 5)
         #expect(lhs * rhs == CGSize(width: lhs.width * rhs.width, height: lhs.height * rhs.height))
@@ -49,8 +49,8 @@ struct CGSizeTests {
         #expect(size == lhs * rhs)
     }
 
-    @Test("CGSizes can be divided")
-    func divide() {
+    @Test
+    func `CGSizes can be divided`() {
         let lhs = CGSize(width: 10, height: 15)
         let rhs = CGSize(width: 2.5, height: 5)
         #expect(lhs / rhs == CGSize(width: lhs.width / rhs.width, height: lhs.height / rhs.height))
@@ -60,8 +60,8 @@ struct CGSizeTests {
         #expect(size == lhs / rhs)
     }
 
-    @Test("CGSizes can be remaindered")
-    func truncatingRemainder() {
+    @Test
+    func `CGSizes can be remaindered`() {
         let size = CGSize(width: 22.5, height: 15)
         let divisor = CGSize(width: 5, height: 10)
         #expect(size.truncatingRemainder(dividingBy: divisor) == CGSize(
@@ -70,8 +70,8 @@ struct CGSizeTests {
         ))
     }
 
-    @Test("CGSize can be multiplied by CGFloat")
-    func multiplyFloat() {
+    @Test
+    func `CGSize can be multiplied by CGFloat`() {
         let size = CGSize(width: 10, height: 15)
         let multiplier: CGFloat = 2.5
         #expect(size * multiplier == CGSize(width: size.width * multiplier, height: size.height * multiplier))
@@ -81,8 +81,8 @@ struct CGSizeTests {
         #expect(mutated == size * multiplier)
     }
 
-    @Test("CGSize can be divided by CGFloat")
-    func divideFloat() {
+    @Test
+    func `CGSize can be divided by CGFloat`() {
         let size = CGSize(width: 22.5, height: 20)
         let divisor = 2.5
         #expect(size / divisor == CGSize(width: size.width / divisor, height: size.height / divisor))
@@ -92,8 +92,8 @@ struct CGSizeTests {
         #expect(mutated == size / divisor)
     }
 
-    @Test("CGSize can be remaindered by CGFloat")
-    func truncatingRemainderFloat() {
+    @Test
+    func `CGSize can be remaindered by CGFloat`() {
         let size = CGSize(width: 22.5, height: 20)
         let divisor: CGFloat = 5
         #expect(size.truncatingRemainder(dividingBy: divisor) == CGSize(
@@ -102,58 +102,58 @@ struct CGSizeTests {
         ))
     }
 
-    @Test("CGSize can be created as a square")
-    func square() {
+    @Test
+    func `CGSize can be created as a square`() {
         let size: CGSize = .square(20)
         #expect(size == CGSize(width: 20, height: 20))
     }
 
-    @Test("CGSize can return its minimum dimension")
-    func minSize() {
+    @Test
+    func `CGSize can return its minimum dimension`() {
         let size = CGSize(width: 22.5, height: 20)
         #expect(size.min == min(size.width, size.height))
     }
 
-    @Test("CGSize can return its maximum dimension")
-    func maxSize() {
+    @Test
+    func `CGSize can return its maximum dimension`() {
         let size = CGSize(width: 22.5, height: 20)
         #expect(size.max == max(size.width, size.height))
     }
 
-    @Test("CGSize can return its minimum dimension magnitude")
-    func minMagnitude() {
+    @Test
+    func `CGSize can return its minimum dimension magnitude`() {
         let size = CGSize(width: 22.5, height: -20)
         #expect(size.minMagnitude == min(abs(size.width), abs(size.height)))
     }
 
-    @Test("CGSize can return its maximum dimension magnitude")
-    func maxMagnitude() {
+    @Test
+    func `CGSize can return its maximum dimension magnitude`() {
         let size = CGSize(width: 22.5, height: -20)
         #expect(size.maxMagnitude == max(abs(size.width), abs(size.height)))
     }
 
-    @Test("CGSize can be constrained to a square, retaining direction")
-    func constrainedToSquare() {
+    @Test
+    func `CGSize can be constrained to a square, retaining direction`() {
         #expect(CGSize(width: 22.5, height: 20).constrainedToSquare == CGSize(width: 20, height: 20))
         #expect(CGSize(width: 22.5, height: -20).constrainedToSquare == CGSize(width: 20, height: -20))
         #expect(CGSize(width: -22.5, height: 20).constrainedToSquare == CGSize(width: -20, height: 20))
         #expect(CGSize(width: -22.5, height: -20).constrainedToSquare == CGSize(width: -20, height: -20))
     }
 
-    @Test("CGSize can be used with abs()")
-    func magnitude() {
+    @Test
+    func `CGSize can be used with abs()`() {
         let size = CGSize(width: -22.5, height: -20)
         #expect(abs(size) == CGSize(width: abs(size.width), height: abs(size.height)))
     }
 
-    @Test("CGSize almost equal")
-    func almostEqual() {
+    @Test
+    func `CGSize almost equal`() {
         #expect(CGSize(width: 15, height: 10)
             .isAlmostEqual(to: CGSize(width: 15, height: 10)) == true)
     }
 
-    @Test("CGSize almost equal with a tolerance")
-    func almostEqualWithTolerance() {
+    @Test
+    func `CGSize almost equal with a tolerance`() {
         #expect(CGSize(width: 15, height: 10)
             .isAlmostEqual(to: CGSize(width: 15.01, height: 10.01), tolerance: 0.1) == true)
     }

@@ -12,6 +12,7 @@ struct EditCommands: Commands {
     // We send commands to DungeonSceneView via AppKit actions, since they generally use view and scene properties.
     // But SwiftUI won't refresh the disabled state unless we observe some property, so take a binding to the dungeon
     // and poke the selectedTokens property.
+
     @FocusedBinding(\.dungeon) private var dungeon
 
     var body: some Commands {

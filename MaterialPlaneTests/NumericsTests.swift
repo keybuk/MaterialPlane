@@ -9,107 +9,107 @@ import Testing
 @testable import MaterialPlane
 
 struct LowestMagnitudeTests {
-    @Test("Returns the first positive value if greater in magnitude")
-    func firstPositiveValue() {
+    @Test
+    func `Returns the first positive value if greater in magnitude`() {
         #expect(15.limitedTo(20) == 15)
     }
 
-    @Test("Returns the second positive value if greater in magnitude")
-    func secondPositiveValue() {
+    @Test
+    func `Returns the second positive value if greater in magnitude`() {
         #expect(15.limitedTo(5) == 5)
     }
 
-    @Test("Returns the first negative value if lower in magnitude")
-    func firstNegativeValue() {
+    @Test
+    func `Returns the first negative value if lower in magnitude`() {
         #expect(-15.limitedTo(-20) == -15)
     }
 
-    @Test("Returns the second negative value if lower in magnitude")
-    func secondNegativeValue() {
+    @Test
+    func `Returns the second negative value if lower in magnitude`() {
         #expect(-15.limitedTo(-5) == -5)
     }
 
-    @Test("Returns the first value if lower in magnitude than the second, retaining positive sign")
-    func firstValuePositive() {
+    @Test
+    func `Returns the first value if lower in magnitude than the second, retaining positive sign`() {
         #expect(15.limitedTo(-20) == 15)
     }
 
-    @Test("Returns the first value if lower in magnitude than the second, retaining negative sign")
-    func firstValueNegative() {
+    @Test
+    func `Returns the first value if lower in magnitude than the second, retaining negative sign`() {
         #expect(-15.limitedTo(20) == -15)
     }
 
-    @Test("Returns the second value if greater in magnitude, retaining first value's positive sign")
-    func secondValuePositive() {
+    @Test
+    func `Returns the second value if greater in magnitude, retaining first value's positive sign`() {
         #expect(15.limitedTo(-5) == 5)
     }
 
-    @Test("Returns the second value if greater in magnitude, retaining first value's negative sign")
-    func secondValueNegative() {
+    @Test
+    func `Returns the second value if greater in magnitude, retaining first value's negative sign`() {
         #expect(-15.limitedTo(5) == -5)
     }
 }
 
 struct AlmostEqualTests {
-    @Test("Almost equal when equal")
-    func almostEqual() {
+    @Test
+    func `Almost equal when equal`() {
         #expect(15.isAlmostEqual(to: 15) == true)
     }
 
-    @Test("Almost equal with tolerance")
-    func almostEqualWithTolerance() {
+    @Test
+    func `Almost equal with tolerance`() {
         #expect(15.isAlmostEqual(to: 15.001, tolerance: 0.1) == true)
     }
 
-    @Test("Not almost equal with tolerance")
-    func notAlmostEqualWithTolerance() {
+    @Test
+    func `Not almost equal with tolerance`() {
         #expect(15.isAlmostEqual(to: 15.1, tolerance: 0.001) == false)
     }
 
-    @Test("Not almost equal when not equal")
-    func notAlmostEqual() {
+    @Test
+    func `Not almost equal when not equal`() {
         #expect(15.isAlmostEqual(to: 20) == false)
     }
 }
 
 struct RoundedToMultipleOfTests {
-    @Test("Rounded towards nearest lower multiple")
-    func roundedToLowerMultiple() {
+    @Test
+    func `Rounded towards nearest lower multiple`() {
         #expect(55.rounded(toMultipleOf: 25) == 50)
     }
 
-    @Test("Rounded towards nearest higher multiple")
-    func roundedToHigherMultiple() {
+    @Test
+    func `Rounded towards nearest higher multiple`() {
         #expect(55.rounded(toMultipleOf: 30) == 60)
     }
 
-    @Test("Rounded negative number towards higher multiple")
-    func roundedNegativeToHigherMultiple() {
+    @Test
+    func `Rounded negative number towards higher multiple`() {
         #expect(-55.rounded(toMultipleOf: 25) == -50)
     }
 
-    @Test("Rounded negative number towards lower multiple")
-    func roundedNegativeToLowerMultiple() {
+    @Test
+    func `Rounded negative number towards lower multiple`() {
         #expect(-55.rounded(toMultipleOf: 30) == -60)
     }
 
-    @Test("Rounded already at multiple")
-    func roundedMultiple() {
+    @Test
+    func `Rounded already at multiple`() {
         #expect(50.rounded(toMultipleOf: 25) == 50)
     }
 
-    @Test("Rounded at zero")
-    func roundedZero() {
+    @Test
+    func `Rounded at zero`() {
         #expect(0.rounded(toMultipleOf: 25) == 0)
     }
 
-    @Test("Rounded away from zero")
-    func roundedAwayFromZero() {
+    @Test
+    func `Rounded away from zero`() {
         #expect(55.rounded(toMultipleOf: 25, rule: .awayFromZero) == 75)
     }
 
-    @Test("Rounded toward zero")
-    func roundedTowardZero() {
+    @Test
+    func `Rounded toward zero`() {
         #expect(55.rounded(toMultipleOf: 30, rule: .towardZero) == 30)
     }
 }

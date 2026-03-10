@@ -60,12 +60,29 @@ extension Box {
         set { bounds.origin = newValue }
     }
 
-    var minX: CGFloat { bounds.minX }
-    var midX: CGFloat { bounds.midX }
-    var maxX: CGFloat { bounds.maxX }
-    var minY: CGFloat { bounds.minY }
-    var midY: CGFloat { bounds.midY }
-    var maxY: CGFloat { bounds.maxY }
+    var minX: CGFloat {
+        bounds.minX
+    }
+
+    var midX: CGFloat {
+        bounds.midX
+    }
+
+    var maxX: CGFloat {
+        bounds.maxX
+    }
+
+    var minY: CGFloat {
+        bounds.minY
+    }
+
+    var midY: CGFloat {
+        bounds.midY
+    }
+
+    var maxY: CGFloat {
+        bounds.maxY
+    }
 
     /// The size of the box.
     var size: CGSize {
@@ -74,10 +91,14 @@ extension Box {
     }
 
     /// Width of the box.
-    var width: CGFloat { bounds.width }
+    var width: CGFloat {
+        bounds.width
+    }
 
     /// Height of the box.
-    var height: CGFloat { bounds.height }
+    var height: CGFloat {
+        bounds.height
+    }
 }
 
 extension Box {

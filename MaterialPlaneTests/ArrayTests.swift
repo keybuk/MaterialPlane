@@ -10,8 +10,8 @@ import Testing
 @testable import MaterialPlane
 
 struct ArrayTests {
-    @Test("map returns elements matching the specified type")
-    func mapReturnsMatchingElements() {
+    @Test
+    func `map returns elements matching the specified type`() {
         let shape1 = SKShapeNode()
         let shape2 = SKShapeNode()
         let sprite = SKSpriteNode()
@@ -24,8 +24,8 @@ struct ArrayTests {
         #expect(shapes[1] === shape2)
     }
 
-    @Test("map returns empty array when no elements match")
-    func mapReturnsEmptyArrayWhenNoMatch() {
+    @Test
+    func `map returns empty array when no elements match`() {
         let sprite1 = SKSpriteNode()
         let sprite2 = SKSpriteNode()
         let nodes: [SKNode] = [sprite1, sprite2]
@@ -35,8 +35,8 @@ struct ArrayTests {
         #expect(shapes.isEmpty)
     }
 
-    @Test("map returns all elements when all match the type")
-    func mapReturnsAllElementsWhenAllMatch() {
+    @Test
+    func `map returns all elements when all match the type`() {
         let shape1 = SKShapeNode()
         let shape2 = SKShapeNode()
         let nodes: [SKNode] = [shape1, shape2]
@@ -48,8 +48,8 @@ struct ArrayTests {
         #expect(shapes[1] === shape2)
     }
 
-    @Test("map works with class inheritance")
-    func mapWorksWithInheritance() {
+    @Test
+    func `map works with class inheritance`() {
         let shape = SKShapeNode()
         let sprite = SKSpriteNode()
         let nodes: [SKNode] = [shape, sprite]
@@ -61,8 +61,8 @@ struct ArrayTests {
         #expect(allNodes[1] === sprite)
     }
 
-    @Test("first returns the first element matching the specified type")
-    func firstReturnsMatchingElement() {
+    @Test
+    func `first returns the first element matching the specified type`() {
         let sprite = SKSpriteNode()
         let shape = SKShapeNode()
         let nodes: [SKNode] = [sprite, shape]
@@ -72,8 +72,8 @@ struct ArrayTests {
         #expect(first === shape)
     }
 
-    @Test("first returns nil when no elements match")
-    func firstReturnsNilWhenNoMatch() {
+    @Test
+    func `first returns nil when no elements match`() {
         let sprite1 = SKSpriteNode()
         let sprite2 = SKSpriteNode()
         let nodes: [SKNode] = [sprite1, sprite2]
@@ -83,8 +83,8 @@ struct ArrayTests {
         #expect(first == nil)
     }
 
-    @Test("first returns the first element when multiple match")
-    func firstReturnsFirstWhenMultipleMatch() {
+    @Test
+    func `first returns the first element when multiple match`() {
         let shape1 = SKShapeNode()
         let shape2 = SKShapeNode()
         let sprite = SKSpriteNode()
@@ -95,8 +95,8 @@ struct ArrayTests {
         #expect(first === shape1)
     }
 
-    @Test("first works with class inheritance")
-    func firstWorksWithInheritance() {
+    @Test
+    func `first works with class inheritance`() {
         let shape = SKShapeNode()
         let sprite = SKSpriteNode()
         let nodes: [SKNode] = [shape, sprite]
