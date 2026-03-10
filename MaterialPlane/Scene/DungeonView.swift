@@ -99,11 +99,8 @@ extension DungeonView {
                 // Update camera values through the @Binding, we can't check against existing values though
                 // because it doesn't receive updates.
                 camera.position = position
-                camera.pendingPosition = nil
                 camera.scale = scale
-                camera.pendingScale = nil
                 camera.zRotation = zRotation
-                camera.pendingZRotation = nil
             }
         }
 
