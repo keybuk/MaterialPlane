@@ -28,4 +28,17 @@ extension Token {
             fileWrapper: fileWrapper,
         )
     }
+
+    mutating func fixFileWrapper() throws {
+        guard let tokenPath = creature?.tokenPath else {
+            // FIXME: Don't crash here.
+            fatalError("Can't create Token from Creature without tokenPath")
+        }
+
+        let url = URL.applicationSupportDirectory.appending(path: tokenPath, directoryHint: .notDirectory)
+        name = "\(id.uuidString).\(url.pathExtension)"
+
+        fileWrapper = try FileWrapper(url: url)
+        fileWrapper!.preferredFilename = name
+    }
 }

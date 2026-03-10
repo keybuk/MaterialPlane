@@ -22,4 +22,9 @@ struct Token: Identifiable {
     var size = CGSize.zero
     var anchorPoint = CGPoint.center
     var zRotation: CGFloat = 0
+
+    var frame: CGRect {
+        // FIXME: Doesn't take into account anchorPoint or zRotation; but then neither does TokenNode.
+        CGRect(origin: position, size: size)
+    }
 }

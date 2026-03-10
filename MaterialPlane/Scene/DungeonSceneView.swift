@@ -7,9 +7,10 @@
 
 import Carbon.HIToolbox.Events
 import FifthEdition
+import OrderedCollections
 import SpriteKit
 
-class DungeonSceneView: SKView, SKSceneDelegate {
+class DungeonSceneView: SKView, SKSceneDelegate, NSMenuItemValidation {
     override var scene: DungeonScene {
         super.scene as! DungeonScene
     }
@@ -189,6 +190,8 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         //
         // Workaround that here by capturing things that should come from SwiftUI and send them back so that
         // the source of truth state object gets changed, and then we get informed the right way.
+        // Editing.
+        case kVK_Delete: NSApp.sendAction(#selector(NSText.delete(_:)), to: nil, from: nil)
         // Tools.
         case kVK_Space: viewDelegate?.shouldSetTool(.select)
         case kVK_ANSI_V: viewDelegate?.shouldSetTool(.hand)
@@ -203,7 +206,6 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         case kVK_ANSI_L: viewDelegate?.shouldSetTool(.effect(.line))
         case kVK_ANSI_I: viewDelegate?.shouldSetTool(.effect(.lineOfSight))
         case kVK_ANSI_C: viewDelegate?.shouldSetTool(.effect(.cone))
-
         // Call the default responder to handle the key.
         default: defaultResponder?.keyDown(with: event)
         }
@@ -283,6 +285,110 @@ class DungeonSceneView: SKView, SKSceneDelegate {
         // camera uses a scale where a larger magnification is a smaller camera scale.
         scene.setCamera(scaleBy: .square(1 - event.magnification),
                         coalesceUpdates: true)
+    }
+
+    // MARK: - Pasteboard
+
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        switch menuItem.action {
+        case #selector(copy(_:)): fallthrough
+        case #selector(cut(_:)): fallthrough
+        case #selector(delete(_:)): fallthrough
+        case #selector(duplicate(_:)): fallthrough
+        case #selector(deselectAll(_:)):
+            !scene.dungeon.selectedTokens.isEmpty
+        case #selector(paste(_:)):
+            NSPasteboard.general
+                .canReadItem(withDataConformingToTypes: [NSPasteboard.PasteboardType.token.rawValue])
+        case #selector(NSResponder.selectAll(_:)):
+            !scene.dungeon.tokens.keys
+                .subtracting(scene.dungeon.selectedTokens)
+                .isEmpty
+        case #selector(invertSelection(_:)):
+            !scene.dungeon.tokens.isEmpty
+        default:
+            false
+        }
+    }
+
+    /// Write selected set of tokens to the pasteboard.
+    private func writeSelectionToPasteboard() throws -> [Token] {
+        let tokens = scene.dungeon.selectedTokens.compactMap {
+            scene.dungeon.tokens[$0]
+        }
+
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        try pasteboard.writeObjects(tokens.compactMap {
+            try $0.pasteboardItem
+        })
+
+        return tokens
+    }
+
+    @IBAction
+    func copy(_: Any) {
+        print("📋 Copy")
+        _ = try? writeSelectionToPasteboard()
+    }
+
+    @IBAction
+    func cut(_: Any) {
+        print("📋 Cut")
+
+        guard let tokens = try? writeSelectionToPasteboard() else { return }
+        scene.dungeon.removeTokens(tokens, actionName: "Cut")
+    }
+
+    @IBAction
+    func paste(_: Any) {
+        print("📋 Paste")
+        let pasteboard = NSPasteboard.general
+        guard let tokens = try? pasteboard.pasteboardItems?
+            .compactMap({ try $0.token }),
+            !tokens.isEmpty else { return }
+
+        _ = try? scene.dungeon.addTokens(tokens, within: scene.visibleRect, actionName: "Paste")
+    }
+
+    @IBAction
+    func delete(_: Any) {
+        print("📋 Delete")
+        let tokens = scene.dungeon.selectedTokens.compactMap {
+            scene.dungeon.tokens[$0]
+        }
+
+        scene.dungeon.removeTokens(tokens, actionName: "Delete")
+    }
+
+    @IBAction
+    func duplicate(_: Any) {
+        print("📋 Duplicate")
+        let tokens = scene.dungeon.selectedTokens.compactMap {
+            scene.dungeon.tokens[$0]
+        }
+
+        _ = try? scene.dungeon.addTokens(tokens, within: scene.visibleRect, actionName: "Duplicate")
+    }
+
+    override func selectAll(_: Any?) {
+        print("📋 Select All")
+        scene.dungeon.selectTokens(Set(scene.dungeon.tokens.keys))
+    }
+
+    @IBAction
+    func deselectAll(_: Any?) {
+        print("📋 Deelect All")
+        scene.dungeon.selectTokens([])
+    }
+
+    @IBAction
+    func invertSelection(_: Any?) {
+        print("📋 Invert Selection")
+        scene.dungeon.selectTokens(
+            Set(scene.dungeon.tokens.keys)
+                .subtracting(scene.dungeon.selectedTokens),
+        )
     }
 
     // MARK: - Drag and Drop

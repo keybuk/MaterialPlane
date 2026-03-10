@@ -28,13 +28,14 @@ extension CGRect {
     /// Creates a rect representing bounds of the given size.
     /// - Parameters:
     ///   - size: A size.
+    ///   - origin: Origin point.
     ///   - anchorPoint: Anchor point in unit coordinates.
-    /// - Returns: A CGRect with width and height equal to ``size`` and origin based on ``anchorPoint`.
+    /// - Returns: A CGRect with width and height equal to ``size`` and origin from ``origin`` based on ``anchorPoint`.
     ///
     /// ``anchorPoint`` is specified in unit coordinates, where the default value of `(0.5, 0.5)` represents a rect
     /// centered around size.
-    init(bounds size: CGSize, anchorPoint: CGPoint = .center) {
-        self.init(origin: anchorPoint * -size, size: size)
+    init(bounds size: CGSize, origin: CGPoint = .zero, anchorPoint: CGPoint = .center) {
+        self.init(origin: origin + (.zero + anchorPoint * -size), size: size)
     }
 
     var min: CGPoint { CGPoint(x: minX, y: minY) }

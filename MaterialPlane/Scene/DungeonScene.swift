@@ -295,6 +295,14 @@ class DungeonScene: SKScene {
 
     // MARK: Camera
 
+    var visibleRect: CGRect {
+        camera.map { camera in
+            CGRect(bounds: convert(fittedArea.size, from: camera),
+                   origin: camera.position)
+                .rotated(by: camera.zRotation)
+        } ?? .zero
+    }
+
     /// Adds the camera node to the scene.
     @discardableResult
     func addCameraNode() -> SKCameraNode {

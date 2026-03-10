@@ -13,7 +13,7 @@ import SpriteKit
 ///
 /// This is a UI element attached to the camera node that draws a box for the scene's selection.
 class SelectionNode: SKShapeNode, RedrawableNode {
-    /// Width of the selection border around scene ``selectedFrame`` in view coordinates.
+    /// Width of the selection border around scene `selectedFrame` in view coordinates.
     let borderWidth: CGFloat = 2
 
     /// Location of mouseDown event in scene coordinates.
@@ -143,8 +143,12 @@ class SelectionNode: SKShapeNode, RedrawableNode {
 
         position = .zero
 
-        let movement = snapMovement(lastDragMovement, from: event)
-        scene.dungeon.moveSelection(by: movement)
+        scene.dungeon.moveTokens(
+            scene.dungeon.selectedTokens.compactMap {
+                scene.dungeon.tokens[$0]
+            },
+            by: snapMovement(lastDragMovement, from: event),
+        )
 
         mouseDownLocation = nil
         self.lastDragMovement = nil
@@ -177,16 +181,20 @@ class SelectionNode: SKShapeNode, RedrawableNode {
 
         let keyCode = Int(event.keyCode)
 
+        let selection = scene.dungeon.selectedTokens.compactMap {
+            scene.dungeon.tokens[$0]
+        }
+
         // Arrow keys move selection by grid squares.
         switch keyCode {
         case kVK_LeftArrow:
-            scene.dungeon.moveSelection(by: CGSize(width: -scene.dungeon.gridSize.width, height: 0))
+            scene.dungeon.moveTokens(selection, by: CGSize(width: -scene.dungeon.gridSize.width, height: 0))
         case kVK_RightArrow:
-            scene.dungeon.moveSelection(by: CGSize(width: scene.dungeon.gridSize.width, height: 0))
+            scene.dungeon.moveTokens(selection, by: CGSize(width: scene.dungeon.gridSize.width, height: 0))
         case kVK_UpArrow:
-            scene.dungeon.moveSelection(by: CGSize(width: 0, height: scene.dungeon.gridSize.height))
+            scene.dungeon.moveTokens(selection, by: CGSize(width: 0, height: scene.dungeon.gridSize.height))
         case kVK_DownArrow:
-            scene.dungeon.moveSelection(by: CGSize(width: 0, height: -scene.dungeon.gridSize.height))
+            scene.dungeon.moveTokens(selection, by: CGSize(width: 0, height: -scene.dungeon.gridSize.height))
         default: break
         }
     }

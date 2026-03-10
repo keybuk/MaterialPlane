@@ -19,6 +19,9 @@ struct MaterialPlaneApp: App {
         .defaultSize(width: 1200, height: 675)
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
+            // Edit menu
+            EditCommands()
+
             // View menu
             SidebarCommands()
             InspectorCommands()

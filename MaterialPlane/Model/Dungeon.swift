@@ -32,15 +32,13 @@ final class Dungeon: Identifiable {
         self.id = id
     }
 
-    // MARK: - Editing
-
     // MARK: Maps
 
     /// Add map to the dungeon from a security scoped URL.
     /// - Parameter url: URL containing the map file.
     /// - Returns: Map added to dungeon.
     ///
-    /// The contents of ``url`` are copied to a temporary directory until the dungeon is saved.
+    /// The contents of `url` are copied to a temporary directory until the dungeon is saved.
     ///
     /// Registers an undoable action.
     @discardableResult
@@ -102,88 +100,178 @@ final class Dungeon: Identifiable {
 
     // MARK: Tokens
 
-    /// Add token to the dungeon for a creature.
-    ///   - creature: Creature to add to the dungeon.
+    /// Add token for a creature.
+    /// - Parameters:
+    ///   - creature: Creature to add.
     ///   - position: Position to place token.
-    /// - Returns: Token added to dungeon.
+    /// - Returns: New Token added.
     ///
-    /// Registers an undoable action.
+    /// Replaces the selected set of tokens with the added token.
+    ///
+    /// Registers an undoable "Add Token" action.
     @discardableResult
     func addToken(for creature: Creature, at position: CGPoint = .zero) throws -> Token {
         var token = try Token(creature: creature)
         token.position = position
         token.size = gridSize * CGFloat(creature.gridSquares)
 
-        addToken(token)
-
-        return token
+        return try addTokens([token], actionName: "Add Token").first!
     }
 
-    /// Add token to the dungeon.
-    /// - Parameter token: Token to add.
+    /// Return the offset to reposition tokens within a target rect.
+    /// - Parameters:
+    ///   - tokens: Tokens to be repositioned.
+    ///   - targetRect: Rect to position tokens within.
+    /// - Returns: Offset to place `tokens` within `targetRect`.
     ///
-    /// Registers an undoable action.
-    private func addToken(_ token: Token) {
-        guard tokens[token.id] == nil else { return }
+    /// If all `tokens` would fit within `targetRect`, an offset of `.zero` is returned; otherwise the returned
+    /// offset centers the tokens within `targetRect`.
+    private func offsetPositioning(_ tokens: [Token], within targetRect: CGRect) -> CGSize {
+        // Use the original positions of tokens if they would all fit within the target rect.
+        print("targetRect = \(targetRect)")
+        if tokens.allSatisfy({ targetRect.contains($0.frame) }) {
+            return .zero
+        }
 
-        tokens[token.id] = token
+        // Calculate the offset to reposition tokens into the middle of the target rect.
+        let tokensRect = tokens.dropFirst().reduce(into: tokens.first!.frame) { rect, token in
+            rect = rect.union(token.frame)
+        }
+        print("tokensRect ← \(tokensRect)")
+
+        let targetCenter = targetRect.mid.snapTo(gridSize)
+        let tokensCenter = tokensRect.mid.snapTo(gridSize)
+
+        print("targetCenter ← \(targetCenter)")
+        print("tokensCenter ← \(tokensCenter)")
+
+        return targetCenter - tokensCenter
+    }
+
+    /// Add tokens.
+    /// - Parameters:
+    ///   - tokens: Tokens to add.
+    ///   - targetRect: Rect to add tokens into.
+    ///   - actionName: Name of the action associated with the Undo or Redo command.
+    /// - Returns: Tokens added.
+    ///
+    /// When `targetRect` is not `nil`, tokens are added in their original positions if they would all fit
+    /// within `targetRect`, otherwise they are added centered within `targetRect`.
+    ///
+    /// Replaces the selected set of tokens with the added tokens.
+    ///
+    /// Registers an undoable action named `actionName`.
+    @discardableResult
+    func addTokens(_ tokens: [Token],
+                   within targetRect: CGRect? = nil,
+                   actionName: String = "Add Tokens")
+        throws -> [Token]
+    {
+        let offset = targetRect.map { offsetPositioning(tokens, within: $0) }
+
+        var tokens = tokens
+        for index in tokens.indices {
+            if let existingToken = self.tokens[tokens[index].id] {
+                tokens[index].id = UUID()
+                print("\(existingToken.id) → \(tokens[index].id)")
+            }
+
+            if tokens[index].fileWrapper == nil {
+                try tokens[index].fixFileWrapper()
+            }
+
+            if let offset {
+                print("\(tokens[index].position) → \(tokens[index].position + offset)")
+                tokens[index].position += offset
+            }
+
+            self.tokens[tokens[index].id] = tokens[index]
+        }
+
+        undoManager?.registerUndo(withTarget: self) { [selectedTokens = selectedTokens] dungeon in
+            dungeon.removeTokens(tokens, selecting: selectedTokens, actionName: actionName)
+        }
+
+        selectedTokens = Set(tokens.map(\.id))
+
+        undoManager?.setActionName(actionName)
+
+        return tokens
+    }
+
+    /// Remove tokens.
+    /// - Parameters:
+    ///   - tokens: Tokens to remove.
+    ///   - selection: Set of tokens to select after removing.
+    ///   - actionName: Name of the action associated with the Undo or Redo command.
+    /// - Returns: Tokens removed.
+    ///
+    /// Replaces the selected set of tokens with `selection`.
+    ///
+    /// Registers an undoable action named `actionName`.
+    @discardableResult
+    func removeTokens(_ tokens: [Token],
+                      selecting selection: Set<Token.ID> = [],
+                      actionName: String = "Remove Tokens")
+        -> [Token]
+    {
+        let removedTokens = tokens.compactMap { token in
+            self.tokens.removeValue(forKey: token.id)
+        }
 
         undoManager?.registerUndo(withTarget: self) { dungeon in
-            dungeon.removeToken(token)
+            _ = try? dungeon.addTokens(removedTokens, actionName: actionName)
         }
-        undoManager?.setActionName("Add Token")
+
+        selectedTokens = selection
+
+        undoManager?.setActionName(actionName)
+
+        return removedTokens
     }
 
-    /// Remove token from the dungeon.
-    /// - Parameter token: Token to remove.
+    /// Move tokens.
+    /// - Parameters:
+    ///   - tokens: Tokens to move.
+    ///   - offset: Offset to move the tokens by.
+    /// - Returns: Tokens moved.
     ///
-    /// Registers an undoable action.
-    func removeToken(_ token: Token) {
-        guard tokens[token.id] != nil else { return }
-
-        tokens.removeValue(forKey: token.id)
+    /// Registers an undoable "Move" action.
+    @discardableResult
+    func moveTokens(_ tokens: [Token], by offset: CGSize) -> [Token] {
+        var tokens = tokens
+        for index in tokens.indices {
+            tokens[index].position += offset
+            if let token = self.tokens[tokens[index].id] {
+                self.tokens[token.id] = tokens[index]
+            }
+        }
 
         undoManager?.registerUndo(withTarget: self) { dungeon in
-            dungeon.addToken(token)
+            dungeon.moveTokens(tokens, by: -offset)
         }
-        undoManager?.setActionName("Add Token")
-    }
 
-    // MARK: Selection
+        undoManager?.setActionName("Move")
+
+        return tokens
+    }
 
     /// Select set of tokens.
     /// - Parameter selection: Set of tokens to select.
     ///
-    /// This replaces any previously selected set of tokens with ``selection``.
+    /// Replaces the selected set of tokens with `selection`.
     ///
-    /// Registers an undoable action.
+    /// Registers an undoable "Selection" action.
     func selectTokens(_ selection: Set<Token.ID>) {
         guard selection != selectedTokens else { return }
 
-        let selectedTokens = selectedTokens
-        self.selectedTokens = selection
-
-        undoManager?.registerUndo(withTarget: self) { dungeon in
+        undoManager?.registerUndo(withTarget: self) { [selectedTokens = selectedTokens] dungeon in
             dungeon.selectTokens(selectedTokens)
         }
+
+        selectedTokens = selection
+
         undoManager?.setActionName("Selection")
-    }
-
-    /// Move the selected set of tokens.
-    /// - Parameter offset: Offset to move the tokens by.
-    ///
-    /// Registers an undoable action.
-    func moveSelection(by offset: CGSize) {
-        for tokenId in selectedTokens {
-            guard let token = tokens[tokenId] else { continue }
-
-            tokens[token.id]!.position = token.position + offset
-        }
-
-        undoManager?.registerUndo(withTarget: self) { dungeon in
-            dungeon.moveSelection(by: -offset)
-        }
-        undoManager?.setActionName("Move")
     }
 }
 

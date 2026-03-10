@@ -65,7 +65,7 @@
 ## Dungeon Master View
 - [x] Holodeck grid
     - [x] Grid appears beneath maps
-    - [ ] Don't show hologrid on player view
+    - [x] Don't show hologrid on player view
     - [ ] Grids over maps use a blend mode or shader
 - [x] Toolbar
 - [x] Save camera position in Dungeon
@@ -86,15 +86,19 @@
 ### Import Map
 - [x] Import from dialog box
     - [ ] Copy file into temporary directory, then to final location on save
+- [x] Places straight onto the grid at the default position
+- [ ] Autodetect grids on maps
+- [ ] File format that contains the reference grid with the map
 - [ ] Drag and drop map from Finder as image/video
 - [ ] Drag and drop map from Safari/Mail/etc. as FilePromise
-- [x] Places straight onto the grid at the default position
+
+#### Multiple Maps
 - [ ] Place multiple maps left-to-right with spacing
 - [ ] Line-up maps to create floors
     - Should be easy by snapping to each other’s grids
 - [ ] Floor UI
     - Think this is just a general map UI that doesn't care whether on same floor or different
-- [ ] Break up a map into multiple maps
+- [ ] Break up a map into multiple maps (tool?)
     - [ ] Inherit scaling and grid alignment
 
 ### Pan Tool
@@ -110,7 +114,7 @@
 - [x] Grid is a property of the map
 - [ ] Cursor should be a crosshair while gridding
 - [ ] Grid disappears while near an intersection
-- [ ] Popover on grid tool button to adjust drawn grid size
+- [ ] Popover/accessory toolbar on grid tool button to adjust drawn grid size
     - Underlying grid is always 5x5, but lets you draw on maps using 10x10 etc.
 - [x] Escape while dragging aborts drag
 - [ ] Camera edge-panning while dragging
@@ -126,12 +130,13 @@
     - Can we detect transparency too?
 - [ ] Drag and drop map from Safari/Mail/etc. as FilePromise
 - [x] Drag from sidebar to drop on grid
-    - [ ] ⌥ drop unconstrained
-    - Snapping works on bottom left since that works best for x2 etc. sizes
+    - [ ] BUG: Drop location doesn't look right when view is rotated
+- [x] Added token is selected
+- [ ] ⌥ drop unconstrained
 - [x] Escape to cancel drop
+- [ ] Camera edge-panning while dragging
 - [x] Size is automatic, and grid-specified
 - [ ] ~~Tokens should appear on player view while being dropped~~
-- [ ] BUG: Drop location doesn't look right when view is rotated
 
 #### Inspector
 - [ ] While selected, show stat block in Inspector
@@ -149,8 +154,9 @@
 - [x] Drag to directly move
     - Selects under pointer if nothing selected
     - If something selected, drag has to be on selected token
-- [ ] ⌘ A to select all (menu)
-- [ ] ⌘ ⇧ I to invert selection (menu)
+- [x] ⌘ A to select all
+- [x] ⌘ ⌥ A to select none (menu)
+- [x] ⌘ ⇧ I to invert selection (menu)
     - Not sure how useful this is compared to "Select None"
 - [x] ⌘ * zoom to selection (menu)
 - [x] Escape while dragging aborts drag
@@ -191,11 +197,11 @@
         - [ ] ⌥ drag for unconstrained
 
 ### Clipboard
-- [ ] ⌘ X Cut
-- [ ] ⌘ C Copy
-- [ ] ⌘ V Paste
-- [ ] Delete
-- [ ] ⌘ D Duplicate (with menu item)
+- [x] ⌘ X Cut
+- [x] ⌘ C Copy
+- [x] ⌘ V Paste
+- [x] Delete
+- [x] ⌘ D Duplicate (with menu item)
 
 ### History
 - [x] ⌘ Z Undo
@@ -224,6 +230,8 @@
 - [ ] When snapped to a token, effect becomes attached to that token
 - [ ] When snapped to the grid, effect becomes attached to the map
 - [ ] Effects are drawn as a layer under tokens
+
+#### Editing
 - [ ] Effects are selectable and editable objects
 - [ ] Effects highlight tokens while being drawn and while selected
     - [ ] Takes heights into account
@@ -312,10 +320,10 @@
 - [ ] BUG: Restoring or reverting document loses player screen association
 
 ### Player Maps
-- [ ] Spoiler reveal button, player view starts out with holodeck grid
+- [ ] Spoiler reveal button
     - This is a togglable Map property
 - [ ] Tokens on maps are hidden with the map
-- [ ] Tokens outside of maps are always hidden
+- [ ] Tokens outside of maps are always hidden?
 
 ### Player Versions
 - [ ] Menu item (tool?) to pick the player version

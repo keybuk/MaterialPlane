@@ -65,6 +65,28 @@ struct CGRectTests {
         #expect(rect.origin == CGPoint(x: -30, y: -20))
     }
 
+    @Test("CGRect initialized with bounds, origin, and center")
+    func boundsOriginCenter() {
+        let size = CGSize(width: 30, height: 20)
+        let rect = CGRect(bounds: size,
+                          origin: CGPoint(x: 100, y: 200),
+                          anchorPoint: .center)
+
+        #expect(rect.size == size)
+        #expect(rect.origin == CGPoint(x: 85, y: 190))
+    }
+
+    @Test("CGRect initialized with bounds, origin, and bottomLeft")
+    func boundsOriginBottomLeft() {
+        let size = CGSize(width: 30, height: 20)
+        let rect = CGRect(bounds: size,
+                          origin: CGPoint(x: 100, y: 200),
+                          anchorPoint: .bottomLeft)
+
+        #expect(rect.size == size)
+        #expect(rect.origin == CGPoint(x: 100, y: 200))
+    }
+
     @Test("CGRect can be inset")
     func inset() {
         let rect = CGRect(x: -50, y: -50, width: 100, height: 100)
@@ -88,5 +110,24 @@ struct CGRectTests {
                 .isAlmostEqual(to: CGRect(origin: CGPoint(x: 10.01, y: 5.01),
                                           size: CGSize(width: 15.01, height: 10.01)),
                                tolerance: 0.1) == true)
+    }
+
+    @Test("CGRect can be rotated")
+    func rotated() {
+        let angledSide: CGFloat = 20 * 2.squareRoot()
+        #expect(CGRect(bounds: .square(20))
+            .rotated(by: .pi / 4)
+            .isAlmostEqual(to: CGRect(origin: CGPoint(x: -angledSide / 2, y: -angledSide / 2),
+                                      size: .square(angledSide))))
+    }
+
+    @Test("CGRect with origin can be rotated")
+    func rotatedWithOrigin() {
+        let angledSide: CGFloat = 20 * 2.squareRoot()
+        #expect(CGRect(bounds: .square(20),
+                       origin: CGPoint(x: 100, y: 150))
+                .rotated(by: .pi / 4)
+                .isAlmostEqual(to: CGRect(origin: CGPoint(x: 100 - angledSide / 2, y: 150 - angledSide / 2),
+                                          size: .square(angledSide))))
     }
 }
