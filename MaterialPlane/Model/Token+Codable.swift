@@ -8,7 +8,7 @@
 import FifthEdition
 import Foundation
 
-extension Token: Codable {
+nonisolated extension Token: Codable {
     enum CodingKeys: String, CodingKey {
         case id
         case creature

@@ -8,7 +8,7 @@
 import Foundation
 import UniformTypeIdentifiers
 
-extension Map: Codable {
+nonisolated extension Map: Codable {
     enum CodingKeys: String, CodingKey {
         case id
         case name
