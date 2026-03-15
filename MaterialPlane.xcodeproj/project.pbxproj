@@ -26,6 +26,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		D2509F0E2F61D2E900375142 /* CLAUDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CLAUDE.md; sourceTree = "<group>"; };
 		D2510B932EEE7D280082C741 /* Material Plane.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Material Plane.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		D2510BA12EEE7E570082C741 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		D271B9162EF5D35500117EAF /* TODO.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = TODO.md; sourceTree = "<group>"; };
@@ -84,6 +85,7 @@
 		D2510B8A2EEE7D280082C741 = {
 			isa = PBXGroup;
 			children = (
+				D2509F0E2F61D2E900375142 /* CLAUDE.md */,
 				D29F09422F00B117008CFF52 /* FifthEdition */,
 				D2510BA12EEE7E570082C741 /* README.md */,
 				D271B9242EF745C600117EAF /* HACKING.md */,

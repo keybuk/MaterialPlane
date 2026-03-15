@@ -55,6 +55,7 @@ Tools (Select, Hand, Grid, Effect, Room) are NSResponder-based classes that rece
 - **FifthEdition/**: Swift Package for 5eTools data parsing
   - Parses creature bestiary data from 5eTools JSON format
   - Uses SwiftData for indexing imported data
+  - Use public API from this package in code and tests as if it were part of the main app.
 
 ### File Format
 
