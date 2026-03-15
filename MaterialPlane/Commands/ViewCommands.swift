@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ViewCommands: Commands {
     @FocusedBinding(\.camera) private var camera
+    @FocusedBinding(\.dungeon) private var dungeon
 
     var body: some Commands {
         CommandGroup(after: .sidebar) {
@@ -65,8 +66,9 @@ struct ViewCommands: Commands {
             Toggle(isOn: Binding($camera)?.isSelected ?? .constant(false)) {
                 Label("Zoom to Selection", systemImage: "text.magnifyingglass")
             }
-            .disabled(camera?.isSelected ?? true)
             .keyboardShortcut("8", modifiers: [.shift, .command])
+            .disabled((camera?.isSelected ?? true)
+                || (dungeon?.selectedTokens.isEmpty ?? true))
 
             Divider()
         }
