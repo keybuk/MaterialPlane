@@ -33,7 +33,7 @@ struct EditCommands: Commands {
             } label: {
                 Label("Invert Selection", systemImage: "rectangle.trailinghalf.filled")
             }
-            .keyboardShortcut("I", modifiers: [.command, .shift])
+            .keyboardShortcut("I", modifiers: [.shift, .command])
             .disabled(dungeon?
                 .selectedTokens != nil && !canPerformAction(#selector(DungeonSceneView.invertSelection(_:))))
 

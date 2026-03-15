@@ -65,8 +65,8 @@ struct ViewCommands: Commands {
             Toggle(isOn: Binding($camera)?.isSelected ?? .constant(false)) {
                 Label("Zoom to Selection", systemImage: "text.magnifyingglass")
             }
-            .keyboardShortcut("8", modifiers: [.command, .shift])
             .disabled(camera?.isSelected ?? true)
+            .keyboardShortcut("8", modifiers: [.shift, .command])
 
             Divider()
         }
