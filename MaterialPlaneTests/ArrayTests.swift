@@ -2,7 +2,7 @@
 //  ArrayTests.swift
 //  MaterialPlaneTests
 //
-//  Created by Claude on 2/13/26.
+//  Created by Scott James Remnant on 2/13/26.
 //
 
 import SpriteKit

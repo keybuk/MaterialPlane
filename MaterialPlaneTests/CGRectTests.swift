@@ -12,7 +12,7 @@ import Testing
 
 struct CGRectTests {
     @Test
-    func `CGRect initialized with bounds defaults to center anchor`() {
+    func `CGRect with bounds defaults to center anchor`() {
         let size = CGSize(width: 30, height: 20)
         let rect = CGRect(bounds: size)
 
@@ -21,7 +21,7 @@ struct CGRectTests {
     }
 
     @Test
-    func `CGRect initialized with bounds and center`() {
+    func `CGRect with bounds and center`() {
         let size = CGSize(width: 30, height: 20)
         let rect = CGRect(bounds: size, anchorPoint: .center)
 
@@ -30,7 +30,7 @@ struct CGRectTests {
     }
 
     @Test
-    func `CGRect initialized with bounds and bottomLeft`() {
+    func `CGRect with bounds and bottomLeft`() {
         let size = CGSize(width: 30, height: 20)
         let rect = CGRect(bounds: size, anchorPoint: .bottomLeft)
 
@@ -39,7 +39,7 @@ struct CGRectTests {
     }
 
     @Test
-    func `CGRect initialized with bounds and bottomRight`() {
+    func `CGRect with bounds and bottomRight`() {
         let size = CGSize(width: 30, height: 20)
         let rect = CGRect(bounds: size, anchorPoint: .bottomRight)
 
@@ -48,7 +48,7 @@ struct CGRectTests {
     }
 
     @Test
-    func `CGRect initialized with bounds and topLeft`() {
+    func `CGRect with bounds and topLeft`() {
         let size = CGSize(width: 30, height: 20)
         let rect = CGRect(bounds: size, anchorPoint: .topLeft)
 
@@ -57,7 +57,7 @@ struct CGRectTests {
     }
 
     @Test
-    func `CGRect initialized with bounds and topRight`() {
+    func `CGRect with bounds and topRight`() {
         let size = CGSize(width: 30, height: 20)
         let rect = CGRect(bounds: size, anchorPoint: .topRight)
 
@@ -66,7 +66,7 @@ struct CGRectTests {
     }
 
     @Test
-    func `CGRect initialized with bounds, origin, and center`() {
+    func `CGRect with bounds, origin, and center`() {
         let size = CGSize(width: 30, height: 20)
         let rect = CGRect(bounds: size,
                           origin: CGPoint(x: 100, y: 200),
@@ -77,7 +77,7 @@ struct CGRectTests {
     }
 
     @Test
-    func `CGRect initialized with bounds, origin, and bottomLeft`() {
+    func `CGRect with bounds, origin, and bottomLeft`() {
         let size = CGSize(width: 30, height: 20)
         let rect = CGRect(bounds: size,
                           origin: CGPoint(x: 100, y: 200),
@@ -88,7 +88,7 @@ struct CGRectTests {
     }
 
     @Test
-    func `CGRect can be inset`() {
+    func `insetBy(_:)`() {
         let rect = CGRect(x: -50, y: -50, width: 100, height: 100)
         let insets = NSDirectionalEdgeInsets(top: 5, leading: 10, bottom: 15, trailing: 20)
 
@@ -96,7 +96,7 @@ struct CGRectTests {
     }
 
     @Test
-    func `CGRect almost equal`() {
+    func `isAlmostEqual(to:)`() {
         #expect(CGRect(origin: CGPoint(x: 10, y: 5),
                        size: CGSize(width: 15, height: 10))
                 .isAlmostEqual(to: CGRect(origin: CGPoint(x: 10, y: 5),
@@ -104,7 +104,7 @@ struct CGRectTests {
     }
 
     @Test
-    func `CGRect almost equal with a tolerance`() {
+    func `isAlmostEqual(to:tolerance:)`() {
         #expect(CGRect(origin: CGPoint(x: 10, y: 5),
                        size: CGSize(width: 15, height: 10))
                 .isAlmostEqual(to: CGRect(origin: CGPoint(x: 10.01, y: 5.01),
@@ -113,7 +113,7 @@ struct CGRectTests {
     }
 
     @Test
-    func `CGRect can be rotated`() {
+    func `rotated(by:)`() {
         let angledSide: CGFloat = 20 * 2.squareRoot()
         #expect(CGRect(bounds: .square(20))
             .rotated(by: .pi / 4)
@@ -122,7 +122,7 @@ struct CGRectTests {
     }
 
     @Test
-    func `CGRect with origin can be rotated`() {
+    func `rotated(by:) with origin`() {
         let angledSide: CGFloat = 20 * 2.squareRoot()
         #expect(CGRect(bounds: .square(20),
                        origin: CGPoint(x: 100, y: 150))
