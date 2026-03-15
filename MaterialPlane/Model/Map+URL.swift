@@ -10,30 +10,15 @@ import UniformTypeIdentifiers
 
 extension Map {
     init(id: UUID = UUID(), fromSecurityScopedResource url: URL) throws {
-        guard url.startAccessingSecurityScopedResource() else {
-            throw URLError(.noPermissionsToReadFile)
-        }
-        defer { url.stopAccessingSecurityScopedResource() }
-
-        guard let contentType = try url.resourceValues(forKeys: [.contentTypeKey]).contentType,
-              let preferredFilenameExtension = contentType.preferredFilenameExtension
-        else {
+        guard let contentType = try url.resourceValues(forKeys: [.contentTypeKey]).contentType else {
             throw URLError(.unsupportedURL)
         }
 
-        // FIXME: cleanup temporary URLs
-        let tempPath = "\(id.uuidString).\(preferredFilenameExtension)"
-        let tempURL = URL.temporaryDirectory.appending(path: tempPath, directoryHint: .notDirectory)
-        try FileManager.default.copyItem(at: url, to: tempURL)
-
-        let tempFileWrapper = try FileWrapper(url: tempURL)
-        tempFileWrapper.preferredFilename = url.lastPathComponent
-
-        self.init(
+        try self.init(
             id: id,
             name: url.lastPathComponent,
             contentType: contentType,
-            fileWrapper: tempFileWrapper,
+            fileWrapper: SecurityScopedFileWrapper(url: url),
         )
     }
 }
