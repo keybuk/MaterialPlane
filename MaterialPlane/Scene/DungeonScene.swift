@@ -19,7 +19,7 @@ class DungeonScene: SKScene {
     var sceneDelegate: DungeonSceneDelegate?
 
     /// Size of a grid square when rendered to the display.
-    private var displaySize = CGSize.square(72)
+    var displaySize = CGSize.square(72)
 
     /// Safe area insets received from SwiftUI.
     private var safeAreaInsets = NSDirectionalEdgeInsetsZero
@@ -48,7 +48,7 @@ class DungeonScene: SKScene {
     /// Camera scale that will fit `selectionFrame` within `fittedArea`.
     var selectedScale = CGSize.zero
 
-    /// Camera scale that matches ``displaySize`` to the dungeon ``gridSize``.
+    /// Camera scale that matches ``displaySize`` to the dungeon `gridSize`.
     var actualSizeScale = CGSize.square(1)
 
     /// Returns whether a camera change has occurred.
@@ -307,11 +307,11 @@ class DungeonScene: SKScene {
     /// Set camera parameters.
     /// - Parameters:
     ///   - position: New position for the camera, or `nil` to leave unchanged.
-    ///   - moveBy: Vector to move the camera position by, or `nil` to leave unchanged.
+    ///   - vector: Vector to move the camera position by, or `nil` to leave unchanged.
     ///   - scale: New scale for the camera, or `nil` to leave unchanged.
-    ///   - scaleBy: Factor to scale the camera by, or `nil` to leave unchanged.
+    ///   - factor: Factor to scale the camera by, or `nil` to leave unchanged.
     ///   - zRotation: New rotation for the camera, or `nil` to leave unchanged.
-    ///   - rotateBy: Angle to rotate the camera by, or `nil` to leave unchanged.
+    ///   - angle: Angle to rotate the camera by, or `nil` to leave unchanged.
     ///   - coalesceUpdates: Set to `true` to coalesce multiple camera updates to one delegate call.
     ///
     /// Parameters are applied in argument order.

@@ -31,7 +31,7 @@ nonisolated extension CGSize {
 
 /// Returns the absolute value of the given size.
 /// - Parameter size: A size.
-/// - Returns: The absolute value of ``size``.
+/// - Returns: The absolute value of `size`.
 func abs(_ size: CGSize) -> CGSize {
     CGSize(width: abs(size.width), height: abs(size.height))
 }

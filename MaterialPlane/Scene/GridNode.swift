@@ -32,10 +32,10 @@ class GridNode: SKShapeNode, RedrawableNode {
     /// Ignored if `node` is `nil`.
     var rect: CGRect?
 
-    /// Default ``strokeColor`` of the background grid.
+    /// Default `strokeColor` of the background grid.
     static let holodeckColor: NSColor = .yellow
 
-    /// Default ``strokeColor`` for grids overlaying other nodes.
+    /// Default `strokeColor` for grids overlaying other nodes.
     static let overlayColor = NSColor(deviceWhite: 0.2, alpha: 0.8)
 
     /// Node used to draw intermediate grid lines when zoomed out.

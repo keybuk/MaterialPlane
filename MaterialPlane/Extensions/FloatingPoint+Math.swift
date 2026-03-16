@@ -19,7 +19,7 @@ nonisolated extension FloatingPoint {
     /// - Parameters:
     ///   - multiple: Multiple to round to.
     ///   - rule: The rounding rule to use.
-    /// - Returns: The integral value rounded to the nearest multiple of ``multiple`` using ``rule``.
+    /// - Returns: The integral value rounded to the nearest multiple of `multiple` using `rule`.
     func rounded(toMultipleOf multiple: Self,
                  rule: FloatingPointRoundingRule = .toNearestOrAwayFromZero)
         -> Self

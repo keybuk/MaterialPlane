@@ -22,7 +22,7 @@ nonisolated extension NSDirectionalEdgeInsets {
 
     /// A directional edge insets structure balanced in each direction for centering within a view.
     ///
-    /// ``top`` and ``bottom`` are both set to the larger of the two fields, as are ``leading`` and ``trailing`` giving
+    /// `top` and `bottom` are both set to the larger of the two fields, as are `leading` and `trailing` giving
     /// an edge insets balanced on all sides that would be centered within the view.
     var centered: Self {
         Self(

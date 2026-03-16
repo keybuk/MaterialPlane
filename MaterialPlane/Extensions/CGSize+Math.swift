@@ -9,11 +9,11 @@ import CoreGraphics
 
 nonisolated extension CGSize {
     /// Returns the remainder of this size divided by the given size using truncating division.
-    /// - Parameter value: The size to use when dividing this size.
-    /// - Returns: The remainder of this size divided by ``size`` using truncating division.
+    /// - Parameter size: The size to use when dividing this size.
+    /// - Returns: The remainder of this size divided by `size` using truncating division.
     ///
-    /// For values ``x`` and ``y`` and their truncated integer quotient `q`, the retained remainder `r`
-    /// satisfies `x == y * q + r` for ``width`` and ``height``.
+    /// For values `x` and `y` and their truncated integer quotient `q`, the retained remainder `r`
+    /// satisfies `x == y * q + r` for `width` and `height`.
     func truncatingRemainder(dividingBy size: Self) -> Self {
         CGSize(width: width.truncatingRemainder(dividingBy: size.width),
                height: height.truncatingRemainder(dividingBy: size.height))
@@ -21,9 +21,9 @@ nonisolated extension CGSize {
 
     /// Returns the remainder of this size divided by the given value using truncating division.
     /// - Parameter value: The value to use when dividing this size.
-    /// - Returns: The remainder of this size divided by ``value`` using truncating division.
+    /// - Returns: The remainder of this size divided by `value` using truncating division.
     ///
-    /// For values ``width`` and ``value`` and their truncated integer quotient `qₓ`, the retained remainder `rₓ`
+    /// For values `width` and `value` and their truncated integer quotient `qₓ`, the retained remainder `rₓ`
     /// satisfies `width == value * qₓ + rₓ`; the same holds true for `height`, `qᵧ`, and `rᵧ`.
     func truncatingRemainder(dividingBy value: CGFloat) -> Self {
         Self(width: width.truncatingRemainder(dividingBy: value),

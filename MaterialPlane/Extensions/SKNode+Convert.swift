@@ -20,7 +20,7 @@ extension SKNode {
 
     /// Returns the common ancestor of this node and another.
     /// - Parameter node: Another node in the same node tree as this node.
-    /// - Returns: The common ancestor of this node and ``node`` or ``nil``.
+    /// - Returns: The common ancestor of this node and `node` or `nil`.
     func ancestor(with node: SKNode) -> SKNode? {
         var ancestor: SKNode? = node
         while let node = ancestor, node !== self, !inParentHierarchy(node) {
@@ -66,7 +66,7 @@ extension SKNode {
     /// Converts a size in this node’s coordinate system to the coordinate system of another node in the node tree.
     ///
     /// - Parameters:
-    ///   - rect: A size in this node’s coordinate system.
+    ///   - size: A size in this node’s coordinate system.
     ///   - node: Another node in the same node tree as this node.
     /// - Returns: The same size converted to the other node’s coordinate system.
     ///
@@ -83,9 +83,9 @@ extension SKNode {
     ///   - node: Another node in the same node tree as this node.
     /// - Returns: The rect projected to this node's coordinate system.
     ///
-    /// The returned ``Box`` has an ``anchor`` of the other node's zero point in the coordinate system of this
-    /// node, with ``bounds`` relative to that point and an ``origin`` and ``size`` in the coordinate system
-    /// of this node, rotated around ``anchor`` by ``zRotation`` relative to this node.
+    /// The returned ``Box`` has an `anchor` of the other node's zero point in the coordinate system of this
+    /// node, with `bounds` relative to that point and an `origin` and `size` in the coordinate system
+    /// of this node, rotated around `anchor` by `zRotation` relative to this node.
     func project(_ rect: CGRect, from node: SKNode) -> Box {
         var box = Box(bounds: rect)
         guard let ancestor = ancestor(with: node) else { return box }
@@ -111,9 +111,9 @@ extension SKNode {
     ///   - node: Another node in the same node tree as this node.
     /// - Returns: The rect projected to the other node's coordinate system.
     ///
-    /// The returned ``Box`` has an ``anchor`` of this node's zero point in the coordinate system of the other
-    /// node, with ``bounds`` relative to that point and an ``origin`` and ``size`` in the coordinate system
-    /// of that node, rotated around ``anchor`` by ``zRotation`` relative to that node.
+    /// The returned ``Box`` has an `anchor` of the this node's zero point in the coordinate system of the other
+    /// node, with `bounds` relative to that point and an `origin` and `size` in the coordinate system
+    /// of the other node, rotated around `anchor` by `zRotation` relative to the other node.
     func project(_ rect: CGRect, to node: SKNode) -> Box {
         node.project(rect, from: self)
     }

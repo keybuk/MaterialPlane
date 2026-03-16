@@ -9,7 +9,7 @@ import SpriteKit
 
 /// A node that draws a box while selecting.
 ///
-/// This is a UI element attached to the camera node that draws a box for ``rect`` in scene coordinates.
+/// This is a UI element attached to the camera node that draws a box for `rect` in scene coordinates.
 class SelectNode: SKShapeNode, RedrawableNode {
     enum Operation {
         case replace
