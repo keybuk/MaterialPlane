@@ -17,7 +17,6 @@ struct MaterialPlaneApp: App {
             DungeonMasterView(document: file.document)
         }
         .defaultSize(width: 1200, height: 675)
-        .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
             // Edit menu
             EditCommands()

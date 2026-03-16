@@ -14,28 +14,16 @@ struct PlayerView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            ZStack(alignment: .top) {
-                DungeonView(dungeon: $dungeon,
-                            camera: $camera,
-                            selectedTool: .constant(.hand),
-                            isDungeonMaster: false,
-                            insets: geometry.safeAreaInsets)
-                    .contentShape(
-                        Rectangle()
-                            .offset(x: 0, y: geometry.safeAreaInsets.top),
-                    )
-
-                LinearGradient(
-                    colors: [
-                        Color.black.opacity(2 / 3),
-                        Color.clear,
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom,
+            DungeonView(dungeon: $dungeon,
+                        camera: $camera,
+                        selectedTool: .constant(.hand),
+                        isDungeonMaster: false,
+                        insets: geometry.safeAreaInsets)
+                .contentShape(
+                    Rectangle()
+                        .offset(x: 0, y: geometry.safeAreaInsets.top),
                 )
-                .frame(height: geometry.safeAreaInsets.top)
-            }
-            .ignoresSafeArea()
+                .ignoresSafeArea()
         }
         .focusedSceneValue(\.dungeon, $dungeon)
         .toolbarBackground(.hidden, for: .windowToolbar)

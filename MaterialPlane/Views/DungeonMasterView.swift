@@ -27,19 +27,24 @@ struct DungeonMasterView: View {
         NavigationSplitView(columnVisibility: $showSidebar) {
             CreatureList(searchText: creatureSearchText)
                 .searchable(text: $creatureSearchText, placement: .sidebar)
-                .navigationSplitViewColumnWidth(ideal: 256)
+                .navigationSplitViewColumnWidth(ideal: 250)
         } detail: {
             GeometryReader { geometry in
                 DungeonView(dungeon: $document.dungeon,
                             camera: $document.camera,
                             selectedTool: $selectedTool,
                             isDungeonMaster: true,
-                            insets: geometry.safeAreaInsets.edges([.leading, .trailing]))
-                    .ignoresSafeArea(edges: [.leading, .trailing])
+                            insets: geometry.safeAreaInsets)
+                    .contentShape(
+                        Rectangle()
+                            .offset(x: 0, y: geometry.safeAreaInsets.top),
+                    )
+                    .ignoresSafeArea()
             }
         }
         .inspector(isPresented: $showInspector) {
             Text("Inspector")
+                .inspectorColumnWidth(250)
                 .toolbar {
                     Button {
                         showInspector.toggle()
@@ -72,7 +77,9 @@ struct DungeonMasterView: View {
                         .help("Measure Distances")
                 }
                 .pickerStyle(.segmented)
+            }
 
+            ToolbarItemGroup(placement: .automatic) {
                 Picker("Area of Effect", selection: $selectedTool) {
                     Label("Sphere", systemImage: "circle")
                         .tag(Tool.effect(.sphere))
@@ -103,13 +110,9 @@ struct DungeonMasterView: View {
                         .help("Add a Cone area effect")
                 }
                 .pickerStyle(.segmented)
-            } label: {
-                Text("Tools")
             }
 
-            ToolbarItem {
-                Spacer()
-            }
+            ToolbarSpacer()
 
             ToolbarItemGroup(placement: .automatic) {
                 Button {
@@ -146,6 +149,7 @@ struct DungeonMasterView: View {
                 .disabled(screenManager.activeScreens.isEmpty)
             }
         }
+        .toolbarBackground(.hidden, for: .automatic)
         .fileImporter(isPresented: $showMapImporter,
                       allowedContentTypes: [.image, .movie])
         { result in
