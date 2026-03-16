@@ -133,6 +133,17 @@ class DungeonScene: SKScene {
         print("contentFrame = \(contentFrame)")
         print("selectedFrame = \(selectedFrame)")
 
+        // Transform contentFrame and selectedFrame, applying the inverse of the camera rotation, to provide an
+        // unrotated frame that fits the scene.
+        let (contentFrame, selectedFrame) = if let camera {
+            (contentFrame.rotated(by: -camera.zRotation), selectedFrame.rotated(by: -camera.zRotation))
+        } else {
+            (contentFrame, selectedFrame)
+        }
+
+        print("contentFrame [rotated] ← \(contentFrame)")
+        print("selectedFrame [rotated] ← \(selectedFrame)")
+
         // Ideally we'd use the safe area for fitting content, with the camera center in the center of the safe area,
         // rather than the view. Unfortunately it doesn't seem that there's any way to get SpriteKit to do that, the
         // camera is fixed at the view center.
@@ -254,41 +265,16 @@ class DungeonScene: SKScene {
             .filter { dungeon.tokens[$0.tokenId] == nil }
         removeChildren(in: removedTokenNodes)
 
-        // Transform contentFrame, applying the inverse of the camera rotation, to provide an unrotated frame
-        // that fits the scene.
-        if let contentFrame, let camera {
-            let transform = CGAffineTransform.identity
-                .translatedBy(x: contentFrame.midX, y: contentFrame.midY)
-                .rotated(by: -camera.zRotation)
-                .translatedBy(x: -contentFrame.midX, y: -contentFrame.midY)
+        self.contentFrame = contentFrame ?? .zero
+        self.selectedFrame = selectedFrame ?? .zero
 
-            self.contentFrame = contentFrame.applying(transform)
-        } else {
-            self.contentFrame = .zero
-        }
-        print("contentFrame ← \(self.contentFrame)")
-
-        // Transform selectedFrame, applying the inverse of the camera rotation, to provide an unrotated frame
-        // that fits the selection.
-        if let selectedFrame, let camera {
-            let transform = CGAffineTransform.identity
-                .translatedBy(x: selectedFrame.midX, y: selectedFrame.midY)
-                .rotated(by: -camera.zRotation)
-                .translatedBy(x: -selectedFrame.midX, y: -selectedFrame.midY)
-
-            self.selectedFrame = selectedFrame.applying(transform)
-
-            if isDungeonMaster {
+        if isDungeonMaster {
+            if self.selectedFrame.isEmpty {
+                removeSelectionNode()
+            } else {
                 addSelectionNode()
             }
-        } else {
-            self.selectedFrame = .zero
-
-            if isDungeonMaster {
-                removeSelectionNode()
-            }
         }
-        print("selectedFrame ← \(self.selectedFrame)")
 
         updateView()
     }
