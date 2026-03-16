@@ -85,7 +85,7 @@
 
 ### Import Map
 - [x] Import from dialog box
-    - [ ] Copy file into temporary directory, then to final location on save
+    - [x] Copy file into temporary directory, then to final location on save
 - [x] Places straight onto the grid at the default position
 - [ ] Autodetect grids on maps
 - [ ] File format that contains the reference grid with the map

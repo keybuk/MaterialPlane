@@ -144,9 +144,7 @@ class SelectionNode: SKShapeNode, RedrawableNode {
         position = .zero
 
         scene.dungeon.moveTokens(
-            scene.dungeon.selectedTokens.compactMap {
-                scene.dungeon.tokens[$0]
-            },
+            scene.dungeon.selectedTokens,
             by: snapMovement(lastDragMovement, from: event),
         )
 
@@ -181,20 +179,28 @@ class SelectionNode: SKShapeNode, RedrawableNode {
 
         let keyCode = Int(event.keyCode)
 
-        let selection = scene.dungeon.selectedTokens.compactMap {
-            scene.dungeon.tokens[$0]
-        }
-
         // Arrow keys move selection by grid squares.
         switch keyCode {
         case kVK_LeftArrow:
-            scene.dungeon.moveTokens(selection, by: CGSize(width: -scene.dungeon.gridSize.width, height: 0))
+            scene.dungeon.moveTokens(
+                scene.dungeon.selectedTokens,
+                by: CGSize(width: -scene.dungeon.gridSize.width, height: 0),
+            )
         case kVK_RightArrow:
-            scene.dungeon.moveTokens(selection, by: CGSize(width: scene.dungeon.gridSize.width, height: 0))
+            scene.dungeon.moveTokens(
+                scene.dungeon.selectedTokens,
+                by: CGSize(width: scene.dungeon.gridSize.width, height: 0),
+            )
         case kVK_UpArrow:
-            scene.dungeon.moveTokens(selection, by: CGSize(width: 0, height: scene.dungeon.gridSize.height))
+            scene.dungeon.moveTokens(
+                scene.dungeon.selectedTokens,
+                by: CGSize(width: 0, height: scene.dungeon.gridSize.height),
+            )
         case kVK_DownArrow:
-            scene.dungeon.moveTokens(selection, by: CGSize(width: 0, height: -scene.dungeon.gridSize.height))
+            scene.dungeon.moveTokens(
+                scene.dungeon.selectedTokens,
+                by: CGSize(width: 0, height: -scene.dungeon.gridSize.height),
+            )
         default: break
         }
     }

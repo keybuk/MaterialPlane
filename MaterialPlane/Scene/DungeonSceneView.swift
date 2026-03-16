@@ -337,7 +337,7 @@ class DungeonSceneView: SKView, SKSceneDelegate, NSMenuItemValidation {
         print("📋 Cut")
 
         guard let tokens = try? writeSelectionToPasteboard() else { return }
-        scene.dungeon.removeTokens(tokens, actionName: "Cut")
+        scene.dungeon.removeTokens(Set(tokens.map(\.id)), actionName: "Cut")
     }
 
     @IBAction
@@ -354,11 +354,7 @@ class DungeonSceneView: SKView, SKSceneDelegate, NSMenuItemValidation {
     @IBAction
     func delete(_: Any) {
         print("📋 Delete")
-        let tokens = scene.dungeon.selectedTokens.compactMap {
-            scene.dungeon.tokens[$0]
-        }
-
-        scene.dungeon.removeTokens(tokens, actionName: "Delete")
+        scene.dungeon.removeTokens(scene.dungeon.selectedTokens, actionName: "Delete")
     }
 
     @IBAction

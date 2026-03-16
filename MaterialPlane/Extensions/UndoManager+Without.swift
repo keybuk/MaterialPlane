@@ -1,0 +1,20 @@
+//
+//  UndoManager+Without.swift
+//  MaterialPlane
+//
+//  Created by Scott James Remnant on 3/13/26.
+//
+
+import Foundation
+
+extension UndoManager {
+    /// Perform actions with undo registraction disabled.
+    /// - Parameter action: Actions to perform.
+    /// - Returns: Return value from `action`.
+    func withoutUndoRegistration<T>(_ action: () throws -> T) rethrows -> T {
+        disableUndoRegistration()
+        defer { enableUndoRegistration() }
+
+        return try action()
+    }
+}

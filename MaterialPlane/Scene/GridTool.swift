@@ -18,8 +18,6 @@ class GridTool: NSResponder {
     /// Distance of last event in target node coordinates.
     private var lastMouseMovement: CGSize?
 
-    // TODO: hide grid of map we're hovering over while the grid tool is selected but not in use
-
     init(scene: DungeonScene) {
         self.scene = scene
 
@@ -77,7 +75,6 @@ class GridTool: NSResponder {
         defer { mouseCancelled(with: event) }
 
         guard let node = gridNode.node,
-              let map = scene.dungeon.maps[node.mapId],
               let rect = gridNode.rect,
               rect.size.minMagnitude > 0.1
         else { return }
@@ -91,7 +88,7 @@ class GridTool: NSResponder {
 
         // The new node scale factor is the ratio of the grid size to the drawn grid size. The new anchorPoint
         // is the new offset from the center, converted to unit coordinates.
-        scene.dungeon.scaleMap(map,
+        scene.dungeon.scaleMap(node.mapId,
                                scale: scene.dungeon.gridSize / abs(rect.size),
                                anchorPoint: .center + newOffset / node.bounds.size)
     }
