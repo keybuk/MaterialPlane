@@ -117,9 +117,10 @@ class DungeonScene: SKScene {
     func updateScene() {
         print("👨🏼‍💻 updateScene")
 
+        var contentDidChange = false
         var contentFrame: CGRect?
         for map in dungeon.maps.values {
-            let node = updateNode(for: map)
+            let node = updateNode(for: map, &contentDidChange)
             let frame = node.calculateAccumulatedFrame()
             contentFrame = contentFrame.map { $0.union(frame) } ?? frame
 
@@ -131,6 +132,7 @@ class DungeonScene: SKScene {
             .map(MapNode.self)
             .filter { dungeon.maps[$0.mapId] == nil }
         removeChildren(in: removedMapNodes)
+        if !removedMapNodes.isEmpty { contentDidChange = true }
 
         for mapNode in removedMapNodes {
             if let gridNode = gridNode(for: mapNode) {
@@ -140,7 +142,7 @@ class DungeonScene: SKScene {
 
         var selectedFrame: CGRect?
         for token in dungeon.tokens.values {
-            let node = updateNode(for: token)
+            let node = updateNode(for: token, &contentDidChange)
             let frame = node.calculateAccumulatedFrame()
             contentFrame = contentFrame.map { $0.union(frame) } ?? frame
 
@@ -157,10 +159,9 @@ class DungeonScene: SKScene {
             .map(TokenNode.self)
             .filter { dungeon.tokens[$0.tokenId] == nil }
         removeChildren(in: removedTokenNodes)
+        if !removedTokenNodes.isEmpty { contentDidChange = true }
 
         // Update content frames.
-        var contentDidChange = false
-
         contentFrame = contentFrame ?? .zero
         if self.contentFrame != contentFrame! {
             self.contentFrame = contentFrame!
@@ -184,6 +185,7 @@ class DungeonScene: SKScene {
         }
 
         didUpdateScene()
+        redrawNodes()
     }
 
     /// Called when the SpriteKit scene changes.
@@ -481,7 +483,7 @@ class DungeonScene: SKScene {
     // MARK: Map Nodes
 
     @discardableResult
-    func updateNode(for map: Map) -> MapNode {
+    func updateNode(for map: Map, _ contentDidChange: inout Bool) -> MapNode {
         print("🗺️ \(map.name)")
 
         let nodeName = map.id
@@ -509,28 +511,33 @@ class DungeonScene: SKScene {
             addGridNode(for: node)
 
             cameraPosition = nil
+            contentDidChange = true
         }
 
         if !node.position.isAlmostEqual(to: map.position) {
             node.position = map.position
             print("position ← \(node.position)")
+            contentDidChange = true
         }
 
         let oldScale = node.scale
         if !node.scale.isAlmostEqual(to: map.scale) {
             node.scale = map.scale
             print("scale ← \(node.scale)")
+            contentDidChange = true
         }
 
         let oldAnchorPoint = node.anchorPoint
         if !node.anchorPoint.isAlmostEqual(to: map.anchorPoint) {
             node.anchorPoint = map.anchorPoint
             print("anchorPoint ← \(node.anchorPoint)")
+            contentDidChange = true
         }
 
         if !node.zRotation.isAlmostEqual(to: map.zRotation) {
             node.zRotation = map.zRotation
             print("zRotation ← \(node.zRotation)")
+            contentDidChange = true
         }
 
         // In order to give the illusion that we adjusted the grid, rather than the map, we scale and move the
@@ -569,7 +576,7 @@ class DungeonScene: SKScene {
     // MARK: Token Nodes
 
     @discardableResult
-    func updateNode(for token: Token) -> TokenNode {
+    func updateNode(for token: Token, _ contentDidChange: inout Bool) -> TokenNode {
         print("🧌 \(token.creature!.name!)")
 
         let nodeName = token.id
@@ -585,16 +592,19 @@ class DungeonScene: SKScene {
             node.name = nodeName
 
             addChild(node)
+            contentDidChange = true
         }
 
         if !node.size.isAlmostEqual(to: token.size) {
             node.size = token.size
             print("size ← \(node.size)")
+            contentDidChange = true
         }
 
         if !node.position.isAlmostEqual(to: token.position) {
             node.position = token.position
             print("position ← \(node.position)")
+            contentDidChange = true
         }
 
         return node
