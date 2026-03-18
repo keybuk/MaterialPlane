@@ -158,8 +158,22 @@ class DungeonScene: SKScene {
             .filter { dungeon.tokens[$0.tokenId] == nil }
         removeChildren(in: removedTokenNodes)
 
-        self.contentFrame = contentFrame ?? .zero
-        self.selectedFrame = selectedFrame ?? .zero
+        // Update content frames.
+        var contentDidChange = false
+
+        contentFrame = contentFrame ?? .zero
+        if self.contentFrame != contentFrame! {
+            self.contentFrame = contentFrame!
+            contentDidChange = true
+        }
+
+        selectedFrame = selectedFrame ?? .zero
+        if self.selectedFrame != selectedFrame! {
+            self.selectedFrame = selectedFrame!
+            contentDidChange = true
+        }
+
+        guard contentDidChange else { return }
 
         if role == .dungeonMaster {
             if self.selectedFrame.isEmpty {
