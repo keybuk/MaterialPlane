@@ -13,7 +13,7 @@ struct DungeonMasterView: View {
     @Environment(\.undoManager) private var undoManager
     @Environment(ScreenManager.self) private var screenManager
 
-    @ObservedObject var document: DungeonDocument
+    @ObservedObject var dungeon: Dungeon
 
     @State private var selectedTool = Tool.select
     @State private var showInspector: Bool = true
@@ -25,9 +25,9 @@ struct DungeonMasterView: View {
 
     var body: some View {
         let camera = Binding {
-            document.dungeon.camera[.dungeonMaster]!
+            dungeon.camera[.dungeonMaster]!
         } set: {
-            document.dungeon.camera[.dungeonMaster] = $0
+            dungeon.camera[.dungeonMaster] = $0
         }
 
         NavigationSplitView(columnVisibility: $showSidebar) {
@@ -36,7 +36,7 @@ struct DungeonMasterView: View {
                 .navigationSplitViewColumnWidth(ideal: 250)
         } detail: {
             GeometryReader { geometry in
-                DungeonView(dungeon: $document.dungeon,
+                DungeonView(dungeon: dungeon,
                             role: .dungeonMaster,
                             selectedTool: $selectedTool,
                             insets: geometry.safeAreaInsets)
@@ -145,7 +145,7 @@ struct DungeonMasterView: View {
 
             ToolbarItemGroup(placement: .automatic) {
                 ScreenMenu(screenManager: screenManager) {
-                    PlayerView(dungeon: $document.dungeon)
+                    PlayerView(dungeon: dungeon)
                 }
 
                 Toggle(isOn: $showPlayerScreen) {
@@ -162,7 +162,7 @@ struct DungeonMasterView: View {
             case let .success(url):
                 // FIXME: Don't crash here
                 do {
-                    try document.dungeon.addMap(fromSecurityScopedResource: url)
+                    try dungeon.addMap(fromSecurityScopedResource: url)
                 } catch {
                     fatalError("Error: \(error.localizedDescription)")
                 }
@@ -172,22 +172,30 @@ struct DungeonMasterView: View {
             }
         }
         .importTask()
-        .environment(\.dungeon, $document.dungeon)
-        .focusedSceneValue(\.dungeon, $document.dungeon)
+        .focusedSceneObject(dungeon)
         .focusedSceneValue(\.camera, camera)
         .focusedSceneValue(\.selectedTool, $selectedTool)
         .focusedSceneValue(\.showMapImporter, $showMapImporter)
         .focusedSceneValue(\.showPlayerScreen, $showPlayerScreen)
-        .onChange(of: undoManager, initial: true) { _, newValue in
-            // In the AppKit world, DungeonDocument (as an NSDocument subclass) would have an undoManager already;
+        .onChange(of: ObjectIdentifier(dungeon), initial: true) { _, _ in
+            print("💾 Dungeon")
+            print("dungeon ← \(Unmanaged.passUnretained(dungeon).toOpaque())")
+
+            // In the AppKit world, Dungeon (as an NSDocument subclass) would have an undoManager already;
             // but in SwiftUI we have to obtain it from the Environment (where it's placed because we use Document).
-            document.dungeon.undoManager = newValue
+            print("undoManager = \(Unmanaged.passUnretained(undoManager!).toOpaque())")
+            dungeon.undoManager = undoManager
+        }
+        .onChange(of: undoManager) { _, _ in
+            // Also make sure we update the Dungeon if the undoManager changes.
+            print("undoManager ← \(Unmanaged.passUnretained(undoManager!).toOpaque())")
+            dungeon.undoManager = undoManager
         }
     }
 }
 
 #Preview {
-    @Previewable @StateObject var document = DungeonDocument()
-    DungeonMasterView(document: document)
+    @Previewable @StateObject var dungeon = Dungeon()
+    DungeonMasterView(dungeon: dungeon)
         .environment(ScreenManager.shared)
 }

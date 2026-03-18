@@ -5,16 +5,13 @@
 //  Created by Scott James Remnant on 12/18/25.
 //
 
+import Combine
 import CoreGraphics
 import FifthEdition
 import Foundation
 import OrderedCollections
 
-@Observable
-final class Dungeon: Identifiable {
-    typealias ID = UUID
-    let id: ID
-
+final class Dungeon: ObservableObject {
     nonisolated enum Role {
         case dungeonMaster
         case player
@@ -23,25 +20,21 @@ final class Dungeon: Identifiable {
     /// Size of the grid.
     ///
     /// Each grid square represents a 5 ft square.
-    var gridSize = CGSize.square(50)
-
-    var maps: OrderedDictionary<Map.ID, Map> = [:]
-    var tokens: OrderedDictionary<Token.ID, Token> = [:]
+    @Published var gridSize = CGSize.square(50)
 
     /// Camera position, scale, and rotation for each role.
-    var camera: [Role: Camera] = [
+    @Published var camera: [Role: Camera] = [
         .dungeonMaster: Camera(),
         .player: Camera(),
     ]
 
-    var selectedTokens: Set<Token.ID> = []
+    @Published var maps: OrderedDictionary<Map.ID, Map> = [:]
+    @Published var tokens: OrderedDictionary<Token.ID, Token> = [:]
+
+    @Published var selectedTokens: Set<Token.ID> = []
 
     /// Object that the dungeon uses to support undo/redo actions.
-    @ObservationIgnored var undoManager: UndoManager?
-
-    init(id: UUID = UUID()) {
-        self.id = id
-    }
+    var undoManager: UndoManager?
 
     // MARK: Maps
 
@@ -319,16 +312,5 @@ final class Dungeon: Identifiable {
         selectedTokens = selection
 
         undoManager?.setActionName("Selection")
-    }
-}
-
-// FIXME: Only for opening a Dungeon in the Player View WindowGroup.
-extension Dungeon: Equatable, Hashable {
-    static func == (lhs: Dungeon, rhs: Dungeon) -> Bool {
-        lhs.id == rhs.id
-    }
-
-    func hash(into hasher: inout Hasher) {
-        id.hash(into: &hasher)
     }
 }

@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct PlayerView: View {
-    @Binding var dungeon: Dungeon
+    @ObservedObject var dungeon: Dungeon
 
     var body: some View {
         let camera = Binding {
@@ -18,7 +18,7 @@ struct PlayerView: View {
         }
 
         GeometryReader { geometry in
-            DungeonView(dungeon: $dungeon,
+            DungeonView(dungeon: dungeon,
                         role: .player,
                         selectedTool: .constant(.hand),
                         insets: geometry.safeAreaInsets)
@@ -28,13 +28,12 @@ struct PlayerView: View {
                 )
                 .ignoresSafeArea()
         }
-        .focusedSceneValue(\.dungeon, $dungeon)
         .toolbarBackground(.hidden, for: .windowToolbar)
         .focusedSceneValue(\.camera, camera)
     }
 }
 
 #Preview {
-    @Previewable @State var dungeon = Dungeon()
-    PlayerView(dungeon: $dungeon)
+    @Previewable @StateObject var dungeon = Dungeon()
+    PlayerView(dungeon: dungeon)
 }

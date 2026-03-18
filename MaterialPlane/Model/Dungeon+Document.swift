@@ -5,16 +5,15 @@
 //  Created by Scott James Remnant on 1/11/26.
 //
 
-import Combine
 import Foundation
 import OrderedCollections
 import SwiftUI
 import UniformTypeIdentifiers
 
-final class DungeonDocument: ReferenceFileDocument {
+extension Dungeon: ReferenceFileDocument {
     static let readableContentTypes: [UTType] = [.dungeon]
 
-    enum Path: String {
+    private enum Path: String {
         case dungeon = "Dungeon.json"
         case maps = "Maps.json"
         case mapsDir = "Maps"
@@ -30,13 +29,7 @@ final class DungeonDocument: ReferenceFileDocument {
         let tokensFiles: [String: FileWrapper]
     }
 
-    @Published var dungeon: Dungeon
-
-    init() {
-        dungeon = Dungeon()
-    }
-
-    init(configuration: ReadConfiguration) throws {
+    convenience init(configuration: ReadConfiguration) throws {
         guard let fileWrappers = configuration.file.fileWrappers else {
             throw CocoaError(.fileReadCorruptFile)
         }
@@ -45,7 +38,7 @@ final class DungeonDocument: ReferenceFileDocument {
         guard let dungeonData = fileWrappers[Path.dungeon.rawValue]?.regularFileContents else {
             throw CocoaError(.fileReadCorruptFile)
         }
-        dungeon = try JSONDecoder().decode(Dungeon.self, from: dungeonData)
+        try self.init(from: dungeonData)
 
         // Maps.
         guard let mapsData = fileWrappers[Path.maps.rawValue]?.regularFileContents,
@@ -59,7 +52,7 @@ final class DungeonDocument: ReferenceFileDocument {
             }
 
             map.fileWrapper = mapFile
-            dungeon.maps[map.id] = map
+            maps[map.id] = map
         }
 
         // Tokens.
@@ -74,7 +67,7 @@ final class DungeonDocument: ReferenceFileDocument {
             }
 
             token.fileWrapper = tokenFile
-            dungeon.tokens[token.id] = token
+            tokens[token.id] = token
         }
     }
 
@@ -83,11 +76,11 @@ final class DungeonDocument: ReferenceFileDocument {
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
 
         return try Snapshot(
-            dungeonData: encoder.encode(dungeon),
-            mapsData: encoder.encode([Map](dungeon.maps.values)),
-            mapsFiles: .init(uniqueKeysWithValues: dungeon.maps.values.map { ($0.name, $0.fileWrapper!) }),
-            tokensData: encoder.encode([Token](dungeon.tokens.values)),
-            tokensFiles: .init(uniqueKeysWithValues: dungeon.tokens.values.map { ($0.name, $0.fileWrapper!) }),
+            dungeonData: encoder.encode(self),
+            mapsData: encoder.encode([Map](maps.values)),
+            mapsFiles: .init(uniqueKeysWithValues: maps.values.map { ($0.name, $0.fileWrapper!) }),
+            tokensData: encoder.encode([Token](tokens.values)),
+            tokensFiles: .init(uniqueKeysWithValues: tokens.values.map { ($0.name, $0.fileWrapper!) }),
         )
     }
 

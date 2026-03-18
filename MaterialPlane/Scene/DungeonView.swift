@@ -9,7 +9,8 @@ import SpriteKit
 import SwiftUI
 
 struct DungeonView: NSViewRepresentable {
-    @Binding var dungeon: Dungeon
+    @ObservedObject var dungeon: Dungeon
+
     let role: Dungeon.Role
 
     @Binding var selectedTool: Tool
@@ -41,7 +42,7 @@ struct DungeonView: NSViewRepresentable {
         print("🪟 updateNSView")
 
         if nsView.scene.dungeon !== dungeon {
-            print("💾 Dungeon Changed!")
+            print("💾 Dungeon changed")
 
             let scene = DungeonScene(dungeon: dungeon, role: role)
             nsView.presentScene(scene)

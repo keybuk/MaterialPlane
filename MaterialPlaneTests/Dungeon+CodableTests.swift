@@ -14,11 +14,9 @@ import Testing
 struct DungeonCodableTests {
     @Test
     func `Decode Dungeon`() throws {
-        let id = UUID()
         let tokenIds = [UUID(), UUID()]
         let json = """
         {
-            "id": "\(id.uuidString)",
             "gridSize": [ 100, 100 ],
             "camera": {
                 "dungeonMaster": {
@@ -41,7 +39,6 @@ struct DungeonCodableTests {
 
         let value = try JSONDecoder().decode(Dungeon.self, from: #require(json.data(using: .utf8)))
 
-        #expect(value.id == id)
         #expect(value.gridSize == .square(100))
         #expect(value.selectedTokens == Set(tokenIds))
         #expect(value.camera[.dungeonMaster] == Camera(
@@ -61,7 +58,6 @@ struct DungeonCodableTests {
         let id = UUID()
         let json = """
         {
-            "id": "\(id.uuidString)",
             "gridSize": [ 100, 100 ]
         }
         """
@@ -76,7 +72,6 @@ struct DungeonCodableTests {
         let id = UUID()
         let json = """
         {
-            "id": "\(id.uuidString)",
             "gridSize": [ 100, 100 ]
         }
         """
@@ -106,7 +101,6 @@ struct DungeonCodableTests {
         let json = try #require(String(data: JSONEncoder().encode(dungeon), encoding: .utf8))
         let value = try JSONDecoder().decode(Dungeon.self, from: #require(json.data(using: .utf8)))
 
-        #expect(value.id == dungeon.id)
         #expect(value.gridSize == dungeon.gridSize)
         #expect(value.camera == dungeon.camera)
         #expect(value.selectedTokens == dungeon.selectedTokens)

@@ -10,15 +10,19 @@ import SwiftUI
 struct ScreenCommands: Commands {
     @Environment(\.openWindow) private var openWindow
 
-    @FocusedBinding(\.dungeon) private var dungeon
     @FocusedBinding(\.showPlayerScreen) private var showPlayerScreen
+    @FocusedObject private var dungeon: Dungeon?
 
     let screenManager: ScreenManager
 
     var body: some Commands {
         CommandGroup(after: .sidebar) {
             ScreenMenu(screenManager: screenManager) {
-                PlayerView(dungeon: Binding($dungeon)!)
+                if let dungeon {
+                    PlayerView(dungeon: dungeon)
+                } else {
+                    Spacer()
+                }
             }
             .disabled(dungeon == nil)
 
@@ -28,15 +32,17 @@ struct ScreenCommands: Commands {
             .disabled(screenManager.activeScreens.isEmpty)
         }
 
-        CommandGroup(after: .singleWindowList) {
-            Button {
-                // FIXME: Should be a better way than using the Dungeon reference.
-                openWindow(id: "player", value: dungeon!)
-            } label: {
-                Text("Player Window")
+        #if false
+            CommandGroup(after: .singleWindowList) {
+                Button {
+                    // FIXME: Should be a better way than using the Dungeon reference.
+                    openWindow(id: "player", value: dungeon!)
+                } label: {
+                    Text("Player Window")
+                }
+                .keyboardShortcut("n", modifiers: [.shift, .command])
+                .disabled(dungeon == nil)
             }
-            .keyboardShortcut("n", modifiers: [.shift, .command])
-            .disabled(dungeon == nil)
-        }
+        #endif
     }
 }

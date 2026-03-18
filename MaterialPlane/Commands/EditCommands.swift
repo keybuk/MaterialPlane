@@ -10,10 +10,10 @@ import SwiftUI
 
 struct EditCommands: Commands {
     // We send commands to DungeonSceneView via AppKit actions, since they generally use view and scene properties.
-    // But SwiftUI won't refresh the disabled state unless we observe some property, so take a binding to the dungeon
-    // and poke the selectedTokens property.
+    // But SwiftUI won't refresh the disabled state unless we observe some property, so observe the dungeon's
+    // selectedTokens property.
 
-    @FocusedBinding(\.dungeon) private var dungeon
+    @FocusedObject private var dungeon: Dungeon?
 
     var body: some Commands {
         // Ideally we'd clean up this menu: place Duplicate before Delete, add a ⌘⌫ keyboard shortcut for Delete,
@@ -26,7 +26,10 @@ struct EditCommands: Commands {
                 Label("Deselect All", systemImage: "text.page.slash")
             }
             .keyboardShortcut("A", modifiers: [.option, .command])
-            .disabled(dungeon?.selectedTokens != nil && !canPerformAction(#selector(DungeonSceneView.deselectAll(_:))))
+            .disabled(
+                dungeon?.selectedTokens != nil
+                    && !canPerformAction(#selector(DungeonSceneView.deselectAll(_:))),
+            )
 
             Button {
                 NSApp.sendAction(#selector(DungeonSceneView.invertSelection(_:)), to: nil, from: nil)
@@ -34,8 +37,10 @@ struct EditCommands: Commands {
                 Label("Invert Selection", systemImage: "rectangle.trailinghalf.filled")
             }
             .keyboardShortcut("I", modifiers: [.shift, .command])
-            .disabled(dungeon?
-                .selectedTokens != nil && !canPerformAction(#selector(DungeonSceneView.invertSelection(_:))))
+            .disabled(
+                dungeon?.selectedTokens != nil
+                    && !canPerformAction(#selector(DungeonSceneView.invertSelection(_:))),
+            )
 
             Button {
                 NSApp.sendAction(#selector(DungeonSceneView.duplicate(_:)), to: nil, from: nil)
@@ -43,7 +48,10 @@ struct EditCommands: Commands {
                 Label("Duplicate", systemImage: "plus.square.on.square")
             }
             .keyboardShortcut("D")
-            .disabled(dungeon?.selectedTokens != nil && !canPerformAction(#selector(DungeonSceneView.duplicate(_:))))
+            .disabled(
+                dungeon?.selectedTokens != nil
+                    && !canPerformAction(#selector(DungeonSceneView.duplicate(_:))),
+            )
         }
     }
 

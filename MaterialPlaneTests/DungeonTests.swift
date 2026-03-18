@@ -16,20 +16,6 @@ private class BundleLocator: NSObject {}
 
 struct DungeonInitTests {
     @Test
-    func `init(id:) assigns the given id`() {
-        let id = UUID()
-        let dungeon = Dungeon(id: id)
-        #expect(dungeon.id == id)
-    }
-
-    @Test
-    func `init() assigns a unique id each time`() {
-        let a = Dungeon()
-        let b = Dungeon()
-        #expect(a.id != b.id)
-    }
-
-    @Test
     func `init() sets default gridSize`() {
         let dungeon = Dungeon()
         #expect(dungeon.gridSize == .square(50))
