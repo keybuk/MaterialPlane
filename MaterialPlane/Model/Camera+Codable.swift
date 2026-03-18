@@ -11,20 +11,20 @@ nonisolated extension Camera: Codable {
     enum CodingKeys: String, CodingKey {
         case position
         case scale
-        case zRotation
+        case rotation
     }
 
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         position = try container.decode(CGPoint.self, forKey: .position)
         scale = try container.decode(CGSize.self, forKey: .scale)
-        zRotation = try container.decode(CGFloat.self, forKey: .zRotation)
+        rotation = try container.decode(CGFloat.self, forKey: .rotation)
     }
 
     func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(position, forKey: .position)
         try container.encode(scale, forKey: .scale)
-        try container.encode(zRotation, forKey: .zRotation)
+        try container.encode(rotation, forKey: .rotation)
     }
 }

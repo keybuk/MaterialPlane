@@ -20,6 +20,18 @@ struct DungeonCodableTests {
         {
             "id": "\(id.uuidString)",
             "gridSize": [ 100, 100 ],
+            "camera": {
+                "dungeonMaster": {
+                    "position": [ 50, 100 ],
+                    "scale": [ 2, 2 ],
+                    "rotation": \(CGFloat.pi / 2)
+                },
+                "player": {
+                    "position": [ 150, 200 ],
+                    "scale": [ 3, 3 ],
+                    "rotation": \(CGFloat.pi / 3)
+                }
+            },
             "selectedTokens": [
                 "\(tokenIds[0].uuidString)",
                 "\(tokenIds[1].uuidString)"
@@ -32,6 +44,16 @@ struct DungeonCodableTests {
         #expect(value.id == id)
         #expect(value.gridSize == .square(100))
         #expect(value.selectedTokens == Set(tokenIds))
+        #expect(value.camera[.dungeonMaster] == Camera(
+            position: CGPoint(x: 50, y: 100),
+            scale: .square(2),
+            rotation: .pi / 2,
+        ))
+        #expect(value.camera[.player] == Camera(
+            position: CGPoint(x: 150, y: 200),
+            scale: .square(3),
+            rotation: .pi / 3,
+        ))
     }
 
     @Test
@@ -69,6 +91,16 @@ struct DungeonCodableTests {
     func `Encode Dungeon`() throws {
         let dungeon = Dungeon()
         dungeon.gridSize = .square(75)
+        dungeon.camera[.dungeonMaster] = Camera(
+            position: CGPoint(x: 50, y: 100),
+            scale: .square(2),
+            rotation: .pi / 2,
+        )
+        dungeon.camera[.player] = Camera(
+            position: CGPoint(x: 150, y: 200),
+            scale: .square(3),
+            rotation: .pi / 3,
+        )
         dungeon.selectedTokens = [UUID(), UUID()]
 
         let json = try #require(String(data: JSONEncoder().encode(dungeon), encoding: .utf8))
@@ -76,6 +108,7 @@ struct DungeonCodableTests {
 
         #expect(value.id == dungeon.id)
         #expect(value.gridSize == dungeon.gridSize)
+        #expect(value.camera == dungeon.camera)
         #expect(value.selectedTokens == dungeon.selectedTokens)
     }
 

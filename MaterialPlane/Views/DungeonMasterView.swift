@@ -24,6 +24,12 @@ struct DungeonMasterView: View {
     @State private var creatureSearchText: String = ""
 
     var body: some View {
+        let camera = Binding {
+            document.dungeon.camera[.dungeonMaster]!
+        } set: {
+            document.dungeon.camera[.dungeonMaster] = $0
+        }
+
         NavigationSplitView(columnVisibility: $showSidebar) {
             CreatureList(searchText: creatureSearchText)
                 .searchable(text: $creatureSearchText, placement: .sidebar)
@@ -31,9 +37,8 @@ struct DungeonMasterView: View {
         } detail: {
             GeometryReader { geometry in
                 DungeonView(dungeon: $document.dungeon,
-                            camera: $document.camera,
+                            role: .dungeonMaster,
                             selectedTool: $selectedTool,
-                            isDungeonMaster: true,
                             insets: geometry.safeAreaInsets)
                     .contentShape(
                         Rectangle()
@@ -116,22 +121,22 @@ struct DungeonMasterView: View {
 
             ToolbarItemGroup(placement: .automatic) {
                 Button {
-                    document.camera.zoomOut()
+                    camera.wrappedValue.zoomOut()
                 } label: {
                     Label("Zoom Out", systemImage: "minus.magnifyingglass")
                 }
                 .help("Zoom Out")
 
                 Button {
-                    document.camera.isActualSize = true
+                    camera.wrappedValue.isActualSize = true
                 } label: {
                     Label("Actual Size", systemImage: "1.magnifyingglass")
                 }
                 .help("Actual Size")
-                .disabled(document.camera.isActualSize)
+                .disabled(camera.wrappedValue.isActualSize)
 
                 Button {
-                    document.camera.zoomIn()
+                    camera.wrappedValue.zoomIn()
                 } label: {
                     Label("Zoom In", systemImage: "plus.magnifyingglass")
                 }
@@ -168,8 +173,8 @@ struct DungeonMasterView: View {
         }
         .importTask()
         .environment(\.dungeon, $document.dungeon)
-        .focusedSceneValue(\.camera, $document.camera)
         .focusedSceneValue(\.dungeon, $document.dungeon)
+        .focusedSceneValue(\.camera, camera)
         .focusedSceneValue(\.selectedTool, $selectedTool)
         .focusedSceneValue(\.showMapImporter, $showMapImporter)
         .focusedSceneValue(\.showPlayerScreen, $showPlayerScreen)

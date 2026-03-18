@@ -17,16 +17,16 @@ struct Camera {
     }
 
     /// Scaling factor from camera coordinates to scene coordinates.
-    var scale = CGSize.zero {
+    var scale = CGSize.square(1) {
         didSet {
             pendingScale = nil
         }
     }
 
     /// Rotation of the camera about the z axis (in radians).
-    var zRotation: CGFloat = 0 {
+    var rotation: CGFloat = 0 {
         didSet {
-            pendingZRotation = nil
+            pendingRotation = nil
         }
     }
 
@@ -36,8 +36,8 @@ struct Camera {
     /// Scaling factor to be set when the scene is updated.
     var pendingScale: CGSize?
 
-    /// Rotation to be set when the cene is updated.
-    var pendingZRotation: CGFloat?
+    /// Rotation to be set when the scene is updated.
+    var pendingRotation: CGFloat?
 
     /// Camera position when ``isFitted``.
     var fittedPosition = CGPoint.zero
@@ -55,28 +55,15 @@ struct Camera {
     var actualSizeScale = CGSize.square(1)
 }
 
-nonisolated extension Camera: Equatable {
-    static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.position == rhs.position
-            && lhs.scale == rhs.scale
-            && lhs.zRotation == rhs.zRotation
-    }
-}
-
-nonisolated extension Camera: Hashable {
-    func hash(into hasher: inout Hasher) {
-        position.hash(into: &hasher)
-        scale.hash(into: &hasher)
-        zRotation.hash(into: &hasher)
-    }
-}
+nonisolated extension Camera: Equatable {}
+nonisolated extension Camera: Hashable {}
 
 extension Camera {
     /// Tolerance used for Camera values.
     ///
     /// When we set SKCameraNode.some kind of internal rounding or math takes place, meaning we don't get
     /// back the exact values we set; so we use this tolerance to work around that.
-    private static let tolerance = 0.001
+    static let tolerance = 0.001
 
     /// Factor to change the camera scale when zooming in and out.
     static let zoomScaleFactor = CGSize.square(0.75)
@@ -136,11 +123,11 @@ extension Camera {
 
     /// Rotate the camera by the default angle.
     mutating func rotateLeft() {
-        pendingZRotation = (pendingZRotation ?? zRotation) - Camera.rotationAngle
+        pendingRotation = (pendingRotation ?? rotation) - Camera.rotationAngle
     }
 
     /// Rotate the camera by the inverse of the default angle.
     mutating func rotateRight() {
-        pendingZRotation = (pendingZRotation ?? zRotation) + Camera.rotationAngle
+        pendingRotation = (pendingRotation ?? rotation) + Camera.rotationAngle
     }
 }

@@ -12,6 +12,12 @@ extension Dungeon: Codable {
         case id
         case gridSize
         case selectedTokens
+        case camera
+    }
+
+    enum CameraCodingKeys: String, CodingKey {
+        case dungeonMaster
+        case player
     }
 
     convenience init(from decoder: any Decoder) throws {
@@ -19,6 +25,11 @@ extension Dungeon: Codable {
         try self.init(id: container.decode(ID.self, forKey: .id))
         gridSize = try container.decode(CGSize.self, forKey: .gridSize)
         selectedTokens = try container.decodeIfPresent(Set<Token.ID>.self, forKey: .selectedTokens) ?? []
+
+        if let nested = try? container.nestedContainer(keyedBy: CameraCodingKeys.self, forKey: .camera) {
+            camera[.dungeonMaster] = try nested.decode(Camera.self, forKey: .dungeonMaster)
+            camera[.player] = try nested.decode(Camera.self, forKey: .player)
+        }
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -26,5 +37,9 @@ extension Dungeon: Codable {
         try container.encode(id, forKey: .id)
         try container.encode(gridSize, forKey: .gridSize)
         try container.encode(selectedTokens, forKey: .selectedTokens)
+
+        var nested = container.nestedContainer(keyedBy: CameraCodingKeys.self, forKey: .camera)
+        try nested.encode(camera[.dungeonMaster], forKey: .dungeonMaster)
+        try nested.encode(camera[.player], forKey: .player)
     }
 }

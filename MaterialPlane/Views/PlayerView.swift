@@ -10,14 +10,17 @@ import SwiftUI
 struct PlayerView: View {
     @Binding var dungeon: Dungeon
 
-    @State private var camera = Camera()
-
     var body: some View {
+        let camera = Binding {
+            dungeon.camera[.player]!
+        } set: {
+            dungeon.camera[.player] = $0
+        }
+
         GeometryReader { geometry in
             DungeonView(dungeon: $dungeon,
-                        camera: $camera,
+                        role: .player,
                         selectedTool: .constant(.hand),
-                        isDungeonMaster: false,
                         insets: geometry.safeAreaInsets)
                 .contentShape(
                     Rectangle()
@@ -27,6 +30,7 @@ struct PlayerView: View {
         }
         .focusedSceneValue(\.dungeon, $dungeon)
         .toolbarBackground(.hidden, for: .windowToolbar)
+        .focusedSceneValue(\.camera, camera)
     }
 }
 

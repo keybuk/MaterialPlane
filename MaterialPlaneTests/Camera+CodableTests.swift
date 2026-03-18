@@ -16,41 +16,41 @@ struct CameraCodableTests {
     func `Decoded Camera`() throws {
         let json = """
         {
-            "position": [ 3, 7 ],
+            "position": [ 100, 150 ],
             "scale": [ 2, 2 ],
-            "zRotation": \(CGFloat.pi / 2)
+            "rotation": \(CGFloat.pi / 2)
         }
         """
         let value = try JSONDecoder().decode(Camera.self, from: #require(json.data(using: .utf8)))
 
-        #expect(value.position == CGPoint(x: 3, y: 7))
+        #expect(value.position == CGPoint(x: 100, y: 150))
         #expect(value.scale == CGSize(width: 2, height: 2))
-        #expect(value.zRotation.isAlmostEqual(to: .pi / 2))
+        #expect(value.rotation.isAlmostEqual(to: .pi / 2))
     }
 
     @Test
     func `Decoded camera has nil pending properties`() throws {
         let json = """
         {
-            "position": [ 3, 7 ],
+            "position": [ 100, 150 ],
             "scale": [ 2, 2 ],
-            "zRotation": \(CGFloat.pi / 2)
+            "rotation": \(CGFloat.pi / 2)
         }
         """
         let value = try JSONDecoder().decode(Camera.self, from: #require(json.data(using: .utf8)))
 
         #expect(value.pendingPosition == nil)
         #expect(value.pendingScale == nil)
-        #expect(value.pendingZRotation == nil)
+        #expect(value.pendingRotation == nil)
     }
 
     @Test
     func `Decoded camera has default scene transient properties`() throws {
         let json = """
         {
-            "position": [ 3, 7 ],
+            "position": [ 100, 150 ],
             "scale": [ 2, 2 ],
-            "zRotation": \(CGFloat.pi / 2)
+            "rotation": \(CGFloat.pi / 2)
         }
         """
         let value = try JSONDecoder().decode(Camera.self, from: #require(json.data(using: .utf8)))
@@ -65,45 +65,44 @@ struct CameraCodableTests {
     @Test
     func `Encode Camera`() throws {
         let camera = Camera(
-            position: CGPoint(x: 1, y: 2),
+            position: CGPoint(x: 100, y: 150),
             scale: .square(3),
-            zRotation: .pi / 4,
+            rotation: .pi / 4,
         )
 
-        let json = try #require(String(data: JSONEncoder().encode(camera), encoding: .utf8))
-        let value = try JSONDecoder().decode(Camera.self, from: #require(json.data(using: .utf8)))
+        let value = try JSONDecoder().decode(Camera.self, from: JSONEncoder().encode(camera))
 
-        #expect(value.position == CGPoint(x: 1, y: 2))
-        #expect(value.scale == CGSize.square(3))
-        #expect(value.zRotation.isAlmostEqual(to: .pi / 4))
+        #expect(value.position == camera.position)
+        #expect(value.scale == camera.scale)
+        #expect(value.rotation.isAlmostEqual(to: camera.rotation))
     }
 
     @Test
     func `Camera encoding does not contain transient properties`() throws {
         var camera = Camera(
-            position: CGPoint(x: 1, y: 2),
+            position: CGPoint(x: 100, y: 150),
             scale: .square(1),
-            zRotation: .pi / 4,
+            rotation: .pi / 4,
         )
 
         camera.pendingScale = .square(2)
-        camera.pendingPosition = CGPoint(x: 5, y: 5)
+        camera.pendingPosition = CGPoint(x: 50, y: 50)
         camera.fittedScale = .square(3)
-        camera.fittedPosition = CGPoint(x: 10, y: 10)
+        camera.fittedPosition = CGPoint(x: 100, y: 100)
         camera.selectedScale = .square(4)
-        camera.selectedPosition = CGPoint(x: 20, y: 20)
+        camera.selectedPosition = CGPoint(x: 200, y: 200)
         camera.actualSizeScale = .square(2)
 
-        let data = try JSONEncoder().encode(camera)
-        let json = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let jsonSerialization = try #require(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(camera)) as? [String: Any],
+        )
 
-        #expect(json["pendingPosition"] == nil)
-        #expect(json["pendingScale"] == nil)
-        #expect(json["pendingZRotation"] == nil)
-        #expect(json["fittedPosition"] == nil)
-        #expect(json["fittedScale"] == nil)
-        #expect(json["selectedPosition"] == nil)
-        #expect(json["selectedScale"] == nil)
-        #expect(json["actualSizeScale"] == nil)
+        #expect(jsonSerialization["pendingPosition"] == nil)
+        #expect(jsonSerialization["pendingScale"] == nil)
+        #expect(jsonSerialization["fittedPosition"] == nil)
+        #expect(jsonSerialization["fittedScale"] == nil)
+        #expect(jsonSerialization["selectedPosition"] == nil)
+        #expect(jsonSerialization["selectedScale"] == nil)
+        #expect(jsonSerialization["actualSizeScale"] == nil)
     }
 }

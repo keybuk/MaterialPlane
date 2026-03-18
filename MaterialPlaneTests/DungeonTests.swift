@@ -36,6 +36,13 @@ struct DungeonInitTests {
     }
 
     @Test
+    func `init() sets default cameras`() {
+        let dungeon = Dungeon()
+        #expect(dungeon.camera[.dungeonMaster] == Camera())
+        #expect(dungeon.camera[.player] == Camera())
+    }
+
+    @Test
     func `init() sets empty maps, tokens and selectedTokens`() {
         let dungeon = Dungeon()
         #expect(dungeon.maps.isEmpty)

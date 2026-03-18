@@ -39,13 +39,19 @@ struct ViewCommands: Commands {
                 Label("Actual Size", systemImage: "1.magnifyingglass")
             }
             .keyboardShortcut("0", modifiers: .command)
-            .disabled(camera?.isActualSize ?? true)
+            .disabled(
+                camera?.actualSizeScale.min ?? 0 == 0
+                    || camera?.isActualSize ?? true,
+            )
 
             Toggle(isOn: Binding($camera)?.isFitted ?? .constant(false)) {
                 Label("Zoom to Fit", systemImage: "arrow.up.left.and.down.right.magnifyingglass")
             }
             .keyboardShortcut("9", modifiers: .command)
-            .disabled(camera?.isFitted ?? true)
+            .disabled(
+                camera?.fittedScale.min ?? 0 == 0
+                    || camera?.isFitted ?? true,
+            )
 
             Button {
                 camera?.zoomIn()
@@ -67,8 +73,11 @@ struct ViewCommands: Commands {
                 Label("Zoom to Selection", systemImage: "text.magnifyingglass")
             }
             .keyboardShortcut("8", modifiers: [.shift, .command])
-            .disabled((camera?.isSelected ?? true)
-                || (dungeon?.selectedTokens.isEmpty ?? true))
+            .disabled(
+                camera?.selectedScale.min ?? 0 == 0
+                    || camera?.isSelected ?? true
+                    || dungeon?.selectedTokens.isEmpty ?? true,
+            )
 
             Divider()
         }

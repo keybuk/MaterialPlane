@@ -10,14 +10,14 @@ import SwiftUI
 
 struct DungeonView: NSViewRepresentable {
     @Binding var dungeon: Dungeon
-    @Binding var camera: Camera
+    let role: Dungeon.Role
+
     @Binding var selectedTool: Tool
 
-    let isDungeonMaster: Bool
     let insets: EdgeInsets?
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(camera: $camera, selectedTool: $selectedTool)
+        Coordinator(selectedTool: $selectedTool)
     }
 
     func makeNSView(context: Context) -> DungeonSceneView {
@@ -26,15 +26,8 @@ struct DungeonView: NSViewRepresentable {
         let nsView = DungeonSceneView()
         nsView.viewDelegate = context.coordinator
 
-        let scene = DungeonScene(dungeon: dungeon, isDungeonMaster: isDungeonMaster)
-        scene.sceneDelegate = context.coordinator
-
+        let scene = DungeonScene(dungeon: dungeon, role: role)
         nsView.presentScene(scene)
-
-        // Set the initial camera.
-        scene.setCamera(position: camera.position,
-                        scale: camera.scale,
-                        zRotation: camera.zRotation)
 
         nsView.showsFPS = true
         nsView.showsDrawCount = true
@@ -43,34 +36,36 @@ struct DungeonView: NSViewRepresentable {
         return nsView
     }
 
-    func updateNSView(_ nsView: DungeonSceneView, context: Context) {
+    func updateNSView(_ nsView: DungeonSceneView, context _: Context) {
         // This function is called every time any observable property accessed by this function is changed.
         print("🪟 updateNSView")
 
         if nsView.scene.dungeon !== dungeon {
             print("💾 Dungeon Changed!")
 
-            let scene = DungeonScene(dungeon: dungeon, isDungeonMaster: isDungeonMaster)
-            scene.sceneDelegate = context.coordinator
-
+            let scene = DungeonScene(dungeon: dungeon, role: role)
             nsView.presentScene(scene)
         }
         let scene = nsView.scene
 
-        // Update the insets we receive from SwiftUI.
-        // This ensures updateNSView() is called if they change again.
-        scene.didChangeInsets(insets.map { NSDirectionalEdgeInsets($0) } ?? .zero)
+        // Update the insets from SwiftUI, ensuring updateNSView() is called if they change again, and that
+        // `updateScene()` has the current values.
+        if let insets {
+            scene.safeAreaInsets = NSDirectionalEdgeInsets(insets)
+        }
 
-        // Update the scene camera from SwiftUI.
-        scene.setCamera(position: camera.pendingPosition,
-                        scale: camera.pendingScale,
-                        zRotation: camera.pendingZRotation)
+        // Update the scene camera from the model.
+        if let camera = dungeon.camera[role] {
+            scene.setCamera(position: camera.pendingPosition,
+                            scale: camera.pendingScale,
+                            zRotation: camera.pendingRotation)
+        }
+
+        // Update the scene from the model.
+        scene.updateScene()
 
         // Update the tool from SwiftUI.
         nsView.setTool(selectedTool)
-
-        // Update the scene to reflect any model changes.
-        scene.updateScene()
     }
 }
 
@@ -85,35 +80,11 @@ extension DungeonView {
     /// that, a special `Coordinator` class is used. It's created before the view, accessible in both `makeNSView`
     /// and `updateNSView`, and since it's a class type, can be used as a delegate by `DungeonScene` to update
     /// bindings and observables.
-    class Coordinator: DungeonSceneDelegate, DungeonSceneViewDelegate {
-        @Binding var camera: Camera
+    class Coordinator: DungeonSceneViewDelegate {
         @Binding var selectedTool: Tool
 
-        init(camera: Binding<Camera>, selectedTool: Binding<Tool>) {
-            _camera = camera
+        init(selectedTool: Binding<Tool>) {
             _selectedTool = selectedTool
-        }
-
-        func cameraDidChange(position: CGPoint, scale: CGSize, zRotation: CGFloat) {
-            Task {
-                // Update camera values through the @Binding, we can't check against existing values though
-                // because it doesn't receive updates.
-                camera.position = position
-                camera.scale = scale
-                camera.zRotation = zRotation
-            }
-        }
-
-        func viewDidChange(in scene: DungeonScene) {
-            Task {
-                // Update camera values through the @Binding, we can't check against existing values though
-                // because it doesn't receive updates.
-                camera.fittedPosition = scene.fittedPosition
-                camera.fittedScale = scene.fittedScale
-                camera.selectedPosition = scene.selectedPosition
-                camera.selectedScale = scene.selectedScale
-                camera.actualSizeScale = scene.actualSizeScale
-            }
         }
 
         func shouldSetTool(_ tool: Tool) {

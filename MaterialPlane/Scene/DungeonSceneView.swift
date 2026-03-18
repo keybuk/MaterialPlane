@@ -10,7 +10,7 @@ import FifthEdition
 import OrderedCollections
 import SpriteKit
 
-class DungeonSceneView: SKView, SKSceneDelegate, NSMenuItemValidation {
+class DungeonSceneView: SKView, NSMenuItemValidation {
     override var scene: DungeonScene {
         super.scene as! DungeonScene
     }
@@ -54,7 +54,8 @@ class DungeonSceneView: SKView, SKSceneDelegate, NSMenuItemValidation {
     }
 
     override func presentScene(_ scene: SKScene?) {
-        scene?.delegate = self
+        print("🪟 presentScene")
+
         super.presentScene(scene)
     }
 
@@ -96,7 +97,7 @@ class DungeonSceneView: SKView, SKSceneDelegate, NSMenuItemValidation {
                 .value,
         )
 
-        scene.setDisplaySize(screen.frame.size / physicalSizeImperial)
+        scene.displaySize = screen.frame.size / physicalSizeImperial
     }
 
     // MARK: - Event Handling
@@ -133,9 +134,7 @@ class DungeonSceneView: SKView, SKSceneDelegate, NSMenuItemValidation {
         selectedTool = tool
     }
 
-    func update(_ currentTime: TimeInterval, for _: SKScene) {
-        scene.update(currentTime)
-
+    func update(_: TimeInterval) {
         if !pressedKeys.isEmpty {
             // Use WASD to pan the camera, by calculating the delta of movement and translating from camera coordinates
             // to scene coordinates to get the new location of the camera.
@@ -153,8 +152,8 @@ class DungeonSceneView: SKView, SKSceneDelegate, NSMenuItemValidation {
                 delta.x += keyboardPanningSpeed
             }
 
-            if let camera = scene.camera {
-                scene.setCamera(position: scene.convert(delta, from: camera),
+            if let cameraNode = scene.cameraNode {
+                scene.setCamera(position: scene.convert(delta, from: cameraNode),
                                 coalesceUpdates: true)
             }
         }
@@ -263,7 +262,7 @@ class DungeonSceneView: SKView, SKSceneDelegate, NSMenuItemValidation {
     // MARK: Trackpad
 
     override func scrollWheel(with event: NSEvent) {
-        guard let camera = scene.camera else { return }
+        guard let cameraNode = scene.cameraNode else { return }
 
         print("🖲️ scrollWheel \(event.scrollingDeltaX), \(event.scrollingDeltaY)")
 
@@ -274,7 +273,7 @@ class DungeonSceneView: SKView, SKSceneDelegate, NSMenuItemValidation {
             y: event.scrollingDeltaY,
         )
 
-        scene.setCamera(position: scene.convert(delta, from: camera),
+        scene.setCamera(position: scene.convert(delta, from: cameraNode),
                         coalesceUpdates: true)
     }
 
@@ -420,7 +419,7 @@ class DungeonSceneView: SKView, SKSceneDelegate, NSMenuItemValidation {
                ))
             {
                 let size = self.scene.dungeon.gridSize * CGFloat(creature.gridSquares)
-                let cameraSize = self.scene.convert(size, to: self.scene.camera ?? self.scene)
+                let cameraSize = self.scene.convert(size, to: self.scene.cameraNode ?? self.scene)
 
                 print("size [scene] = \(size)")
                 print("size [view] = \(cameraSize)")

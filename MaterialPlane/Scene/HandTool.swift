@@ -26,20 +26,20 @@ class HandTool: NSResponder {
     }
 
     override func mouseDown(with event: NSEvent) {
-        guard let camera = scene.camera else { return }
+        guard let cameraNode = scene.cameraNode else { return }
 
-        lastMouseLocation = event.location(in: camera)
+        lastMouseLocation = event.location(in: cameraNode)
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard let camera = scene.camera else { return }
+        guard let cameraNode = scene.cameraNode else { return }
 
         // The delta of movement since the last event in camera coordinates, converted to scene
         // coordinates, gives the correct new location for the camera.
-        let currentMouseLocation = event.location(in: camera)
+        let currentMouseLocation = event.location(in: cameraNode)
         let delta = lastMouseLocation - currentMouseLocation
 
-        scene.setCamera(position: scene.convert(.zero + delta, from: camera),
+        scene.setCamera(position: scene.convert(.zero + delta, from: cameraNode),
                         coalesceUpdates: true)
 
         lastMouseLocation = currentMouseLocation

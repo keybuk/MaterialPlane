@@ -77,11 +77,11 @@ class GridNode: SKShapeNode, RedrawableNode {
     /// since the last call.
     func draw() {
         guard let scene = scene as? DungeonScene,
-              let camera = scene.camera else { return }
+              let cameraNode = scene.cameraNode else { return }
         print("🔳 draw")
 
         // Invert out the camera's rotation so the grid aligns with the scene.
-        zRotation = -camera.zRotation
+        zRotation = -cameraNode.zRotation
 
         let gridSize: CGSize
         let subGridDivider: CGFloat
@@ -90,7 +90,7 @@ class GridNode: SKShapeNode, RedrawableNode {
 
             // When drawing, convert the origin to camera coordinates for a correct screen location.
             // Convert the size to our coordinates to ignore the camera's rotation.
-            position = camera.convert(rect.origin, from: node)
+            position = cameraNode.convert(rect.origin, from: node)
             gridSize = convert(rect.size, from: node)
 
             print("rect ← \(position)")
@@ -101,15 +101,15 @@ class GridNode: SKShapeNode, RedrawableNode {
             if let node { print("frame = \(node.frame)") }
 
             // When zooming out, snap to the grid logarithmically.
-            let scale = max(1, ceil(camera.scale.max))
+            let scale = max(1, ceil(cameraNode.scale.max))
             let multiple = exp2(ceil(log2(scale)))
 
             // Position the grid by snapping the anchor position of the node (or camera) to the grid; translating this
             // grid position in scene coordinates back to the camera gives us the correct screen location.
             // Convert the scene reference grid size into our coordinates, including any multiple, to ignore the
             // camera's rotation.
-            position = camera.convert(
-                scene.convert(.zero, from: node ?? camera)
+            position = cameraNode.convert(
+                scene.convert(.zero, from: node ?? cameraNode)
                     .snapTo(scene.dungeon.gridSize * multiple),
                 from: scene,
             )
@@ -139,7 +139,7 @@ class GridNode: SKShapeNode, RedrawableNode {
         // Only redraw the texture on bounds or scale change; or the color.
         if bounds == renderedBounds,
            gridSize == renderedGridSize,
-           camera.scale == renderedScale,
+           cameraNode.scale == renderedScale,
            strokeColor == renderedStrokeColor
         {
             return
@@ -147,7 +147,7 @@ class GridNode: SKShapeNode, RedrawableNode {
 
         // Draw the grid, adjusting line width based on camera scale.
         // If the grid square would be too small, just draw as a single box, to avoid overwhelming the screen.
-        lineWidth = camera.scale.max < 1 ? 2 / camera.scale.max : 2
+        lineWidth = cameraNode.scale.max < 1 ? 2 / cameraNode.scale.max : 2
         if gridSize.minMagnitude >= minimumGridLength {
             path = pathForGrid(size: abs(gridSize), bounds: bounds)
         } else if gridSize.minMagnitude >= 0.1 {
@@ -168,7 +168,7 @@ class GridNode: SKShapeNode, RedrawableNode {
 
         renderedBounds = bounds
         renderedGridSize = gridSize
-        renderedScale = camera.scale
+        renderedScale = cameraNode.scale
         renderedStrokeColor = strokeColor
     }
 

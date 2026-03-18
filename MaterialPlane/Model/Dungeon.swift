@@ -15,6 +15,11 @@ final class Dungeon: Identifiable {
     typealias ID = UUID
     let id: ID
 
+    nonisolated enum Role {
+        case dungeonMaster
+        case player
+    }
+
     /// Size of the grid.
     ///
     /// Each grid square represents a 5 ft square.
@@ -22,6 +27,12 @@ final class Dungeon: Identifiable {
 
     var maps: OrderedDictionary<Map.ID, Map> = [:]
     var tokens: OrderedDictionary<Token.ID, Token> = [:]
+
+    /// Camera position, scale, and rotation for each role.
+    var camera: [Role: Camera] = [
+        .dungeonMaster: Camera(),
+        .player: Camera(),
+    ]
 
     var selectedTokens: Set<Token.ID> = []
 
