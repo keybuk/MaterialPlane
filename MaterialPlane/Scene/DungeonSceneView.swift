@@ -56,7 +56,17 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
     override func presentScene(_ scene: SKScene?) {
         print("🪟 presentScene")
 
+        let changingScene = super.scene != nil
+        if changingScene {
+            selectedTool = nil
+            defaultResponder = nil
+        }
+
         super.presentScene(scene)
+
+        if changingScene {
+            didChangeScreen()
+        }
     }
 
     override func viewDidMoveToWindow() {
