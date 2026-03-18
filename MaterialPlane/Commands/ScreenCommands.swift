@@ -12,14 +12,15 @@ struct ScreenCommands: Commands {
 
     @FocusedBinding(\.showPlayerScreen) private var showPlayerScreen
     @FocusedObject private var dungeon: Dungeon?
+    @FocusedValue(Session.self) private var session
 
     let screenManager: ScreenManager
 
     var body: some Commands {
         CommandGroup(after: .sidebar) {
             ScreenMenu(screenManager: screenManager) {
-                if let dungeon {
-                    PlayerView(dungeon: dungeon)
+                if let session, let dungeon {
+                    PlayerView(session: session, dungeon: dungeon)
                 } else {
                     Spacer()
                 }
@@ -32,17 +33,14 @@ struct ScreenCommands: Commands {
             .disabled(screenManager.activeScreens.isEmpty)
         }
 
-        #if false
-            CommandGroup(after: .singleWindowList) {
-                Button {
-                    // FIXME: Should be a better way than using the Dungeon reference.
-                    openWindow(id: "player", value: dungeon!)
-                } label: {
-                    Text("Player Window")
-                }
-                .keyboardShortcut("n", modifiers: [.shift, .command])
-                .disabled(dungeon == nil)
+        CommandGroup(after: .singleWindowList) {
+            Button {
+                openWindow(id: "player", value: session!.id)
+            } label: {
+                Text("Player Window")
             }
-        #endif
+            .keyboardShortcut("n", modifiers: [.shift, .command])
+            .disabled(session == nil)
+        }
     }
 }

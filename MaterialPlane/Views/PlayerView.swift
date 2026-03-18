@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct PlayerView: View {
+    var session: Session
     @ObservedObject var dungeon: Dungeon
 
     var body: some View {
@@ -30,10 +31,16 @@ struct PlayerView: View {
         }
         .toolbarBackground(.hidden, for: .windowToolbar)
         .focusedSceneValue(\.camera, camera)
+        .onChange(of: ObjectIdentifier(dungeon), initial: true) { _, _ in
+            print("💾 Player")
+            print("session = \(session.id)")
+            print("dungeon = \(Unmanaged.passUnretained(dungeon).toOpaque())")
+        }
     }
 }
 
 #Preview {
+    @Previewable @State var session = Session()
     @Previewable @StateObject var dungeon = Dungeon()
-    PlayerView(dungeon: dungeon)
+    PlayerView(session: session, dungeon: dungeon)
 }

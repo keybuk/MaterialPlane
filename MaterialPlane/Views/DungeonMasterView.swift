@@ -10,10 +10,12 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct DungeonMasterView: View {
+    @Environment(\.dismissWindow) private var dismissWindow
     @Environment(\.undoManager) private var undoManager
     @Environment(ScreenManager.self) private var screenManager
 
     @ObservedObject var dungeon: Dungeon
+    @SceneStorage("DungeonMasterView.session") private var session = Session()
 
     @State private var selectedTool = Tool.select
     @State private var showInspector: Bool = true
@@ -145,7 +147,7 @@ struct DungeonMasterView: View {
 
             ToolbarItemGroup(placement: .automatic) {
                 ScreenMenu(screenManager: screenManager) {
-                    PlayerView(dungeon: dungeon)
+                    PlayerView(session: session, dungeon: dungeon)
                 }
 
                 Toggle(isOn: $showPlayerScreen) {
@@ -173,13 +175,16 @@ struct DungeonMasterView: View {
         }
         .importTask()
         .focusedSceneObject(dungeon)
+        .focusedSceneValue(session)
         .focusedSceneValue(\.camera, camera)
         .focusedSceneValue(\.selectedTool, $selectedTool)
         .focusedSceneValue(\.showMapImporter, $showMapImporter)
         .focusedSceneValue(\.showPlayerScreen, $showPlayerScreen)
         .onChange(of: ObjectIdentifier(dungeon), initial: true) { _, _ in
-            print("💾 Dungeon")
+            print("💾 Dungeon Master")
+            print("session = \(session.id)")
             print("dungeon ← \(Unmanaged.passUnretained(dungeon).toOpaque())")
+            session.dungeon = dungeon
 
             // In the AppKit world, Dungeon (as an NSDocument subclass) would have an undoManager already;
             // but in SwiftUI we have to obtain it from the Environment (where it's placed because we use Document).
@@ -190,6 +195,10 @@ struct DungeonMasterView: View {
             // Also make sure we update the Dungeon if the undoManager changes.
             print("undoManager ← \(Unmanaged.passUnretained(undoManager!).toOpaque())")
             dungeon.undoManager = undoManager
+        }
+        .onDisappear {
+            // Close the player window too.
+            dismissWindow(id: "player", value: session.id)
         }
     }
 }

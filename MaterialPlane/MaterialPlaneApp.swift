@@ -39,17 +39,17 @@ struct MaterialPlaneApp: App {
             CreatureIndex.self,
         ])
 
-        // FIXME: Should be a better way than sending the Dungeon reference.
-        #if false
-            WindowGroup(id: "player", for: Dungeon.self) { $dungeon in
-                if let dungeon {
-                    PlayerView(dungeon: dungeon)
-                } else {
-                    Spacer()
-                }
+        WindowGroup(id: "player", for: Session.ID.self) { $id in
+            if let id,
+               let session = Session.with(id: id),
+               let dungeon = session.dungeon
+            {
+                PlayerView(session: session, dungeon: dungeon)
+            } else {
+                Spacer()
             }
-            .windowToolbarStyle(.unified(showsTitle: false))
-            .commandsRemoved()
-        #endif
+        }
+        .windowToolbarStyle(.unified(showsTitle: false))
+        .commandsRemoved()
     }
 }
