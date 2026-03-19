@@ -12,7 +12,6 @@ import UniformTypeIdentifiers
 struct DungeonMasterView: View {
     @Environment(\.dismissWindow) private var dismissWindow
     @Environment(\.undoManager) private var undoManager
-    @Environment(ScreenManager.self) private var screenManager
 
     @ObservedObject var dungeon: Dungeon
     @SceneStorage("DungeonMasterView.session") private var session = Session()
@@ -20,7 +19,6 @@ struct DungeonMasterView: View {
     @State private var selectedTool = Tool.select
     @State private var showInspector: Bool = true
     @State private var showMapImporter: Bool = false
-    @State private var showPlayerScreen: Bool = false
     @State private var showSidebar: NavigationSplitViewVisibility = .all
 
     @State private var creatureSearchText: String = ""
@@ -144,17 +142,6 @@ struct DungeonMasterView: View {
                 }
                 .help("Zoom In")
             }
-
-            ToolbarItemGroup(placement: .automatic) {
-                ScreenMenu(screenManager: screenManager) {
-                    PlayerView(session: session, dungeon: dungeon)
-                }
-
-                Toggle(isOn: $showPlayerScreen) {
-                    Label("Show Player Screen", systemImage: "eye.square")
-                }
-                .disabled(screenManager.activeScreens.isEmpty)
-            }
         }
         .toolbarBackground(.hidden, for: .automatic)
         .fileImporter(isPresented: $showMapImporter,
@@ -179,7 +166,6 @@ struct DungeonMasterView: View {
         .focusedSceneValue(\.camera, camera)
         .focusedSceneValue(\.selectedTool, $selectedTool)
         .focusedSceneValue(\.showMapImporter, $showMapImporter)
-        .focusedSceneValue(\.showPlayerScreen, $showPlayerScreen)
         .onChange(of: ObjectIdentifier(dungeon), initial: true) { _, _ in
             print("💾 Dungeon Master")
             print("session = \(session.id)")
@@ -206,5 +192,4 @@ struct DungeonMasterView: View {
 #Preview {
     @Previewable @StateObject var dungeon = Dungeon()
     DungeonMasterView(dungeon: dungeon)
-        .environment(ScreenManager.shared)
 }

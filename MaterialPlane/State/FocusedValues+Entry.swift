@@ -12,5 +12,4 @@ extension FocusedValues {
 
     @Entry var selectedTool: Binding<Tool>?
     @Entry var showMapImporter: Binding<Bool>?
-    @Entry var showPlayerScreen: Binding<Bool>?
 }

@@ -37,6 +37,8 @@
     - [ ] Items
     - [ ] Spells
 - [ ] Homebrew Editor
+- [ ] Additional Data, e.g. minis
+    - [ ] Exportable/shareable
 
 ## Welcome
 - [ ] Most recently played campaigns
@@ -56,16 +58,13 @@
 - [x] Autosave
     - This is triggered by registering an undo action
 - [x] Duplicate dungeon file
-    - [ ] BUG: Permission Error
 - [x] Save As new dungeon file
 - [x] Restore old version
-    - [ ] BUG: Restoring old version of document loses Tool association
 - [x] Tabs/Windows
 
 ## Dungeon Master View
 - [x] Holodeck grid
     - [x] Grid appears beneath maps
-    - [x] Don't show hologrid on player view
     - [ ] Grids over maps use a blend mode or shader
 - [x] Toolbar
 - [x] Save camera position in Dungeon
@@ -295,11 +294,16 @@
 - [ ] Environment light is Bright/Dim/Dark
 
 ## Player View
-- [x] Player view windows (mostly debugging)
+- [x] Don't show hologrid on player view
+    - Maybe show a lighter grid?
+- [x] Player view of Dungeon
 - [x] Player and Dungeon Master views connect through the shared model
-- [ ] Tool to set the player view box, available when there is one
-    - [ ] Remembers size and position for each screen separately
-    - [ ] Pick which external screen if many options
+- [x] Save camera position in Dungeon
+- [x] Player view has same Camera controls and shortcuts
+- [x] Closing DM view closes player view
+
+### Player Camera
+- [ ] Tool to move the player camera
 - [ ] Draw as different kind of box on screen, above everything else
 - [ ] Drag to move it around, so mouse is a hand on it
     - [ ] ⌥ to drag unconstrained
@@ -311,13 +315,20 @@
 - [ ] Escape while dragging aborts drag
 
 ### External Screens
-- [x] Detect available external displays
-- [x] Select external display to use as player view
-- [ ] Save screens as they're detected
-- [ ] Change physical size of screen (even if not attached)
-    - macOS gives us the physical size in mm via EDID, but just in case
-- [ ] Closing DM view should close out associated player screens
-- [ ] BUG: Restoring or reverting document loses player screen association
+- [x] Detect physical size of window's screen and adjust display size
+- [ ] Override physical size of screen (even if not attached)
+    - [ ] Save screens as they're detected or used
+- [x] Detect available external screens
+    - [x] Menu items to connect to screens
+    - [ ] Suggest connecting to screen (find right balance here)
+    - [ ] Automatically connect to previously used screen
+- [ ] Prompt/button/menu to show current dungeon on screen
+    - Switch between dungeons by changing Session
+- [ ] Closing DM view clears the screen
+- [ ] Player screens share camera or have separate?
+    - [ ] Show all screens/sizes on DM view
+    - If shared, rotation might need to be separate?
+    - If not shared, use additional roles as enum `.screen(id)`
 
 ### Player Maps
 - [ ] Spoiler reveal button

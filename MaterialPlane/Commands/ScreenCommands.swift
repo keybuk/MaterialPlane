@@ -8,39 +8,33 @@
 import SwiftUI
 
 struct ScreenCommands: Commands {
-    @Environment(\.openWindow) private var openWindow
-
-    @FocusedBinding(\.showPlayerScreen) private var showPlayerScreen
     @FocusedObject private var dungeon: Dungeon?
     @FocusedValue(Session.self) private var session
 
-    let screenManager: ScreenManager
-
     var body: some Commands {
-        CommandGroup(after: .sidebar) {
-            ScreenMenu(screenManager: screenManager) {
-                if let session, let dungeon {
-                    PlayerView(session: session, dungeon: dungeon)
-                } else {
-                    Spacer()
+        CommandGroup(after: .singleWindowList) {
+            let screens = Screens.shared
+
+            ForEach(screens.available, id: \.self) { screen in
+                Toggle(isOn: Binding(
+                    get: { screens.isOpen(screen) },
+                    set: { isActive in
+                        if isActive {
+                            screens.openScreen(screen) {
+                                if let session, let dungeon {
+                                    PlayerView(session: session, dungeon: dungeon)
+                                } else {
+                                    Spacer()
+                                }
+                            }
+                        } else {
+                            screens.closeScreen(screen)
+                        }
+                    },
+                )) {
+                    Label("Player Screen on \(screen.localizedName)", systemImage: "dot.scope.display")
                 }
             }
-            .disabled(dungeon == nil)
-
-            Toggle(isOn: Binding($showPlayerScreen) ?? .constant(false)) {
-                Label("Show Player Screen", systemImage: "eye.square")
-            }
-            .disabled(screenManager.activeScreens.isEmpty)
-        }
-
-        CommandGroup(after: .singleWindowList) {
-            Button {
-                openWindow(id: "player", value: session!.id)
-            } label: {
-                Text("Player Window")
-            }
-            .keyboardShortcut("n", modifiers: [.shift, .command])
-            .disabled(session == nil)
         }
     }
 }

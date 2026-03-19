@@ -10,8 +10,6 @@ import SwiftUI
 
 @main
 struct MaterialPlaneApp: App {
-    @State private var screenManager = ScreenManager.shared
-
     var body: some Scene {
         DocumentGroup(newDocument: { Dungeon() }) { file in
             DungeonMasterView(dungeon: file.document)
@@ -25,15 +23,16 @@ struct MaterialPlaneApp: App {
             SidebarCommands()
             InspectorCommands()
             ViewCommands()
-            ScreenCommands(screenManager: screenManager)
 
             // Insert menu
             InsertCommands()
 
             // Tools menu
             ToolsCommands()
+
+            PlayerCommands()
+            ScreenCommands()
         }
-        .environment(screenManager)
         .modelContainer(for: [
             ContentIndex.self,
             CreatureIndex.self,
