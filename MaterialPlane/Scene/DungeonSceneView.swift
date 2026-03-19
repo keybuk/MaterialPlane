@@ -298,13 +298,16 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
 
     // MARK: - Pasteboard
 
+    // 📝 Because "Deselect All", "Duplicate", and "Invert Selection" are added through SwiftUI in `PasteboardCommands`,
+    // they also have to be validated and implemented there.
+
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        switch menuItem.action {
+        guard scene.role == .dungeonMaster else { return false }
+
+        return switch menuItem.action {
         case #selector(copy(_:)): fallthrough
         case #selector(cut(_:)): fallthrough
-        case #selector(delete(_:)): fallthrough
-        case #selector(duplicate(_:)): fallthrough
-        case #selector(deselectAll(_:)):
+        case #selector(delete(_:)):
             !scene.dungeon.selectedTokens.isEmpty
         case #selector(paste(_:)):
             NSPasteboard.general
@@ -313,8 +316,6 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
             !scene.dungeon.tokens.keys
                 .subtracting(scene.dungeon.selectedTokens)
                 .isEmpty
-        case #selector(invertSelection(_:)):
-            !scene.dungeon.tokens.isEmpty
         default:
             false
         }
@@ -337,12 +338,14 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
 
     @IBAction
     func copy(_: Any) {
+        guard scene.role == .dungeonMaster else { return }
         print("📋 Copy")
         _ = try? writeSelectionToPasteboard()
     }
 
     @IBAction
     func cut(_: Any) {
+        guard scene.role == .dungeonMaster else { return }
         print("📋 Cut")
 
         guard let tokens = try? writeSelectionToPasteboard() else { return }
@@ -351,49 +354,27 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
 
     @IBAction
     func paste(_: Any) {
+        guard scene.role == .dungeonMaster else { return }
         print("📋 Paste")
         let pasteboard = NSPasteboard.general
         guard let tokens = try? pasteboard.pasteboardItems?
             .compactMap({ try $0.token }),
             !tokens.isEmpty else { return }
 
-        _ = try? scene.dungeon.addTokens(tokens, within: scene.visibleRect, actionName: "Paste")
+        _ = try? scene.dungeon.addTokens(tokens, within: scene.dungeon.camera[scene.role]?.frame, actionName: "Paste")
     }
 
     @IBAction
     func delete(_: Any) {
+        guard scene.role == .dungeonMaster else { return }
         print("📋 Delete")
         scene.dungeon.removeTokens(scene.dungeon.selectedTokens, actionName: "Delete")
     }
 
-    @IBAction
-    func duplicate(_: Any) {
-        print("📋 Duplicate")
-        let tokens = scene.dungeon.selectedTokens.compactMap {
-            scene.dungeon.tokens[$0]
-        }
-
-        _ = try? scene.dungeon.addTokens(tokens, within: scene.visibleRect, actionName: "Duplicate")
-    }
-
     override func selectAll(_: Any?) {
+        guard scene.role == .dungeonMaster else { return }
         print("📋 Select All")
         scene.dungeon.selectTokens(Set(scene.dungeon.tokens.keys))
-    }
-
-    @IBAction
-    func deselectAll(_: Any?) {
-        print("📋 Deelect All")
-        scene.dungeon.selectTokens([])
-    }
-
-    @IBAction
-    func invertSelection(_: Any?) {
-        print("📋 Invert Selection")
-        scene.dungeon.selectTokens(
-            Set(scene.dungeon.tokens.keys)
-                .subtracting(scene.dungeon.selectedTokens),
-        )
     }
 
     // MARK: - Drag and Drop
@@ -401,6 +382,7 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
     let shadowNodeName = "draggingTarget"
 
     override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        guard scene.role == .dungeonMaster else { return [] }
         print("🫳🏻 draggingEntered")
 
         let draggingLocation = convert(sender.draggingLocation, from: nil)
@@ -460,6 +442,7 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
     }
 
     override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        guard scene.role == .dungeonMaster else { return [] }
         print("🫳🏻 draggingUpdated")
 
         print("draggingLocation [view] = \(sender.draggingLocation)")
@@ -483,6 +466,7 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
     }
 
     override func draggingExited(_: (any NSDraggingInfo)?) {
+        guard scene.role == .dungeonMaster else { return }
         print("🫳🏻 draggingExited")
 
         if let node = scene.childNode(withName: shadowNodeName) {
@@ -491,6 +475,7 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
     }
 
     override func prepareForDragOperation(_ sender: any NSDraggingInfo) -> Bool {
+        guard scene.role == .dungeonMaster else { return false }
         print("🫳🏻 prepareForDragOperation")
 
         // Animate the image falling onto its shadow.
@@ -499,6 +484,7 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
     }
 
     override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
+        guard scene.role == .dungeonMaster else { return false }
         print("🫳🏻 performDragOperation")
 
         print("draggingLocation [view] = \(sender.draggingLocation)")
@@ -535,6 +521,7 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
     }
 
     override func concludeDragOperation(_: (any NSDraggingInfo)?) {
+        guard scene.role == .dungeonMaster else { return }
         print("🫳🏻 concludeDragOperation")
 
         if let node = scene.childNode(withName: shadowNodeName) {

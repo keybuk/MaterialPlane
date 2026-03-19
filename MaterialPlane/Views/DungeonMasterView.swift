@@ -164,6 +164,7 @@ struct DungeonMasterView: View {
         .focusedSceneObject(dungeon)
         .focusedSceneValue(session)
         .focusedSceneValue(\.camera, camera)
+        .focusedSceneValue(\.role, .dungeonMaster)
         .focusedSceneValue(\.selectedTool, $selectedTool)
         .focusedSceneValue(\.showMapImporter, $showMapImporter)
         .onChange(of: ObjectIdentifier(dungeon), initial: true) { _, _ in

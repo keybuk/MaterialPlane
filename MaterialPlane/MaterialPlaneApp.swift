@@ -16,9 +16,6 @@ struct MaterialPlaneApp: App {
         }
         .defaultSize(width: 1200, height: 675)
         .commands {
-            // Edit menu
-            EditCommands()
-
             // View menu
             SidebarCommands()
             InspectorCommands()
@@ -30,6 +27,7 @@ struct MaterialPlaneApp: App {
             // Tools menu
             ToolsCommands()
 
+            PasteboardCommands()
             PlayerCommands()
             ScreenCommands()
         }

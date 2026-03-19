@@ -9,7 +9,7 @@ import SwiftUI
 
 extension FocusedValues {
     @Entry var camera: Binding<Camera>?
-
+    @Entry var role: Dungeon.Role?
     @Entry var selectedTool: Binding<Tool>?
     @Entry var showMapImporter: Binding<Bool>?
 }

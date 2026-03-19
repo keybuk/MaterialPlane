@@ -215,6 +215,32 @@ struct CameraIsSelectedTests {
     }
 }
 
+struct CameraFrameTests {
+    @Test
+    func `frame returns size centered at origin`() {
+        var camera = Camera(
+            position: CGPoint(x: 200, y: 150),
+        )
+        camera.size = CGSize(width: 300, height: 200)
+        #expect(camera.frame == CGRect(origin: CGPoint(x: 50, y: 50),
+                                       size: camera.size))
+    }
+
+    @Test
+    func `frame includes rotation`() {
+        let angledSide: CGFloat = 200 * 2.squareRoot()
+        var camera = Camera(
+            position: CGPoint(x: 200, y: 150),
+            rotation: .pi / 4,
+        )
+        camera.size = .square(200)
+        #expect(camera.frame
+            .isAlmostEqual(to: CGRect(origin: CGPoint(x: 200 - angledSide / 2, y: 150 - angledSide / 2),
+                                      size: CGSize(width: angledSide, height: angledSide)),
+                           tolerance: 0.001))
+    }
+}
+
 struct CameraPendingTests {
     @Test
     func `setting position clears pendingPosition`() {

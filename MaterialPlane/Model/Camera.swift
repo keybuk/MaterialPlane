@@ -30,6 +30,9 @@ struct Camera {
         }
     }
 
+    /// Size of scene visible.
+    var size = CGSize.zero
+
     /// Position to be set when the scene is updated.
     var pendingPosition: CGPoint?
 
@@ -70,6 +73,12 @@ extension Camera {
 
     /// Angle to rotate the camera by.
     static let rotationAngle = CGFloat.pi / 4
+
+    /// Frame of visible scene.
+    var frame: CGRect {
+        CGRect(bounds: size, origin: position)
+            .rotated(by: rotation)
+    }
 
     /// Whether the view scale matches the display size.
     var isActualSize: Bool {

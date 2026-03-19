@@ -55,6 +55,7 @@ struct CameraCodableTests {
         """
         let value = try JSONDecoder().decode(Camera.self, from: #require(json.data(using: .utf8)))
 
+        #expect(value.size == .zero)
         #expect(value.fittedPosition == .zero)
         #expect(value.fittedScale == .zero)
         #expect(value.selectedPosition == .zero)
@@ -85,6 +86,7 @@ struct CameraCodableTests {
             rotation: .pi / 4,
         )
 
+        camera.size = CGSize(width: 640, height: 480)
         camera.pendingScale = .square(2)
         camera.pendingPosition = CGPoint(x: 50, y: 50)
         camera.fittedScale = .square(3)
@@ -97,6 +99,7 @@ struct CameraCodableTests {
             JSONSerialization.jsonObject(with: JSONEncoder().encode(camera)) as? [String: Any],
         )
 
+        #expect(jsonSerialization["size"] == nil)
         #expect(jsonSerialization["pendingPosition"] == nil)
         #expect(jsonSerialization["pendingScale"] == nil)
         #expect(jsonSerialization["fittedPosition"] == nil)

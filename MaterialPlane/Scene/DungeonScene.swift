@@ -53,17 +53,6 @@ class DungeonScene: SKScene {
         set { super.camera = newValue }
     }
 
-    /// Rect of view currently visible within the camera.
-    var visibleRect: CGRect {
-        if let cameraNode {
-            CGRect(bounds: convert(fittedArea.size, from: cameraNode),
-                   origin: cameraNode.position)
-                .rotated(by: cameraNode.zRotation)
-        } else {
-            .zero
-        }
-    }
-
     /// Z positions assigned to nodes.
     enum ZPosition: CGFloat {
         case holoGrid
@@ -206,17 +195,24 @@ class DungeonScene: SKScene {
         guard let camera = dungeon.camera[role] else { return }
 
         // Transform contentFrame and selectedFrame, applying the inverse of the camera rotation, to provide an
-        // unrotated frame that fits the scene.
-        let (contentFrame, selectedFrame) = if let cameraNode {
-            (contentFrame.rotated(by: -cameraNode.zRotation), selectedFrame.rotated(by: -cameraNode.zRotation))
+        // unrotated frame that fits the scene. Convert fittedArea into scene coordinates.
+        let (contentFrame, selectedFrame, size) = if let cameraNode {
+            (contentFrame.rotated(by: -cameraNode.zRotation),
+             selectedFrame.rotated(by: -cameraNode.zRotation),
+             convert(fittedArea.size, from: cameraNode))
         } else {
-            (contentFrame, selectedFrame)
+            (contentFrame, selectedFrame, CGSize.zero)
         }
 
         print("contentFrame [rotated] ← \(contentFrame)")
         print("selectedFrame [rotated] ← \(selectedFrame)")
 
         var cameraShouldChange = false
+
+        if !camera.size.isAlmostEqual(to: size, tolerance: Camera.tolerance) {
+            print("size ← \(size)")
+            cameraShouldChange = true
+        }
 
         let fittedPosition = contentFrame.mid
         if !camera.fittedPosition.isAlmostEqual(to: fittedPosition, tolerance: Camera.tolerance) {
@@ -261,6 +257,7 @@ class DungeonScene: SKScene {
         DispatchQueue.main.async {
             print("👷🏻‍♂️ didUpdateScene")
             self.dungeon.camera.modifyValue(forKey: self.role) { camera in
+                camera.size = size
                 camera.fittedPosition = fittedPosition
                 camera.fittedScale = fittedScale
                 camera.selectedPosition = selectedPosition

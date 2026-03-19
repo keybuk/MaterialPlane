@@ -182,25 +182,26 @@ final class Dungeon: ObservableObject {
     /// Add tokens.
     /// - Parameters:
     ///   - tokens: Tokens to add.
-    ///   - targetRect: Rect to add tokens into.
+    ///   - rect: Rect to add tokens into.
     ///   - selection: Set of tokens to select after adding.
     ///   - actionName: Name of the action associated with the Undo or Redo command.
     /// - Returns: Tokens added.
     ///
-    /// When `targetRect` is not `nil`, tokens are added in their original positions if they would all fit
-    /// within `targetRect`, otherwise they are added centered within `targetRect`.
+    /// When `rect` is not `nil`, tokens are added in their original positions if they would all fit within `rect`,
+    /// otherwise they are added centered
+    /// within `rect`.
     ///
     /// Replaces the selected set of tokens with `selection` if non-`nil`, otherwise with the added tokens.
     ///
     /// Registers an undoable action named `actionName`.
     @discardableResult
     func addTokens(_ tokens: [Token],
-                   within targetRect: CGRect? = nil,
+                   within rect: CGRect? = nil,
                    selecting selection: Set<Token.ID>? = nil,
                    actionName: String = "Add Tokens")
         throws -> [Token]
     {
-        let offset = targetRect.map { offsetPositioning(tokens, within: $0) }
+        let offset = rect.map { offsetPositioning(tokens, within: $0) }
 
         var tokens = tokens
         for index in tokens.indices {
