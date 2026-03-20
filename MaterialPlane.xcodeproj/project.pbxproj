@@ -7,9 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		D2510BA22EEE7E570082C741 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = D2510BA12EEE7E570082C741 /* README.md */; };
-		D271B9172EF5D35500117EAF /* TODO.md in Resources */ = {isa = PBXBuildFile; fileRef = D271B9162EF5D35500117EAF /* TODO.md */; };
-		D271B9252EF745C600117EAF /* HACKING.md in Resources */ = {isa = PBXBuildFile; fileRef = D271B9242EF745C600117EAF /* HACKING.md */; };
 		D29F088B2EFEB502008CFF52 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = D29F088A2EFEB502008CFF52 /* ZIPFoundation */; };
 		D29F097E2F00E0D5008CFF52 /* FifthEdition in Frameworks */ = {isa = PBXBuildFile; productRef = D29F097D2F00E0D5008CFF52 /* FifthEdition */; };
 		D2FB17F62F146C8300997467 /* OrderedCollections in Frameworks */ = {isa = PBXBuildFile; productRef = D2FB17F52F146C8300997467 /* OrderedCollections */; };
@@ -204,9 +201,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D271B9172EF5D35500117EAF /* TODO.md in Resources */,
-				D271B9252EF745C600117EAF /* HACKING.md in Resources */,
-				D2510BA22EEE7E570082C741 /* README.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
