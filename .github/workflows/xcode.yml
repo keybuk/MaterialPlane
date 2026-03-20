@@ -2,26 +2,31 @@ name: Xcode Build
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   build:
     runs-on: macos-26
 
     steps:
-    - uses: actions/checkout@v5
-      with:
-        submodules: 'recursive'
-    - name: Select Xcode
-      uses: maxim-lobanov/setup-xcode@v1
-      with:
-        xcode-version: 'latest-stable'
-    - name: Build and Test
-      run: |
-        xcodebuild clean build test \
-          -project MaterialPlane.xcodeproj \
-          -scheme MaterialPlane \
-          -destination "platform=macOS" \
-          -skipMacroValidation
+      - uses: actions/checkout@v5
+        with:
+          submodules: "recursive"
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "latest-stable"
+      - name: Install the Apple Development certificate
+        uses: apple-actions/import-codesign-certs@v6
+        with:
+          p12-file-base64: ${{ secrets.DEVELOPMENT_CERTIFICATE_BASE64 }}
+          p12-password: ${{ secrets.P12_PASSWORD }}
+      - name: Build and Test
+        run: |
+          xcodebuild clean build test \
+            -project MaterialPlane.xcodeproj \
+            -scheme MaterialPlane \
+            -destination "platform=macOS" \
+            -skipMacroValidation
