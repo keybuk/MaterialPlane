@@ -21,8 +21,8 @@ jobs:
       - name: Install the Apple Development certificate
         uses: apple-actions/import-codesign-certs@v6
         with:
-          p12-file-base64: ${{ secrets.DEVELOPMENT_CERTIFICATE_BASE64 }}
-          p12-password: ${{ secrets.P12_PASSWORD }}
+          p12-file-base64: ${{ secrets.DEVELOPMENT_CERTIFICATES_BASE64 }}
+          p12-password: ${{ secrets.DEVELOPMENT_CERTIFICATES_PASSWORD }}
       - name: Build and Test
         run: |
           xcodebuild clean build test \

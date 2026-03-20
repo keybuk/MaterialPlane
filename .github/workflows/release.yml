@@ -1,0 +1,65 @@
+name: Build and Notarize Release
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  build-and-notarize:
+    runs-on: macos-26
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: "recursive"
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "latest-stable"
+
+      - name: Install the Apple Development certificate
+        uses: apple-actions/import-codesign-certs@v6
+        with:
+          p12-file-base64: ${{ secrets.DEVELOPMENT_CERTIFICATES_BASE64 }}
+          p12-password: ${{ secrets.DEVELOPMENT_CERTIFICATES_PASSWORD }}
+
+      - name: Build and Archive
+        run: |
+          xcodebuild archive \
+            -project MaterialPlane.xcodeproj \
+            -scheme MaterialPlane \
+            -configuration Release \
+            -archivePath "build/MaterialPlane.xcarchive" \
+            -skipMacroValidation
+
+      - name: Export Archive
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath "build/MaterialPlane.xcarchive" \
+            -exportPath "build/MaterialPlane" \
+            -exportOptionsPlist "ExportOptions.plist"
+
+      - name: Notarize
+        uses: lando/notarize-action@v2
+        with:
+          product-path: "build/MaterialPlane/Material Plane.app"
+          appstore-connect-username: ${{ secrets.APPLE_ID }}
+          appstore-connect-password: ${{ secrets.APPLE_ID_PASSWORD }}
+          appstore-connect-team-id: 79P776W2YF
+          verbose: true
+
+      - name: Staple
+        run: |
+          xcrun stapler staple "build/MaterialPlane/Material Plane.app"
+
+      - name: Zip the Notarized App
+        run: |
+          cd build/MaterialPlane
+          zip -r "Material Plane.zip" "Material Plane.app"
+
+      - name: Upload Release
+        uses: actions/upload-artifact@v4
+        with:
+          name: Material Plane
+          path: build/MaterialPlane/Material Plane.zip
