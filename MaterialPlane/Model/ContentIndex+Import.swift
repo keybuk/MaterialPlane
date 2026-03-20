@@ -62,9 +62,17 @@ extension ContentIndex {
             return
         }
 
-        let tokenPaths: Set<String> = Set(creatureIndexes.compactMap { creatureIndex in
-            creatureIndex.creature.tokenPath
-        })
+        var tokens: [String: URL] = Dictionary(
+            uniqueKeysWithValues: creatureIndexes.compactMap { creatureIndex in
+                if let tokenPath = creatureIndex.creature.tokenPath,
+                   let tokenURL = creatureIndex.creature.tokenURL
+                {
+                    (tokenPath, tokenURL)
+                } else {
+                    nil
+                }
+            },
+        )
 
         // TODO: Progress reporting
         print("Extracting tokens")
@@ -73,19 +81,23 @@ extension ContentIndex {
             guard imageEntry.path.hasPrefix("img/") else { continue }
 
             let tokenPath = String(imageEntry.path.trimmingPrefix("img/"))
-            guard tokenPaths.contains(tokenPath) else {
-                continue
-            }
+            guard let tokenURL = tokens[tokenPath] else { continue }
 
             print("\(imageEntry.path)")
 
-            let tokenURL = URL.applicationSupportDirectory.appending(path: tokenPath, directoryHint: .notDirectory)
             try? FileManager.default.removeItem(at: tokenURL)
 
             let checksum = try imagesArchive.extract(imageEntry, to: tokenURL)
             guard checksum == imageEntry.checksum else {
                 throw Archive.ArchiveError.invalidCRC32
             }
+            tokens.removeValue(forKey: tokenPath)
+        }
+
+        // TODO: Progress reporting
+        print("Checking for missing tokens")
+        for tokenPath in tokens.keys {
+            print("⭕️ \(tokenPath)")
         }
     }
 }

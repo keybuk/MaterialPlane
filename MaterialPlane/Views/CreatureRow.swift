@@ -13,14 +13,10 @@ struct CreatureRow: View {
 
     var body: some View {
         HStack {
-            if let tokenPath = creature.tokenPath,
-               let tokenImage = NSImage(contentsOf: URL.applicationSupportDirectory.appending(path: tokenPath))
-            {
-                Image(nsImage: tokenImage)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 50, height: 50)
-            }
+            Image(nsImage: creature.tokenImage)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 50, height: 50)
 
             VStack(alignment: .leading) {
                 Text("\(creature.name!)")
@@ -40,15 +36,11 @@ struct CreatureRow: View {
             }
         }
         .draggable(creature) {
-            if let tokenPath = creature.tokenPath,
-               let tokenImage = NSImage(contentsOf: URL.applicationSupportDirectory.appending(path: tokenPath))
-            {
-                Image(nsImage: tokenImage)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 50 * CGFloat(creature.gridSquares),
-                           height: 50 * CGFloat(creature.gridSquares))
-            }
+            Image(nsImage: creature.tokenImage)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 50 * CGFloat(creature.gridSquares),
+                       height: 50 * CGFloat(creature.gridSquares))
         }
     }
 }

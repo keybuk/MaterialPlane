@@ -403,12 +403,7 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
         sender.enumerateDraggingItems(for: self, classes: [NSPasteboardItem.self]) { draggingItem, _, _ in
             if let item = draggingItem.item as? NSPasteboardItem,
                let data = item.data(forType: .creature),
-               let creature = try? JSONDecoder().decode(Creature.self, from: data),
-               let tokenPath = creature.tokenPath,
-               let image = NSImage(contentsOf: URL.applicationSupportDirectory.appending(
-                   path: tokenPath,
-                   directoryHint: .notDirectory,
-               ))
+               let creature = try? JSONDecoder().decode(Creature.self, from: data)
             {
                 let size = self.scene.dungeon.gridSize * CGFloat(creature.gridSquares)
                 let cameraSize = self.scene.convert(size, to: self.scene.cameraNode ?? self.scene)
@@ -420,12 +415,12 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
                 print("draggingFrame = \(draggingItem.draggingFrame)")
                 draggingItem.setDraggingFrame(
                     CGRect(origin: draggingLocation, size: cameraSize),
-                    contents: image,
+                    contents: creature.tokenImage,
                 )
                 print("draggingFrame ← \(draggingItem.draggingFrame)")
 
                 // Make a shadow by using the token as the mask of a crop node.
-                let texture = SKTexture(image: image)
+                let texture = SKTexture(image: creature.tokenImage)
                 let shadowNode = ShadowNode(texture: texture, size: size)
                 shadowNode.name = self.shadowNodeName
                 shadowNode.anchorPoint = .bottomLeft
