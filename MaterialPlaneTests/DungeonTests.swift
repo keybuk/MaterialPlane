@@ -12,8 +12,6 @@ import Testing
 import UniformTypeIdentifiers
 @testable import MaterialPlane
 
-private class BundleLocator: NSObject {}
-
 struct DungeonInitTests {
     @Test
     func `init() sets default gridSize`() {
@@ -38,29 +36,11 @@ struct DungeonInitTests {
 }
 
 struct DungeonAddMapTests {
-    private var mapURL: URL {
-        get throws {
-            let url = try #require(
-                Bundle(for: BundleLocator.self)
-                    .url(forResource: "map-winter-camp-day-23x16", withExtension: "jpg"),
-                "Missing test resource",
-            )
-
-            let bookmarkData = try url.bookmarkData(
-                options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess],
-            )
-
-            var isStale = false
-            return try URL(resolvingBookmarkData: bookmarkData,
-                           options: .withSecurityScope,
-                           bookmarkDataIsStale: &isStale)
-        }
-    }
-
     @Test
     func `addMap(fromSecurityScopedResource:) adds map`() throws {
         let dungeon = Dungeon()
-        let map = try dungeon.addMap(fromSecurityScopedResource: mapURL)
+        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
+        let map = try dungeon.addMap(fromSecurityScopedResource: url)
         #expect(!dungeon.maps.isEmpty)
         #expect(dungeon.maps[map.id] != nil)
     }
@@ -71,7 +51,8 @@ struct DungeonAddMapTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        try dungeon.addMap(fromSecurityScopedResource: mapURL)
+        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
+        try dungeon.addMap(fromSecurityScopedResource: url)
         #expect(undoManager.canUndo)
         #expect(undoManager.undoActionName == "Import Map")
     }
@@ -82,7 +63,8 @@ struct DungeonAddMapTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        try dungeon.addMap(fromSecurityScopedResource: mapURL)
+        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
+        try dungeon.addMap(fromSecurityScopedResource: url)
         undoManager.undo()
         #expect(dungeon.maps.isEmpty)
     }
@@ -93,7 +75,8 @@ struct DungeonAddMapTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        try dungeon.addMap(fromSecurityScopedResource: mapURL)
+        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
+        try dungeon.addMap(fromSecurityScopedResource: url)
         undoManager.undo()
         #expect(undoManager.canRedo)
         #expect(undoManager.redoActionName == "Import Map")
@@ -105,7 +88,8 @@ struct DungeonAddMapTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let map = try dungeon.addMap(fromSecurityScopedResource: mapURL)
+        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
+        let map = try dungeon.addMap(fromSecurityScopedResource: url)
         undoManager.undo()
         undoManager.redo()
         #expect(!dungeon.maps.isEmpty)

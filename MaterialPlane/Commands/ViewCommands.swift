@@ -8,9 +8,8 @@
 import SwiftUI
 
 struct ViewCommands: Commands {
-    @FocusedObject private var dungeon: Dungeon?
-
     @FocusedBinding(\.camera) private var camera
+    @FocusedObject private var dungeon: Dungeon?
 
     var body: some Commands {
         CommandGroup(after: .sidebar) {

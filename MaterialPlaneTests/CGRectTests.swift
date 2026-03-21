@@ -68,8 +68,8 @@ struct CGRectTests {
     @Test
     func `CGRect with bounds, origin, and center`() {
         let size = CGSize(width: 30, height: 20)
-        let rect = CGRect(bounds: size,
-                          origin: CGPoint(x: 100, y: 200),
+        let rect = CGRect(origin: CGPoint(x: 100, y: 200),
+                          bounds: size,
                           anchorPoint: .center)
 
         #expect(rect.size == size)
@@ -79,8 +79,8 @@ struct CGRectTests {
     @Test
     func `CGRect with bounds, origin, and bottomLeft`() {
         let size = CGSize(width: 30, height: 20)
-        let rect = CGRect(bounds: size,
-                          origin: CGPoint(x: 100, y: 200),
+        let rect = CGRect(origin: CGPoint(x: 100, y: 200),
+                          bounds: size,
                           anchorPoint: .bottomLeft)
 
         #expect(rect.size == size)
@@ -124,8 +124,8 @@ struct CGRectTests {
     @Test
     func `rotated(by:) with origin`() {
         let angledSide: CGFloat = 20 * 2.squareRoot()
-        #expect(CGRect(bounds: .square(20),
-                       origin: CGPoint(x: 100, y: 150))
+        #expect(CGRect(origin: CGPoint(x: 100, y: 150),
+                       bounds: .square(20))
                 .rotated(by: .pi / 4)
                 .isAlmostEqual(to: CGRect(origin: CGPoint(x: 100 - angledSide / 2, y: 150 - angledSide / 2),
                                           size: .square(angledSide))))

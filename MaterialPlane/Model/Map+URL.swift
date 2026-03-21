@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 
 extension Map {
     init(id: UUID = UUID(), fromSecurityScopedResource url: URL) throws {
-        guard let contentType = try url.resourceValues(forKeys: [.contentTypeKey]).contentType else {
+        guard let contentType = url.contentType else {
             throw URLError(.unsupportedURL)
         }
 

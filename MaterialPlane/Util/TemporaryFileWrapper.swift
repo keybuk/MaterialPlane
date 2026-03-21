@@ -25,14 +25,8 @@ class TemporaryFileWrapper: FileWrapper {
     ///
     /// The temporary file is removed when this instance is deallocated.
     override init(url: URL, options: FileWrapper.ReadingOptions = []) throws {
-        guard let contentType = try url.resourceValues(forKeys: [.contentTypeKey]).contentType,
-              let preferredFilenameExtension = contentType.preferredFilenameExtension
-        else {
-            throw URLError(.unsupportedURL)
-        }
-
         self.url = URL.temporaryDirectory.appending(
-            path: "\(UUID().uuidString).\(preferredFilenameExtension)",
+            path: "\(UUID().uuidString).\(url.pathExtension)",
             directoryHint: .notDirectory,
         )
 

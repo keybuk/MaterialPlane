@@ -47,7 +47,7 @@ final class Screens {
         // Close any window controllers whose screen has gone, or that are on the wrong screen.
         let removeIndex = windowControllers.partition { windowController in
             windowController.window?.screen != windowController.screen ||
-                available.firstIndex(of: windowController.screen) == nil
+                available.contains(windowController.screen)
         }
         while removeIndex < windowControllers.count {
             windowControllers

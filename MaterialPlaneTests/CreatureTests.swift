@@ -11,8 +11,6 @@ import Foundation
 import Testing
 @testable import MaterialPlane
 
-private class BundleLocator: NSObject {}
-
 struct CreatureTokenURLTests {
     @Test
     func `tokenURL is set for a Creature with a tokenPath`() throws {
@@ -56,12 +54,7 @@ struct CreatureTokenImageTests {
                                                 withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: tokenURL.deletingLastPathComponent()) }
 
-        let resourceURL = try #require(
-            Bundle(for: BundleLocator.self)
-                .url(forResource: "token-goblin-1024", withExtension: "webp"),
-            "Missing test resource",
-        )
-        try FileManager.default.copyItem(at: resourceURL, to: tokenURL)
+        try FileManager.default.copyItem(at: Resource.tokenGoblin1024, to: tokenURL)
 
         #expect(creature.tokenImage.size == CGSize.square(1024))
     }

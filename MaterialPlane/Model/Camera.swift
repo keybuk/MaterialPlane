@@ -76,7 +76,7 @@ extension Camera {
 
     /// Frame of visible scene.
     var frame: CGRect {
-        CGRect(bounds: size, origin: position)
+        CGRect(origin: position, bounds: size)
             .rotated(by: rotation)
     }
 

@@ -11,38 +11,19 @@ import Testing
 import UniformTypeIdentifiers
 @testable import MaterialPlane
 
-private class BundleLocator: NSObject {}
-
 struct MapFromURLTests {
-    private var mapURL: URL {
-        get throws {
-            let url = try #require(
-                Bundle(for: BundleLocator.self)
-                    .url(forResource: "map-winter-camp-day-23x16", withExtension: "jpg"),
-                "Missing test resource",
-            )
-
-            let bookmarkData = try url.bookmarkData(
-                options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess],
-            )
-
-            var isStale = false
-            return try URL(resolvingBookmarkData: bookmarkData,
-                           options: .withSecurityScope,
-                           bookmarkDataIsStale: &isStale)
-        }
-    }
-
     @Test
     func `init(fromSecurityScopedResource:) sets name and contentType from URL`() throws {
-        let map = try Map(fromSecurityScopedResource: mapURL)
+        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
+        let map = try Map(fromSecurityScopedResource: url)
         #expect(map.name == "map-winter-camp-day-23x16.jpg")
         #expect(map.contentType == .jpeg)
     }
 
     @Test
     func `init(fromSecurityScopedResource:) creates fileWrapper`() throws {
-        let map = try Map(fromSecurityScopedResource: mapURL)
+        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
+        let map = try Map(fromSecurityScopedResource: url)
         #expect(map.fileWrapper != nil)
         #expect(map.fileWrapper?.preferredFilename == map.name)
     }
@@ -50,20 +31,23 @@ struct MapFromURLTests {
     @Test
     func `init(id:fromSecurityScopedResource:) assigns the given id`() throws {
         let id = UUID()
-        let map = try Map(id: id, fromSecurityScopedResource: mapURL)
+        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
+        let map = try Map(id: id, fromSecurityScopedResource: url)
         #expect(map.id == id)
     }
 
     @Test
     func `init(fromSecurityScopedResource:) assigns a unique id each time`() throws {
-        let a = try Map(fromSecurityScopedResource: mapURL)
-        let b = try Map(fromSecurityScopedResource: mapURL)
+        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
+        let a = try Map(fromSecurityScopedResource: url)
+        let b = try Map(fromSecurityScopedResource: url)
         #expect(a.id != b.id)
     }
 
     @Test
     func `init(fromSecurityScopedResource:) sets default properties`() throws {
-        let map = try Map(fromSecurityScopedResource: mapURL)
+        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
+        let map = try Map(fromSecurityScopedResource: url)
         #expect(map.position == .zero)
         #expect(map.anchorPoint == .center)
         #expect(map.scale == .square(1))
