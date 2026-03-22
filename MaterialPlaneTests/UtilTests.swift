@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import OrderedCollections
 import SpriteKit
 import SwiftUI
 import Testing
@@ -147,17 +148,31 @@ struct DecodableInitTests {
 
 struct DictionaryTests {
     @Test
-    func `modifyValue(forKey:using:) with existing key`() {
+    func `updateValue(forKey:with:) with existing key`() {
         var dict: [String: Int] = ["a": 1, "b": 2]
-        #expect(dict.modifyValue(forKey: "a") { $0 += 1 } == 2)
+        #expect(dict.updateValue(forKey: "a") { $0 += 1 } == 1)
         #expect(dict == ["a": 2, "b": 2])
     }
 
     @Test
-    func `modifyValue(forKey:using:) with non-existing key`() {
+    func `updateValue(forKey:with:) with non-existing key`() {
         var dict: [String: Int] = ["a": 1, "b": 2]
-        #expect(dict.modifyValue(forKey: "c") { $0 += 1 } == nil)
+        #expect(dict.updateValue(forKey: "c") { $0 += 1 } == nil)
         #expect(dict == ["a": 1, "b": 2])
+    }
+
+    @Test
+    func `updateValue(forKey:default:with:) with existing key`() {
+        var dict: [String: Int] = ["a": 1, "b": 2]
+        #expect(dict.updateValue(forKey: "a", default: 2) { $0 += 1 } == 1)
+        #expect(dict == ["a": 2, "b": 2])
+    }
+
+    @Test
+    func `updateValue(forKey:default:with:) with non-existing key`() {
+        var dict: [String: Int] = ["a": 1, "b": 2]
+        #expect(dict.updateValue(forKey: "c", default: 2) { $0 += 1 } == nil)
+        #expect(dict == ["a": 1, "b": 2, "c": 3])
     }
 }
 
@@ -202,6 +217,36 @@ struct NSImageTests {
         let image = NSImage(data: data)
         #expect(image != nil)
         #expect(image?.size == NSSize(width: 1024, height: 1024))
+    }
+}
+
+struct OrderedDictionaryTests {
+    @Test
+    func `updateValue(forKey:with:) with existing key`() {
+        var dict: OrderedDictionary<String, Int> = ["a": 1, "b": 2]
+        #expect(dict.updateValue(forKey: "a") { $0 += 1 } == 1)
+        #expect(dict == ["a": 2, "b": 2])
+    }
+
+    @Test
+    func `updateValue(forKey:with:) with non-existing key`() {
+        var dict: OrderedDictionary<String, Int> = ["a": 1, "b": 2]
+        #expect(dict.updateValue(forKey: "c") { $0 += 1 } == nil)
+        #expect(dict == ["a": 1, "b": 2])
+    }
+
+    @Test
+    func `updateValue(forKey:default:with:) with existing key`() {
+        var dict: OrderedDictionary<String, Int> = ["a": 1, "b": 2]
+        #expect(dict.updateValue(forKey: "a", default: 2) { $0 += 1 } == 1)
+        #expect(dict == ["a": 2, "b": 2])
+    }
+
+    @Test
+    func `updateValue(forKey:default:with:) with non-existing key`() {
+        var dict: OrderedDictionary<String, Int> = ["a": 1, "b": 2]
+        #expect(dict.updateValue(forKey: "c", default: 2) { $0 += 1 } == nil)
+        #expect(dict == ["a": 1, "b": 2, "c": 3])
     }
 }
 
