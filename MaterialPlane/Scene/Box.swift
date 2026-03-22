@@ -27,7 +27,6 @@ struct Box {
 
 extension Box: Codable {}
 extension Box: Equatable {}
-extension Box: Hashable {}
 
 extension Box: CustomDebugStringConvertible {
     var debugDescription: String {

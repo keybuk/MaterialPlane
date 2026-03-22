@@ -59,7 +59,6 @@ nonisolated struct Camera {
 }
 
 nonisolated extension Camera: Equatable {}
-nonisolated extension Camera: Hashable {}
 
 nonisolated extension Camera {
     /// Tolerance used for Camera values.
