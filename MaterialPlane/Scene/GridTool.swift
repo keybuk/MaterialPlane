@@ -87,7 +87,7 @@ class GridTool: NSResponder {
 
         // The new node scale factor is the ratio of the grid size to the drawn grid size. The new anchorPoint
         // is the new offset from the center, converted to unit coordinates.
-        scene.dungeon.scaleMap(node.mapId,
+        scene.dungeon.scaleMap(node.key,
                                scale: scene.dungeon.gridSize / abs(rect.size),
                                anchorPoint: .center + newOffset / node.bounds.size)
     }

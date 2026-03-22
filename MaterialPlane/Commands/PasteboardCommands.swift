@@ -20,22 +20,22 @@ struct PasteboardCommands: Commands {
             Button {
                 guard let dungeon, role == .dungeonMaster else { return }
                 print("📋 Deselect All")
-                dungeon.selectTokens([])
+                dungeon.select([])
             } label: {
                 Label("Deselect All", systemImage: "text.page.slash")
             }
             .keyboardShortcut("A", modifiers: [.option, .command])
             .disabled(
                 role != .dungeonMaster
-                    || dungeon?.selectedTokens.isEmpty ?? true,
+                    || dungeon?.selection.isEmpty ?? true,
             )
 
             Button {
                 guard let dungeon, role == .dungeonMaster else { return }
                 print("📋 Invert Selection")
-                dungeon.selectTokens(
-                    Set(dungeon.tokens.keys)
-                        .subtracting(dungeon.selectedTokens),
+                dungeon.select(
+                    dungeon.tokens.keys
+                        .subtracting(dungeon.selection),
                 )
             } label: {
                 Label("Invert Selection", systemImage: "rectangle.trailinghalf.filled")
@@ -49,8 +49,8 @@ struct PasteboardCommands: Commands {
             Button {
                 guard let dungeon, let role, role == .dungeonMaster else { return }
                 print("📋 Duplicate")
-                let tokens = dungeon.selectedTokens.compactMap {
-                    dungeon.tokens[$0]
+                let tokens = dungeon.selection.compactMap { key in
+                    dungeon.tokens[key]
                 }
 
                 _ = try? dungeon.addTokens(tokens, within: dungeon.camera[role]?.frame, actionName: "Duplicate")
@@ -60,7 +60,7 @@ struct PasteboardCommands: Commands {
             .keyboardShortcut("D")
             .disabled(
                 role != .dungeonMaster
-                    || dungeon?.selectedTokens.isEmpty ?? true,
+                    || dungeon?.selection.isEmpty ?? true,
             )
         }
     }

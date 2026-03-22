@@ -9,10 +9,7 @@ import CoreGraphics
 import FifthEdition
 import Foundation
 
-nonisolated struct Token: Identifiable {
-    typealias ID = UUID
-    var id: ID
-
+nonisolated struct Token {
     var creature: Creature?
 
     var name: String
@@ -28,3 +25,5 @@ nonisolated struct Token: Identifiable {
         CGRect(origin: position, size: size)
     }
 }
+
+nonisolated extension Token: Equatable {}

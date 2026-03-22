@@ -9,10 +9,7 @@ import CoreGraphics
 import Foundation
 import UniformTypeIdentifiers
 
-nonisolated struct Map: Identifiable {
-    typealias ID = UUID
-    var id: ID
-
+nonisolated struct Map {
     var name: String
     var contentType: UTType
     var fileWrapper: FileWrapper?
@@ -22,3 +19,5 @@ nonisolated struct Map: Identifiable {
     var scale = CGSize.square(1)
     var zRotation: CGFloat = 0
 }
+
+nonisolated extension Map: Equatable {}

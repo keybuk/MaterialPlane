@@ -76,7 +76,7 @@ struct ViewCommands: Commands {
             .disabled(
                 camera?.selectedScale.min ?? 0 == 0
                     || camera?.isSelected ?? true
-                    || dungeon?.selectedTokens.isEmpty ?? true,
+                    || dungeon?.selection.isEmpty ?? true,
             )
 
             Divider()

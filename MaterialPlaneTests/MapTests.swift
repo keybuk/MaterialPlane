@@ -29,22 +29,6 @@ struct MapFromURLTests {
     }
 
     @Test
-    func `init(id:fromSecurityScopedResource:) assigns the given id`() throws {
-        let id = UUID()
-        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
-        let map = try Map(id: id, fromSecurityScopedResource: url)
-        #expect(map.id == id)
-    }
-
-    @Test
-    func `init(fromSecurityScopedResource:) assigns a unique id each time`() throws {
-        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
-        let a = try Map(fromSecurityScopedResource: url)
-        let b = try Map(fromSecurityScopedResource: url)
-        #expect(a.id != b.id)
-    }
-
-    @Test
     func `init(fromSecurityScopedResource:) sets default properties`() throws {
         let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
         let map = try Map(fromSecurityScopedResource: url)

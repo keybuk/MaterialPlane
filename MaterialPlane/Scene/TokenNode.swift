@@ -9,13 +9,13 @@ import FifthEdition
 import SpriteKit
 
 class TokenNode: SKNode {
-    var tokenId: Token.ID
+    var key: Dungeon.Key
 
     let spriteNode: SKSpriteNode
     var outlineNode: SKSpriteNode?
 
-    init(for token: Token) {
-        tokenId = token.id
+    init(forKey key: Dungeon.Key, token: Token) {
+        self.key = key
 
         guard let texture = token.skTexture else {
             // FIXME: Don't crash here.

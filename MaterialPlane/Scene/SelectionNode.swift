@@ -84,7 +84,7 @@ class SelectionNode: SKShapeNode, RedrawableNode {
 
         mouseDownLocation = event.location(in: scene)
         mouseDownToken = scene.tokenNode(at: mouseDownLocation!)
-            .flatMap { scene.dungeon.tokens[$0.tokenId] }
+            .flatMap { scene.dungeon.tokens[$0.key] }
     }
 
     override func mouseDragged(with event: NSEvent) {
@@ -129,9 +129,9 @@ class SelectionNode: SKShapeNode, RedrawableNode {
         // selected tokens remains unchanged.
         position = .zero + convert(movement, from: scene)
 
-        for tokenId in scene.dungeon.selectedTokens {
-            guard let token = scene.dungeon.tokens[tokenId],
-                  let tokenNode = scene.node(forToken: token.id) else { continue }
+        for key in scene.dungeon.selection {
+            guard let token = scene.dungeon.tokens[key],
+                  let tokenNode = scene.tokenNode(forKey: key) else { continue }
 
             tokenNode.position = token.position + movement
         }
@@ -144,7 +144,7 @@ class SelectionNode: SKShapeNode, RedrawableNode {
         position = .zero
 
         scene.dungeon.moveTokens(
-            scene.dungeon.selectedTokens,
+            scene.dungeon.selection,
             by: snapMovement(lastDragMovement, from: event),
         )
 
@@ -157,9 +157,9 @@ class SelectionNode: SKShapeNode, RedrawableNode {
 
         position = .zero
 
-        for tokenId in scene.dungeon.selectedTokens {
-            guard let token = scene.dungeon.tokens[tokenId],
-                  let tokenNode = scene.node(forToken: token.id) else { continue }
+        for key in scene.dungeon.selection {
+            guard let token = scene.dungeon.tokens[key],
+                  let tokenNode = scene.tokenNode(forKey: key) else { continue }
 
             tokenNode.position = token.position
         }
@@ -180,25 +180,26 @@ class SelectionNode: SKShapeNode, RedrawableNode {
         let keyCode = Int(event.keyCode)
 
         // Arrow keys move selection by grid squares.
+        // FIXME: modifiers
         switch keyCode {
         case kVK_LeftArrow:
             scene.dungeon.moveTokens(
-                scene.dungeon.selectedTokens,
+                scene.dungeon.selection,
                 by: CGSize(width: -scene.dungeon.gridSize.width, height: 0),
             )
         case kVK_RightArrow:
             scene.dungeon.moveTokens(
-                scene.dungeon.selectedTokens,
+                scene.dungeon.selection,
                 by: CGSize(width: scene.dungeon.gridSize.width, height: 0),
             )
         case kVK_UpArrow:
             scene.dungeon.moveTokens(
-                scene.dungeon.selectedTokens,
+                scene.dungeon.selection,
                 by: CGSize(width: 0, height: scene.dungeon.gridSize.height),
             )
         case kVK_DownArrow:
             scene.dungeon.moveTokens(
-                scene.dungeon.selectedTokens,
+                scene.dungeon.selection,
                 by: CGSize(width: 0, height: -scene.dungeon.gridSize.height),
             )
         default: break

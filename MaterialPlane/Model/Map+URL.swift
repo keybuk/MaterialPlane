@@ -6,16 +6,14 @@
 //
 
 import Foundation
-import UniformTypeIdentifiers
 
 extension Map {
-    init(id: UUID = UUID(), fromSecurityScopedResource url: URL) throws {
+    init(fromSecurityScopedResource url: URL) throws {
         guard let contentType = url.contentType else {
             throw URLError(.unsupportedURL)
         }
 
         try self.init(
-            id: id,
             name: url.lastPathComponent,
             contentType: contentType,
             fileWrapper: SecurityScopedFileWrapper(url: url),

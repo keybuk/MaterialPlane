@@ -14,7 +14,7 @@ import Testing
 struct DungeonCodableTests {
     @Test
     func `Decode Dungeon`() throws {
-        let tokenIds = [UUID(), UUID()]
+        let keys: OrderedSet<Dungeon.Key> = [Dungeon.Key(), Dungeon.Key()]
         let json = """
         {
             "gridSize": [ 100, 100 ],
@@ -30,9 +30,9 @@ struct DungeonCodableTests {
                     "rotation": \(CGFloat.pi / 3)
                 }
             },
-            "selectedTokens": [
-                "\(tokenIds[0].uuidString)",
-                "\(tokenIds[1].uuidString)"
+            "selection": [
+                "\(keys[0].uuidString)",
+                "\(keys[1].uuidString)"
             ]
         }
         """
@@ -40,7 +40,7 @@ struct DungeonCodableTests {
         let value = try JSONDecoder().decode(Dungeon.self, from: #require(json.data(using: .utf8)))
 
         #expect(value.gridSize == .square(100))
-        #expect(value.selectedTokens == Set(tokenIds))
+        #expect(value.selection == keys)
         #expect(value.camera[.dungeonMaster] == Camera(
             position: CGPoint(x: 50, y: 100),
             scale: .square(2),
@@ -51,32 +51,6 @@ struct DungeonCodableTests {
             scale: .square(3),
             rotation: .pi / 3,
         ))
-    }
-
-    @Test
-    func `Decode Dungeon without selectedTokens`() throws {
-        let id = UUID()
-        let json = """
-        {
-            "gridSize": [ 100, 100 ]
-        }
-        """
-
-        let value = try JSONDecoder().decode(Dungeon.self, from: #require(json.data(using: .utf8)))
-
-        #expect(value.selectedTokens == [])
-    }
-
-    @Test
-    func `Decoded dungeon has empty dictionaries`() throws {
-        let id = UUID()
-        let json = """
-        {
-            "gridSize": [ 100, 100 ]
-        }
-        """
-
-        let value = try JSONDecoder().decode(Dungeon.self, from: #require(json.data(using: .utf8)))
 
         #expect(value.maps.isEmpty)
         #expect(value.tokens.isEmpty)
@@ -96,24 +70,17 @@ struct DungeonCodableTests {
             scale: .square(3),
             rotation: .pi / 3,
         )
-        dungeon.selectedTokens = [UUID(), UUID()]
+        dungeon.selection = [UUID(), UUID()]
 
-        let json = try #require(String(data: JSONEncoder().encode(dungeon), encoding: .utf8))
-        let value = try JSONDecoder().decode(Dungeon.self, from: #require(json.data(using: .utf8)))
+        let data = try JSONEncoder().encode(dungeon)
+        let jsonSerialization = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let value = try JSONDecoder().decode(Dungeon.self, from: data)
 
         #expect(value.gridSize == dungeon.gridSize)
         #expect(value.camera == dungeon.camera)
-        #expect(value.selectedTokens == dungeon.selectedTokens)
-    }
+        #expect(value.selection == dungeon.selection)
 
-    @Test
-    func `Dungeon encoding does not contain maps or tokens`() throws {
-        let dungeon = Dungeon()
-
-        let data = try JSONEncoder().encode(dungeon)
-        let json = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
-
-        #expect(json["maps"] == nil)
-        #expect(json["tokens"] == nil)
+        #expect(jsonSerialization["maps"] == nil)
+        #expect(jsonSerialization["tokens"] == nil)
     }
 }

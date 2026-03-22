@@ -108,47 +108,59 @@ class DungeonScene: SKScene {
 
         var contentDidChange = false
         var contentFrame: CGRect?
-        for map in dungeon.maps.values {
-            let node = updateNode(for: map, &contentDidChange)
-            let frame = node.calculateAccumulatedFrame()
+        for (key, map) in dungeon.maps {
+            var mapDidChange = false
+            let mapNode = updateNode(forKey: key, &mapDidChange, default: MapNode(forKey: key, map: map))
+            updateMapNode(mapNode, &mapDidChange)
+            if mapDidChange {
+                contentDidChange = true
+            }
+
+            let frame = mapNode.calculateAccumulatedFrame()
             contentFrame = contentFrame.map { $0.union(frame) } ?? frame
 
             print("frame = \(frame)")
             print("contentFrame ← \(contentFrame!)")
         }
 
-        let removedMapNodes = children
-            .map(MapNode.self)
-            .filter { dungeon.maps[$0.mapId] == nil }
-        removeChildren(in: removedMapNodes)
-        if !removedMapNodes.isEmpty { contentDidChange = true }
+        let removedMapNodes = mapNodes.filter { dungeon.maps[$0.key] == nil }
+        if !removedMapNodes.isEmpty {
+            removeChildren(in: removedMapNodes)
+            contentDidChange = true
 
-        for mapNode in removedMapNodes {
-            if let gridNode = gridNode(for: mapNode) {
-                gridNode.removeFromParent()
+            for mapNode in removedMapNodes {
+                if let gridNode = gridNode(for: mapNode) {
+                    gridNode.removeFromParent()
+                }
             }
         }
 
         var selectedFrame: CGRect?
-        for token in dungeon.tokens.values {
-            let node = updateNode(for: token, &contentDidChange)
-            let frame = node.calculateAccumulatedFrame()
+        for (key, token) in dungeon.tokens {
+            var tokenDidChange = false
+            let tokenNode = updateNode(forKey: key, &tokenDidChange, default: TokenNode(forKey: key, token: token))
+            updateTokenNode(tokenNode, &tokenDidChange)
+            if tokenDidChange {
+                contentDidChange = true
+            }
+
+            let frame = tokenNode.calculateAccumulatedFrame()
             contentFrame = contentFrame.map { $0.union(frame) } ?? frame
 
             print("frame = \(frame)")
             print("contentFrame ← \(contentFrame!)")
 
-            if dungeon.selectedTokens.contains(token.id) {
+            if dungeon.selection.contains(key) {
                 selectedFrame = selectedFrame.map { $0.union(frame) } ?? frame
                 print("selectedFrame ← \(selectedFrame!)")
             }
         }
 
-        let removedTokenNodes = children
-            .map(TokenNode.self)
-            .filter { dungeon.tokens[$0.tokenId] == nil }
-        removeChildren(in: removedTokenNodes)
-        if !removedTokenNodes.isEmpty { contentDidChange = true }
+        let removedTokenNodes = tokenNodes.filter { dungeon.tokens[$0.key] == nil }
+        if !removedTokenNodes.isEmpty {
+            removeChildren(in: removedTokenNodes)
+            contentDidChange = true
+        }
 
         // Update content frames.
         contentFrame = contentFrame ?? .zero
@@ -166,11 +178,7 @@ class DungeonScene: SKScene {
         guard contentDidChange else { return }
 
         if role == .dungeonMaster {
-            if self.selectedFrame.isEmpty {
-                removeSelectionNode()
-            } else {
-                addSelectionNode()
-            }
+            updateSelectionNode()
         }
 
         didUpdateScene()
@@ -378,9 +386,49 @@ class DungeonScene: SKScene {
         (view as? DungeonSceneView)?.update(timeInterval)
     }
 
-    // MARK: -
+    // MARK: - Nodes
 
-    // MARK: Camera Node
+    /// Create a node if it doesn't exist.
+    /// - Parameters:
+    ///   - key: Key for the node.
+    ///   - didCreateNode: Updated to `true` if the node was created.
+    ///   - defaultValue: Value to use when creating the node.
+    /// - Returns: Pre-existing or created node.
+    func updateNode<Node: SKNode>(forKey key: Dungeon.Key,
+                                  _ didCreateNode: inout Bool,
+                                  default defaultValue: @autoclosure () -> Node)
+        -> Node
+    {
+        let name = key
+            .uuidString
+            .replacingOccurrences(of: "-", with: "")
+            .lowercased()
+
+        if let node = childNode(withName: name) as? Node {
+            return node
+        }
+
+        let node = defaultValue()
+        node.name = name
+
+        addChild(node)
+
+        didCreateNode = true
+        return node
+    }
+
+    /// Redraw camera nodes.
+    ///
+    /// Call after the camera position, scale, or rotation have been changed to ensure child nodes reflect the changes.
+    func redrawNodes() {
+        guard let cameraNode else { return }
+
+        for case let node as RedrawableNode in cameraNode.children {
+            node.draw()
+        }
+    }
+
+    // MARK: Camera
 
     /// Adds the camera node to the scene.
     @discardableResult
@@ -404,18 +452,7 @@ class DungeonScene: SKScene {
         return cameraNode
     }
 
-    /// Redraw camera nodes.
-    ///
-    /// Call after the camera position, scale, or rotation have been changed to ensure child nodes reflect the changes.
-    func redrawNodes() {
-        guard let cameraNode else { return }
-
-        for case let node as RedrawableNode in cameraNode.children {
-            node.draw()
-        }
-    }
-
-    // MARK: Grid Nodes
+    // MARK: Grids
 
     /// Adds a grid node overlaying the given node.
     /// - Parameter node: Node to overlay the grid onto.
@@ -453,112 +490,108 @@ class DungeonScene: SKScene {
             .first
     }
 
-    // MARK: Selection Node
+    // MARK: Selection
 
+    /// Selection node or `nil` if no selection.
     var selectionNode: SelectionNode? {
         cameraNode?.children
             .first(SelectionNode.self)
     }
 
+    /// Updates the selection node.
+    /// - Returns: Selection node or `nil` if there is no selection.
     @discardableResult
-    func addSelectionNode() -> SelectionNode? {
+    func updateSelectionNode() -> SelectionNode? {
         guard let cameraNode else { return nil }
-        guard selectionNode == nil else { return selectionNode }
 
-        let node = SelectionNode()
-        cameraNode.addChild(node)
+        if dungeon.selection.isEmpty {
+            selectionNode?.removeFromParent()
+        } else if selectionNode == nil {
+            let selectionNode = SelectionNode()
+            cameraNode.addChild(selectionNode)
+        }
 
-        return node
+        return selectionNode
     }
 
-    func removeSelectionNode() {
-        guard let selectionNode else { return }
+    // MARK: Maps
 
-        selectionNode.removeFromParent()
-    }
-
-    // MARK: Map Nodes
-
-    @discardableResult
-    func updateNode(for map: Map, _ contentDidChange: inout Bool) -> MapNode {
+    /// Update a map node.
+    /// - Parameters:
+    ///   - mapNode: Node to update.
+    ///   - contentDidChange: Updated to `true` if the node was changed.
+    ///
+    /// If the node has been newly created, `contentDidChange` should be `true` when calling this function.
+    func updateMapNode(_ mapNode: MapNode, _ contentDidChange: inout Bool) {
+        guard let map = dungeon.maps[mapNode.key] else { return }
         print("🗺️ \(map.name)")
 
-        let nodeName = map.id
-            .uuidString
-            .replacingOccurrences(of: "-", with: "")
-            .lowercased()
+        if contentDidChange {
+            addGridNode(for: mapNode)
+        }
 
-        let node: MapNode
-        let cameraPosition: CGPoint?
-        if let childNode = childNode(withName: nodeName) as? MapNode {
-            node = childNode
-
+        let cameraPosition: CGPoint? = if !contentDidChange, let cameraNode, mapNode.contains(cameraNode.position) {
             // Save the camera's position in node coordinates so we can adjust later.
             // SpriteKit BUG: `camera.contains(node)` always returns `false`.
-            cameraPosition = if let cameraNode, node.contains(cameraNode.position) {
-                convert(cameraNode.position, to: node)
-            } else {
-                nil
-            }
+            convert(cameraNode.position, to: mapNode)
         } else {
-            node = MapNode(for: map)
-            node.name = nodeName
+            nil
+        }
 
-            addChild(node)
-            addGridNode(for: node)
-
-            cameraPosition = nil
+        if !mapNode.position.isAlmostEqual(to: map.position) {
+            mapNode.position = map.position
+            print("position ← \(mapNode.position)")
             contentDidChange = true
         }
 
-        if !node.position.isAlmostEqual(to: map.position) {
-            node.position = map.position
-            print("position ← \(node.position)")
+        let oldScale = mapNode.scale
+        if !mapNode.scale.isAlmostEqual(to: map.scale) {
+            mapNode.scale = map.scale
+            print("scale ← \(mapNode.scale)")
             contentDidChange = true
         }
 
-        let oldScale = node.scale
-        if !node.scale.isAlmostEqual(to: map.scale) {
-            node.scale = map.scale
-            print("scale ← \(node.scale)")
+        let oldAnchorPoint = mapNode.anchorPoint
+        if !mapNode.anchorPoint.isAlmostEqual(to: map.anchorPoint) {
+            mapNode.anchorPoint = map.anchorPoint
+            print("anchorPoint ← \(mapNode.anchorPoint)")
             contentDidChange = true
         }
 
-        let oldAnchorPoint = node.anchorPoint
-        if !node.anchorPoint.isAlmostEqual(to: map.anchorPoint) {
-            node.anchorPoint = map.anchorPoint
-            print("anchorPoint ← \(node.anchorPoint)")
-            contentDidChange = true
-        }
-
-        if !node.zRotation.isAlmostEqual(to: map.zRotation) {
-            node.zRotation = map.zRotation
-            print("zRotation ← \(node.zRotation)")
+        if !mapNode.zRotation.isAlmostEqual(to: map.zRotation) {
+            mapNode.zRotation = map.zRotation
+            print("zRotation ← \(mapNode.zRotation)")
             contentDidChange = true
         }
 
         // In order to give the illusion that we adjusted the grid, rather than the map, we scale and move the
         // camera too.
         if let cameraPosition,
-           !node.scale.isAlmostEqual(to: oldScale) || !node.anchorPoint.isAlmostEqual(to: oldAnchorPoint)
+           !mapNode.scale.isAlmostEqual(to: oldScale) || !mapNode.anchorPoint.isAlmostEqual(to: oldAnchorPoint)
         {
-            // Scaling the camera by the ratio of change in the node scale gives the appearance it didn't change.
-            setCamera(scaleBy: .square((node.scale / oldScale).max))
+            // Scaling the camera by the ratio of change in the mapNode scale gives the appearance it didn't change.
+            setCamera(scaleBy: .square((mapNode.scale / oldScale).max))
 
-            // Moving the camera is trickier, we know where the camera's position was in node coordinates, so
+            // Moving the camera is trickier, we know where the camera's position was in mapNode coordinates, so
             // converting this back should center the camera on the same position as before. But we have to take
-            // into account that changing the anchor point changes the zero point of the node's coordinate system.
-            setCamera(position: convert(cameraPosition, from: node)
-                + (oldAnchorPoint - node.anchorPoint) * convert(node.bounds.size, from: node))
+            // into account that changing the anchor point changes the zero point of the mapNode's coordinate system.
+            setCamera(position: convert(cameraPosition, from: mapNode)
+                + (oldAnchorPoint - mapNode.anchorPoint) * convert(mapNode.bounds.size, from: mapNode))
         }
-
-        return node
     }
 
-    func node(forMap mapId: Map.ID) -> MapNode? {
+    /// Map nodes in the scene.
+    var mapNodes: [MapNode] {
         children
             .map(MapNode.self)
-            .filter { $0.mapId == mapId }
+    }
+
+    /// Returns the map node for a given key.
+    /// - Parameter key: Key of map.
+    /// - Returns: Map node.
+    func mapNode(forKey key: Dungeon.Key) -> MapNode? {
+        mapNodes
+            .filter { $0.key == key }
             .first
     }
 
@@ -572,52 +605,47 @@ class DungeonScene: SKScene {
 
     // MARK: Token Nodes
 
-    @discardableResult
-    func updateNode(for token: Token, _ contentDidChange: inout Bool) -> TokenNode {
-        print("🧌 \(token.creature!.name!)")
+    /// Update a token node.
+    /// - Parameters:
+    ///   - tokenNode: Node to update.
+    ///   - contentDidChange: Updated to `true` if the node was changed.
+    ///
+    /// If the node has been newly created, `contentDidChange` should be `true` when calling this function.
+    func updateTokenNode(_ tokenNode: TokenNode, _ contentDidChange: inout Bool) {
+        guard let token = dungeon.tokens[tokenNode.key] else { return }
+        print("🧌 \(token.creature?.name ?? tokenNode.key.uuidString)")
 
-        let nodeName = token.id
-            .uuidString
-            .replacingOccurrences(of: "-", with: "")
-            .lowercased()
-
-        let node: TokenNode
-        if let childNode = childNode(withName: nodeName) as? TokenNode {
-            node = childNode
-        } else {
-            node = TokenNode(for: token)
-            node.name = nodeName
-
-            addChild(node)
+        if !tokenNode.size.isAlmostEqual(to: token.size) {
+            tokenNode.size = token.size
+            print("size ← \(tokenNode.size)")
             contentDidChange = true
         }
 
-        if !node.size.isAlmostEqual(to: token.size) {
-            node.size = token.size
-            print("size ← \(node.size)")
+        if !tokenNode.position.isAlmostEqual(to: token.position) {
+            tokenNode.position = token.position
+            print("position ← \(tokenNode.position)")
             contentDidChange = true
         }
-
-        if !node.position.isAlmostEqual(to: token.position) {
-            node.position = token.position
-            print("position ← \(node.position)")
-            contentDidChange = true
-        }
-
-        return node
     }
 
+    /// Token nodes in the scene.
     var tokenNodes: [TokenNode] {
         children
             .map(TokenNode.self)
     }
 
-    func node(forToken tokenId: Token.ID) -> TokenNode? {
+    /// Returns the token node for a given key.
+    /// - Parameter key: Key of token.
+    /// - Returns: Token node.
+    func tokenNode(forKey key: Dungeon.Key) -> TokenNode? {
         tokenNodes
-            .filter { $0.tokenId == tokenId }
+            .filter { $0.key == key }
             .first
     }
 
+    /// Returns the token node at the point in this node’s coordinate system.
+    /// - Parameter point: Point in this node’s coordinate system.
+    /// - Returns: Token node at that point or `nil` if none was found.
     func tokenNode(at point: CGPoint) -> TokenNode? {
         nodes(at: point)
             .first(TokenNode.self)

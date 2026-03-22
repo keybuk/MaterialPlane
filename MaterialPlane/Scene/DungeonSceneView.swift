@@ -308,13 +308,13 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
         case #selector(copy(_:)): fallthrough
         case #selector(cut(_:)): fallthrough
         case #selector(delete(_:)):
-            !scene.dungeon.selectedTokens.isEmpty
+            !scene.dungeon.selection.isEmpty
         case #selector(paste(_:)):
             NSPasteboard.general
                 .canReadItem(withDataConformingToTypes: [NSPasteboard.PasteboardType.token.rawValue])
         case #selector(NSResponder.selectAll(_:)):
             !scene.dungeon.tokens.keys
-                .subtracting(scene.dungeon.selectedTokens)
+                .subtracting(scene.dungeon.selection)
                 .isEmpty
         default:
             false
@@ -322,18 +322,14 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
     }
 
     /// Write selected set of tokens to the pasteboard.
-    private func writeSelectionToPasteboard() throws -> [Token] {
-        let tokens = scene.dungeon.selectedTokens.compactMap {
-            scene.dungeon.tokens[$0]
-        }
-
+    private func writeSelectionToPasteboard() throws {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
-        try pasteboard.writeObjects(tokens.compactMap {
-            try $0.pasteboardItem
-        })
-
-        return tokens
+        try pasteboard.writeObjects(
+            scene.dungeon.selection.compactMap { key in
+                try scene.dungeon.tokens[key]?.pasteboardItem
+            },
+        )
     }
 
     @IBAction
@@ -347,9 +343,8 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
     func cut(_: Any) {
         guard scene.role == .dungeonMaster else { return }
         print("📋 Cut")
-
-        guard let tokens = try? writeSelectionToPasteboard() else { return }
-        scene.dungeon.removeTokens(Set(tokens.map(\.id)), actionName: "Cut")
+        try? writeSelectionToPasteboard()
+        scene.dungeon.removeTokens(scene.dungeon.selection, actionName: "Cut")
     }
 
     @IBAction
@@ -368,13 +363,13 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
     func delete(_: Any) {
         guard scene.role == .dungeonMaster else { return }
         print("📋 Delete")
-        scene.dungeon.removeTokens(scene.dungeon.selectedTokens, actionName: "Delete")
+        scene.dungeon.removeTokens(scene.dungeon.selection, actionName: "Delete")
     }
 
     override func selectAll(_: Any?) {
         guard scene.role == .dungeonMaster else { return }
         print("📋 Select All")
-        scene.dungeon.selectTokens(Set(scene.dungeon.tokens.keys))
+        scene.dungeon.select(scene.dungeon.tokens.keys)
     }
 
     // MARK: - Drag and Drop

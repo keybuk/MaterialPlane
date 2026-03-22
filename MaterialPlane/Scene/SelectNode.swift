@@ -5,6 +5,7 @@
 //  Created by Scott James Remnant on 1/17/26.
 //
 
+import OrderedCollections
 import SpriteKit
 
 /// A node that draws a box while selecting.
@@ -112,9 +113,9 @@ class SelectNode: SKShapeNode, RedrawableNode {
     override func mouseUp(with _: NSEvent) {
         guard let scene = scene as? DungeonScene else { return }
 
-        var selectedTokens = scene.dungeon.selectedTokens
+        var selection = scene.dungeon.selection
         if operation == .replace {
-            selectedTokens.removeAll()
+            selection.removeAll()
         }
 
         if drawingBox {
@@ -125,21 +126,21 @@ class SelectNode: SKShapeNode, RedrawableNode {
                 guard rect.contains(scene.convert(tokenNode.bounds.center, from: tokenNode)) else { continue }
 
                 if operation == .subtract {
-                    selectedTokens.remove(tokenNode.tokenId)
+                    selection.remove(tokenNode.key)
                 } else {
-                    selectedTokens.insert(tokenNode.tokenId)
+                    selection.append(tokenNode.key)
                 }
             }
         } else if let tokenNode = scene.tokenNode(at: rect.origin) {
             // If the mouse didn't move far enough to draw a box, select the token where clicked.
             if operation == .subtract {
-                selectedTokens.remove(tokenNode.tokenId)
+                selection.remove(tokenNode.key)
             } else {
-                selectedTokens.insert(tokenNode.tokenId)
+                selection.append(tokenNode.key)
             }
         }
 
-        scene.dungeon.selectTokens(selectedTokens)
+        scene.dungeon.select(selection)
     }
 
     override func mouseCancelled(with _: NSEvent) {

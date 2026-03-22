@@ -5,6 +5,7 @@
 //  Created by Scott James Remnant on 1/14/26.
 //
 
+import OrderedCollections
 import SpriteKit
 
 /// Tool that selects things in the scene.
@@ -40,9 +41,9 @@ class SelectTool: NSResponder {
             selectionNode.mouseDown(with: event)
         } else if operation == .replace, let tokenNode = nodesAtLocation.first(TokenNode.self) {
             // Mouse down on token outside selection selects the token and then continues as selected.
-            scene.dungeon.selectTokens([tokenNode.tokenId])
+            scene.dungeon.select([tokenNode.key])
 
-            let selectionNode = scene.addSelectionNode()
+            let selectionNode = scene.updateSelectionNode()
             selectionNode?.mouseDown(with: event)
         } else {
             // Otherwise begin a selection box.

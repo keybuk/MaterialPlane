@@ -17,6 +17,9 @@ final class Dungeon: ObservableObject {
         case player
     }
 
+    /// Identifying key for maps and tokens.
+    typealias Key = UUID
+
     /// Size of the grid.
     ///
     /// Each grid square represents a 5 ft square.
@@ -28,10 +31,10 @@ final class Dungeon: ObservableObject {
         .player: Camera(),
     ]
 
-    @Published var maps: OrderedDictionary<Map.ID, Map> = [:]
-    @Published var tokens: OrderedDictionary<Token.ID, Token> = [:]
+    @Published var maps: OrderedDictionary<Key, Map> = [:]
+    @Published var tokens: OrderedDictionary<Key, Token> = [:]
 
-    @Published var selectedTokens: Set<Token.ID> = []
+    @Published var selection: OrderedSet<Key> = []
 
     /// Object that the dungeon uses to support undo/redo actions.
     var undoManager: UndoManager?
@@ -40,13 +43,11 @@ final class Dungeon: ObservableObject {
 
     /// Add map from a security scoped URL.
     /// - Parameter url: URL containing the map.
-    /// - Returns: Map added.
-    ///
-    /// The contents of `url` are copied to a temporary directory until the dungeon is saved.
+    /// - Returns: Key of map added.
     ///
     /// Registers an undoable action.
     @discardableResult
-    func addMap(fromSecurityScopedResource url: URL) throws -> Map {
+    func addMap(fromSecurityScopedResource url: URL) throws -> Key {
         let map = try Map(fromSecurityScopedResource: url)
         return addMaps([map], actionName: "Import Map").first!
     }
@@ -54,49 +55,51 @@ final class Dungeon: ObservableObject {
     /// Add maps to the dungeon.
     /// - Parameters:
     ///   - maps: Maps to add.
+    ///   - keys: Keys to use for maps.
     ///   - actionName: Name of the action associated with the Undo or Redo command.
-    /// - Returns: Maps added.
+    /// - Returns: Keys of maps added.
     ///
     /// Registers an undoable action named `actionName`.
     @discardableResult
-    func addMaps(_ maps: [Map], actionName: String = "Add Maps") -> [Map] {
-        var maps = maps
-        for index in maps.indices {
-            if let existingMap = self.maps[maps[index].id] {
-                maps[index].id = UUID()
-                print("\(existingMap.id) → \(maps[index].id)")
+    func addMaps(_ maps: [Map],
+                 forKeys keys: OrderedSet<Key>? = nil,
+                 actionName: String = "Add Maps")
+        -> OrderedSet<Key>
+    {
+        let keys = keys ?? OrderedSet(maps.map { _ in Key() })
+        for (key, map) in zip(keys, maps) {
+            self.maps.updateValue(map, forKey: key)
+        }
+
+        if !keys.isEmpty {
+            undoManager?.registerUndo(withTarget: self) { dungeon in
+                dungeon.removeMaps(keys, actionName: actionName)
             }
-
-            self.maps[maps[index].id] = maps[index]
+            undoManager?.setActionName(actionName)
         }
 
-        undoManager?.registerUndo(withTarget: self) { dungeon in
-            dungeon.removeMaps(Set(maps.map(\.id)), actionName: actionName)
-        }
-        undoManager?.setActionName(actionName)
-
-        return maps
+        return keys
     }
 
     /// Remove maps.
     /// - Parameters:
-    ///   - mapIds: Maps to remove.
+    ///   - keys: Keys of maps to remove.
     ///   - actionName: Name of the action associated with the Undo or Redo command.
     /// - Returns: Maps removed.
     ///
     /// Registers an undoable action named `actionName`.
     @discardableResult
-    func removeMaps(_ mapIds: Set<Map.ID>,
+    func removeMaps(_ keys: OrderedSet<Key>,
                     actionName: String = "Remove Maps")
         -> [Map]
     {
-        let removedMaps = mapIds.compactMap { mapId in
-            maps.removeValue(forKey: mapId)
+        let removedMaps = keys.compactMap { key in
+            maps.removeValue(forKey: key)
         }
 
         if !removedMaps.isEmpty {
             undoManager?.registerUndo(withTarget: self) { dungeon in
-                dungeon.addMaps(removedMaps, actionName: actionName)
+                dungeon.addMaps(removedMaps, forKeys: keys, actionName: actionName)
             }
             undoManager?.setActionName(actionName)
         }
@@ -106,25 +109,27 @@ final class Dungeon: ObservableObject {
 
     /// Change a map's scale and anchor point.
     /// - Parameters:
-    ///   - mapId: Map to change.
+    ///   - key: Key of map to change.
     ///   - scale: New scale factor.
     ///   - anchorPoint: New anchor point.
-    /// - Returns: Updated map.
+    /// - Returns: Original Map or `nil` if not found.
     ///
     /// Registers an undoable "Scale Map" action.
     @discardableResult
-    func scaleMap(_ mapId: Map.ID, scale: CGSize, anchorPoint: CGPoint) -> Map? {
-        guard let map = maps[mapId] else { return nil }
-
-        undoManager?.registerUndo(withTarget: self) { dungeon in
-            dungeon.scaleMap(map.id, scale: map.scale, anchorPoint: map.anchorPoint)
+    func scaleMap(_ key: Key, scale: CGSize, anchorPoint: CGPoint) -> Map? {
+        let oldMap = maps.updateValue(forKey: key) { map in
+            map.scale = scale
+            map.anchorPoint = anchorPoint
         }
-        undoManager?.setActionName("Scale Map")
 
-        maps[map.id]!.scale = scale
-        maps[map.id]!.anchorPoint = anchorPoint
+        if let oldMap {
+            undoManager?.registerUndo(withTarget: self) { dungeon in
+                dungeon.scaleMap(key, scale: oldMap.scale, anchorPoint: oldMap.anchorPoint)
+            }
+            undoManager?.setActionName("Scale Map")
+        }
 
-        return maps[map.id]
+        return oldMap
     }
 
     // MARK: Tokens
@@ -133,13 +138,13 @@ final class Dungeon: ObservableObject {
     /// - Parameters:
     ///   - creature: Creature to add.
     ///   - position: Position to place token.
-    /// - Returns: Token added.
+    /// - Returns: Key of token added.
     ///
-    /// Replaces the selected set of tokens with the added token.
+    /// Replaces the selection with the added token.
     ///
     /// Registers an undoable "Add Token" action.
     @discardableResult
-    func addToken(for creature: Creature, at position: CGPoint = .zero) throws -> Token {
+    func addToken(for creature: Creature, at position: CGPoint = .zero) throws -> Key {
         var token = try Token(creature: creature)
         token.position = position
         token.size = gridSize * CGFloat(creature.gridSquares)
@@ -182,93 +187,93 @@ final class Dungeon: ObservableObject {
     /// Add tokens.
     /// - Parameters:
     ///   - tokens: Tokens to add.
+    ///   - keys: Keys to use for tokens.
     ///   - rect: Rect to add tokens into.
-    ///   - selection: Set of tokens to select after adding.
+    ///   - selection: Keys to select after adding.
     ///   - actionName: Name of the action associated with the Undo or Redo command.
-    /// - Returns: Tokens added.
+    /// - Returns: Keys of tokens added.
     ///
     /// When `rect` is not `nil`, tokens are added in their original positions if they would all fit within `rect`,
-    /// otherwise they are added centered
-    /// within `rect`.
+    /// otherwise they are added centered within `rect`.
     ///
-    /// Replaces the selected set of tokens with `selection` if non-`nil`, otherwise with the added tokens.
+    /// Replaces the selection with `selection` if non-`nil`, otherwise with the added tokens.
     ///
     /// Registers an undoable action named `actionName`.
     @discardableResult
     func addTokens(_ tokens: [Token],
+                   forKeys keys: OrderedSet<Key>? = nil,
                    within rect: CGRect? = nil,
-                   selecting selection: Set<Token.ID>? = nil,
+                   selecting selection: OrderedSet<Key>? = nil,
                    actionName: String = "Add Tokens")
-        throws -> [Token]
+        throws -> OrderedSet<Key>
     {
         let offset = rect.map { offsetPositioning(tokens, within: $0) }
 
-        var tokens = tokens
-        for index in tokens.indices {
-            if let existingToken = self.tokens[tokens[index].id] {
-                tokens[index].id = UUID()
-                print("\(existingToken.id) → \(tokens[index].id)")
+        let keys = keys ?? OrderedSet(tokens.map { _ in Key() })
+        for (key, token) in zip(keys, tokens) {
+            try self.tokens.updateValue(forKey: key, default: token) { token in
+                // FIXME: This is a really gross hack.
+                if token.creature != nil {
+                    try token.fixFileWrapper()
+                }
+
+                if let offset {
+                    print("\(token.position) → \(token.position + offset)")
+                    token.position += offset
+                }
             }
-
-            // FIXME: This is a really gross hack.
-            if tokens[index].creature != nil {
-                try tokens[index].fixFileWrapper()
-            }
-
-            if let offset {
-                print("\(tokens[index].position) → \(tokens[index].position + offset)")
-                tokens[index].position += offset
-            }
-
-            self.tokens[tokens[index].id] = tokens[index]
         }
 
-        undoManager?.registerUndo(withTarget: self) { [selectedTokens = selectedTokens] dungeon in
-            dungeon.removeTokens(Set(tokens.map(\.id)), selecting: selectedTokens, actionName: actionName)
-        }
-        undoManager?.setActionName(actionName)
+        let oldSelection = self.selection
+        self.selection = selection ?? keys
 
-        if let selection {
-            selectedTokens = selection
-        } else {
-            selectedTokens = Set(tokens.map(\.id))
-        }
-
-        return tokens
-    }
-
-    /// Remove tokens.
-    /// - Parameters:
-    ///   - tokenIds: Tokens to remove.
-    ///   - selection: Set of tokens to select after removing.
-    ///   - actionName: Name of the action associated with the Undo or Redo command.
-    /// - Returns: Tokens removed.
-    ///
-    /// Replaces the selected set of tokens with `selection` if non-`nil`, otherwise removes `tokens` from the
-    /// selected set of tokens.
-    ///
-    /// Registers an undoable action named `actionName`.
-    @discardableResult
-    func removeTokens(_ tokenIds: Set<Token.ID>,
-                      selecting selection: Set<Token.ID>? = nil,
-                      actionName: String = "Remove Tokens")
-        -> [Token]
-    {
-        let removedTokens = tokenIds.compactMap { tokenId in
-            tokens.removeValue(forKey: tokenId)
-        }
-
-        if !removedTokens.isEmpty {
-            undoManager?.registerUndo(withTarget: self) { [selectedTokens = selectedTokens] dungeon in
-                _ = try? dungeon.addTokens(removedTokens, selecting: selectedTokens, actionName: actionName)
+        if !keys.isEmpty {
+            undoManager?.registerUndo(withTarget: self) { dungeon in
+                dungeon.removeTokens(keys, selecting: oldSelection, actionName: actionName)
             }
             undoManager?.setActionName(actionName)
         }
 
+        return keys
+    }
+
+    /// Remove tokens.
+    /// - Parameters:
+    ///   - keys: Keys of tokens to remove.
+    ///   - selection: Keys to select after removing.
+    ///   - actionName: Name of the action associated with the Undo or Redo command.
+    /// - Returns: Tokens removed.
+    ///
+    /// Replaces the selection with `selection` if non-`nil`, otherwise removes `keys` from the selected set of tokens.
+    ///
+    /// Registers an undoable action named `actionName`.
+    @discardableResult
+    func removeTokens(_ keys: OrderedSet<Key>,
+                      selecting selection: OrderedSet<Key>? = nil,
+                      actionName: String = "Remove Tokens")
+        -> [Token]
+    {
+        let removedTokens = keys.compactMap { key in
+            tokens.removeValue(forKey: key)
+        }
+
+        let oldSelection = self.selection
         if let selection {
-            selectedTokens = selection
+            self.selection = selection
         } else {
-            selectedTokens.subtract(removedTokens.map(\.id))
+            self.selection.subtract(keys)
+        }
+
+        if !removedTokens.isEmpty {
+            undoManager?.registerUndo(withTarget: self) { dungeon in
+                _ = try? dungeon.addTokens(
+                    removedTokens,
+                    forKeys: keys,
+                    selecting: oldSelection,
+                    actionName: actionName,
+                )
+            }
+            undoManager?.setActionName(actionName)
         }
 
         return removedTokens
@@ -276,42 +281,48 @@ final class Dungeon: ObservableObject {
 
     /// Move tokens.
     /// - Parameters:
-    ///   - tokenIds: Tokens to move.
+    ///   - keys: Keys of tokens to move.
     ///   - offset: Offset to move the tokens by.
-    /// - Returns: Tokens moved.
+    /// - Returns: The original tokens.
     ///
     /// Registers an undoable "Move" action.
     @discardableResult
-    func moveTokens(_ tokenIds: Set<Token.ID>, by offset: CGSize) -> [Token] {
-        let movedTokens = tokenIds.compactMap { tokenId in
-            tokens[tokenId]?.position += offset
-            return tokens[tokenId]
+    func moveTokens(_ keys: OrderedSet<Key>, by offset: CGSize) -> [Token] {
+        let movedTokens = keys.compactMap { key in
+            tokens.updateValue(forKey: key) { token in
+                token.position += offset
+            }
         }
-        guard !movedTokens.isEmpty else { return movedTokens }
 
-        undoManager?.registerUndo(withTarget: self) { dungeon in
-            dungeon.moveTokens(tokenIds, by: -offset)
+        if !movedTokens.isEmpty {
+            undoManager?.registerUndo(withTarget: self) { dungeon in
+                dungeon.moveTokens(keys, by: -offset)
+            }
+            undoManager?.setActionName("Move")
         }
-        undoManager?.setActionName("Move")
 
         return movedTokens
     }
 
-    /// Select set of tokens.
-    /// - Parameter selection: Set of tokens to select.
+    /// Modify the selection.
+    /// - Parameter selection: Keys to select.
+    /// - Returns: Original selection.
     ///
-    /// Replaces the selected set of tokens with `selection`.
+    /// Replaces the selection with `selection`.
     ///
     /// Registers an undoable "Selection" action.
-    func selectTokens(_ selection: Set<Token.ID>) {
-        guard selection != selectedTokens else { return }
+    @discardableResult
+    func select(_ selection: OrderedSet<Key>) -> OrderedSet<Key> {
+        let oldSelection = self.selection
+        self.selection = selection
 
-        undoManager?.registerUndo(withTarget: self) { [selectedTokens = selectedTokens] dungeon in
-            dungeon.selectTokens(selectedTokens)
+        if selection != oldSelection {
+            undoManager?.registerUndo(withTarget: self) { dungeon in
+                dungeon.select(oldSelection)
+            }
+            undoManager?.setActionName("Selection")
         }
 
-        selectedTokens = selection
-
-        undoManager?.setActionName("Selection")
+        return oldSelection
     }
 }

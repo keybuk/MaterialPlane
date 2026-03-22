@@ -9,13 +9,13 @@ import AVFoundation
 import SpriteKit
 
 class MapNode: SKNode {
-    var mapId: Map.ID
+    let key: Dungeon.Key
 
     var spriteNode: SKSpriteNode?
     var videoNode: SKVideoNode?
 
-    init(for map: Map) {
-        mapId = map.id
+    init(forKey key: Dungeon.Key, map: Map) {
+        self.key = key
 
         super.init()
 

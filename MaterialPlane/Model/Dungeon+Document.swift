@@ -46,13 +46,16 @@ extension Dungeon: ReferenceFileDocument {
         else {
             throw CocoaError(.fileReadCorruptFile)
         }
-        for var map in try JSONDecoder().decode([Map].self, from: mapsData) {
-            guard let mapFile = mapsFileWrappers[map.name] else {
-                throw CocoaError(.fileReadCorruptFile)
-            }
 
-            map.fileWrapper = mapFile
-            maps[map.id] = map
+        maps = try JSONDecoder().decode(OrderedDictionary<Key, Map>.self, from: mapsData)
+        for key in maps.keys {
+            try maps.updateValue(forKey: key) { map in
+                guard let fileWrapper = mapsFileWrappers[map.name] else {
+                    throw CocoaError(.fileReadCorruptFile)
+                }
+
+                map.fileWrapper = fileWrapper
+            }
         }
 
         // Tokens.
@@ -61,13 +64,16 @@ extension Dungeon: ReferenceFileDocument {
         else {
             throw CocoaError(.fileReadCorruptFile)
         }
-        for var token in try JSONDecoder().decode([Token].self, from: tokensData) {
-            guard let tokenFile = tokensFileWrappers[token.name] else {
-                throw CocoaError(.fileReadCorruptFile)
-            }
 
-            token.fileWrapper = tokenFile
-            tokens[token.id] = token
+        tokens = try JSONDecoder().decode(OrderedDictionary<Key, Token>.self, from: tokensData)
+        for key in tokens.keys {
+            try tokens.updateValue(forKey: key) { token in
+                guard let fileWrapper = tokensFileWrappers[token.name] else {
+                    throw CocoaError(.fileReadCorruptFile)
+                }
+
+                token.fileWrapper = fileWrapper
+            }
         }
     }
 
@@ -77,9 +83,9 @@ extension Dungeon: ReferenceFileDocument {
 
         return try Snapshot(
             dungeonData: encoder.encode(self),
-            mapsData: encoder.encode([Map](maps.values)),
+            mapsData: encoder.encode(maps),
             mapsFiles: .init(uniqueKeysWithValues: maps.values.map { ($0.name, $0.fileWrapper!) }),
-            tokensData: encoder.encode([Token](tokens.values)),
+            tokensData: encoder.encode(tokens),
             tokensFiles: .init(uniqueKeysWithValues: tokens.values.map { ($0.name, $0.fileWrapper!) }),
         )
     }
