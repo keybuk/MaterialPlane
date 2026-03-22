@@ -25,6 +25,8 @@ struct ImportTask: ViewModifier {
     func body(content: Content) -> some View {
         content
             .task {
+                guard ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] != "1" else { return }
+
                 do {
                     currentContent = try context.fetch(ContentIndex.fetchDescriptorForCurrent()).first
                     do {
