@@ -336,27 +336,41 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
     func copy(_: Any) {
         guard scene.role == .dungeonMaster else { return }
         print("📋 Copy")
-        _ = try? writeSelectionToPasteboard()
+        do {
+            try writeSelectionToPasteboard()
+        } catch {
+            print("Failed to write to pasteboard: \(error.localizedDescription)")
+        }
     }
 
     @IBAction
     func cut(_: Any) {
         guard scene.role == .dungeonMaster else { return }
         print("📋 Cut")
-        try? writeSelectionToPasteboard()
-        scene.dungeon.removeTokens(scene.dungeon.selection, actionName: "Cut")
+        do {
+            try writeSelectionToPasteboard()
+            scene.dungeon.removeTokens(scene.dungeon.selection, actionName: "Cut")
+        } catch {
+            print("Failed to write to pasteboard: \(error.localizedDescription)")
+        }
     }
 
     @IBAction
     func paste(_: Any) {
         guard scene.role == .dungeonMaster else { return }
         print("📋 Paste")
-        let pasteboard = NSPasteboard.general
-        guard let tokens = try? pasteboard.pasteboardItems?
-            .compactMap({ try $0.token }),
-            !tokens.isEmpty else { return }
+        guard let pasteboardItems = NSPasteboard.general.pasteboardItems else {
+            return
+        }
 
-        _ = try? scene.dungeon.addTokens(tokens, within: scene.dungeon.camera[scene.role]?.frame, actionName: "Paste")
+        do {
+            let tokens = try pasteboardItems.compactMap { try $0.token }
+            guard !tokens.isEmpty else { return }
+
+            scene.dungeon.addTokens(tokens, within: scene.dungeon.camera[scene.role]?.frame, actionName: "Paste")
+        } catch {
+            print("Failed to read from pasteboard: \(error.localizedDescription)")
+        }
     }
 
     @IBAction
@@ -397,9 +411,16 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
         var dragOperation: NSDragOperation = []
         sender.enumerateDraggingItems(for: self, classes: [NSPasteboardItem.self]) { draggingItem, _, _ in
             if let item = draggingItem.item as? NSPasteboardItem,
-               let data = item.data(forType: .creature),
-               let creature = try? JSONDecoder().decode(Creature.self, from: data)
+               let data = item.data(forType: .creature)
             {
+                let creature: Creature
+                do {
+                    creature = try JSONDecoder().decode(Creature.self, from: data)
+                } catch {
+                    print("Decoding Creature from pasteboard failed: \(error.localizedDescription)")
+                    return
+                }
+
                 let size = self.scene.dungeon.gridSize * CGFloat(creature.gridSquares)
                 let cameraSize = self.scene.convert(size, to: self.scene.cameraNode ?? self.scene)
 
@@ -418,7 +439,6 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
                 let texture = SKTexture(image: creature.tokenImage)
                 let shadowNode = ShadowNode(texture: texture, size: size)
                 shadowNode.name = self.shadowNodeName
-                shadowNode.anchorPoint = .bottomLeft
                 shadowNode.position = draggingLocationInScene
                 shadowNode.zPosition = DungeonScene.ZPosition.tokens.rawValue
                 self.scene.addChild(shadowNode)
@@ -447,7 +467,7 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
 
         if let shadowNode = scene.childNode(withName: shadowNodeName) {
             shadowNode.position = scene
-                .convertPoint(fromView: draggingFrame.origin)
+                .convertPoint(fromView: draggingFrame.mid)
                 .snapTo(scene.dungeon.gridSize)
             print("position ← \(shadowNode.position)")
         }
@@ -486,24 +506,31 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
         sender.enumerateDraggingItems(for: self, classes: [NSPasteboardItem.self]) { draggingItem, _, _ in
             let draggingFrame = draggingItem.draggingFrame
             let dropPosition = self.scene
-                .convertPoint(fromView: draggingFrame.origin)
+                .convertPoint(fromView: draggingFrame.mid)
                 .snapTo(self.scene.dungeon.gridSize)
             print("dropPosition ← \(dropPosition)")
 
             print("draggingFrame [view] = \(draggingFrame)")
             draggingItem.setDraggingFrame(
                 CGRect(origin: self.scene.convertPoint(toView: dropPosition),
-                       size: draggingItem.draggingFrame.size),
+                       bounds: draggingItem.draggingFrame.size),
                 contents: draggingItem.imageComponents?.first?.contents,
             )
             print("draggingFrame [view] ← \(draggingItem.draggingFrame)")
 
             // Receive the Creature data.
-            if let data = sender.draggingPasteboard.data(forType: .creature),
-               let creature = try? JSONDecoder().decode(Creature.self, from: data),
-               let _ = try? self.scene.dungeon.addToken(for: creature, at: dropPosition)
-            {
+            guard let data = sender.draggingPasteboard.data(forType: .creature) else {
+                print("Creature not found on pasteboard")
+                return
+            }
+
+            do {
+                let creature = try JSONDecoder().decode(Creature.self, from: data)
+                self.scene.dungeon.addToken(forCreature: creature, at: dropPosition)
                 dropped = true
+            } catch {
+                print("Decoding Creature from pasteboard failed: \(error.localizedDescription)")
+                return
             }
         }
 

@@ -1,0 +1,268 @@
+//
+//  TokenNodeTests.swift
+//  MaterialPlaneTests
+//
+//  Created by Scott James Remnant on 3/22/26.
+//
+
+import ExpectToEventuallyEqual
+import Foundation
+import SpriteKit
+import Testing
+@testable import MaterialPlane
+
+@MainActor
+struct TokenNodeInitTests {
+    @Test
+    func `init(forKey:token:) sets expected values`() throws {
+        let key = Dungeon.Key()
+        let token = try Token(
+            size: .square(50),
+            fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+        )
+        let tokenNode = TokenNode(forKey: key, token: token)
+
+        #expect(tokenNode.key == key)
+        #expect(tokenNode.zPosition == DungeonScene.ZPosition.tokens.rawValue)
+    }
+
+    @Test
+    func `init(forKey:token:) creates SpriteNode`() throws {
+        let token = try Token(
+            position: CGPoint(x: 150, y: 200),
+            size: .square(50),
+            fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+        )
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+
+        #expect(tokenNode.spriteNode.parent == tokenNode)
+        #expect(tokenNode.spriteNode.position == .zero)
+        #expect(tokenNode.spriteNode.anchorPoint == .center)
+        #expect(tokenNode.spriteNode.size == token.size)
+    }
+
+    @Test
+    func `init(forKey:token:) generates OutlineNode`() async throws {
+        let token = try Token(
+            position: CGPoint(x: 150, y: 200),
+            size: .square(50),
+            fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+        )
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+
+        try await expectToEventuallyEqual(actual: {
+            tokenNode.outlineNode != nil
+        }, expected: true)
+
+        let outlineNode = try #require(tokenNode.outlineNode)
+        #expect(outlineNode.parent == tokenNode)
+        #expect(outlineNode.position == .zero)
+        #expect(outlineNode.anchorPoint == .center)
+        #expect(outlineNode.size.width > token.size.width)
+        #expect(outlineNode.size.height > token.size.height)
+
+        #expect(try #require(tokenNode.children.firstIndex(of: outlineNode)) > tokenNode.children
+            .firstIndex(of: tokenNode.spriteNode)!)
+    }
+}
+
+struct TokenNodeBoundsTests {
+    @Test
+    func `bounds returns spriteNode size`() throws {
+        let token = try Token(
+            position: CGPoint(x: 150, y: 200),
+            size: .square(50),
+            fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+        )
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+
+        #expect(tokenNode.bounds == CGRect(bounds: token.size))
+    }
+}
+
+@MainActor
+struct TokenNodeFrameTests {
+    @Test
+    func `calculateAccumulatedFrame() returns spriteNode size`() throws {
+        let token = try Token(
+            position: CGPoint(x: 150, y: 200),
+            size: .square(50),
+            fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+        )
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        _ = tokenNode.update(from: token)
+
+        #expect(tokenNode.calculateAccumulatedFrame() == CGRect(origin: token.position, bounds: token.size))
+    }
+
+    @Test
+    func `calculateAccumulatedFrame() excludes outlineNode`() async throws {
+        let token = try Token(
+            position: CGPoint(x: 150, y: 200),
+            size: .square(50),
+            fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+        )
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        try await expectToEventuallyEqual(actual: {
+            tokenNode.outlineNode != nil
+        }, expected: true)
+
+        _ = tokenNode.update(from: token)
+
+        #expect(tokenNode.calculateAccumulatedFrame() == CGRect(origin: token.position, bounds: token.size))
+    }
+
+    @Test
+    func `calculateAccumulatedFrame() includes rotation`() throws {
+        let angledSide: CGFloat = 50 * 2.squareRoot()
+        let token = try Token(
+            position: CGPoint(x: 150, y: 200),
+            size: .square(50),
+            rotation: .pi / 4,
+            fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+        )
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        _ = tokenNode.update(from: token)
+
+        #expect(tokenNode.calculateAccumulatedFrame()
+            .isAlmostEqual(
+                to: CGRect(origin: CGPoint(x: token.position.x - angledSide / 2, y: token.position.y - angledSide / 2),
+                           size: .square(angledSide)),
+                tolerance: 1e-6,
+            ))
+    }
+}
+
+@MainActor
+struct TokenNodeSizeTests {
+    @Test
+    func `size returns expected size`() throws {
+        let token = try Token(
+            size: .square(50),
+            fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+        )
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+
+        #expect(tokenNode.size == .square(50))
+    }
+
+    @Test
+    func `size returns new size`() throws {
+        let token = try Token(
+            size: .square(50),
+            fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+        )
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+
+        tokenNode.size = .square(100)
+
+        #expect(tokenNode.size == .square(100))
+    }
+
+    @Test
+    func `size sets spriteNode size`() throws {
+        let token = try Token(
+            size: .square(50),
+            fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+        )
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+
+        tokenNode.size = .square(100)
+
+        #expect(tokenNode.spriteNode.size == .square(100))
+    }
+
+    @Test
+    func `size regenerates outlineNode`() async throws {
+        let token = try Token(
+            size: .square(50),
+            fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+        )
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        try await expectToEventuallyEqual(actual: {
+            tokenNode.outlineNode != nil
+        }, expected: true)
+        var outlineNode = try #require(tokenNode.outlineNode)
+
+        tokenNode.size = .square(100)
+
+        try await expectToEventuallyEqual(actual: {
+            tokenNode.outlineNode != outlineNode
+        }, expected: true)
+
+        outlineNode = try #require(tokenNode.outlineNode)
+        #expect(outlineNode.parent == tokenNode)
+        #expect(outlineNode.position == .zero)
+        #expect(outlineNode.anchorPoint == .center)
+        #expect(outlineNode.size.width > token.size.width)
+        #expect(outlineNode.size.height > token.size.height)
+
+        #expect(try #require(tokenNode.children.firstIndex(of: outlineNode)) > tokenNode.children
+            .firstIndex(of: tokenNode.spriteNode)!)
+    }
+}
+
+struct TokenNodeUpdateTests {
+    @Test
+    func `update(from:) returns true on first call`() throws {
+        let token = try Token(
+            fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+        )
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+
+        #expect(tokenNode.update(from: token) == true)
+    }
+
+    @Test
+    func `update(from:) returns false if no changes made`() throws {
+        let token = try Token(
+            fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+        )
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        _ = tokenNode.update(from: token)
+
+        #expect(tokenNode.update(from: token) == false)
+    }
+
+    @Test
+    func `update(from:) updates position`() throws {
+        var token = try Token(
+            fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+        )
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        _ = tokenNode.update(from: token)
+
+        token.position = CGPoint(x: 200, y: 150)
+
+        #expect(tokenNode.update(from: token) == true)
+        #expect(tokenNode.position == token.position)
+    }
+
+    @Test
+    func `update(from:) updates size`() throws {
+        var token = try Token(
+            fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+        )
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        _ = tokenNode.update(from: token)
+
+        token.size = .square(50)
+
+        #expect(tokenNode.update(from: token) == true)
+        #expect(tokenNode.size == token.size)
+    }
+
+    @Test
+    func `update(from:) updates zRotation`() throws {
+        var token = try Token(
+            fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+        )
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        _ = tokenNode.update(from: token)
+
+        token.rotation = .pi / 4
+
+        #expect(tokenNode.update(from: token) == true)
+        #expect(tokenNode.zRotation.isAlmostEqual(to: token.rotation, tolerance: 1e-6))
+    }
+}

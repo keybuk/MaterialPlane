@@ -52,9 +52,4 @@ nonisolated extension CGRect {
     var max: CGPoint {
         CGPoint(x: maxX, y: maxY)
     }
-
-    /// Center point
-    var center: CGPoint {
-        .zero + (mid - origin)
-    }
 }

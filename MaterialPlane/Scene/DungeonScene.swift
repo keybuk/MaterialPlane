@@ -137,10 +137,8 @@ class DungeonScene: SKScene {
 
         var selectedFrame: CGRect?
         for (key, token) in dungeon.tokens {
-            var tokenDidChange = false
-            let tokenNode = updateNode(forKey: key, &tokenDidChange, default: TokenNode(forKey: key, token: token))
-            updateTokenNode(tokenNode, &tokenDidChange)
-            if tokenDidChange {
+            let tokenNode = updateNode(forKey: key, default: TokenNode(forKey: key, token: token))
+            if tokenNode.update(from: token) {
                 contentDidChange = true
             }
 
@@ -417,6 +415,14 @@ class DungeonScene: SKScene {
         return node
     }
 
+    func updateNode<Node: SKNode>(forKey key: Dungeon.Key,
+                                  default defaultValue: @autoclosure () -> Node)
+        -> Node
+    {
+        var didCreateNode = false
+        return updateNode(forKey: key, &didCreateNode, default: defaultValue())
+    }
+
     /// Redraw camera nodes.
     ///
     /// Call after the camera position, scale, or rotation have been changed to ensure child nodes reflect the changes.
@@ -604,29 +610,6 @@ class DungeonScene: SKScene {
     }
 
     // MARK: Token Nodes
-
-    /// Update a token node.
-    /// - Parameters:
-    ///   - tokenNode: Node to update.
-    ///   - contentDidChange: Updated to `true` if the node was changed.
-    ///
-    /// If the node has been newly created, `contentDidChange` should be `true` when calling this function.
-    func updateTokenNode(_ tokenNode: TokenNode, _ contentDidChange: inout Bool) {
-        guard let token = dungeon.tokens[tokenNode.key] else { return }
-        print("🧌 \(token.creature?.name ?? tokenNode.key.uuidString)")
-
-        if !tokenNode.size.isAlmostEqual(to: token.size) {
-            tokenNode.size = token.size
-            print("size ← \(tokenNode.size)")
-            contentDidChange = true
-        }
-
-        if !tokenNode.position.isAlmostEqual(to: token.position) {
-            tokenNode.position = token.position
-            print("position ← \(tokenNode.position)")
-            contentDidChange = true
-        }
-    }
 
     /// Token nodes in the scene.
     var tokenNodes: [TokenNode] {

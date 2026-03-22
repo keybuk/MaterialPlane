@@ -9,35 +9,12 @@ import FifthEdition
 import Foundation
 
 extension Token {
-    init(creature: Creature) throws {
-        guard let tokenPath = creature.tokenPath else {
-            // FIXME: Don't crash here.
-            fatalError("Can't create Token from Creature without tokenPath")
-        }
-
-        let url = URL.applicationSupportDirectory.appending(path: tokenPath, directoryHint: .notDirectory)
-        let name = "\(UUID().uuidString).\(url.pathExtension)"
-
-        let fileWrapper = try FileWrapper(url: url)
-        fileWrapper.preferredFilename = name
-
+    /// Create a Token from a Creature.
+    /// - Parameter creature: Creature to create token from.
+    init(forCreature creature: Creature) {
         self.init(
             creature: creature,
-            name: name,
-            fileWrapper: fileWrapper,
+            fileWrapper: creature.tokenFileWrapper,
         )
-    }
-
-    mutating func fixFileWrapper() throws {
-        guard let tokenPath = creature?.tokenPath else {
-            // FIXME: Don't crash here.
-            fatalError("Can't create Token from Creature without tokenPath")
-        }
-
-        let url = URL.applicationSupportDirectory.appending(path: tokenPath, directoryHint: .notDirectory)
-        name = "\(UUID().uuidString).\(url.pathExtension)"
-
-        fileWrapper = try FileWrapper(url: url)
-        fileWrapper!.preferredFilename = name
     }
 }

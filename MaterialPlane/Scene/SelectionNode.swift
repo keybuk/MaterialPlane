@@ -105,17 +105,17 @@ class SelectionNode: SKShapeNode, RedrawableNode {
         guard let scene = scene as? DungeonScene else { return movement }
 
         // Snap dragging to the grid, unless ⌥ is being held.
-        // What we snap to the grid depends on the mouse down location, if on a token we use that token,
-        // otherwise we use the frame itself.
+        // What we snap to the grid depends on the mouse down location, if on a token we use that token and snap to
+        // grid squares, otherwise we use the frame itself and snap it to intersections.
         return if event.modifierFlags.contains(.option) {
             movement
         } else if let mouseDownToken {
             (mouseDownToken.position + movement)
-                .snapTo(scene.dungeon.gridSize)
+                .snapTo(scene.dungeon.gridSize, onto: .square)
                 - mouseDownToken.position
         } else {
             (scene.selectedFrame.origin + movement)
-                .snapTo(scene.dungeon.gridSize)
+                .snapTo(scene.dungeon.gridSize, onto: .intersection)
                 - scene.selectedFrame.origin
         }
     }

@@ -11,22 +11,24 @@ import SpriteKit
 class TokenNode: SKNode {
     var key: Dungeon.Key
 
+    /// Sprite node containing the token.
     let spriteNode: SKSpriteNode
+
+    /// Sprite node containing the token outline.
     var outlineNode: SKSpriteNode?
+
+    /// Whether the node has been updated.
+    private var wasUpdated: Bool = false
 
     init(forKey key: Dungeon.Key, token: Token) {
         self.key = key
 
-        guard let texture = token.skTexture else {
-            // FIXME: Don't crash here.
-            fatalError("Token has no texture")
-        }
+        let texture = token.fileWrapper
+            .regularFileContents
+            .flatMap(NSImage.init(data:))
+            .map(SKTexture.init(image:))
 
-        let spriteNode = SKSpriteNode(texture: texture, size: token.size)
-        spriteNode.anchorPoint = .center
-        spriteNode.position = spriteNode.frame.center
-
-        self.spriteNode = spriteNode
+        spriteNode = SKSpriteNode(texture: texture, size: token.size)
 
         super.init()
 
@@ -34,26 +36,69 @@ class TokenNode: SKNode {
 
         addChild(spriteNode)
 
+        generateOutlineNode(size: token.size)
+    }
+
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
+        preconditionFailure("init(coder:) has not been implemented")
+    }
+
+    override var xScale: CGFloat {
+        get { 1 }
+        set { preconditionFailure("xScale is not writable") }
+    }
+
+    override var yScale: CGFloat {
+        get { 1 }
+        set { preconditionFailure("yScale is not writable") }
+    }
+
+    /// Generate ``outlineNode`` in the background.
+    /// - Parameter size: Size of texture to create.
+    private func generateOutlineNode(size: CGSize) {
+        let texture = spriteNode.texture
         Task.detached {
-            if let (texture, size) = await texture.generateOutlineTexture(size: token.size, lineWidth: 2) {
-                await MainActor.run { [weak self] in
-                    let outlineNode = SKSpriteNode(texture: texture, color: .clear, size: size)
-                    outlineNode.colorBlendFactor = 1
+            if let (texture, size) = await texture?.generateOutlineTexture(size: size, lineWidth: 2) {
+                await MainActor.run {
+                    self.outlineNode?.removeFromParent()
 
-                    // Position the outlineNode's center point exactly over the spriteNode's so they line up.
-                    outlineNode.anchorPoint = .center
-                    outlineNode.position = spriteNode.position
+                    self.outlineNode = SKSpriteNode(texture: texture, color: .clear, size: size)
+                    self.outlineNode!.colorBlendFactor = 1
 
-                    self?.addChild(outlineNode)
-                    self?.outlineNode = outlineNode
+                    self.addChild(self.outlineNode!)
                 }
             }
         }
     }
 
-    @available(*, unavailable)
-    required init?(coder _: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+    /// Update the token node.
+    /// - Parameter token: Token to update from.
+    /// - Returns: `true` if the node was updated.
+    func update(from token: Token) -> Bool {
+        print("🧌 \(token.creature?.name ?? token.fileWrapper.preferredFilename ?? key.uuidString)")
+
+        var contentDidChange = !wasUpdated
+        if !size.isAlmostEqual(to: token.size) {
+            size = token.size
+            print("size ← \(size)")
+            contentDidChange = true
+        }
+
+        if !position.isAlmostEqual(to: token.position) {
+            position = token.position
+            print("position ← \(position)")
+            contentDidChange = true
+        }
+
+        if !zRotation.isAlmostEqual(to: token.rotation) {
+            zRotation = token.rotation
+            print("zRotation ← \(zRotation)")
+            contentDidChange = true
+        }
+
+        wasUpdated = true
+        return contentDidChange
     }
 
     override func calculateAccumulatedFrame() -> CGRect {
@@ -67,14 +112,15 @@ class TokenNode: SKNode {
     ///
     /// Returns the scale-adjusted bounds of the sprite node.
     var bounds: CGRect {
-        CGRect(bounds: spriteNode.size, anchorPoint: spriteNode.anchorPoint)
+        CGRect(bounds: spriteNode.size)
     }
 
     /// The dimensions of the node in its parent's coordinate space.
-    ///
-    /// Returns the scale-adjusted size of the sprite node.
     var size: CGSize {
-        get { spriteNode.size * scale }
-        set { spriteNode.size = newValue / scale }
+        get { spriteNode.size }
+        set {
+            spriteNode.size = newValue
+            generateOutlineNode(size: newValue)
+        }
     }
 }

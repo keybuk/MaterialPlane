@@ -26,7 +26,7 @@ extension Dungeon: ReferenceFileDocument {
         let mapsData: Data
         let mapsFiles: [String: FileWrapper]
         let tokensData: Data
-        let tokensFiles: [String: FileWrapper]
+        let tokensFileWrapper: FileWrapper
     }
 
     convenience init(configuration: ReadConfiguration) throws {
@@ -68,7 +68,9 @@ extension Dungeon: ReferenceFileDocument {
         tokens = try JSONDecoder().decode(OrderedDictionary<Key, Token>.self, from: tokensData)
         for key in tokens.keys {
             try tokens.updateValue(forKey: key) { token in
-                guard let fileWrapper = tokensFileWrappers[token.name] else {
+                guard let filename = token.fileWrapper.filename,
+                      let fileWrapper = tokensFileWrappers[filename]
+                else {
                     throw CocoaError(.fileReadCorruptFile)
                 }
 
@@ -78,6 +80,11 @@ extension Dungeon: ReferenceFileDocument {
     }
 
     func snapshot(contentType _: UTType) throws -> Snapshot {
+        let tokensFileWrapper = FileWrapper(directoryWithFileWrappers: [:])
+        for token in tokens.values {
+            token.fileWrapper.filename = tokensFileWrapper.addFileWrapper(token.fileWrapper)
+        }
+
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
 
@@ -86,7 +93,7 @@ extension Dungeon: ReferenceFileDocument {
             mapsData: encoder.encode(maps),
             mapsFiles: .init(uniqueKeysWithValues: maps.values.map { ($0.name, $0.fileWrapper!) }),
             tokensData: encoder.encode(tokens),
-            tokensFiles: .init(uniqueKeysWithValues: tokens.values.map { ($0.name, $0.fileWrapper!) }),
+            tokensFileWrapper: tokensFileWrapper,
         )
     }
 
@@ -96,7 +103,7 @@ extension Dungeon: ReferenceFileDocument {
             Path.maps.rawValue: FileWrapper(regularFileWithContents: snapshot.mapsData),
             Path.mapsDir.rawValue: FileWrapper(directoryWithFileWrappers: snapshot.mapsFiles),
             Path.tokens.rawValue: FileWrapper(regularFileWithContents: snapshot.tokensData),
-            Path.tokensDir.rawValue: FileWrapper(directoryWithFileWrappers: snapshot.tokensFiles),
+            Path.tokensDir.rawValue: snapshot.tokensFileWrapper,
         ])
     }
 }

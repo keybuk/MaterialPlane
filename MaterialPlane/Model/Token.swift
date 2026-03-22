@@ -10,19 +10,27 @@ import FifthEdition
 import Foundation
 
 nonisolated struct Token {
+    /// Position of the token center point.
+    var position = CGPoint.zero
+
+    /// Size of the token.
+    var size = CGSize.zero
+
+    /// Rotation of the token (in radians).
+    var rotation: CGFloat = 0
+
+    /// Creature stat block.
     var creature: Creature?
 
-    var name: String
-    var fileWrapper: FileWrapper?
+    /// File wrapper for the token image.
+    var fileWrapper: FileWrapper!
+}
 
-    var position = CGPoint.zero
-    var size = CGSize.zero
-    var anchorPoint = CGPoint.center
-    var zRotation: CGFloat = 0
-
+nonisolated extension Token {
+    /// Frame that the token fits within.
     var frame: CGRect {
-        // FIXME: Doesn't take into account anchorPoint or zRotation; but then neither does TokenNode.
-        CGRect(origin: position, size: size)
+        CGRect(origin: position, bounds: size)
+            .rotated(by: rotation)
     }
 }
 

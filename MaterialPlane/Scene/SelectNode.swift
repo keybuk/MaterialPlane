@@ -101,7 +101,7 @@ class SelectNode: SKShapeNode, RedrawableNode {
 
         // Outline any tokens within the box.
         for tokenNode in scene.tokenNodes {
-            if rect.contains(scene.convert(tokenNode.bounds.center, from: tokenNode)) {
+            if rect.contains(tokenNode.position) {
                 tokenNode.outlineNode?.color = strokeColor
                 tokenNode.outlineNode?.isHidden = false
             } else {
@@ -123,7 +123,7 @@ class SelectNode: SKShapeNode, RedrawableNode {
             for tokenNode in scene.tokenNodes {
                 tokenNode.outlineNode?.isHidden = true
 
-                guard rect.contains(scene.convert(tokenNode.bounds.center, from: tokenNode)) else { continue }
+                guard rect.contains(tokenNode.position) else { continue }
 
                 if operation == .subtract {
                     selection.remove(tokenNode.key)

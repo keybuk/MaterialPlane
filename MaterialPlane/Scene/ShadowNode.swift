@@ -9,22 +9,43 @@ import SpriteKit
 
 /// A node that renders a shadow with the shape of a texture.
 class ShadowNode: SKCropNode {
-    private let spriteNode: SKSpriteNode
-    private let backgroundNode: SKSpriteNode
+    /// Sprite node containing the token, used as a mask.
+    let spriteNode: SKSpriteNode
 
-    /// Defines the point in the shadow that corresponds to the node’s position.
-    var anchorPoint: CGPoint {
-        get { spriteNode.anchorPoint }
-        set {
-            backgroundNode.anchorPoint = newValue
-            spriteNode.anchorPoint = newValue
-        }
-    }
+    /// Sprite node containing the background.
+    let backgroundNode: SKSpriteNode
 
     /// The shadow color.
     var color: NSColor {
         get { backgroundNode.color }
         set { backgroundNode.color = newValue }
+    }
+
+    init(texture: SKTexture, color: NSColor = .black.withAlphaComponent(0.5), size: CGSize) {
+        spriteNode = SKSpriteNode(texture: texture, size: size)
+        backgroundNode = SKSpriteNode(color: color, size: size)
+
+        super.init()
+
+        zPosition = DungeonScene.ZPosition.tokens.rawValue
+
+        maskNode = spriteNode
+        addChild(backgroundNode)
+    }
+
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
+        preconditionFailure("init(coder:) has not been implemented")
+    }
+
+    override var xScale: CGFloat {
+        get { 1 }
+        set { preconditionFailure("xScale is not writable") }
+    }
+
+    override var yScale: CGFloat {
+        get { 1 }
+        set { preconditionFailure("yScale is not writable") }
     }
 
     /// The dimensions of the shadow, in points.
@@ -34,20 +55,5 @@ class ShadowNode: SKCropNode {
             spriteNode.size = newValue
             backgroundNode.size = newValue
         }
-    }
-
-    init(texture: SKTexture, color: NSColor = .black.withAlphaComponent(0.5), size: CGSize) {
-        spriteNode = SKSpriteNode(texture: texture, size: size)
-        backgroundNode = SKSpriteNode(color: color, size: size)
-
-        super.init()
-
-        maskNode = spriteNode
-        addChild(backgroundNode)
-    }
-
-    @available(*, unavailable)
-    required init?(coder _: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
     }
 }

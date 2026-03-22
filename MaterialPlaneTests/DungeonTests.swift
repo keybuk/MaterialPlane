@@ -6,6 +6,7 @@
 //
 
 import CoreGraphics
+import FifthEdition
 import Foundation
 import OrderedCollections
 import Testing
@@ -475,27 +476,207 @@ struct DungeonScaleMapTests {
     }
 }
 
+struct DungeonAddTokenForCreatureTests {
+    @Test
+    func `addToken(forCreature:) adds token`() {
+        let dungeon = Dungeon()
+        let creature = Creature(
+            name: "Goblin Warrior",
+            source: "TEST",
+        )
+        let key = dungeon.addToken(forCreature: creature)
+        #expect(!dungeon.tokens.isEmpty)
+        #expect(dungeon.tokens[key] != nil)
+        #expect(dungeon.tokens[key]?.position == .zero)
+    }
+
+    @Test
+    func `addToken(forCreature:at:) adds token at given position`() {
+        let dungeon = Dungeon()
+        let creature = Creature(
+            name: "Goblin Warrior",
+            source: "TEST",
+        )
+        let key = dungeon.addToken(forCreature: creature, at: CGPoint(x: 150, y: 250))
+        #expect(!dungeon.tokens.isEmpty)
+        #expect(dungeon.tokens[key] != nil)
+        #expect(dungeon.tokens[key]?.position == CGPoint(x: 150, y: 250))
+    }
+
+    @Test
+    func `addToken(forCreature:) uses creature token image`() throws {
+        let dungeon = Dungeon()
+        // Tests run in parallel, so use a unique source here otherwise the token existing changes other tests.
+        let creature = Creature(
+            name: "Goblin Warrior",
+            source: UUID().uuidString,
+            hasToken: true,
+        )
+        let tokenURL = try #require(creature.tokenURL)
+        try #require(FileManager.default.fileExists(atPath: tokenURL.standardizedFileURL.path) == false)
+
+        try FileManager.default.createDirectory(at: tokenURL.deletingLastPathComponent(),
+                                                withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tokenURL.deletingLastPathComponent()) }
+
+        try FileManager.default.copyItem(at: Resource.tokenGoblin1024, to: tokenURL)
+
+        let key = dungeon.addToken(forCreature: creature)
+        #expect(!dungeon.tokens.isEmpty)
+        #expect(dungeon.tokens[key] != nil)
+        #expect(dungeon.tokens[key]?.fileWrapper != nil)
+        #expect(dungeon.tokens[key]?.fileWrapper.isRegularFile == true)
+        #expect(dungeon.tokens[key]?.fileWrapper.preferredFilename == "Goblin Warrior.webp")
+        #expect(dungeon.tokens[key]?.fileWrapper.filename == dungeon.tokens[key]?.fileWrapper.preferredFilename)
+        #expect(dungeon.tokens[key]?.fileWrapper.fileAttributes.isEmpty == false)
+        #expect(dungeon.tokens[key]?.fileWrapper.regularFileContents != nil)
+    }
+
+    @Test
+    func `addToken(forCreature:) registers undo action`() {
+        let dungeon = Dungeon()
+        let undoManager = UndoManager()
+        dungeon.undoManager = undoManager
+
+        let creature = Creature(
+            name: "Goblin Warrior",
+            source: "TEST",
+        )
+        dungeon.addToken(forCreature: creature)
+        #expect(undoManager.canUndo)
+        #expect(undoManager.undoActionName == "Add Token")
+    }
+
+    @Test
+    func `addToken(forCreature:) undo removes token from tokens`() {
+        let dungeon = Dungeon()
+        let undoManager = UndoManager()
+        dungeon.undoManager = undoManager
+
+        let creature = Creature(
+            name: "Goblin Warrior",
+            source: "TEST",
+        )
+        dungeon.addToken(forCreature: creature)
+        undoManager.undo()
+        #expect(dungeon.tokens.isEmpty)
+    }
+
+    @Test
+    func `addToken(forCreature:) undo registers redo action`() {
+        let dungeon = Dungeon()
+        let undoManager = UndoManager()
+        dungeon.undoManager = undoManager
+
+        let creature = Creature(
+            name: "Goblin Warrior",
+            source: "TEST",
+        )
+        dungeon.addToken(forCreature: creature)
+        undoManager.undo()
+        #expect(undoManager.canRedo)
+        #expect(undoManager.redoActionName == "Add Token")
+    }
+
+    @Test
+    func `addToken(forCreature:) undo then redo restores token`() {
+        let dungeon = Dungeon()
+        let undoManager = UndoManager()
+        dungeon.undoManager = undoManager
+
+        let creature = Creature(
+            name: "Goblin Warrior",
+            source: "TEST",
+        )
+        let key = dungeon.addToken(forCreature: creature)
+        undoManager.undo()
+        undoManager.redo()
+        #expect(dungeon.tokens[key] != nil)
+    }
+}
+
+struct DungeonAddTokenFromURLTests {
+    @Test
+    func `addToken(fromSecurityScopedResource:) adds token`() throws {
+        let dungeon = Dungeon()
+        let url = try Resource.securityScopedBookmark(for: Resource.tokenGoblin1024)
+        let key = try dungeon.addToken(fromSecurityScopedResource: url)
+        #expect(!dungeon.tokens.isEmpty)
+        #expect(dungeon.tokens[key] != nil)
+    }
+
+    @Test
+    func `addToken(fromSecurityScopedResource:) registers undo action`() throws {
+        let dungeon = Dungeon()
+        let undoManager = UndoManager()
+        dungeon.undoManager = undoManager
+
+        let url = try Resource.securityScopedBookmark(for: Resource.tokenGoblin1024)
+        try dungeon.addToken(fromSecurityScopedResource: url)
+        #expect(undoManager.canUndo)
+        #expect(undoManager.undoActionName == "Import Token")
+    }
+
+    @Test
+    func `addToken(fromSecurityScopedResource:) undo removes token from tokens`() throws {
+        let dungeon = Dungeon()
+        let undoManager = UndoManager()
+        dungeon.undoManager = undoManager
+
+        let url = try Resource.securityScopedBookmark(for: Resource.tokenGoblin1024)
+        try dungeon.addToken(fromSecurityScopedResource: url)
+        undoManager.undo()
+        #expect(dungeon.tokens.isEmpty)
+    }
+
+    @Test
+    func `addToken(fromSecurityScopedResource:) undo registers redo action`() throws {
+        let dungeon = Dungeon()
+        let undoManager = UndoManager()
+        dungeon.undoManager = undoManager
+
+        let url = try Resource.securityScopedBookmark(for: Resource.tokenGoblin1024)
+        try dungeon.addToken(fromSecurityScopedResource: url)
+        undoManager.undo()
+        #expect(undoManager.canRedo)
+        #expect(undoManager.redoActionName == "Import Token")
+    }
+
+    @Test
+    func `addToken(fromSecurityScopedResource:) undo then redo restores token`() throws {
+        let dungeon = Dungeon()
+        let undoManager = UndoManager()
+        dungeon.undoManager = undoManager
+
+        let url = try Resource.securityScopedBookmark(for: Resource.tokenGoblin1024)
+        let key = try dungeon.addToken(fromSecurityScopedResource: url)
+        undoManager.undo()
+        undoManager.redo()
+        #expect(dungeon.tokens[key] != nil)
+    }
+}
+
 struct DungeonAddTokensTests {
     @Test
-    func `addTokens(_:) adds token`() throws {
+    func `addTokens(_:) adds token`() {
         let dungeon = Dungeon()
         let tokens = [
-            Token(name: "token", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+            Token(position: CGPoint(x: 100, y: 100)),
         ]
-        let keys = try dungeon.addTokens(tokens)
+        let keys = dungeon.addTokens(tokens)
         #expect(keys.count == 1)
 
         #expect(dungeon.tokens[keys[0]] == tokens[0])
     }
 
     @Test
-    func `addTokens(_:) adds multiple tokens`() throws {
+    func `addTokens(_:) adds multiple tokens`() {
         let dungeon = Dungeon()
         let tokens = [
-            Token(name: "token1", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-            Token(name: "token2", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+            Token(position: CGPoint(x: 100, y: 100)),
+            Token(position: CGPoint(x: 200, y: 200)),
         ]
-        let keys = try dungeon.addTokens(tokens)
+        let keys = dungeon.addTokens(tokens)
         #expect(keys.count == 2)
 
         #expect(dungeon.tokens.count == 2)
@@ -504,14 +685,14 @@ struct DungeonAddTokensTests {
     }
 
     @Test
-    func `addTokens(_:) uses provided keys`() throws {
+    func `addTokens(_:) uses provided keys`() {
         let dungeon = Dungeon()
         let tokens = [
-            Token(name: "token1", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-            Token(name: "token2", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+            Token(position: CGPoint(x: 100, y: 100)),
+            Token(position: CGPoint(x: 200, y: 200)),
         ]
         let keys = OrderedSet([Dungeon.Key(), Dungeon.Key()])
-        let added = try dungeon.addTokens(tokens, forKeys: keys)
+        let added = dungeon.addTokens(tokens, forKeys: keys)
 
         #expect(added == keys)
 
@@ -521,138 +702,130 @@ struct DungeonAddTokensTests {
     }
 
     @Test
-    func `addTokens(_:) sets selection to added tokens`() throws {
+    func `addTokens(_:) sets selection to added tokens`() {
         let dungeon = Dungeon()
-        let keys = try dungeon.addTokens([
-            Token(name: "token1", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-            Token(name: "token2", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+        let keys = dungeon.addTokens([
+            Token(position: CGPoint(x: 100, y: 100)),
+            Token(position: CGPoint(x: 200, y: 200)),
         ])
         #expect(dungeon.selection == keys)
     }
 
     @Test
-    func `addTokens(_:) replaces selection`() throws {
+    func `addTokens(_:) replaces selection`() {
         let dungeon = Dungeon()
-        try dungeon.addTokens([
-            Token(name: "token1", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+        dungeon.addTokens([
+            Token(position: CGPoint(x: 100, y: 100)),
         ])
 
-        let keys = try dungeon.addTokens([
-            Token(name: "token2", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+        let keys = dungeon.addTokens([
+            Token(position: CGPoint(x: 200, y: 200)),
         ])
         #expect(dungeon.selection == keys)
     }
 
     @Test
-    func `addTokens(_:selection:) sets selection`() throws {
+    func `addTokens(_:selection:) sets selection`() {
         let dungeon = Dungeon()
-        let keys = try dungeon.addTokens([
-            Token(name: "token1", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-            Token(name: "token2", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+        let keys = dungeon.addTokens([
+            Token(position: CGPoint(x: 100, y: 100)),
+            Token(position: CGPoint(x: 200, y: 200)),
         ])
 
-        try dungeon.addTokens([
-            Token(name: "token3", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+        dungeon.addTokens([
+            Token(position: CGPoint(x: 300, y: 300)),
         ], selecting: [keys[0]])
         #expect(dungeon.selection == [keys[0]])
     }
 
     @Test
-    func `addTokens(_:) registers undo action`() throws {
+    func `addTokens(_:) registers undo action`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        try dungeon.addTokens([
-            Token(name: "token", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-        ])
+        dungeon.addTokens([Token()])
         #expect(undoManager.canUndo)
         #expect(undoManager.undoActionName == "Add Tokens")
     }
 
     @Test
-    func `addTokens(_:actionName:) registers undo action with given name`() throws {
+    func `addTokens(_:actionName:) registers undo action with given name`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        try dungeon.addTokens([
-            Token(name: "token", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-        ], actionName: "Add Player")
+        dungeon.addTokens([Token()],
+                          actionName: "Add Player")
         #expect(undoManager.canUndo)
         #expect(undoManager.undoActionName == "Add Player")
     }
 
     @Test
-    func `addTokens(_:) undo removes token`() throws {
+    func `addTokens(_:) undo removes token`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        try dungeon.addTokens([
-            Token(name: "token", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-        ])
+        dungeon.addTokens([Token()])
         undoManager.undo()
         #expect(dungeon.tokens.isEmpty)
     }
 
     @Test
-    func `addTokens(_:) undo restores previous selection`() throws {
+    func `addTokens(_:) undo restores previous selection`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let keys = try undoManager.withoutUndoRegistration {
-            try dungeon.addTokens([
-                Token(name: "token1", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+        let keys = undoManager.withoutUndoRegistration {
+            dungeon.addTokens([
+                Token(position: CGPoint(x: 100, y: 100)),
             ])
         }
 
-        try dungeon.addTokens([
-            Token(name: "token2", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+        dungeon.addTokens([
+            Token(position: CGPoint(x: 200, y: 200)),
         ])
         undoManager.undo()
         #expect(dungeon.selection == keys)
     }
 
     @Test
-    func `addTokens(_:) undo registers redo action`() throws {
+    func `addTokens(_:) undo registers redo action`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        try dungeon.addTokens([
-            Token(name: "token", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-        ])
+        dungeon.addTokens([Token()])
         undoManager.undo()
         #expect(undoManager.canRedo)
         #expect(undoManager.redoActionName == "Add Tokens")
     }
 
     @Test
-    func `addTokens(_:actionName:) undo registers redo action with given name`() throws {
+    func `addTokens(_:actionName:) undo registers redo action with given name`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        try dungeon.addTokens([
-            Token(name: "token", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-        ], actionName: "Add Player")
+        dungeon.addTokens([Token()],
+                          actionName: "Add Player")
         undoManager.undo()
         #expect(undoManager.canRedo)
         #expect(undoManager.redoActionName == "Add Player")
     }
 
     @Test
-    func `addTokens(_:) redo restores token and selection`() throws {
+    func `addTokens(_:) redo restores token and selection`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
         let tokens = [
-            Token(name: "token", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+            Token(position: CGPoint(x: 100, y: 100)),
         ]
-        let keys = try dungeon.addTokens(tokens)
+        let keys = dungeon.addTokens(tokens)
 
         undoManager.undo()
         undoManager.redo()
@@ -661,98 +834,128 @@ struct DungeonAddTokensTests {
     }
 
     @Test
-    func `addTokens(_:within:) retains position when token fits within rect`() throws {
+    func `addTokens(_:within:) retains position when token fits within rect`() {
         let dungeon = Dungeon()
-        let token = Token(name: "token",
-                          fileWrapper: FileWrapper(regularFileWithContents: Data()),
-                          position: CGPoint(x: 50, y: 50),
+        let token = Token(position: CGPoint(x: 75, y: 75),
                           size: CGSize(width: 50, height: 50))
 
         let rect = CGRect(x: 0, y: 0, width: 200, height: 200)
-        let keys = try dungeon.addTokens([token], within: rect)
+        let keys = dungeon.addTokens([token], within: rect)
         #expect(dungeon.tokens[keys[0]]?.position == token.position)
     }
 
     @Test
-    func `addTokens(_:within:) retains positions when all tokens fit within rect`() throws {
+    func `addTokens(_:within:) retains positions when all tokens fit within rect`() {
         let dungeon = Dungeon()
         let tokens = [
-            Token(name: "token1",
-                  fileWrapper: FileWrapper(regularFileWithContents: Data()),
-                  position: CGPoint(x: 50, y: 50),
+            Token(position: CGPoint(x: 75, y: 75),
                   size: CGSize(width: 50, height: 50)),
-            Token(name: "token2",
-                  fileWrapper: FileWrapper(regularFileWithContents: Data()),
-                  position: CGPoint(x: 100, y: 100),
+            Token(position: CGPoint(x: 125, y: 125),
                   size: CGSize(width: 50, height: 50)),
         ]
 
         let rect = CGRect(x: 0, y: 0, width: 200, height: 200)
-        let keys = try dungeon.addTokens(tokens, within: rect)
+        let keys = dungeon.addTokens(tokens, within: rect)
         #expect(dungeon.tokens[keys[0]]?.position == tokens[0].position)
         #expect(dungeon.tokens[keys[1]]?.position == tokens[1].position)
     }
 
     @Test
-    func `addTokens(_:within:) repositions token when it falls outside rect`() throws {
+    func `addTokens(_:within:) repositions snapped token to snapped rect center`() {
         let dungeon = Dungeon()
         let tokens = [
-            Token(name: "token",
-                  fileWrapper: FileWrapper(regularFileWithContents: Data()),
-                  position: CGPoint(x: 500, y: 500),
+            Token(position: CGPoint(x: 525, y: 525),
+                  size: CGSize(width: 50, height: 50)),
+        ]
+
+        let rect = CGRect(x: 100, y: 100, width: 350, height: 350)
+        let keys = dungeon.addTokens(tokens, within: rect)
+        #expect(dungeon.tokens[keys[0]]?.position == CGPoint(x: 275, y: 275))
+    }
+
+    @Test
+    func `addTokens(_:within:) repositions snapped token`() {
+        let dungeon = Dungeon()
+        let tokens = [
+            Token(position: CGPoint(x: 525, y: 525),
                   size: CGSize(width: 50, height: 50)),
         ]
 
         let rect = CGRect(x: 100, y: 100, width: 300, height: 300)
-        let keys = try dungeon.addTokens(tokens, within: rect)
-        #expect(dungeon.tokens[keys[0]]?.position == CGPoint(x: 200, y: 200))
+        let keys = dungeon.addTokens(tokens, within: rect)
+        #expect(dungeon.tokens[keys[0]]?.position == CGPoint(x: 275, y: 275))
     }
 
     @Test
-    func `addTokens(_:within:) repositions tokens centered in rect retaining relative positions`() throws {
+    func `addTokens(_:within:) repositions unsnapped token`() {
         let dungeon = Dungeon()
         let tokens = [
-            Token(name: "token1", fileWrapper: FileWrapper(regularFileWithContents: Data()),
-                  position: CGPoint(x: 500, y: 500),
-                  size: CGSize(width: 50, height: 50)),
-            Token(name: "token2", fileWrapper: FileWrapper(regularFileWithContents: Data()),
-                  position: CGPoint(x: 600, y: 500),
+            Token(position: CGPoint(x: 520, y: 520),
                   size: CGSize(width: 50, height: 50)),
         ]
 
-        let rect = CGRect(x: 0, y: 0, width: 300, height: 300)
-        let keys = try dungeon.addTokens(tokens, within: rect)
-        #expect(dungeon.tokens[keys[0]]?.position == CGPoint(x: 50, y: 100))
-        #expect(dungeon.tokens[keys[1]]?.position == CGPoint(x: 150, y: 100))
+        let rect = CGRect(x: 100, y: 100, width: 350, height: 350)
+        let keys = dungeon.addTokens(tokens, within: rect)
+        #expect(dungeon.tokens[keys[0]]?.position == CGPoint(x: 270, y: 270))
     }
 
     @Test
-    func `addTokens(_:within:) repositions all tokens when any falls outside rect`() throws {
+    func `addTokens(_:within:) repositions snapped tokens centered in rect retaining relative positions`() {
         let dungeon = Dungeon()
         let tokens = [
-            Token(name: "token1", fileWrapper: FileWrapper(regularFileWithContents: Data()),
-                  position: CGPoint(x: 50, y: 50),
+            Token(position: CGPoint(x: 425, y: 425),
                   size: CGSize(width: 50, height: 50)),
-            Token(name: "token2", fileWrapper: FileWrapper(regularFileWithContents: Data()),
-                  position: CGPoint(x: 500, y: 500),
+            Token(position: CGPoint(x: 625, y: 525),
                   size: CGSize(width: 50, height: 50)),
         ]
 
-        let rect = CGRect(x: 0, y: 0, width: 200, height: 200)
-        let keys = try dungeon.addTokens(tokens, within: rect)
-        #expect(dungeon.tokens[keys[0]]?.position == CGPoint(x: -150, y: -150))
-        #expect(dungeon.tokens[keys[1]]?.position == CGPoint(x: 300, y: 300))
+        let rect = CGRect(x: 100, y: 100, width: 350, height: 350)
+        let keys = dungeon.addTokens(tokens, within: rect)
+        #expect(dungeon.tokens[keys[0]]?.position == CGPoint(x: 175, y: 225))
+        #expect(dungeon.tokens[keys[1]]?.position == CGPoint(x: 375, y: 325))
+    }
+
+    @Test
+    func `addTokens(_:within:) repositions snapped tokens centered in unsnapped rect`() {
+        let dungeon = Dungeon()
+        let tokens = [
+            Token(position: CGPoint(x: 425, y: 425),
+                  size: CGSize(width: 50, height: 50)),
+            Token(position: CGPoint(x: 625, y: 525),
+                  size: CGSize(width: 50, height: 50)),
+        ]
+
+        let rect = CGRect(x: 100, y: 100, width: 300, height: 300)
+        let keys = dungeon.addTokens(tokens, within: rect)
+        #expect(dungeon.tokens[keys[0]]?.position == CGPoint(x: 175, y: 225))
+        #expect(dungeon.tokens[keys[1]]?.position == CGPoint(x: 375, y: 325))
+    }
+
+    @Test
+    func `addTokens(_:within:) repositions all tokens when any falls outside rect`() {
+        let dungeon = Dungeon()
+        let tokens = [
+            Token(position: CGPoint(x: 25, y: 25),
+                  size: CGSize(width: 50, height: 50)),
+            Token(position: CGPoint(x: 525, y: 525),
+                  size: CGSize(width: 50, height: 50)),
+        ]
+
+        let rect = CGRect(x: 0, y: 0, width: 250, height: 250)
+        let keys = dungeon.addTokens(tokens, within: rect)
+        #expect(dungeon.tokens[keys[0]]?.position == CGPoint(x: -125, y: -125))
+        #expect(dungeon.tokens[keys[1]]?.position == CGPoint(x: 375, y: 375))
     }
 }
 
 struct DungeonRemoveTokensTests {
     @Test
-    func `removeTokens(_:) removes token`() throws {
+    func `removeTokens(_:) removes token`() {
         let dungeon = Dungeon()
         let tokens = [
-            Token(name: "token", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+            Token(position: CGPoint(x: 100, y: 100)),
         ]
-        let keys = try dungeon.addTokens(tokens)
+        let keys = dungeon.addTokens(tokens)
         let removed = dungeon.removeTokens(keys)
         #expect(removed == tokens)
 
@@ -771,14 +974,14 @@ struct DungeonRemoveTokensTests {
     }
 
     @Test
-    func `removeTokens(_:) removes mulitple tokens`() throws {
+    func `removeTokens(_:) removes mulitple tokens`() {
         let dungeon = Dungeon()
         let tokens = [
-            Token(name: "token1", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-            Token(name: "token2", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-            Token(name: "token3", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+            Token(position: CGPoint(x: 100, y: 100)),
+            Token(position: CGPoint(x: 200, y: 200)),
+            Token(position: CGPoint(x: 300, y: 300)),
         ]
-        let keys = try dungeon.addTokens(tokens)
+        let keys = dungeon.addTokens(tokens)
         let removed = dungeon.removeTokens([keys[0], keys[2]])
         #expect(removed == [tokens[0], tokens[2]])
 
@@ -787,11 +990,11 @@ struct DungeonRemoveTokensTests {
     }
 
     @Test
-    func `removeTokens(_:) removes token from selection`() throws {
+    func `removeTokens(_:) removes token from selection`() {
         let dungeon = Dungeon()
-        let keys = try dungeon.addTokens([
-            Token(name: "token1", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-            Token(name: "token2", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+        let keys = dungeon.addTokens([
+            Token(position: CGPoint(x: 100, y: 100)),
+            Token(position: CGPoint(x: 200, y: 200)),
         ])
 
         dungeon.removeTokens([keys[0]])
@@ -799,15 +1002,15 @@ struct DungeonRemoveTokensTests {
     }
 
     @Test
-    func `removeTokens(_:selection:) sets selection`() throws {
+    func `removeTokens(_:selection:) sets selection`() {
         let dungeon = Dungeon()
-        let keys = try dungeon.addTokens([
-            Token(name: "token1", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-            Token(name: "token2", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+        let keys = dungeon.addTokens([
+            Token(position: CGPoint(x: 100, y: 100)),
+            Token(position: CGPoint(x: 200, y: 200)),
         ])
 
-        try dungeon.addTokens([
-            Token(name: "token3", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+        dungeon.addTokens([
+            Token(position: CGPoint(x: 300, y: 300)),
         ])
 
         dungeon.removeTokens([keys[0]], selecting: [keys[1]])
@@ -815,15 +1018,13 @@ struct DungeonRemoveTokensTests {
     }
 
     @Test
-    func `removeTokens(_:) registers undo action`() throws {
+    func `removeTokens(_:) registers undo action`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let keys = try undoManager.withoutUndoRegistration {
-            try dungeon.addTokens([
-                Token(name: "token", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-            ])
+        let keys = undoManager.withoutUndoRegistration {
+            dungeon.addTokens([Token()])
         }
 
         dungeon.removeTokens(keys)
@@ -832,15 +1033,13 @@ struct DungeonRemoveTokensTests {
     }
 
     @Test
-    func `removeTokens(_:actionName:) registers undo action with given name`() throws {
+    func `removeTokens(_:actionName:) registers undo action with given name`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let keys = try undoManager.withoutUndoRegistration {
-            try dungeon.addTokens([
-                Token(name: "token", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-            ])
+        let keys = undoManager.withoutUndoRegistration {
+            dungeon.addTokens([Token()])
         }
 
         dungeon.removeTokens(keys, actionName: "Remove Player")
@@ -849,15 +1048,13 @@ struct DungeonRemoveTokensTests {
     }
 
     @Test
-    func `removeTokens(_:) undo restores token`() throws {
+    func `removeTokens(_:) undo restores token`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let keys = try undoManager.withoutUndoRegistration {
-            try dungeon.addTokens([
-                Token(name: "token", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-            ])
+        let keys = undoManager.withoutUndoRegistration {
+            dungeon.addTokens([Token()])
         }
 
         dungeon.removeTokens(keys)
@@ -866,15 +1063,13 @@ struct DungeonRemoveTokensTests {
     }
 
     @Test
-    func `removeTokens(_:) undo restores selection`() throws {
+    func `removeTokens(_:) undo restores selection`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let keys = try undoManager.withoutUndoRegistration {
-            try dungeon.addTokens([
-                Token(name: "token1", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-            ])
+        let keys = undoManager.withoutUndoRegistration {
+            dungeon.addTokens([Token()])
         }
         dungeon.removeTokens(keys)
         undoManager.undo()
@@ -882,15 +1077,13 @@ struct DungeonRemoveTokensTests {
     }
 
     @Test
-    func `removeTokens(_:) undo registers redo action`() throws {
+    func `removeTokens(_:) undo registers redo action`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let keys = try undoManager.withoutUndoRegistration {
-            try dungeon.addTokens([
-                Token(name: "token", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-            ])
+        let keys = undoManager.withoutUndoRegistration {
+            dungeon.addTokens([Token()])
         }
 
         dungeon.removeTokens(keys)
@@ -900,15 +1093,13 @@ struct DungeonRemoveTokensTests {
     }
 
     @Test
-    func `removeTokens(_:actionName:) undo registers redo action with given name`() throws {
+    func `removeTokens(_:actionName:) undo registers redo action with given name`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let keys = try undoManager.withoutUndoRegistration {
-            try dungeon.addTokens([
-                Token(name: "token", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-            ])
+        let keys = undoManager.withoutUndoRegistration {
+            dungeon.addTokens([Token()])
         }
 
         dungeon.removeTokens(keys, actionName: "Remove Player")
@@ -918,15 +1109,13 @@ struct DungeonRemoveTokensTests {
     }
 
     @Test
-    func `removeTokens(_:) redo removes token again`() throws {
+    func `removeTokens(_:) redo removes token again`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let keys = try undoManager.withoutUndoRegistration {
-            try dungeon.addTokens([
-                Token(name: "token", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-            ])
+        let keys = undoManager.withoutUndoRegistration {
+            dungeon.addTokens([Token()])
         }
 
         dungeon.removeTokens(keys)
@@ -937,15 +1126,15 @@ struct DungeonRemoveTokensTests {
     }
 
     @Test
-    func `removeTokens(_:) redo restores selection again`() throws {
+    func `removeTokens(_:) redo restores selection again`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let keys = try undoManager.withoutUndoRegistration {
-            try dungeon.addTokens([
-                Token(name: "token1", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-                Token(name: "token2", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+        let keys = undoManager.withoutUndoRegistration {
+            dungeon.addTokens([
+                Token(position: CGPoint(x: 100, y: 100)),
+                Token(position: CGPoint(x: 200, y: 200)),
             ])
         }
 
@@ -958,14 +1147,12 @@ struct DungeonRemoveTokensTests {
 
 struct DungeonMoveTokensTests {
     @Test
-    func `moveTokens(_:by:) moves tokens by offset`() throws {
+    func `moveTokens(_:by:) moves tokens by offset`() {
         let dungeon = Dungeon()
         let tokens = [
-            Token(name: "token",
-                  fileWrapper: FileWrapper(regularFileWithContents: Data()),
-                  position: CGPoint(x: 10, y: 10)),
+            Token(position: CGPoint(x: 10, y: 10)),
         ]
-        let keys = try dungeon.addTokens(tokens)
+        let keys = dungeon.addTokens(tokens)
 
         let movedTokens = dungeon.moveTokens(keys, by: CGSize(width: 5, height: 5))
         #expect(movedTokens == tokens)
@@ -984,16 +1171,14 @@ struct DungeonMoveTokensTests {
     }
 
     @Test
-    func `moveTokens(_:by:) registers undo action`() throws {
+    func `moveTokens(_:by:) registers undo action`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let keys = try undoManager.withoutUndoRegistration {
-            try dungeon.addTokens([
-                Token(name: "token",
-                      fileWrapper: FileWrapper(regularFileWithContents: Data()),
-                      position: CGPoint(x: 10, y: 10)),
+        let keys = undoManager.withoutUndoRegistration {
+            dungeon.addTokens([
+                Token(position: CGPoint(x: 10, y: 10)),
             ])
         }
 
@@ -1003,16 +1188,14 @@ struct DungeonMoveTokensTests {
     }
 
     @Test
-    func `moveTokens(_:by:) undo moves tokens back to original position`() throws {
+    func `moveTokens(_:by:) undo moves tokens back to original position`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let keys = try undoManager.withoutUndoRegistration {
-            try dungeon.addTokens([
-                Token(name: "token",
-                      fileWrapper: FileWrapper(regularFileWithContents: Data()),
-                      position: CGPoint(x: 10, y: 10)),
+        let keys = undoManager.withoutUndoRegistration {
+            dungeon.addTokens([
+                Token(position: CGPoint(x: 10, y: 10)),
             ])
         }
 
@@ -1022,16 +1205,14 @@ struct DungeonMoveTokensTests {
     }
 
     @Test
-    func `moveTokens(_:by:) undo registers redo action`() throws {
+    func `moveTokens(_:by:) undo registers redo action`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let keys = try undoManager.withoutUndoRegistration {
-            try dungeon.addTokens([
-                Token(name: "token",
-                      fileWrapper: FileWrapper(regularFileWithContents: Data()),
-                      position: CGPoint(x: 10, y: 10)),
+        let keys = undoManager.withoutUndoRegistration {
+            dungeon.addTokens([
+                Token(position: CGPoint(x: 10, y: 10)),
             ])
         }
 
@@ -1042,16 +1223,14 @@ struct DungeonMoveTokensTests {
     }
 
     @Test
-    func `moveTokens(_:by:) redo moves tokens to offset position`() throws {
+    func `moveTokens(_:by:) redo moves tokens to offset position`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let keys = try undoManager.withoutUndoRegistration {
-            try dungeon.addTokens([
-                Token(name: "token",
-                      fileWrapper: FileWrapper(regularFileWithContents: Data()),
-                      position: CGPoint(x: 10, y: 10)),
+        let keys = undoManager.withoutUndoRegistration {
+            dungeon.addTokens([
+                Token(position: CGPoint(x: 10, y: 10)),
             ])
         }
 
@@ -1064,11 +1243,11 @@ struct DungeonMoveTokensTests {
 
 struct DungeonSelectTests {
     @Test
-    func `select(_:) sets selection`() throws {
+    func `select(_:) sets selection`() {
         let dungeon = Dungeon()
-        let keys = try dungeon.addTokens([
-            Token(name: "token1", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-            Token(name: "token2", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+        let keys = dungeon.addTokens([
+            Token(position: CGPoint(x: 100, y: 100)),
+            Token(position: CGPoint(x: 200, y: 200)),
         ])
 
         dungeon.select([keys[0]])
@@ -1076,14 +1255,14 @@ struct DungeonSelectTests {
     }
 
     @Test
-    func `select(_:) does nothing when selection is unchanged`() throws {
+    func `select(_:) does nothing when selection is unchanged`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let keys = try undoManager.withoutUndoRegistration {
-            try dungeon.addTokens([
-                Token(name: "token", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+        let keys = undoManager.withoutUndoRegistration {
+            dungeon.addTokens([
+                Token(position: CGPoint(x: 100, y: 100)),
             ])
         }
 
@@ -1092,15 +1271,15 @@ struct DungeonSelectTests {
     }
 
     @Test
-    func `select(_:) registers undo action`() throws {
+    func `select(_:) registers undo action`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let keys = try undoManager.withoutUndoRegistration {
-            try dungeon.addTokens([
-                Token(name: "token1", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-                Token(name: "token2", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+        let keys = undoManager.withoutUndoRegistration {
+            dungeon.addTokens([
+                Token(position: CGPoint(x: 100, y: 100)),
+                Token(position: CGPoint(x: 200, y: 200)),
             ])
         }
 
@@ -1110,15 +1289,15 @@ struct DungeonSelectTests {
     }
 
     @Test
-    func `select(_:) undo restores previous selection`() throws {
+    func `select(_:) undo restores previous selection`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let keys = try undoManager.withoutUndoRegistration {
-            try dungeon.addTokens([
-                Token(name: "token1", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-                Token(name: "token2", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+        let keys = undoManager.withoutUndoRegistration {
+            dungeon.addTokens([
+                Token(position: CGPoint(x: 100, y: 100)),
+                Token(position: CGPoint(x: 200, y: 200)),
             ])
         }
 
@@ -1128,15 +1307,15 @@ struct DungeonSelectTests {
     }
 
     @Test
-    func `select(_:) undo registers redo action`() throws {
+    func `select(_:) undo registers redo action`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let keys = try undoManager.withoutUndoRegistration {
-            try dungeon.addTokens([
-                Token(name: "token1", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-                Token(name: "token2", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+        let keys = undoManager.withoutUndoRegistration {
+            dungeon.addTokens([
+                Token(position: CGPoint(x: 100, y: 100)),
+                Token(position: CGPoint(x: 200, y: 200)),
             ])
         }
 
@@ -1147,15 +1326,15 @@ struct DungeonSelectTests {
     }
 
     @Test
-    func `select(_:) redo restores new selection`() throws {
+    func `select(_:) redo restores new selection`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let keys = try undoManager.withoutUndoRegistration {
-            try dungeon.addTokens([
-                Token(name: "token1", fileWrapper: FileWrapper(regularFileWithContents: Data())),
-                Token(name: "token2", fileWrapper: FileWrapper(regularFileWithContents: Data())),
+        let keys = undoManager.withoutUndoRegistration {
+            dungeon.addTokens([
+                Token(position: CGPoint(x: 100, y: 100)),
+                Token(position: CGPoint(x: 200, y: 200)),
             ])
         }
 

@@ -144,12 +144,30 @@ final class Dungeon: ObservableObject {
     ///
     /// Registers an undoable "Add Token" action.
     @discardableResult
-    func addToken(for creature: Creature, at position: CGPoint = .zero) throws -> Key {
-        var token = try Token(creature: creature)
+    func addToken(forCreature creature: Creature, at position: CGPoint = .zero) -> Key {
+        var token = Token(forCreature: creature)
         token.position = position
         token.size = gridSize * CGFloat(creature.gridSquares)
 
-        return try addTokens([token], actionName: "Add Token").first!
+        return addTokens([token], actionName: "Add Token").first!
+    }
+
+    /// Add token from a security scoped URL
+    /// - Parameters:
+    ///   - url: URL containing the token.
+    ///   - position: Position to place token.
+    /// - Returns: Key of token added.
+    ///
+    /// Replaces the selection with the added token.
+    ///
+    /// Registers an undoable "Add Token" action.
+    @discardableResult
+    func addToken(fromSecurityScopedResource url: URL, at position: CGPoint = .zero) throws -> Key {
+        var token = try Token(fromSecurityScopedResource: url)
+        token.position = position
+        token.size = gridSize
+
+        return addTokens([token], actionName: "Import Token").first!
     }
 
     /// Return the offset to reposition tokens within a target rect.
@@ -161,27 +179,33 @@ final class Dungeon: ObservableObject {
     /// If all `tokens` would fit within `targetRect`, an offset of `.zero` is returned; otherwise the returned
     /// offset centers the tokens within `targetRect`.
     private func offsetPositioning(_ tokens: [Token], within targetRect: CGRect) -> CGSize {
-        guard !tokens.isEmpty else { return .zero }
-
         // Use the original positions of tokens if they would all fit within the target rect.
         print("targetRect = \(targetRect)")
         if tokens.allSatisfy({ targetRect.contains($0.frame) }) {
             return .zero
         }
 
-        // Calculate the offset to reposition tokens into the middle of the target rect.
-        let tokensRect = tokens.dropFirst().reduce(into: tokens.first!.frame) { rect, token in
+        // Otherwise calculate the offset to reposition tokens into the middle of the target rect, while retaining
+        // their relative positions to the grid. To do this we pick on any token (the first is most convenient) and
+        // get the nearest grid point to it, then the offset of that from the center of the rect containing them all,
+        guard let firstToken = tokens.first else { return .zero }
+        let tokensRect = tokens.dropFirst().reduce(into: firstToken.frame) { rect, token in
             rect = rect.union(token.frame)
         }
+        let tokensPoint = firstToken.position.snapTo(gridSize)
+        let tokensOffset = tokensPoint - tokensRect.mid
+
         print("tokensRect ← \(tokensRect)")
+        print("tokensPoint ← \(tokensPoint)")
 
-        let targetCenter = targetRect.mid.snapTo(gridSize)
-        let tokensCenter = tokensRect.mid.snapTo(gridSize)
+        // Now we take that same offset relative to the target rect, and snap it to the grid. The difference between
+        // the two points is the offset to apply to all the tokens to get pleasingly centered positioning, while
+        // maintaining relative positions to each other and the grid.
+        let targetPoint = (targetRect.mid + tokensOffset).snapTo(gridSize)
 
-        print("targetCenter ← \(targetCenter)")
-        print("tokensCenter ← \(tokensCenter)")
+        print("targetPoint ← \(targetPoint)")
 
-        return targetCenter - tokensCenter
+        return targetPoint - tokensPoint
     }
 
     /// Add tokens.
@@ -205,18 +229,13 @@ final class Dungeon: ObservableObject {
                    within rect: CGRect? = nil,
                    selecting selection: OrderedSet<Key>? = nil,
                    actionName: String = "Add Tokens")
-        throws -> OrderedSet<Key>
+        -> OrderedSet<Key>
     {
         let offset = rect.map { offsetPositioning(tokens, within: $0) }
 
         let keys = keys ?? OrderedSet(tokens.map { _ in Key() })
         for (key, token) in zip(keys, tokens) {
-            try self.tokens.updateValue(forKey: key, default: token) { token in
-                // FIXME: This is a really gross hack.
-                if token.creature != nil {
-                    try token.fixFileWrapper()
-                }
-
+            self.tokens.updateValue(forKey: key, default: token) { token in
                 if let offset {
                     print("\(token.position) → \(token.position + offset)")
                     token.position += offset
@@ -266,7 +285,7 @@ final class Dungeon: ObservableObject {
 
         if !removedTokens.isEmpty {
             undoManager?.registerUndo(withTarget: self) { dungeon in
-                _ = try? dungeon.addTokens(
+                dungeon.addTokens(
                     removedTokens,
                     forKeys: keys,
                     selecting: oldSelection,

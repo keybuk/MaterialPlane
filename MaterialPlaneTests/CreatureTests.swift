@@ -82,3 +82,71 @@ struct CreatureTokenImageTests {
         #expect(creature.tokenImage.size == NSImage(resource: .token).size)
     }
 }
+
+struct CreatureTokenFileWrapperTests {
+    @Test
+    func `tokenFileWrapper returns wrapper for image at tokenPath`() throws {
+        // Tests run in parallel, so use a unique source here otherwise the token existing changes other tests.
+        let creature = Creature(
+            name: "Goblin Warrior",
+            source: UUID().uuidString,
+            hasToken: true,
+        )
+        let tokenURL = try #require(creature.tokenURL)
+        try #require(FileManager.default.fileExists(atPath: tokenURL.standardizedFileURL.path) == false)
+
+        try FileManager.default.createDirectory(at: tokenURL.deletingLastPathComponent(),
+                                                withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tokenURL.deletingLastPathComponent()) }
+
+        try FileManager.default.copyItem(at: Resource.tokenGoblin1024, to: tokenURL)
+
+        let fileWrapper = creature.tokenFileWrapper
+        #expect(fileWrapper.isRegularFile)
+        #expect(fileWrapper.preferredFilename == "Goblin Warrior.webp")
+        #expect(fileWrapper.filename == fileWrapper.preferredFilename)
+        #expect(!fileWrapper.fileAttributes.isEmpty)
+        #expect(fileWrapper.regularFileContents != nil)
+    }
+
+    @Test
+    func `tokenFileWrapper returns wrapper for default image if file is missing`() throws {
+        let creature = Creature(
+            name: "Goblin Warrior",
+            source: "TEST",
+            hasToken: true,
+        )
+        let tokenURL = try #require(creature.tokenURL)
+        try #require(FileManager.default.fileExists(atPath: tokenURL.standardizedFileURL.path) == false)
+
+        let fileWrapper = creature.tokenFileWrapper
+        #expect(fileWrapper.filename == nil)
+        #expect(fileWrapper.preferredFilename == "Goblin Warrior.png")
+        #expect(fileWrapper.regularFileContents != nil)
+    }
+
+    @Test
+    func `tokenFileWrapper returns wrapper for default image if no tokenPath`() {
+        let creature = Creature(
+            name: "Goblin Warrior",
+            source: "TEST",
+        )
+        #expect(creature.tokenURL == nil)
+
+        let fileWrapper = creature.tokenFileWrapper
+        #expect(fileWrapper.filename == nil)
+        #expect(fileWrapper.preferredFilename == "Goblin Warrior.png")
+        #expect(fileWrapper.regularFileContents != nil)
+    }
+
+    @Test
+    func `tokenFileWrapper returns wrapper with generic name if no name`() {
+        let creature = Creature()
+        #expect(creature.tokenURL == nil)
+
+        let fileWrapper = creature.tokenFileWrapper
+        #expect(fileWrapper.filename == nil)
+        #expect(fileWrapper.preferredFilename == "Token.png")
+        #expect(fileWrapper.regularFileContents != nil)
+    }
+}
