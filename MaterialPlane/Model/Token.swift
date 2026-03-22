@@ -9,7 +9,7 @@ import CoreGraphics
 import FifthEdition
 import Foundation
 
-struct Token: Identifiable {
+nonisolated struct Token: Identifiable {
     typealias ID = UUID
     var id: ID
 

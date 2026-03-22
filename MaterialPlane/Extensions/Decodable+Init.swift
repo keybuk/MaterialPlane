@@ -7,7 +7,7 @@
 
 import Foundation
 
-extension Decodable {
+nonisolated extension Decodable {
     /// Initialize by decoding a JSON object.
     /// - Parameters:
     ///   - data: The JSON object to decode..

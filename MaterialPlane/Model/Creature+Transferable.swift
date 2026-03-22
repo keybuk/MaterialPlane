@@ -8,7 +8,7 @@
 import FifthEdition
 import SwiftUI
 
-extension Creature: @retroactive Transferable {
+nonisolated extension Creature: @retroactive Transferable {
     public static var transferRepresentation: some TransferRepresentation {
         CodableRepresentation(contentType: .creature)
     }

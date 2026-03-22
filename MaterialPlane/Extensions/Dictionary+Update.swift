@@ -7,7 +7,7 @@
 
 import Foundation
 
-extension Dictionary {
+nonisolated extension Dictionary {
     /// Modify a value in place.
     /// - Parameters:
     ///   - key: Key of value to modify.

@@ -7,7 +7,7 @@
 
 import Foundation
 
-extension Array {
+nonisolated extension Array {
     /// Returns an array containing the sequence’s elements that have the given type.
     /// - Parameter type: An element type.
     /// - Returns: An array of the elements matching `type`.

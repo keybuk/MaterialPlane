@@ -8,6 +8,11 @@
 import Foundation
 
 nonisolated extension FloatingPoint {
+    /// Compare two value for near quality.
+    /// - Parameters:
+    ///   - other: Value to compare to.
+    ///   - tolerance: Tolerance for comparison.
+    /// - Returns: `true` if the two values are equal within `tolerance.`
     func isAlmostEqual(to other: Self,
                        tolerance: Self = Self.ulpOfOne.squareRoot())
         -> Bool

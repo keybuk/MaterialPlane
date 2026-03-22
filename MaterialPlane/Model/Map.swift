@@ -9,7 +9,7 @@ import CoreGraphics
 import Foundation
 import UniformTypeIdentifiers
 
-struct Map: Identifiable {
+nonisolated struct Map: Identifiable {
     typealias ID = UUID
     var id: ID
 

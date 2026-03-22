@@ -8,7 +8,7 @@
 import CoreGraphics
 
 /// Camera position within the Dungeon.
-struct Camera {
+nonisolated struct Camera {
     /// Position of the camera in scene coordinates.
     var position = CGPoint.zero {
         didSet {
@@ -61,7 +61,7 @@ struct Camera {
 nonisolated extension Camera: Equatable {}
 nonisolated extension Camera: Hashable {}
 
-extension Camera {
+nonisolated extension Camera {
     /// Tolerance used for Camera values.
     ///
     /// When we set SKCameraNode.some kind of internal rounding or math takes place, meaning we don't get

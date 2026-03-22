@@ -8,7 +8,7 @@
 import AVFoundation
 import SpriteKit
 
-extension Map {
+nonisolated extension Map {
     var skTexture: SKTexture? {
         guard contentType.isSubtype(of: .image),
               let fileWrapper,

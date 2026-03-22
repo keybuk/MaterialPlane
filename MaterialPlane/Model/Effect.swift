@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum Effect {
+nonisolated enum Effect {
     case cone
     case cube
     case cylinder

@@ -7,7 +7,7 @@
 
 import SpriteKit
 
-extension Token {
+nonisolated extension Token {
     var skTexture: SKTexture? {
         guard let fileWrapper,
               let fileData = fileWrapper.regularFileContents,
