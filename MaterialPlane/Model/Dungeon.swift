@@ -17,6 +17,15 @@ final class Dungeon: ObservableObject {
         case player
     }
 
+    nonisolated struct Cameras {
+        private var cameras: [Role: Camera] = [:]
+
+        subscript(_ role: Role) -> Camera {
+            get { cameras[role, default: Camera()] }
+            set { cameras[role] = newValue }
+        }
+    }
+
     /// Identifying key for maps and tokens.
     typealias Key = UUID
 
@@ -26,10 +35,7 @@ final class Dungeon: ObservableObject {
     @Published var gridSize = CGSize.square(50)
 
     /// Camera position, scale, and rotation for each role.
-    @Published var camera: [Role: Camera] = [
-        .dungeonMaster: Camera(),
-        .player: Camera(),
-    ]
+    @Published var camera = Cameras()
 
     @Published var maps: OrderedDictionary<Key, Map> = [:]
     @Published var tokens: OrderedDictionary<Key, Token> = [:]

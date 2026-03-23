@@ -12,12 +12,6 @@ struct PlayerView: View {
     @ObservedObject var dungeon: Dungeon
 
     var body: some View {
-        let camera = Binding {
-            dungeon.camera[.player]!
-        } set: {
-            dungeon.camera[.player] = $0
-        }
-
         GeometryReader { geometry in
             DungeonView(dungeon: dungeon,
                         role: .player,
@@ -30,7 +24,7 @@ struct PlayerView: View {
                 .ignoresSafeArea()
         }
         .toolbarBackground(.hidden, for: .windowToolbar)
-        .focusedSceneValue(\.camera, camera)
+        .focusedSceneValue(\.camera, $dungeon.camera[.player])
         .focusedSceneValue(\.role, .player)
         .onChange(of: ObjectIdentifier(dungeon), initial: true) { _, _ in
             print("💾 Player")

@@ -198,8 +198,6 @@ class DungeonScene: SKScene {
         print("safeArea ← \(safeArea)")
         print("fittedArea ← \(fittedArea)")
 
-        guard let camera = dungeon.camera[role] else { return }
-
         // Transform contentFrame and selectedFrame, applying the inverse of the camera rotation, to provide an
         // unrotated frame that fits the scene. Convert fittedArea into scene coordinates.
         let (contentFrame, selectedFrame, size) = if let cameraNode {
@@ -214,6 +212,7 @@ class DungeonScene: SKScene {
         print("selectedFrame [rotated] ← \(selectedFrame)")
 
         var cameraShouldChange = false
+        let camera = dungeon.camera[role]
 
         if !camera.size.isAlmostEqual(to: size, tolerance: Camera.tolerance) {
             print("size ← \(size)")
@@ -262,14 +261,12 @@ class DungeonScene: SKScene {
         guard cameraShouldChange else { return }
         DispatchQueue.main.async {
             print("👷🏻‍♂️ didUpdateScene")
-            self.dungeon.camera.updateValue(forKey: self.role) { camera in
-                camera.size = size
-                camera.fittedPosition = fittedPosition
-                camera.fittedScale = fittedScale
-                camera.selectedPosition = selectedPosition
-                camera.selectedScale = selectedScale
-                camera.actualSizeScale = actualSizeScale
-            }
+            self.dungeon.camera[self.role].size = size
+            self.dungeon.camera[self.role].fittedPosition = fittedPosition
+            self.dungeon.camera[self.role].fittedScale = fittedScale
+            self.dungeon.camera[self.role].selectedPosition = selectedPosition
+            self.dungeon.camera[self.role].selectedScale = selectedScale
+            self.dungeon.camera[self.role].actualSizeScale = actualSizeScale
         }
     }
 
@@ -348,11 +345,9 @@ class DungeonScene: SKScene {
         if !coalesceUpdates {
             DispatchQueue.main.async {
                 print("👷🏻‍♂️ setCamera")
-                self.dungeon.camera.updateValue(forKey: self.role) { camera in
-                    camera.position = cameraNode.position
-                    camera.scale = cameraNode.scale
-                    camera.rotation = cameraNode.zRotation
-                }
+                self.dungeon.camera[self.role].position = cameraNode.position
+                self.dungeon.camera[self.role].scale = cameraNode.scale
+                self.dungeon.camera[self.role].rotation = cameraNode.zRotation
             }
             cameraDidChange = false
         }
@@ -371,11 +366,9 @@ class DungeonScene: SKScene {
         } else if cameraChangeTime != nil, let cameraNode {
             DispatchQueue.main.async {
                 print("👷🏻‍♂️ cameraDidChange")
-                self.dungeon.camera.updateValue(forKey: self.role) { camera in
-                    camera.position = cameraNode.position
-                    camera.scale = cameraNode.scale
-                    camera.rotation = cameraNode.zRotation
-                }
+                self.dungeon.camera[self.role].position = cameraNode.position
+                self.dungeon.camera[self.role].scale = cameraNode.scale
+                self.dungeon.camera[self.role].rotation = cameraNode.zRotation
             }
             cameraChangeTime = nil
         }
@@ -442,11 +435,9 @@ class DungeonScene: SKScene {
         let cameraNode = SKCameraNode()
 
         // Set the initial camera position.
-        if let camera = dungeon.camera[role] {
-            cameraNode.position = camera.position
-            cameraNode.scale = camera.scale
-            cameraNode.zRotation = camera.rotation
-        }
+        cameraNode.position = dungeon.camera[role].position
+        cameraNode.scale = dungeon.camera[role].scale
+        cameraNode.zRotation = dungeon.camera[role].rotation
 
         addChild(cameraNode)
         self.cameraNode = cameraNode

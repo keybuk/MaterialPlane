@@ -24,12 +24,6 @@ struct DungeonMasterView: View {
     @State private var creatureSearchText: String = ""
 
     var body: some View {
-        let camera = Binding {
-            dungeon.camera[.dungeonMaster]!
-        } set: {
-            dungeon.camera[.dungeonMaster] = $0
-        }
-
         NavigationSplitView(columnVisibility: $showSidebar) {
             CreatureList(searchText: creatureSearchText)
                 .searchable(text: $creatureSearchText, placement: .sidebar)
@@ -121,22 +115,22 @@ struct DungeonMasterView: View {
 
             ToolbarItemGroup(placement: .automatic) {
                 Button {
-                    camera.wrappedValue.zoomOut()
+                    dungeon.camera[.dungeonMaster].zoomOut()
                 } label: {
                     Label("Zoom Out", systemImage: "minus.magnifyingglass")
                 }
                 .help("Zoom Out")
 
                 Button {
-                    camera.wrappedValue.isActualSize = true
+                    dungeon.camera[.dungeonMaster].isActualSize = true
                 } label: {
                     Label("Actual Size", systemImage: "1.magnifyingglass")
                 }
                 .help("Actual Size")
-                .disabled(camera.wrappedValue.isActualSize)
+                .disabled(dungeon.camera[.dungeonMaster].isActualSize)
 
                 Button {
-                    camera.wrappedValue.zoomIn()
+                    dungeon.camera[.dungeonMaster].zoomIn()
                 } label: {
                     Label("Zoom In", systemImage: "plus.magnifyingglass")
                 }
@@ -163,7 +157,7 @@ struct DungeonMasterView: View {
         .importTask()
         .focusedSceneObject(dungeon)
         .focusedSceneValue(session)
-        .focusedSceneValue(\.camera, camera)
+        .focusedSceneValue(\.camera, $dungeon.camera[.dungeonMaster])
         .focusedSceneValue(\.role, .dungeonMaster)
         .focusedSceneValue(\.selectedTool, $selectedTool)
         .focusedSceneValue(\.showMapImporter, $showMapImporter)

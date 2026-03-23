@@ -53,7 +53,7 @@ struct PasteboardCommands: Commands {
                     dungeon.tokens[key]
                 }
 
-                dungeon.addTokens(tokens, within: dungeon.camera[role]?.frame, actionName: "Duplicate")
+                dungeon.addTokens(tokens, within: dungeon.camera[role].frame, actionName: "Duplicate")
             } label: {
                 Label("Duplicate", systemImage: "plus.square.on.square")
             }
