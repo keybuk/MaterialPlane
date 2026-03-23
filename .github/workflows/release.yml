@@ -27,7 +27,7 @@ jobs:
       - name: Set Build Number
         run: |
           /usr/libexec/PlistBuddy \
-            -c "Add :CFBundleVersion ${{ github.run_number }}" \
+            -c "Add :CFBundleVersion integer ${{ github.run_number }}" \
             "MaterialPlane/Info.plist"
 
       - name: Build and Archive
