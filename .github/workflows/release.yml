@@ -24,12 +24,6 @@ jobs:
           p12-file-base64: ${{ secrets.DEVELOPMENT_CERTIFICATES_BASE64 }}
           p12-password: ${{ secrets.DEVELOPMENT_CERTIFICATES_PASSWORD }}
 
-      - name: Set Build Number
-        run: |
-          /usr/libexec/PlistBuddy \
-            -c "Add :CFBundleVersion integer ${{ github.run_number }}" \
-            "MaterialPlane/Info.plist"
-
       - name: Build and Archive
         run: |
           xcodebuild archive \
@@ -37,19 +31,20 @@ jobs:
             -scheme MaterialPlane \
             -configuration Release \
             -archivePath "build/MaterialPlane.xcarchive" \
-            -skipMacroValidation
+            -skipMacroValidation \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }}
 
       - name: Export Archive
         run: |
           xcodebuild -exportArchive \
             -archivePath "build/MaterialPlane.xcarchive" \
-            -exportPath "build/MaterialPlane" \
+            -exportPath "build" \
             -exportOptionsPlist "ExportOptions.plist"
 
       - name: Notarize
         uses: lando/notarize-action@v2
         with:
-          product-path: "build/MaterialPlane/Material Plane.app"
+          product-path: "build/Material Plane.app"
           appstore-connect-username: ${{ secrets.APPLE_ID }}
           appstore-connect-password: ${{ secrets.APPLE_ID_PASSWORD }}
           appstore-connect-team-id: 79P776W2YF
@@ -57,22 +52,22 @@ jobs:
 
       - name: Staple
         run: |
-          xcrun stapler staple "build/MaterialPlane/Material Plane.app"
+          xcrun stapler staple "build/Material Plane.app"
 
       - name: Zip the Notarized App
         run: |
-          cd build/MaterialPlane
-          zip -r "Material Plane.zip" "Material Plane.app"
+          cd "build"
+          zip -r "MaterialPlane.zip" "Material Plane.app"
 
       - name: Upload Release Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Material Plane
-          path: build/MaterialPlane/Material Plane.app
+          path: build/MaterialPlane.zip
 
       - name: Create Release
         uses: softprops/action-gh-release@v1
         with:
-          files: build/MaterialPlane/Material Plane.zip
+          files: build/MaterialPlane.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
