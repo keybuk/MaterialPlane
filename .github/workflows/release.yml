@@ -24,6 +24,12 @@ jobs:
           p12-file-base64: ${{ secrets.DEVELOPMENT_CERTIFICATES_BASE64 }}
           p12-password: ${{ secrets.DEVELOPMENT_CERTIFICATES_PASSWORD }}
 
+      - name: Set Build Number
+        run: |
+          /usr/libexec/PlistBuddy \
+            -c "Set :CFBundleVersion ${{ github.run_number }}" \
+            "MaterialPlane/Info.plist"
+
       - name: Build and Archive
         run: |
           xcodebuild archive \
