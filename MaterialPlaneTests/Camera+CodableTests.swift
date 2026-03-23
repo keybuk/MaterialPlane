@@ -13,7 +13,7 @@ import Testing
 
 struct CameraCodableTests {
     @Test
-    func `Decoded Camera`() throws {
+    func `init(from:)`() throws {
         let json = """
         {
             "position": [ 100, 150 ],
@@ -29,7 +29,7 @@ struct CameraCodableTests {
     }
 
     @Test
-    func `Decoded camera has nil pending properties`() throws {
+    func `init(from:) sets nil pending properties`() throws {
         let json = """
         {
             "position": [ 100, 150 ],
@@ -45,7 +45,7 @@ struct CameraCodableTests {
     }
 
     @Test
-    func `Decoded camera has default scene transient properties`() throws {
+    func `init(from:) sets default scene transient properties`() throws {
         let json = """
         {
             "position": [ 100, 150 ],
@@ -64,7 +64,7 @@ struct CameraCodableTests {
     }
 
     @Test
-    func `Encode Camera`() throws {
+    func `encode(to:) decodes as expected`() throws {
         let camera = Camera(
             position: CGPoint(x: 100, y: 150),
             scale: .square(3),
@@ -79,7 +79,7 @@ struct CameraCodableTests {
     }
 
     @Test
-    func `Camera encoding does not contain transient properties`() throws {
+    func `encode(to:) does not encode transient properties`() throws {
         var camera = Camera(
             position: CGPoint(x: 100, y: 150),
             scale: .square(1),

@@ -207,8 +207,8 @@ struct EdgeInsetsTests {
 
 struct NSImageTests {
     @Test
-    func `pngRepresentation is not nil`() {
-        #expect(NSImage(contentsOf: Resource.tokenGoblin1024)?.pngRepresentation != nil)
+    func `pngRepresentation is not nil`() throws {
+        #expect(try NSImage(contentsOf: Resource.tokenGoblin1024)?.pngRepresentation != nil)
     }
 
     @Test
@@ -265,7 +265,7 @@ struct TemporaryFileWrapperTests {
     @Test
     func `init(url:) makes a temporary copy of the URL`() throws {
         let fileWrapper = try TemporaryFileWrapper(url: Resource.mapWinterCampDay23x16)
-        #expect(fileWrapper.url != Resource.mapWinterCampDay23x16)
+        #expect(try fileWrapper.url != Resource.mapWinterCampDay23x16)
         #expect(fileWrapper.url.isFileURL)
         #expect(fileWrapper.url.standardizedFileURL.path
             .hasPrefix(URL.temporaryDirectory.standardizedFileURL.path))
@@ -336,8 +336,8 @@ struct UndoManagerTests {
 
 struct URLContentTypeTests {
     @Test
-    func `contentType for file based on data`() {
-        #expect(Resource.mapWinterCampDay23x16.contentType == UTType.jpeg)
+    func `contentType for file based on data`() throws {
+        #expect(try Resource.mapWinterCampDay23x16.contentType == UTType.jpeg)
     }
 
     @Test

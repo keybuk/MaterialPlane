@@ -11,9 +11,10 @@ import OrderedCollections
 import Testing
 @testable import MaterialPlane
 
+@MainActor
 struct DungeonCodableTests {
     @Test
-    func `Decode Dungeon`() throws {
+    func `init(from:)`() throws {
         let keys: OrderedSet<Dungeon.Key> = [Dungeon.Key(), Dungeon.Key()]
         let json = """
         {
@@ -57,7 +58,7 @@ struct DungeonCodableTests {
     }
 
     @Test
-    func `Encode Dungeon`() throws {
+    func `encode(to:) decodes as expected`() throws {
         let dungeon = Dungeon()
         dungeon.gridSize = .square(75)
         dungeon.camera[.dungeonMaster] = Camera(
@@ -77,7 +78,8 @@ struct DungeonCodableTests {
         let value = try JSONDecoder().decode(Dungeon.self, from: data)
 
         #expect(value.gridSize == dungeon.gridSize)
-        #expect(value.camera == dungeon.camera)
+        #expect(value.camera[.dungeonMaster] == dungeon.camera[.dungeonMaster])
+        #expect(value.camera[.player] == dungeon.camera[.player])
         #expect(value.selection == dungeon.selection)
 
         #expect(jsonSerialization["maps"] == nil)

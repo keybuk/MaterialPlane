@@ -57,7 +57,17 @@ class GridNode: SKShapeNode, RedrawableNode {
 
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        preconditionFailure("init(coder:) has not been implemented")
+    }
+
+    override var xScale: CGFloat {
+        get { 1 }
+        set { preconditionFailure("xScale is not writable") }
+    }
+
+    override var yScale: CGFloat {
+        get { 1 }
+        set { preconditionFailure("yScale is not writable") }
     }
 
     // Values from last render, to avoid redrawing the texture unless necessary.

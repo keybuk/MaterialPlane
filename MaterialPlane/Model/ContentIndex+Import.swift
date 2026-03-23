@@ -85,7 +85,11 @@ extension ContentIndex {
 
             print("\(imageEntry.path)")
 
-            try? FileManager.default.removeItem(at: tokenURL)
+            do {
+                try FileManager.default.removeItem(at: tokenURL)
+            } catch {
+                print("Failed to remove token at \(tokenURL): \(error.localizedDescription)")
+            }
 
             let checksum = try imagesArchive.extract(imageEntry, to: tokenURL)
             guard checksum == imageEntry.checksum else {

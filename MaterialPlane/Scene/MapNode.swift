@@ -48,7 +48,7 @@ class MapNode: SKNode {
 
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        preconditionFailure("init(coder:) has not been implemented")
     }
 
     /// Defines the point in the node's coordinate space that corresponds to the node’s position in its parent's.

@@ -27,14 +27,18 @@ final class CreatureIndex {
             do {
                 return try JSONDecoder().decode(Creature.self, from: data)
             } catch {
-                fatalError("Creature \(name) (\(source)) could not be decoded from CreatureIndex: \(error)")
+                preconditionFailure(
+                    "Creature \(name) (\(source)) could not be decoded from CreatureIndex: \(error.localizedDescription)",
+                )
             }
         }
         set {
             do {
                 data = try JSONEncoder().encode(newValue)
             } catch {
-                fatalError("Creature \(name) (\(source)) could not be encoded into CreatureIndex: \(error)")
+                preconditionFailure(
+                    "Creature \(name) (\(source)) could not be encoded into CreatureIndex: \(error.localizedDescription)",
+                )
             }
         }
     }
@@ -42,14 +46,19 @@ final class CreatureIndex {
     init?(_ creature: Creature) {
         guard let uid = creature.uid,
               let name = creature.name,
-              let source = creature.source,
-              let data = try? JSONEncoder().encode(creature)
-        else { return nil }
+              let source = creature.source
+        else {
+            preconditionFailure("Creature is missing UID, name, or source")
+        }
 
         self.uid = uid
         self.name = name
         self.source = source
 
-        self.data = data
+        do {
+            data = try JSONEncoder().encode(creature)
+        } catch {
+            preconditionFailure("Creature \(name) (\(source)) could not be decoded: \(error.localizedDescription)")
+        }
     }
 }

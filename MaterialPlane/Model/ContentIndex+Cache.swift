@@ -52,7 +52,11 @@ extension ContentIndex {
 
             if let cacheURL = await imageRelease.zipAsset?.cacheURL, let imagesZipCacheURL {
                 print("Recombining Images ZIP")
-                try? FileManager.default.removeItem(at: imagesZipCacheURL)
+                do {
+                    try FileManager.default.removeItem(at: imagesZipCacheURL)
+                } catch {
+                    print("Failed to remove cached ZIP from \(imagesZipCacheURL): \(error.localizedDescription)")
+                }
                 try await Archive.recombine(cacheURL, to: imagesZipCacheURL)
             }
         }
@@ -61,15 +65,27 @@ extension ContentIndex {
     /// Removes cached downloads for this content index.
     func removeFromCache() throws {
         if let cacheURL = sourceRelease.zipAsset?.cacheURL {
-            try? FileManager.default.removeItem(at: cacheURL)
+            do {
+                try FileManager.default.removeItem(at: cacheURL)
+            } catch {
+                print("Failed to remove cached ZIP from \(cacheURL): \(error.localizedDescription)")
+            }
         }
 
         for imagePartAsset in imageRelease.zipPartAssets {
-            try? FileManager.default.removeItem(at: imagePartAsset.cacheURL)
+            do {
+                try FileManager.default.removeItem(at: imagePartAsset.cacheURL)
+            } catch {
+                print("Failed to remove cached ZIP from \(imagePartAsset.cacheURL): \(error.localizedDescription)")
+            }
         }
 
         if let cacheURL = imagesZipCacheURL {
-            try? FileManager.default.removeItem(at: cacheURL)
+            do {
+                try FileManager.default.removeItem(at: cacheURL)
+            } catch {
+                print("Failed to remove cached ZIP from \(cacheURL): \(error.localizedDescription)")
+            }
         }
     }
 }

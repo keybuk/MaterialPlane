@@ -23,14 +23,14 @@ final class ContentIndex {
             do {
                 return try JSONDecoder().decode(GitHubRelease.self, from: sourceReleaseData)
             } catch {
-                fatalError("sourceRelease could not be decoded from ContentIndex: \(error)")
+                preconditionFailure("sourceRelease could not be decoded from ContentIndex: \(error)")
             }
         }
         set {
             do {
                 sourceReleaseData = try JSONEncoder().encode(newValue)
             } catch {
-                fatalError("sourceRelease could not be encoded into ContentIndex: \(error)")
+                preconditionFailure("sourceRelease could not be encoded into ContentIndex: \(error)")
             }
         }
     }
@@ -41,14 +41,14 @@ final class ContentIndex {
             do {
                 return try JSONDecoder().decode(GitHubRelease.self, from: imageReleaseData)
             } catch {
-                fatalError("imageRelease could not be decoded from ContentIndex: \(error)")
+                preconditionFailure("imageRelease could not be decoded from ContentIndex: \(error)")
             }
         }
         set {
             do {
                 imageReleaseData = try JSONEncoder().encode(newValue)
             } catch {
-                fatalError("imageRelease could not be encoded into ContentIndex: \(error)")
+                preconditionFailure("imageRelease could not be encoded into ContentIndex: \(error)")
             }
         }
     }
@@ -60,15 +60,18 @@ final class ContentIndex {
     var creatureIndexes = [CreatureIndex]()
 
     init?(sourceRelease: GitHubRelease, imageRelease: GitHubRelease) {
-        guard let name = sourceRelease.name,
-              let sourceReleaseData = try? JSONEncoder().encode(sourceRelease),
-              let imageReleaseData = try? JSONEncoder().encode(imageRelease)
-        else { return nil }
+        guard let name = sourceRelease.name else {
+            preconditionFailure("GitHub Release is missing name")
+        }
 
         self.name = name
         createdAt = sourceRelease.createdAt
 
-        self.sourceReleaseData = sourceReleaseData
-        self.imageReleaseData = imageReleaseData
+        do {
+            sourceReleaseData = try JSONEncoder().encode(sourceRelease)
+            imageReleaseData = try JSONEncoder().encode(imageRelease)
+        } catch {
+            preconditionFailure("GitHub Release data \(name) could not be decoded: \(error.localizedDescription)")
+        }
     }
 }

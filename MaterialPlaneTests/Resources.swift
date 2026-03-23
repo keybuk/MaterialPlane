@@ -6,14 +6,24 @@
 //
 
 import Foundation
+import Testing
 
 private class BundleLocator: NSObject {}
 
 enum Resource {
     private static let bundle = Bundle(for: BundleLocator.self)
 
-    static let mapWinterCampDay23x16 = bundle.url(forResource: "map-winter-camp-day-23x16", withExtension: "jpg")!
-    static let tokenGoblin1024 = bundle.url(forResource: "token-goblin-1024", withExtension: "webp")!
+    static var mapWinterCampDay23x16: URL {
+        get throws {
+            try #require(bundle.url(forResource: "map-winter-camp-day-23x16", withExtension: "jpg"))
+        }
+    }
+
+    static var tokenGoblin1024: URL {
+        get throws {
+            try #require(bundle.url(forResource: "token-goblin-1024", withExtension: "webp"))
+        }
+    }
 
     static func securityScopedBookmark(for url: URL) throws -> URL {
         let bookmarkData = try url.bookmarkData(
