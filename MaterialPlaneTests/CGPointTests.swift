@@ -168,4 +168,23 @@ struct CGPointTests {
     func `isAlmostEqual(to:tolerance:)`() {
         #expect(CGPoint(x: 15, y: 10).isAlmostEqual(to: CGPoint(x: 15.01, y: 10.01), tolerance: 0.1))
     }
+
+    @Test
+    func `isFinite on finite`() {
+        #expect(CGPoint(x: 100, y: 150).isFinite == true)
+    }
+
+    @Test
+    func `isFinite on infinite`() {
+        #expect(CGPoint(x: CGFloat.infinity, y: 150).isFinite == false)
+        #expect(CGPoint(x: 100, y: CGFloat.infinity).isFinite == false)
+        #expect(CGPoint(x: CGFloat.infinity, y: CGFloat.infinity).isFinite == false)
+    }
+
+    @Test
+    func `isFinite on NaN`() {
+        #expect(CGPoint(x: CGFloat.nan, y: 150).isFinite == false)
+        #expect(CGPoint(x: 100, y: CGFloat.nan).isFinite == false)
+        #expect(CGPoint(x: CGFloat.nan, y: CGFloat.nan).isFinite == false)
+    }
 }

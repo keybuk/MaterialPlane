@@ -13,6 +13,12 @@ private class BundleLocator: NSObject {}
 enum Resource {
     private static let bundle = Bundle(for: BundleLocator.self)
 
+    static var mapForestCottage32x18: URL {
+        get throws {
+            try #require(bundle.url(forResource: "map-forest-cottage-32x18", withExtension: "mp4"))
+        }
+    }
+
     static var mapWinterCampDay23x16: URL {
         get throws {
             try #require(bundle.url(forResource: "map-winter-camp-day-23x16", withExtension: "jpg"))

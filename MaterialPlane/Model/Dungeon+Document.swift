@@ -13,7 +13,7 @@ import UniformTypeIdentifiers
 extension Dungeon: ReferenceFileDocument {
     static let readableContentTypes: [UTType] = [.dungeon]
 
-    private enum Path: String {
+    enum Path: String {
         case dungeon = "Dungeon.json"
         case maps = "Maps.json"
         case mapsDir = "Maps"
@@ -24,7 +24,7 @@ extension Dungeon: ReferenceFileDocument {
     struct Snapshot {
         let dungeonData: Data
         let mapsData: Data
-        let mapsFiles: [String: FileWrapper]
+        let mapsFileWrapper: FileWrapper
         let tokensData: Data
         let tokensFileWrapper: FileWrapper
     }
@@ -50,7 +50,9 @@ extension Dungeon: ReferenceFileDocument {
         maps = try JSONDecoder().decode(OrderedDictionary<Key, Map>.self, from: mapsData)
         for key in maps.keys {
             try maps.updateValue(forKey: key) { map in
-                guard let fileWrapper = mapsFileWrappers[map.name] else {
+                guard let filename = map.fileWrapper.filename,
+                      let fileWrapper = mapsFileWrappers[filename]
+                else {
                     throw CocoaError(.fileReadCorruptFile)
                 }
 
@@ -80,6 +82,11 @@ extension Dungeon: ReferenceFileDocument {
     }
 
     func snapshot(contentType _: UTType) throws -> Snapshot {
+        let mapsFileWrapper = FileWrapper(directoryWithFileWrappers: [:])
+        for map in maps.values {
+            map.fileWrapper.filename = mapsFileWrapper.addFileWrapper(map.fileWrapper)
+        }
+
         let tokensFileWrapper = FileWrapper(directoryWithFileWrappers: [:])
         for token in tokens.values {
             token.fileWrapper.filename = tokensFileWrapper.addFileWrapper(token.fileWrapper)
@@ -91,7 +98,7 @@ extension Dungeon: ReferenceFileDocument {
         return try Snapshot(
             dungeonData: encoder.encode(self),
             mapsData: encoder.encode(maps),
-            mapsFiles: .init(uniqueKeysWithValues: maps.values.map { ($0.name, $0.fileWrapper!) }),
+            mapsFileWrapper: mapsFileWrapper,
             tokensData: encoder.encode(tokens),
             tokensFileWrapper: tokensFileWrapper,
         )
@@ -101,7 +108,7 @@ extension Dungeon: ReferenceFileDocument {
         FileWrapper(directoryWithFileWrappers: [
             Path.dungeon.rawValue: FileWrapper(regularFileWithContents: snapshot.dungeonData),
             Path.maps.rawValue: FileWrapper(regularFileWithContents: snapshot.mapsData),
-            Path.mapsDir.rawValue: FileWrapper(directoryWithFileWrappers: snapshot.mapsFiles),
+            Path.mapsDir.rawValue: snapshot.mapsFileWrapper,
             Path.tokens.rawValue: FileWrapper(regularFileWithContents: snapshot.tokensData),
             Path.tokensDir.rawValue: snapshot.tokensFileWrapper,
         ])

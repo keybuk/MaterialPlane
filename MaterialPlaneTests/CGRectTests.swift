@@ -130,4 +130,30 @@ struct CGRectTests {
                 .isAlmostEqual(to: CGRect(origin: CGPoint(x: 100 - angledSide / 2, y: 150 - angledSide / 2),
                                           size: .square(angledSide))))
     }
+
+    @Test
+    func `isFinite on finite`() {
+        #expect(CGRect(origin: CGPoint(x: 100, y: 200),
+                       size: CGSize(width: 100, height: 150)).isFinite == true)
+    }
+
+    @Test
+    func `isFinite on infinite`() {
+        #expect(CGRect(origin: CGPoint(x: CGFloat.infinity, y: CGFloat.infinity),
+                       size: CGSize(width: 100, height: 150)).isFinite == false)
+        #expect(CGRect(origin: CGPoint(x: 100, y: 200),
+                       size: CGSize(width: CGFloat.infinity, height: CGFloat.infinity)).isFinite == false)
+        #expect(CGRect(origin: CGPoint(x: CGFloat.infinity, y: CGFloat.infinity),
+                       size: CGSize(width: CGFloat.infinity, height: CGFloat.infinity)).isFinite == false)
+    }
+
+    @Test
+    func `isFinite on NaN`() {
+        #expect(CGRect(origin: CGPoint(x: CGFloat.nan, y: CGFloat.nan),
+                       size: CGSize(width: 100, height: 150)).isFinite == false)
+        #expect(CGRect(origin: CGPoint(x: 100, y: 200),
+                       size: CGSize(width: CGFloat.nan, height: CGFloat.nan)).isFinite == false)
+        #expect(CGRect(origin: CGPoint(x: CGFloat.nan, y: CGFloat.nan),
+                       size: CGSize(width: CGFloat.nan, height: CGFloat.nan)).isFinite == false)
+    }
 }

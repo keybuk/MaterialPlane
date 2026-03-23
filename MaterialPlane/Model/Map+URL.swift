@@ -8,14 +8,12 @@
 import Foundation
 
 extension Map {
+    /// Create a Map from the contents of a URL.
+    /// - Parameter url: URL containing the map contents
+    ///
+    /// `url` is expected to be security scoped from outside the sandbox.
     init(fromSecurityScopedResource url: URL) throws {
-        guard let contentType = url.contentType else {
-            throw URLError(.unsupportedURL)
-        }
-
         try self.init(
-            name: url.lastPathComponent,
-            contentType: contentType,
             fileWrapper: SecurityScopedFileWrapper(url: url),
         )
     }

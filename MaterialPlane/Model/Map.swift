@@ -7,17 +7,19 @@
 
 import CoreGraphics
 import Foundation
-import UniformTypeIdentifiers
 
 nonisolated struct Map {
-    var name: String
-    var contentType: UTType
-    var fileWrapper: FileWrapper?
-
+    /// Position of the map center point.
     var position = CGPoint.zero
-    var anchorPoint = CGPoint.center
-    var scale = CGSize.square(1)
-    var zRotation: CGFloat = 0
+
+    /// Rotation of the map (in radians).
+    var rotation: CGFloat = 0
+
+    /// Reference grid square on the map.
+    var grid: CGRect?
+
+    /// File wrapper for the map image or video.
+    var fileWrapper: FileWrapper!
 }
 
 nonisolated extension Map: Equatable {}

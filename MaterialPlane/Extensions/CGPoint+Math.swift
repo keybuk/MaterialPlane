@@ -31,4 +31,9 @@ nonisolated extension CGPoint {
         x.isAlmostEqual(to: other.x, tolerance: tolerance)
             && y.isAlmostEqual(to: other.y, tolerance: tolerance)
     }
+
+    /// Whether this point is finite.
+    var isFinite: Bool {
+        x.isFinite && y.isFinite
+    }
 }

@@ -135,7 +135,7 @@ struct SKNodeTests {
         #expect(angled.frame
             .isAlmostEqual(to: CGRect(origin: CGPoint(x: -30 - angledSide / 2, y: -10 - angledSide / 2),
                                       size: CGSize(width: angledSide, height: angledSide)),
-                           tolerance: 0.001))
+                           tolerance: 1e-3))
 
         // The size property of SKSpiteNote does not reflect its rotation.
         #expect(angled.size == CGSize(width: 20, height: 20))
@@ -147,7 +147,7 @@ struct SKNodeTests {
         // Converting another point from this node to the scene takes in account the rotation.
         #expect(scene.convert(CGPoint(x: 5, y: 0), from: angled)
             .isAlmostEqual(to: CGPoint(x: -30 + angledSide / 8, y: -10 + angledSide / 8),
-                           tolerance: 0.001))
+                           tolerance: 1e-3))
     }
 
     // MARK: CGSize
@@ -158,9 +158,9 @@ struct SKNodeTests {
         let sceneSize = CGSize(width: 20, height: 10)
 
         #expect(scene.convert(smallerSize, from: smaller)
-            .isAlmostEqual(to: sceneSize, tolerance: 0.001))
+            .isAlmostEqual(to: sceneSize, tolerance: 1e-3))
         #expect(scene.convert(sceneSize, to: smaller)
-            .isAlmostEqual(to: smallerSize, tolerance: 0.001))
+            .isAlmostEqual(to: smallerSize, tolerance: 1e-3))
     }
 
     @Test
@@ -169,9 +169,9 @@ struct SKNodeTests {
         let sceneSize = CGSize(width: 60, height: 30)
 
         #expect(scene.convert(largerSize, from: larger)
-            .isAlmostEqual(to: sceneSize, tolerance: 0.001))
+            .isAlmostEqual(to: sceneSize, tolerance: 1e-3))
         #expect(scene.convert(sceneSize, to: larger)
-            .isAlmostEqual(to: largerSize, tolerance: 0.001))
+            .isAlmostEqual(to: largerSize, tolerance: 1e-3))
     }
 
     @Test
@@ -180,9 +180,9 @@ struct SKNodeTests {
         let smallerSize = CGSize(width: 90, height: 45)
 
         #expect(smaller.convert(largerSize, from: larger)
-            .isAlmostEqual(to: smallerSize, tolerance: 0.001))
+            .isAlmostEqual(to: smallerSize, tolerance: 1e-3))
         #expect(smaller.convert(smallerSize, to: larger)
-            .isAlmostEqual(to: largerSize, tolerance: 0.001))
+            .isAlmostEqual(to: largerSize, tolerance: 1e-3))
     }
 
     @Test
@@ -222,17 +222,17 @@ struct SKNodeTests {
 
         var box = scene.project(smallerRect, from: smaller)
         #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, from: smaller),
-                                         tolerance: 0.001))
-        #expect(box.origin.isAlmostEqual(to: sceneRect.origin, tolerance: 0.001))
-        #expect(box.size.isAlmostEqual(to: sceneRect.size, tolerance: 0.001))
-        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 0.001))
+                                         tolerance: 1e-3))
+        #expect(box.origin.isAlmostEqual(to: sceneRect.origin, tolerance: 1e-3))
+        #expect(box.size.isAlmostEqual(to: sceneRect.size, tolerance: 1e-3))
+        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 1e-3))
 
         box = scene.project(sceneRect, to: smaller)
         #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, to: smaller),
-                                         tolerance: 0.001))
-        #expect(box.origin.isAlmostEqual(to: smallerRect.origin, tolerance: 0.001))
-        #expect(box.size.isAlmostEqual(to: smallerRect.size, tolerance: 0.001))
-        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 0.001))
+                                         tolerance: 1e-3))
+        #expect(box.origin.isAlmostEqual(to: smallerRect.origin, tolerance: 1e-3))
+        #expect(box.size.isAlmostEqual(to: smallerRect.size, tolerance: 1e-3))
+        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 1e-3))
     }
 
     @Test
@@ -244,17 +244,17 @@ struct SKNodeTests {
 
         var box = scene.project(largerRect, from: larger)
         #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, from: larger),
-                                         tolerance: 0.001))
-        #expect(box.origin.isAlmostEqual(to: sceneRect.origin, tolerance: 0.001))
-        #expect(box.size.isAlmostEqual(to: sceneRect.size, tolerance: 0.001))
-        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 0.001))
+                                         tolerance: 1e-3))
+        #expect(box.origin.isAlmostEqual(to: sceneRect.origin, tolerance: 1e-3))
+        #expect(box.size.isAlmostEqual(to: sceneRect.size, tolerance: 1e-3))
+        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 1e-3))
 
         box = scene.project(sceneRect, to: larger)
         #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, to: larger),
-                                         tolerance: 0.001))
-        #expect(box.origin.isAlmostEqual(to: largerRect.origin, tolerance: 0.001))
-        #expect(box.size.isAlmostEqual(to: largerRect.size, tolerance: 0.001))
-        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 0.001))
+                                         tolerance: 1e-3))
+        #expect(box.origin.isAlmostEqual(to: largerRect.origin, tolerance: 1e-3))
+        #expect(box.size.isAlmostEqual(to: largerRect.size, tolerance: 1e-3))
+        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 1e-3))
     }
 
     @Test
@@ -266,17 +266,17 @@ struct SKNodeTests {
 
         var box = smaller.project(largerRect, from: larger)
         #expect(box.anchor.isAlmostEqual(to: smaller.convert(CGPoint.zero, from: larger),
-                                         tolerance: 0.001))
-        #expect(box.origin.isAlmostEqual(to: smallerRect.origin, tolerance: 0.001))
-        #expect(box.size.isAlmostEqual(to: smallerRect.size, tolerance: 0.001))
-        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 0.001))
+                                         tolerance: 1e-3))
+        #expect(box.origin.isAlmostEqual(to: smallerRect.origin, tolerance: 1e-3))
+        #expect(box.size.isAlmostEqual(to: smallerRect.size, tolerance: 1e-3))
+        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 1e-3))
 
         box = smaller.project(smallerRect, to: larger)
         #expect(box.anchor.isAlmostEqual(to: smaller.convert(CGPoint.zero, to: larger),
-                                         tolerance: 0.001))
-        #expect(box.origin.isAlmostEqual(to: largerRect.origin, tolerance: 0.001))
-        #expect(box.size.isAlmostEqual(to: largerRect.size, tolerance: 0.001))
-        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 0.001))
+                                         tolerance: 1e-3))
+        #expect(box.origin.isAlmostEqual(to: largerRect.origin, tolerance: 1e-3))
+        #expect(box.size.isAlmostEqual(to: largerRect.size, tolerance: 1e-3))
+        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 1e-3))
     }
 
     @Test
@@ -288,17 +288,17 @@ struct SKNodeTests {
 
         var box = scene.project(offsetRect, from: offset)
         #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, from: offset),
-                                         tolerance: 0.001))
-        #expect(box.origin.isAlmostEqual(to: sceneRect.origin, tolerance: 0.001))
-        #expect(box.size.isAlmostEqual(to: sceneRect.size, tolerance: 0.001))
-        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 0.001))
+                                         tolerance: 1e-3))
+        #expect(box.origin.isAlmostEqual(to: sceneRect.origin, tolerance: 1e-3))
+        #expect(box.size.isAlmostEqual(to: sceneRect.size, tolerance: 1e-3))
+        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 1e-3))
 
         box = scene.project(sceneRect, to: offset)
         #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, to: offset),
-                                         tolerance: 0.001))
-        #expect(box.origin.isAlmostEqual(to: offsetRect.origin, tolerance: 0.001))
-        #expect(box.size.isAlmostEqual(to: offsetRect.size, tolerance: 0.001))
-        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 0.001))
+                                         tolerance: 1e-3))
+        #expect(box.origin.isAlmostEqual(to: offsetRect.origin, tolerance: 1e-3))
+        #expect(box.size.isAlmostEqual(to: offsetRect.size, tolerance: 1e-3))
+        #expect(box.zRotation.isAlmostEqual(to: 0, tolerance: 1e-3))
     }
 
     @Test
@@ -310,17 +310,17 @@ struct SKNodeTests {
 
         var box = scene.project(rotatedRect, from: rotated)
         #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, from: rotated),
-                                         tolerance: 0.001))
-        #expect(box.origin.isAlmostEqual(to: sceneRect.origin, tolerance: 0.001))
-        #expect(box.size.isAlmostEqual(to: sceneRect.size, tolerance: 0.001))
-        #expect(box.zRotation.isAlmostEqual(to: rotated.zRotation, tolerance: 0.001))
+                                         tolerance: 1e-3))
+        #expect(box.origin.isAlmostEqual(to: sceneRect.origin, tolerance: 1e-3))
+        #expect(box.size.isAlmostEqual(to: sceneRect.size, tolerance: 1e-3))
+        #expect(box.zRotation.isAlmostEqual(to: rotated.zRotation, tolerance: 1e-3))
 
         box = scene.project(sceneRect, to: rotated)
         #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, to: rotated),
-                                         tolerance: 0.001))
-        #expect(box.origin.isAlmostEqual(to: rotatedRect.origin, tolerance: 0.001))
-        #expect(box.size.isAlmostEqual(to: rotatedRect.size, tolerance: 0.001))
-        #expect(box.zRotation.isAlmostEqual(to: -rotated.zRotation, tolerance: 0.001))
+                                         tolerance: 1e-3))
+        #expect(box.origin.isAlmostEqual(to: rotatedRect.origin, tolerance: 1e-3))
+        #expect(box.size.isAlmostEqual(to: rotatedRect.size, tolerance: 1e-3))
+        #expect(box.zRotation.isAlmostEqual(to: -rotated.zRotation, tolerance: 1e-3))
     }
 
     @Test
@@ -332,17 +332,17 @@ struct SKNodeTests {
 
         var box = scene.project(angledRect, from: angled)
         #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, from: angled),
-                                         tolerance: 0.001))
-        #expect(box.origin.isAlmostEqual(to: sceneRect.origin, tolerance: 0.001))
-        #expect(box.size.isAlmostEqual(to: sceneRect.size, tolerance: 0.001))
-        #expect(box.zRotation.isAlmostEqual(to: angled.zRotation, tolerance: 0.001))
+                                         tolerance: 1e-3))
+        #expect(box.origin.isAlmostEqual(to: sceneRect.origin, tolerance: 1e-3))
+        #expect(box.size.isAlmostEqual(to: sceneRect.size, tolerance: 1e-3))
+        #expect(box.zRotation.isAlmostEqual(to: angled.zRotation, tolerance: 1e-3))
 
         box = scene.project(sceneRect, to: angled)
         #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, to: angled),
-                                         tolerance: 0.001))
-        #expect(box.origin.isAlmostEqual(to: angledRect.origin, tolerance: 0.001))
-        #expect(box.size.isAlmostEqual(to: angledRect.size, tolerance: 0.001))
-        #expect(box.zRotation.isAlmostEqual(to: -angled.zRotation, tolerance: 0.001))
+                                         tolerance: 1e-3))
+        #expect(box.origin.isAlmostEqual(to: angledRect.origin, tolerance: 1e-3))
+        #expect(box.size.isAlmostEqual(to: angledRect.size, tolerance: 1e-3))
+        #expect(box.zRotation.isAlmostEqual(to: -angled.zRotation, tolerance: 1e-3))
     }
 
     @Test
@@ -354,17 +354,17 @@ struct SKNodeTests {
 
         var box = angled.project(rotatedRect, from: rotated)
         #expect(box.anchor.isAlmostEqual(to: angled.convert(CGPoint.zero, from: rotated),
-                                         tolerance: 0.001))
-        #expect(box.origin.isAlmostEqual(to: angledRect.origin, tolerance: 0.001))
-        #expect(box.size.isAlmostEqual(to: angledRect.size, tolerance: 0.001))
-        #expect(box.zRotation.isAlmostEqual(to: rotated.zRotation - angled.zRotation, tolerance: 0.001))
+                                         tolerance: 1e-3))
+        #expect(box.origin.isAlmostEqual(to: angledRect.origin, tolerance: 1e-3))
+        #expect(box.size.isAlmostEqual(to: angledRect.size, tolerance: 1e-3))
+        #expect(box.zRotation.isAlmostEqual(to: rotated.zRotation - angled.zRotation, tolerance: 1e-3))
 
         box = angled.project(angledRect, to: rotated)
         #expect(box.anchor.isAlmostEqual(to: angled.convert(CGPoint.zero, to: rotated),
-                                         tolerance: 0.001))
-        #expect(box.origin.isAlmostEqual(to: rotatedRect.origin, tolerance: 0.001))
-        #expect(box.size.isAlmostEqual(to: rotatedRect.size, tolerance: 0.001))
-        #expect(box.zRotation.isAlmostEqual(to: angled.zRotation - rotated.zRotation, tolerance: 0.001))
+                                         tolerance: 1e-3))
+        #expect(box.origin.isAlmostEqual(to: rotatedRect.origin, tolerance: 1e-3))
+        #expect(box.size.isAlmostEqual(to: rotatedRect.size, tolerance: 1e-3))
+        #expect(box.zRotation.isAlmostEqual(to: angled.zRotation - rotated.zRotation, tolerance: 1e-3))
     }
 
     @Test
@@ -383,16 +383,16 @@ struct SKNodeTests {
 
         var box = scene.project(everythingRect, from: everything)
         #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, from: everything),
-                                         tolerance: 0.001))
-        #expect(box.origin.isAlmostEqual(to: sceneRect.origin, tolerance: 0.001))
-        #expect(box.size.isAlmostEqual(to: sceneRect.size, tolerance: 0.001))
-        #expect(box.zRotation.isAlmostEqual(to: everything.zRotation, tolerance: 0.001))
+                                         tolerance: 1e-3))
+        #expect(box.origin.isAlmostEqual(to: sceneRect.origin, tolerance: 1e-3))
+        #expect(box.size.isAlmostEqual(to: sceneRect.size, tolerance: 1e-3))
+        #expect(box.zRotation.isAlmostEqual(to: everything.zRotation, tolerance: 1e-3))
 
         box = scene.project(sceneRect, to: everything)
         #expect(box.anchor.isAlmostEqual(to: scene.convert(CGPoint.zero, to: everything),
-                                         tolerance: 0.001))
-        #expect(box.origin.isAlmostEqual(to: everythingRect.origin, tolerance: 0.001))
-        #expect(box.size.isAlmostEqual(to: everythingRect.size, tolerance: 0.001))
-        #expect(box.zRotation.isAlmostEqual(to: -everything.zRotation, tolerance: 0.001))
+                                         tolerance: 1e-3))
+        #expect(box.origin.isAlmostEqual(to: everythingRect.origin, tolerance: 1e-3))
+        #expect(box.size.isAlmostEqual(to: everythingRect.size, tolerance: 1e-3))
+        #expect(box.zRotation.isAlmostEqual(to: -everything.zRotation, tolerance: 1e-3))
     }
 }

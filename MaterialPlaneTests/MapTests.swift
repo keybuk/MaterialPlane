@@ -8,24 +8,15 @@
 import CoreGraphics
 import Foundation
 import Testing
-import UniformTypeIdentifiers
 @testable import MaterialPlane
 
 struct MapFromURLTests {
-    @Test
-    func `init(fromSecurityScopedResource:) sets name and contentType from URL`() throws {
-        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
-        let map = try Map(fromSecurityScopedResource: url)
-        #expect(map.name == "map-winter-camp-day-23x16.jpg")
-        #expect(map.contentType == .jpeg)
-    }
-
     @Test
     func `init(fromSecurityScopedResource:) creates fileWrapper`() throws {
         let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
         let map = try Map(fromSecurityScopedResource: url)
         #expect(map.fileWrapper != nil)
-        #expect(map.fileWrapper?.preferredFilename == map.name)
+        #expect(map.fileWrapper.preferredFilename == url.lastPathComponent)
     }
 
     @Test
@@ -33,8 +24,7 @@ struct MapFromURLTests {
         let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
         let map = try Map(fromSecurityScopedResource: url)
         #expect(map.position == .zero)
-        #expect(map.anchorPoint == .center)
-        #expect(map.scale == .square(1))
-        #expect(map.zRotation == 0)
+        #expect(map.rotation == 0)
+        #expect(map.grid == nil)
     }
 }

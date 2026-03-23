@@ -157,4 +157,23 @@ struct CGSizeTests {
         #expect(CGSize(width: 15, height: 10)
             .isAlmostEqual(to: CGSize(width: 15.01, height: 10.01), tolerance: 0.1) == true)
     }
+
+    @Test
+    func `isFinite on finite`() {
+        #expect(CGSize(width: 100, height: 150).isFinite == true)
+    }
+
+    @Test
+    func `isFinite on infinite`() {
+        #expect(CGSize(width: .infinity, height: 150).isFinite == false)
+        #expect(CGSize(width: 100, height: .infinity).isFinite == false)
+        #expect(CGSize(width: .infinity, height: .infinity).isFinite == false)
+    }
+
+    @Test
+    func `isFinite on NaN`() {
+        #expect(CGSize(width: .nan, height: 150).isFinite == false)
+        #expect(CGSize(width: 100, height: .nan).isFinite == false)
+        #expect(CGSize(width: .nan, height: .nan).isFinite == false)
+    }
 }

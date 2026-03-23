@@ -261,6 +261,16 @@ struct SecurityScopedFileWrapperTests {
     }
 }
 
+struct SKTextureFileWrapperTests {
+    @Test
+    func `init(fileWrapper:) works and maintains original image size`() throws {
+        let fileWrapper = try FileWrapper(url: Resource.mapWinterCampDay23x16)
+        let texture = SKTexture(fileWrapper: fileWrapper)
+        #expect(texture != nil)
+        #expect(texture?.size() == CGSize(width: 3220, height: 2240))
+    }
+}
+
 struct TemporaryFileWrapperTests {
     @Test
     func `init(url:) makes a temporary copy of the URL`() throws {

@@ -8,6 +8,10 @@
 import Foundation
 
 extension Token {
+    /// Create a Token from the contents of a URL.
+    /// - Parameter url: URL containing the token image.
+    ///
+    /// `url` is expected to be security scoped from outside the sandbox.
     init(fromSecurityScopedResource url: URL) throws {
         try self.init(
             fileWrapper: SecurityScopedFileWrapper(url: url),

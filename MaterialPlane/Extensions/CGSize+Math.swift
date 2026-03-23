@@ -42,4 +42,9 @@ nonisolated extension CGSize {
         width.isAlmostEqual(to: other.width, tolerance: tolerance)
             && height.isAlmostEqual(to: other.height, tolerance: tolerance)
     }
+
+    /// Whether this size is finite.
+    var isFinite: Bool {
+        width.isFinite && height.isFinite
+    }
 }

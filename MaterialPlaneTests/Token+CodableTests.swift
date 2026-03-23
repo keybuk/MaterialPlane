@@ -97,7 +97,6 @@ struct TokenCodableTests {
 
         #expect(value.fileWrapper == nil)
 
-        #expect(jsonSerialization["creature"] == nil)
         #expect(jsonSerialization["token"] == nil)
     }
 

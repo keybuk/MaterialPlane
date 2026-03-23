@@ -78,18 +78,11 @@ class GridTool: NSResponder {
               rect.size.minMagnitude > 0.1
         else { return }
 
-        // Our coordinates are relative to the current anchor point, and we don't need to care about that just
-        // to choose a new anchor point; but we don't just want any anchor point, we want the one closest to
-        // the true center. That keeps maps within a grid square of their center position, stops them drifting
-        // around, and makes housekeeping preventing overlap much easier.
-        let oldOffset = (node.anchorPoint - CGPoint.center) * node.bounds.size
-        let newOffset = (rect.origin + oldOffset).truncatingRemainder(dividingBy: rect.size)
+        // Our coordinates are relative to the current anchor point, so we need to convert them to source
+        // coordinates first.
+        let offset = (node.anchorPoint - .center) * node.bounds.size
 
-        // The new node scale factor is the ratio of the grid size to the drawn grid size. The new anchorPoint
-        // is the new offset from the center, converted to unit coordinates.
-        scene.dungeon.scaleMap(node.key,
-                               scale: scene.dungeon.gridSize / abs(rect.size),
-                               anchorPoint: .center + newOffset / node.bounds.size)
+        scene.dungeon.setMap(node.key, grid: CGRect(origin: rect.origin + offset, size: rect.size))
     }
 
     override func flagsChanged(with event: NSEvent) {

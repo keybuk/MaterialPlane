@@ -20,4 +20,9 @@ nonisolated extension CGRect {
         origin.isAlmostEqual(to: other.origin, tolerance: tolerance)
             && size.isAlmostEqual(to: other.size, tolerance: tolerance)
     }
+
+    /// Whether this rect is finite.
+    var isFinite: Bool {
+        origin.isFinite && size.isFinite
+    }
 }

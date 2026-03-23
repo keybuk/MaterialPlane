@@ -36,7 +36,7 @@ struct DungeonInitTests {
     }
 }
 
-struct DungeonAddMapTests {
+struct DungeonAddMapFromURLTests {
     @Test
     func `addMap(fromSecurityScopedResource:) adds map`() throws {
         let dungeon = Dungeon()
@@ -44,6 +44,7 @@ struct DungeonAddMapTests {
         let key = try dungeon.addMap(fromSecurityScopedResource: url)
         #expect(!dungeon.maps.isEmpty)
         #expect(dungeon.maps[key] != nil)
+        #expect(dungeon.maps[key]?.position == .zero)
     }
 
     @Test
@@ -102,7 +103,7 @@ struct DungeeonAddMapsTests {
     func `addMaps(_:) adds map`() {
         let dungeon = Dungeon()
         let maps = [
-            Map(name: "map", contentType: .jpeg),
+            Map(position: .zero),
         ]
         let keys = dungeon.addMaps(maps)
         #expect(keys.count == 1)
@@ -114,8 +115,8 @@ struct DungeeonAddMapsTests {
     func `addMaps(_:) adds multiple maps`() {
         let dungeon = Dungeon()
         let maps = [
-            Map(name: "map1", contentType: .jpeg),
-            Map(name: "map2", contentType: .jpeg),
+            Map(position: CGPoint(x: 100, y: 100)),
+            Map(position: CGPoint(x: 200, y: 200)),
         ]
         let keys = dungeon.addMaps(maps)
         #expect(keys.count == 2)
@@ -129,8 +130,8 @@ struct DungeeonAddMapsTests {
     func `addMaps(_:forKeys:) uses provided keys`() {
         let dungeon = Dungeon()
         let maps = [
-            Map(name: "map1", contentType: .jpeg),
-            Map(name: "map2", contentType: .jpeg),
+            Map(position: CGPoint(x: 100, y: 100)),
+            Map(position: CGPoint(x: 200, y: 200)),
         ]
         let keys = OrderedSet([Dungeon.Key(), Dungeon.Key()])
         let addedKeys = dungeon.addMaps(maps, forKeys: keys)
@@ -148,9 +149,7 @@ struct DungeeonAddMapsTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        dungeon.addMaps([
-            Map(name: "map", contentType: .jpeg),
-        ])
+        dungeon.addMaps([Map()])
         #expect(undoManager.canUndo)
         #expect(undoManager.undoActionName == "Add Maps")
     }
@@ -161,9 +160,8 @@ struct DungeeonAddMapsTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        dungeon.addMaps([
-            Map(name: "map", contentType: .jpeg),
-        ], actionName: "Add Castle")
+        dungeon.addMaps([Map()],
+                        actionName: "Add Castle")
         #expect(undoManager.canUndo)
         #expect(undoManager.undoActionName == "Add Castle")
     }
@@ -174,9 +172,7 @@ struct DungeeonAddMapsTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        dungeon.addMaps([
-            Map(name: "map", contentType: .jpeg),
-        ])
+        dungeon.addMaps([Map()])
         undoManager.undo()
         #expect(dungeon.maps.isEmpty)
     }
@@ -187,9 +183,7 @@ struct DungeeonAddMapsTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        dungeon.addMaps([
-            Map(name: "map", contentType: .jpeg),
-        ])
+        dungeon.addMaps([Map()])
         undoManager.undo()
         #expect(undoManager.canRedo)
         #expect(undoManager.redoActionName == "Add Maps")
@@ -201,9 +195,8 @@ struct DungeeonAddMapsTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        dungeon.addMaps([
-            Map(name: "map", contentType: .jpeg),
-        ], actionName: "Add Castle")
+        dungeon.addMaps([Map()],
+                        actionName: "Add Castle")
         undoManager.undo()
         #expect(undoManager.canRedo)
         #expect(undoManager.redoActionName == "Add Castle")
@@ -216,7 +209,7 @@ struct DungeeonAddMapsTests {
         dungeon.undoManager = undoManager
 
         let maps = [
-            Map(name: "map", contentType: .jpeg),
+            Map(position: CGPoint(x: 100, y: 100)),
         ]
         let keys = dungeon.addMaps(maps)
 
@@ -231,7 +224,7 @@ struct DungeonRemoveMapsTests {
     func `removeMaps(_:) removes map`() {
         let dungeon = Dungeon()
         let maps = [
-            Map(name: "map", contentType: .jpeg),
+            Map(position: CGPoint(x: 100, y: 100)),
         ]
         let keys = dungeon.addMaps(maps)
         let removed = dungeon.removeMaps(keys)
@@ -255,9 +248,9 @@ struct DungeonRemoveMapsTests {
     func `removeMaps(_:) removes multiple maps`() {
         let dungeon = Dungeon()
         let maps = [
-            Map(name: "map1", contentType: .jpeg),
-            Map(name: "map2", contentType: .jpeg),
-            Map(name: "map3", contentType: .jpeg),
+            Map(position: CGPoint(x: 100, y: 100)),
+            Map(position: CGPoint(x: 200, y: 200)),
+            Map(position: CGPoint(x: 300, y: 300)),
         ]
         let keys = dungeon.addMaps(maps)
         let removed = dungeon.removeMaps([keys[0], keys[2]])
@@ -274,9 +267,7 @@ struct DungeonRemoveMapsTests {
         dungeon.undoManager = undoManager
 
         let keys = undoManager.withoutUndoRegistration {
-            dungeon.addMaps([
-                Map(name: "map", contentType: .jpeg),
-            ])
+            dungeon.addMaps([Map()])
         }
 
         dungeon.removeMaps(keys)
@@ -291,9 +282,7 @@ struct DungeonRemoveMapsTests {
         dungeon.undoManager = undoManager
 
         let keys = undoManager.withoutUndoRegistration {
-            dungeon.addMaps([
-                Map(name: "map", contentType: .jpeg),
-            ])
+            dungeon.addMaps([Map()])
         }
 
         dungeon.removeMaps(keys, actionName: "Remove Castle")
@@ -308,9 +297,7 @@ struct DungeonRemoveMapsTests {
         dungeon.undoManager = undoManager
 
         let keys = undoManager.withoutUndoRegistration {
-            dungeon.addMaps([
-                Map(name: "map", contentType: .jpeg),
-            ])
+            dungeon.addMaps([Map()])
         }
 
         dungeon.removeMaps(keys)
@@ -325,9 +312,7 @@ struct DungeonRemoveMapsTests {
         dungeon.undoManager = undoManager
 
         let keys = undoManager.withoutUndoRegistration {
-            dungeon.addMaps([
-                Map(name: "map", contentType: .jpeg),
-            ])
+            dungeon.addMaps([Map()])
         }
 
         dungeon.removeMaps(keys)
@@ -343,9 +328,7 @@ struct DungeonRemoveMapsTests {
         dungeon.undoManager = undoManager
 
         let keys = undoManager.withoutUndoRegistration {
-            dungeon.addMaps([
-                Map(name: "map", contentType: .jpeg),
-            ])
+            dungeon.addMaps([Map()])
         }
 
         dungeon.removeMaps(keys, actionName: "Remove Castle")
@@ -361,9 +344,7 @@ struct DungeonRemoveMapsTests {
         dungeon.undoManager = undoManager
 
         let keys = undoManager.withoutUndoRegistration {
-            dungeon.addMaps([
-                Map(name: "map", contentType: .jpeg),
-            ])
+            dungeon.addMaps([Map()])
         }
 
         dungeon.removeMaps(keys)
@@ -373,106 +354,142 @@ struct DungeonRemoveMapsTests {
     }
 }
 
-struct DungeonScaleMapTests {
+struct DungeonSetMapTests {
     @Test
-    func `scaleMap(_:scale:anchorPoint:) updates map scale and anchorPoint`() {
+    func `setMap(_:grid:) sets map grid`() {
         let dungeon = Dungeon()
         let maps = [
-            Map(name: "map", contentType: .jpeg),
+            Map(position: CGPoint(x: 100, y: 100)),
         ]
         let keys = dungeon.addMaps(maps)
-        let scaledMap = dungeon.scaleMap(keys[0],
-                                         scale: .square(2),
-                                         anchorPoint: CGPoint(x: 0.25, y: 0.75))
-        #expect(scaledMap == maps[0])
+        let oldMap = dungeon.setMap(keys[0],
+                                    grid: CGRect(origin: CGPoint(x: 100, y: 150),
+                                                 size: .square(75)))
+        #expect(oldMap == maps[0])
 
-        #expect(dungeon.maps[keys[0]]?.scale == .square(2))
-        #expect(dungeon.maps[keys[0]]?.anchorPoint == CGPoint(x: 0.25, y: 0.75))
+        #expect(dungeon.maps[keys[0]]?.grid == CGRect(origin: CGPoint(x: 100, y: 150),
+                                                      size: .square(75)))
     }
 
     @Test
-    func `scaleMap(_:scale:anchorPoint:) does nothing when map is not in dungeon`() {
+    func `setMap(_:grid:) updates map grid`() {
+        let dungeon = Dungeon()
+        let maps = [
+            Map(position: CGPoint(x: 100, y: 100),
+                grid: CGRect(origin: CGPoint(x: 100, y: 150),
+                             size: .square(75))),
+        ]
+        let keys = dungeon.addMaps(maps)
+        let oldMap = dungeon.setMap(keys[0],
+                                    grid: CGRect(origin: CGPoint(x: 150, y: 100),
+                                                 size: .square(50)))
+        #expect(oldMap == maps[0])
+
+        #expect(dungeon.maps[keys[0]]?.grid == CGRect(origin: CGPoint(x: 150, y: 100),
+                                                      size: .square(50)))
+    }
+
+    @Test
+    func `setMap(_:grid:) removes map grid`() {
+        let dungeon = Dungeon()
+        let maps = [
+            Map(position: CGPoint(x: 100, y: 100),
+                grid: CGRect(origin: CGPoint(x: 100, y: 150),
+                             size: .square(75))),
+        ]
+        let keys = dungeon.addMaps(maps)
+        let oldMap = dungeon.setMap(keys[0], grid: nil)
+        #expect(oldMap == maps[0])
+
+        #expect(dungeon.maps[keys[0]]?.grid == nil)
+    }
+
+    @Test
+    func `setMap(_:grid:) does nothing when map is not in dungeon`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        #expect(dungeon.scaleMap(Dungeon.Key(), scale: .square(2), anchorPoint: .zero) == nil)
+        #expect(dungeon.setMap(Dungeon.Key(),
+                               grid: CGRect(origin: CGPoint(x: 100, y: 150),
+                                            size: .square(75))) == nil)
         #expect(!undoManager.canUndo)
     }
 
     @Test
-    func `scaleMap(_:scale:anchorPoint:) registers undo action`() {
+    func `setMap(_:grid:) registers undo action`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
         let keys = undoManager.withoutUndoRegistration {
-            dungeon.addMaps([
-                Map(name: "map", contentType: .jpeg),
-            ])
+            dungeon.addMaps([Map()])
         }
 
-        dungeon.scaleMap(keys[0], scale: .square(2), anchorPoint: CGPoint(x: 0.25, y: 0.75))
+        dungeon.setMap(keys[0], grid: CGRect(origin: CGPoint(x: 100, y: 150),
+                                             size: .square(75)))
         #expect(undoManager.canUndo)
-        #expect(undoManager.undoActionName == "Scale Map")
+        #expect(undoManager.undoActionName == "Grid")
     }
 
     @Test
-    func `scaleMap(_:scale:anchorPoint:) undo restores original scale and anchorPoint`() {
+    func `setMap(_:grid:) undo restores original grid`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
         let keys = undoManager.withoutUndoRegistration {
             dungeon.addMaps([
-                Map(name: "map",
-                    contentType: .jpeg,
-                    anchorPoint: CGPoint(x: 0.25, y: 0.75),
-                    scale: .square(2)),
+                Map(position: CGPoint(x: 100, y: 100),
+                    grid: CGRect(origin: CGPoint(x: 100, y: 150),
+                                 size: .square(75))),
             ])
         }
 
-        let scaledMap = dungeon.scaleMap(keys[0], scale: .square(3), anchorPoint: CGPoint(x: 0.75, y: 0.25))
+        let oldMap = dungeon.setMap(keys[0],
+                                    grid: CGRect(origin: CGPoint(x: 150, y: 100),
+                                                 size: .square(50)))
         undoManager.undo()
-        #expect(dungeon.maps[keys[0]]?.scale == scaledMap?.scale)
-        #expect(dungeon.maps[keys[0]]?.anchorPoint == scaledMap?.anchorPoint)
+        #expect(dungeon.maps[keys[0]]?.grid == oldMap?.grid)
     }
 
     @Test
-    func `scaleMap(_:scale:anchorPoint:) undo registers redo action`() {
+    func `setMap(_:grid:) undo registers redo action`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
         let keys = undoManager.withoutUndoRegistration {
-            dungeon.addMaps([
-                Map(name: "map", contentType: .jpeg),
-            ])
+            dungeon.addMaps([Map()])
         }
 
-        dungeon.scaleMap(keys[0], scale: .square(2), anchorPoint: CGPoint(x: 0.25, y: 0.75))
+        dungeon.setMap(keys[0], grid: CGRect(origin: CGPoint(x: 100, y: 150),
+                                             size: .square(75)))
         undoManager.undo()
         #expect(undoManager.canRedo)
-        #expect(undoManager.redoActionName == "Scale Map")
+        #expect(undoManager.redoActionName == "Grid")
     }
 
     @Test
-    func `scaleMap(_:scale:anchorPoint:) redo restores scale and anchorPoint`() {
+    func `setMap(_:grid:) redo restores grid`() {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
         let keys = undoManager.withoutUndoRegistration {
             dungeon.addMaps([
-                Map(name: "map", contentType: .jpeg),
+                Map(position: CGPoint(x: 100, y: 100),
+                    grid: CGRect(origin: CGPoint(x: 100, y: 150),
+                                 size: .square(75))),
             ])
         }
 
-        dungeon.scaleMap(keys[0], scale: .square(2), anchorPoint: CGPoint(x: 0.25, y: 0.75))
+        dungeon.setMap(keys[0], grid: CGRect(origin: CGPoint(x: 150, y: 100),
+                                             size: .square(50)))
         undoManager.undo()
         undoManager.redo()
-        #expect(dungeon.maps[keys[0]]?.scale == .square(2))
-        #expect(dungeon.maps[keys[0]]?.anchorPoint == CGPoint(x: 0.25, y: 0.75))
+        #expect(dungeon.maps[keys[0]]?.grid == CGRect(origin: CGPoint(x: 150, y: 100),
+                                                      size: .square(50)))
     }
 }
 

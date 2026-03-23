@@ -113,26 +113,24 @@ final class Dungeon: ObservableObject {
         return removedMaps
     }
 
-    /// Change a map's scale and anchor point.
+    /// Change a map's reference grid.
     /// - Parameters:
     ///   - key: Key of map to change.
-    ///   - scale: New scale factor.
-    ///   - anchorPoint: New anchor point.
+    ///   - grid: New reference grid.
     /// - Returns: Original Map or `nil` if not found.
     ///
     /// Registers an undoable "Scale Map" action.
     @discardableResult
-    func scaleMap(_ key: Key, scale: CGSize, anchorPoint: CGPoint) -> Map? {
+    func setMap(_ key: Key, grid: CGRect?) -> Map? {
         let oldMap = maps.updateValue(forKey: key) { map in
-            map.scale = scale
-            map.anchorPoint = anchorPoint
+            map.grid = grid
         }
 
         if let oldMap {
             undoManager?.registerUndo(withTarget: self) { dungeon in
-                dungeon.scaleMap(key, scale: oldMap.scale, anchorPoint: oldMap.anchorPoint)
+                dungeon.setMap(key, grid: oldMap.grid)
             }
-            undoManager?.setActionName("Scale Map")
+            undoManager?.setActionName("Grid")
         }
 
         return oldMap

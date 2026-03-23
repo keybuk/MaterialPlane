@@ -109,10 +109,10 @@ class DungeonScene: SKScene {
         var contentDidChange = false
         var contentFrame: CGRect?
         for (key, map) in dungeon.maps {
-            var mapDidChange = false
-            let mapNode = updateNode(forKey: key, &mapDidChange, default: MapNode(forKey: key, map: map))
-            updateMapNode(mapNode, &mapDidChange)
-            if mapDidChange {
+            let mapNode = updateNode(forKey: key, default: MapNode(forKey: key, map: map)) { mapNode in
+                addGridNode(for: mapNode)
+            }
+            if mapNode.update(from: map) {
                 contentDidChange = true
             }
 
@@ -382,12 +382,12 @@ class DungeonScene: SKScene {
     /// Create a node if it doesn't exist.
     /// - Parameters:
     ///   - key: Key for the node.
-    ///   - didCreateNode: Updated to `true` if the node was created.
     ///   - defaultValue: Value to use when creating the node.
+    ///   - creation: Run if the node is newly created
     /// - Returns: Pre-existing or created node.
     func updateNode<Node: SKNode>(forKey key: Dungeon.Key,
-                                  _ didCreateNode: inout Bool,
-                                  default defaultValue: @autoclosure () -> Node)
+                                  default defaultValue: @autoclosure () -> Node,
+                                  creation: (Node) -> Void = { _ in })
         -> Node
     {
         let name = key
@@ -401,19 +401,10 @@ class DungeonScene: SKScene {
 
         let node = defaultValue()
         node.name = name
-
         addChild(node)
+        creation(node)
 
-        didCreateNode = true
         return node
-    }
-
-    func updateNode<Node: SKNode>(forKey key: Dungeon.Key,
-                                  default defaultValue: @autoclosure () -> Node)
-        -> Node
-    {
-        var didCreateNode = false
-        return updateNode(forKey: key, &didCreateNode, default: defaultValue())
     }
 
     /// Redraw camera nodes.
@@ -512,70 +503,6 @@ class DungeonScene: SKScene {
     }
 
     // MARK: Maps
-
-    /// Update a map node.
-    /// - Parameters:
-    ///   - mapNode: Node to update.
-    ///   - contentDidChange: Updated to `true` if the node was changed.
-    ///
-    /// If the node has been newly created, `contentDidChange` should be `true` when calling this function.
-    func updateMapNode(_ mapNode: MapNode, _ contentDidChange: inout Bool) {
-        guard let map = dungeon.maps[mapNode.key] else { return }
-        print("🗺️ \(map.name)")
-
-        if contentDidChange {
-            addGridNode(for: mapNode)
-        }
-
-        let cameraPosition: CGPoint? = if !contentDidChange, let cameraNode, mapNode.contains(cameraNode.position) {
-            // Save the camera's position in node coordinates so we can adjust later.
-            // SpriteKit BUG: `camera.contains(node)` always returns `false`.
-            convert(cameraNode.position, to: mapNode)
-        } else {
-            nil
-        }
-
-        if !mapNode.position.isAlmostEqual(to: map.position) {
-            mapNode.position = map.position
-            print("position ← \(mapNode.position)")
-            contentDidChange = true
-        }
-
-        let oldScale = mapNode.scale
-        if !mapNode.scale.isAlmostEqual(to: map.scale) {
-            mapNode.scale = map.scale
-            print("scale ← \(mapNode.scale)")
-            contentDidChange = true
-        }
-
-        let oldAnchorPoint = mapNode.anchorPoint
-        if !mapNode.anchorPoint.isAlmostEqual(to: map.anchorPoint) {
-            mapNode.anchorPoint = map.anchorPoint
-            print("anchorPoint ← \(mapNode.anchorPoint)")
-            contentDidChange = true
-        }
-
-        if !mapNode.zRotation.isAlmostEqual(to: map.zRotation) {
-            mapNode.zRotation = map.zRotation
-            print("zRotation ← \(mapNode.zRotation)")
-            contentDidChange = true
-        }
-
-        // In order to give the illusion that we adjusted the grid, rather than the map, we scale and move the
-        // camera too.
-        if let cameraPosition,
-           !mapNode.scale.isAlmostEqual(to: oldScale) || !mapNode.anchorPoint.isAlmostEqual(to: oldAnchorPoint)
-        {
-            // Scaling the camera by the ratio of change in the mapNode scale gives the appearance it didn't change.
-            setCamera(scaleBy: .square((mapNode.scale / oldScale).max))
-
-            // Moving the camera is trickier, we know where the camera's position was in mapNode coordinates, so
-            // converting this back should center the camera on the same position as before. But we have to take
-            // into account that changing the anchor point changes the zero point of the mapNode's coordinate system.
-            setCamera(position: convert(cameraPosition, from: mapNode)
-                + (oldAnchorPoint - mapNode.anchorPoint) * convert(mapNode.bounds.size, from: mapNode))
-        }
-    }
 
     /// Map nodes in the scene.
     var mapNodes: [MapNode] {

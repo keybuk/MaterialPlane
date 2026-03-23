@@ -6,35 +6,32 @@
 //
 
 import Foundation
-import UniformTypeIdentifiers
 
 nonisolated extension Map: Codable {
     enum CodingKeys: String, CodingKey {
-        case name
-        case contentType
         case position
-        case anchorPoint
-        case scale
-        case zRotation
+        case rotation
+        case grid
+        case map
     }
 
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        name = try container.decode(String.self, forKey: .name)
-        contentType = try container.decode(UTType.self, forKey: .contentType)
         position = try container.decode(CGPoint.self, forKey: .position)
-        anchorPoint = try container.decode(CGPoint.self, forKey: .anchorPoint)
-        scale = try container.decode(CGSize.self, forKey: .scale)
-        zRotation = try container.decode(CGFloat.self, forKey: .zRotation)
+        rotation = try container.decode(CGFloat.self, forKey: .rotation)
+        grid = try container.decodeIfPresent(CGRect.self, forKey: .grid)
+
+        if let map = try container.decodeIfPresent(String.self, forKey: .map) {
+            fileWrapper = FileWrapper(regularFileWithContents: Data())
+            fileWrapper.filename = map
+        }
     }
 
     func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(name, forKey: .name)
-        try container.encode(contentType.identifier, forKey: .contentType)
         try container.encode(position, forKey: .position)
-        try container.encode(anchorPoint, forKey: .anchorPoint)
-        try container.encode(scale, forKey: .scale)
-        try container.encode(zRotation, forKey: .zRotation)
+        try container.encode(rotation, forKey: .rotation)
+        try container.encodeIfPresent(grid, forKey: .grid)
+        try container.encodeIfPresent(fileWrapper.filename, forKey: .map)
     }
 }

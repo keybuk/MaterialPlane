@@ -237,7 +237,7 @@ struct CameraFrameTests {
         #expect(camera.frame
             .isAlmostEqual(to: CGRect(origin: CGPoint(x: 200 - angledSide / 2, y: 150 - angledSide / 2),
                                       size: CGSize(width: angledSide, height: angledSide)),
-                           tolerance: 0.001))
+                           tolerance: Camera.tolerance))
     }
 }
 
