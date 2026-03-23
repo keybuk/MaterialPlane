@@ -27,7 +27,7 @@ jobs:
       - name: Set Build Number
         run: |
           /usr/libexec/PlistBuddy \
-            -c "Set :CFBundleVersion ${{ github.run_number }}" \
+            -c "Add :CFBundleVersion ${{ github.run_number }}" \
             "MaterialPlane/Info.plist"
 
       - name: Build and Archive
@@ -64,8 +64,15 @@ jobs:
           cd build/MaterialPlane
           zip -r "Material Plane.zip" "Material Plane.app"
 
-      - name: Upload Release
+      - name: Upload Release Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Material Plane
-          path: build/MaterialPlane/Material Plane.zip
+          path: build/MaterialPlane/Material Plane.app
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: build/MaterialPlane/Material Plane.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
