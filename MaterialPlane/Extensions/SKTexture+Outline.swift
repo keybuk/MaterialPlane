@@ -46,7 +46,10 @@ extension SKTexture {
         guard let outputImage = blendWithMask.outputImage,
               let outputCGImage = CIContext().createCGImage(outputImage,
                                                             from: outputImage.extent)
-        else { return nil }
+        else {
+            print("Failed to generate outline texture")
+            return nil
+        }
 
         let texture = SKTexture(cgImage: outputCGImage)
         let size = size * texture.size() / self.size()

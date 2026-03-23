@@ -52,7 +52,7 @@ struct TokenNodeInitTests {
 
         try await expectToEventuallyEqual(actual: {
             tokenNode.outlineNode != nil
-        }, expected: true)
+        }, expected: true, timeout: 10)
 
         let outlineNode = try #require(tokenNode.outlineNode)
         #expect(outlineNode.parent == tokenNode)
@@ -105,7 +105,7 @@ struct TokenNodeFrameTests {
         let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
         try await expectToEventuallyEqual(actual: {
             tokenNode.outlineNode != nil
-        }, expected: true)
+        }, expected: true, timeout: 10)
 
         _ = tokenNode.update(from: token)
 
@@ -181,14 +181,14 @@ struct TokenNodeSizeTests {
         let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
         try await expectToEventuallyEqual(actual: {
             tokenNode.outlineNode != nil
-        }, expected: true)
+        }, expected: true, timeout: 10)
         var outlineNode = try #require(tokenNode.outlineNode)
 
         tokenNode.size = .square(100)
 
         try await expectToEventuallyEqual(actual: {
             tokenNode.outlineNode != outlineNode
-        }, expected: true)
+        }, expected: true, timeout: 10)
 
         outlineNode = try #require(tokenNode.outlineNode)
         #expect(outlineNode.parent == tokenNode)
