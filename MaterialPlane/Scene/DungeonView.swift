@@ -62,9 +62,9 @@ struct DungeonView: NSViewRepresentable {
         }
 
         // Update the scene camera from the model.
-        scene.setCamera(position: dungeon.camera[.dungeonMaster].pendingPosition,
-                        scale: dungeon.camera[.dungeonMaster].pendingScale,
-                        zRotation: dungeon.camera[.dungeonMaster].pendingRotation)
+        scene.setCamera(position: dungeon.camera[role].pendingPosition,
+                        scale: dungeon.camera[role].pendingScale,
+                        zRotation: dungeon.camera[role].pendingRotation)
 
         // Update the scene from the model.
         scene.updateScene()
