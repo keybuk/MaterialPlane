@@ -100,7 +100,6 @@ class MapNode: SKNode {
         }
         #endif
 
-
         // Save the camera's position in node coordinates so we can adjust later; except on the initial update,
         // or if the map is off-screen.
         // SpriteKit BUG: `camera.contains(node)` always returns `false`.
