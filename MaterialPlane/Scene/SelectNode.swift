@@ -14,14 +14,15 @@ import SpriteKit
 class SelectNode: SKShapeNode, RedrawableNode {
     enum Operation {
         case replace
+        case toggle
         case add
         case subtract
 
         init(modifierFlags: NSEvent.ModifierFlags) {
-            // Reset the selection unless ⌘ or ⌃ are held.
+            // Reset the selection unless ⌘ or ⌥ are held.
             self = if modifierFlags.contains(.command) {
                 .add
-            } else if modifierFlags.contains(.control) {
+            } else if modifierFlags.contains(.option) {
                 .subtract
             } else {
                 .replace
@@ -139,18 +140,34 @@ class SelectNode: SKShapeNode, RedrawableNode {
 
                 guard rect.contains(tokenNode.position) else { continue }
 
-                if operation == .subtract {
+                switch operation {
+                case .subtract:
                     selection.remove(tokenNode.key)
-                } else {
+                case .add:
                     selection.append(tokenNode.key)
+                case .replace: fallthrough
+                case .toggle:
+                    if selection.contains(tokenNode.key) {
+                        selection.remove(tokenNode.key)
+                    } else {
+                        selection.append(tokenNode.key)
+                    }
                 }
             }
         } else if let tokenNode = scene.tokenNode(at: rect.origin) {
             // If the mouse didn't move far enough to draw a box, select the token where clicked.
-            if operation == .subtract {
+            switch operation {
+            case .subtract:
                 selection.remove(tokenNode.key)
-            } else {
+            case .add:
                 selection.append(tokenNode.key)
+            case .replace: fallthrough
+            case .toggle:
+                if selection.contains(tokenNode.key) {
+                    selection.remove(tokenNode.key)
+                } else {
+                    selection.append(tokenNode.key)
+                }
             }
         }
 
