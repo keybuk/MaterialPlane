@@ -68,7 +68,7 @@ struct TokenNodeInitTests {
 
 struct TokenNodeBoundsTests {
     @Test
-    func `bounds returns spriteNode size`() throws {
+    func `bounds returns SpriteNode size`() throws {
         let token = try Token(
             position: CGPoint(x: 150, y: 200),
             size: .square(50),
@@ -83,7 +83,7 @@ struct TokenNodeBoundsTests {
 @MainActor
 struct TokenNodeFrameTests {
     @Test
-    func `calculateAccumulatedFrame() returns spriteNode size`() throws {
+    func `calculateAccumulatedFrame() returns SpriteNode size`() throws {
         let token = try Token(
             position: CGPoint(x: 150, y: 200),
             size: .square(50),
@@ -98,7 +98,7 @@ struct TokenNodeFrameTests {
     }
 
     @Test
-    func `calculateAccumulatedFrame() excludes outlineNode`() async throws {
+    func `calculateAccumulatedFrame() excludes OutlineNode`() async throws {
         let token = try Token(
             position: CGPoint(x: 150, y: 200),
             size: .square(50),
@@ -165,7 +165,7 @@ struct TokenNodeSizeTests {
     }
 
     @Test
-    func `size sets spriteNode size`() throws {
+    func `size sets SpriteNode size`() throws {
         let token = try Token(
             size: .square(50),
             fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
@@ -178,7 +178,7 @@ struct TokenNodeSizeTests {
     }
 
     @Test
-    func `size regenerates outlineNode`() async throws {
+    func `size regenerates OutlineNode`() async throws {
         let token = try Token(
             size: .square(50),
             fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),

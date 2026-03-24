@@ -225,9 +225,7 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
 
         let keyCode = Int(event.keyCode)
 
-        if let index = pressedKeys.firstIndex(of: keyCode) {
-            pressedKeys.remove(at: index)
-        } else {
+        if pressedKeys.remove(keyCode) == nil {
             defaultResponder?.keyUp(with: event)
         }
     }

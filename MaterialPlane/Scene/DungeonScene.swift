@@ -17,7 +17,7 @@ class DungeonScene: SKScene {
     var displaySize = CGSize.square(72) {
         didSet {
             // Only use a non-square grid if the screen is truly non-square.
-            if displaySize.width.isAlmostEqual(to: displaySize.height, tolerance: 2.0) {
+            if displaySize.width.isAlmostEqual(to: displaySize.height, tolerance: 2) {
                 displaySize = displaySize.constrainedToSquare
             }
             print("displaySize ← \(displaySize)")
