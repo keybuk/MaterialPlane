@@ -23,11 +23,9 @@ class TokenNode: SKNode {
     init(forKey key: Dungeon.Key, token: Token) {
         self.key = key
 
-        let texture = token.fileWrapper
-            .regularFileContents
-            .flatMap(NSImage.init(data:))
-            .map(SKTexture.init(image:))
-
+        guard let texture = SKTexture(fileWrapper: token.fileWrapper) else {
+            preconditionFailure("Failed to load image data from token")
+        }
         spriteNode = SKSpriteNode(texture: texture, size: token.size)
 
         super.init()
@@ -115,12 +113,12 @@ class TokenNode: SKNode {
     ///
     /// Returns the scale-adjusted bounds of the sprite node.
     var bounds: CGRect {
-        CGRect(bounds: spriteNode.size)
+        CGRect(bounds: size)
     }
 
     /// The dimensions of the node in its parent's coordinate space.
     var size: CGSize {
-        get { spriteNode.size }
+        get { spriteNode.size.isFinite ? spriteNode.size : .zero }
         set {
             spriteNode.size = newValue
             generateOutlineNode(size: newValue)
