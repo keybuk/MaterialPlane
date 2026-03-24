@@ -12,7 +12,7 @@ class HandTool: NSResponder {
     let scene: DungeonScene
 
     /// Location of last mouse event in scene coordinates.
-    private var lastMouseLocation: CGPoint = .zero
+    private var lastMouseLocation: CGPoint?
 
     init(scene: DungeonScene) {
         self.scene = scene
@@ -30,6 +30,9 @@ class HandTool: NSResponder {
     }
 
     override func mouseDragged(with event: NSEvent) {
+        guard let lastMouseLocation else {
+            preconditionFailure("mouseDragged(with:) called without mouseDown(with:")
+        }
 
         // The delta of movement since the last event in camera coordinates, converted to scene
         // coordinates, gives the correct new location for the camera.
@@ -39,6 +42,16 @@ class HandTool: NSResponder {
         scene.setCamera(position: scene.convert(.zero + delta, from: scene.cameraNode),
                         coalesceUpdates: true)
 
-        lastMouseLocation = currentMouseLocation
+        self.lastMouseLocation = currentMouseLocation
+    }
+
+    override func mouseUp(with _: NSEvent) {
+        precondition(lastMouseLocation != nil, "mouseUp(with:) called without mouseDown(with:")
+        lastMouseLocation = nil
+    }
+
+    override func mouseCancelled(with _: NSEvent) {
+        precondition(lastMouseLocation != nil, "mouseCancelled(with:) called without mouseDown(with:")
+        lastMouseLocation = nil
     }
 }

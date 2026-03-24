@@ -73,7 +73,9 @@ class SelectNode: SKShapeNode, RedrawableNode {
     }
 
     func draw() {
-        guard let scene = scene as? DungeonScene else { return }
+        guard let scene = scene as? DungeonScene else {
+            preconditionFailure("draw() called while SelectNode not in scene")
+        }
 
         // Remove camera rotation, and draw a box matching the bounds of the selection.
         zRotation = -scene.cameraNode.zRotation
@@ -97,7 +99,9 @@ class SelectNode: SKShapeNode, RedrawableNode {
     // SelectTool.mouseDown() itself, meaning SelectTool remains the mouse responder.
 
     override func mouseDragged(with event: NSEvent) {
-        guard let scene = scene as? DungeonScene else { return }
+        guard let scene = scene as? DungeonScene else {
+            preconditionFailure("mouseDragged(with:) called while SelectNode not in scene")
+        }
 
         rect.size = event.location(in: scene) - rect.origin
         if rect.size.maxMagnitude >= 1 {
@@ -119,7 +123,9 @@ class SelectNode: SKShapeNode, RedrawableNode {
     }
 
     override func mouseUp(with _: NSEvent) {
-        guard let scene = scene as? DungeonScene else { return }
+        guard let scene = scene as? DungeonScene else {
+            preconditionFailure("mouseUp(with:) called while SelectNode not in scene")
+        }
 
         var selection = scene.dungeon.selection
         if operation == .replace {
@@ -152,7 +158,9 @@ class SelectNode: SKShapeNode, RedrawableNode {
     }
 
     override func mouseCancelled(with _: NSEvent) {
-        guard let scene = scene as? DungeonScene else { return }
+        guard let scene = scene as? DungeonScene else {
+            preconditionFailure("mouseCancelled(with:) called while SelectNode not in scene")
+        }
 
         for tokenNode in scene.tokenNodes {
             tokenNode.outlineNode?.isHidden = true

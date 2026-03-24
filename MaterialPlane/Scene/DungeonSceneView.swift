@@ -12,7 +12,8 @@ import SpriteKit
 
 class DungeonSceneView: SKView, NSMenuItemValidation {
     override var scene: DungeonScene {
-        super.scene as! DungeonScene
+        precondition(super.scene != nil, "DungeonSceneView.scene is not set")
+        return super.scene as! DungeonScene
     }
 
     var viewDelegate: DungeonSceneViewDelegate?
@@ -92,6 +93,7 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
     }
 
     func didChangeScreen() {
+        // Called when window is going away or off-screen, so not an error.
         guard let screen = window?.screen,
               let displayId = screen.cgDirectDisplayID else { return }
 

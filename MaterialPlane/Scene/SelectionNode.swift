@@ -57,7 +57,9 @@ class SelectionNode: SKShapeNode, RedrawableNode {
     }
 
     func draw() {
-        guard let scene = scene as? DungeonScene else { return }
+        guard let scene = scene as? DungeonScene else {
+            preconditionFailure("draw() called while SelectionNode not in scene")
+        }
 
         zRotation = -scene.cameraNode.zRotation
 
@@ -89,7 +91,9 @@ class SelectionNode: SKShapeNode, RedrawableNode {
     // selection area while preserving the selection.
 
     override func mouseDown(with event: NSEvent) {
-        guard let scene = scene as? DungeonScene else { return }
+        guard let scene = scene as? DungeonScene else {
+            preconditionFailure("mouseDown(with:) called while SelectionNode not in scene")
+        }
 
         mouseDownLocation = event.location(in: scene)
         mouseDownToken = scene.tokenNode(at: mouseDownLocation!)
@@ -98,7 +102,10 @@ class SelectionNode: SKShapeNode, RedrawableNode {
 
     override func mouseDragged(with event: NSEvent) {
         guard let scene = scene as? DungeonScene,
-              let mouseDownLocation else { return }
+              let mouseDownLocation
+        else {
+            preconditionFailure("mouseDragged(with:) called without mouseDown(with:)")
+        }
 
         let dragMovement = event.location(in: scene) - mouseDownLocation
         guard lastDragMovement != nil || dragMovement.maxMagnitude >= 1 else { return }
@@ -107,16 +114,14 @@ class SelectionNode: SKShapeNode, RedrawableNode {
         // having to wiggle the mouse.
         lastDragMovement = dragMovement
 
-        dragSelection(by: dragMovement, from: event)
+        dragSelection(by: dragMovement, in: scene, from: event)
     }
 
-    private func snapMovement(_ movement: CGSize, from event: NSEvent) -> CGSize {
-        guard let scene = scene as? DungeonScene else { return movement }
-
+    private func snapMovement(_ movement: CGSize, in scene: DungeonScene, from event: NSEvent) -> CGSize {
         // Snap dragging to the grid, unless ⌥ is being held.
         // What we snap to the grid depends on the mouse down location, if on a token we use that token and snap to
         // grid squares, otherwise we use the frame itself and snap it to intersections.
-        return if event.modifierFlags.contains(.option) {
+        if event.modifierFlags.contains(.option) {
             movement
         } else if let mouseDownToken {
             (mouseDownToken.position + movement)
@@ -129,10 +134,8 @@ class SelectionNode: SKShapeNode, RedrawableNode {
         }
     }
 
-    private func dragSelection(by dragMovement: CGSize, from event: NSEvent) {
-        guard let scene = scene as? DungeonScene else { return }
-
-        let movement = snapMovement(dragMovement, from: event)
+    private func dragSelection(by dragMovement: CGSize, in scene: DungeonScene, from event: NSEvent) {
+        let movement = snapMovement(dragMovement, in: scene, from: event)
 
         // Move our position, rather than recalculate the selectedFrame, since the relative position of
         // selected tokens remains unchanged.
@@ -148,13 +151,16 @@ class SelectionNode: SKShapeNode, RedrawableNode {
 
     override func mouseUp(with event: NSEvent) {
         guard let scene = scene as? DungeonScene,
-              let lastDragMovement else { return }
+              let lastDragMovement
+        else {
+            preconditionFailure("mouseUp(with:) called without mouseDown(with:)")
+        }
 
         position = .zero
 
         scene.dungeon.moveTokens(
             scene.dungeon.selection,
-            by: snapMovement(lastDragMovement, from: event),
+            by: snapMovement(lastDragMovement, in: scene, from: event),
         )
 
         mouseDownLocation = nil
@@ -162,7 +168,11 @@ class SelectionNode: SKShapeNode, RedrawableNode {
     }
 
     override func mouseCancelled(with _: NSEvent) {
-        guard let scene = scene as? DungeonScene else { return }
+        guard let scene = scene as? DungeonScene,
+              lastDragMovement != nil
+        else {
+            preconditionFailure("mouseCancelled(with:) called without mouseDown(with:)")
+        }
 
         position = .zero
 
@@ -178,13 +188,18 @@ class SelectionNode: SKShapeNode, RedrawableNode {
     }
 
     override func flagsChanged(with event: NSEvent) {
+        guard let scene = scene as? DungeonScene else {
+            preconditionFailure("flagsChanged(with:) called while SelectionNode not in scene")
+        }
         guard let lastDragMovement else { return }
 
-        dragSelection(by: lastDragMovement, from: event)
+        dragSelection(by: lastDragMovement, in: scene, from: event)
     }
 
     override func keyDown(with event: NSEvent) {
-        guard let scene = scene as? DungeonScene else { return }
+        guard let scene = scene as? DungeonScene else {
+            preconditionFailure("keyDown(with:) called while SelectionNode not in scene")
+        }
 
         let keyCode = Int(event.keyCode)
 

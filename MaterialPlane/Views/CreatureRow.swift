@@ -19,7 +19,7 @@ struct CreatureRow: View {
                 .frame(width: 50, height: 50)
 
             VStack(alignment: .leading) {
-                Text("\(creature.name!)")
+                Text("\(creature.name ?? "Creature")")
                     .font(.headline)
 
                 if creature.size?.count == 1,

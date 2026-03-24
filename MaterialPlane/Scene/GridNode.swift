@@ -86,7 +86,9 @@ class GridNode: SKShapeNode, RedrawableNode {
     /// Calculates the grid's position, bounds, and drawn grid size and only redraws the texture if those have changed
     /// since the last call.
     func draw() {
-        guard let scene = scene as? DungeonScene else { return }
+        guard let scene = scene as? DungeonScene else {
+            preconditionFailure("draw() called while GridNode not in scene")
+        }
         print("🔳 draw")
 
         // Invert out the camera's rotation so the grid aligns with the scene.

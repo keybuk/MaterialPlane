@@ -40,7 +40,9 @@ final class Session: Identifiable, RawRepresentable {
     }
 
     convenience init?(rawValue: RawValue) {
-        guard let uuid = UUID(uuidString: rawValue) else { return nil }
+        guard let uuid = UUID(uuidString: rawValue) else {
+            preconditionFailure("Session identifier \(rawValue) is not a valid UUID")
+        }
         self.init(id: uuid)
     }
 

@@ -42,7 +42,9 @@ class GridTool: NSResponder {
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard let gridNode else { return }
+        guard let gridNode else {
+            preconditionFailure("mouseDragged(with:) called without mouseDown(with:)")
+        }
 
         // The total delta of movement since the original event, in map node coordinates, gives us the
         // desired grid size.
@@ -53,12 +55,10 @@ class GridTool: NSResponder {
         // having to wiggle the mouse.
         lastMouseMovement = mouseMovement
 
-        setGridSize(mouseMovement, from: event)
+        setGridNode(gridNode, size: mouseMovement, from: event)
     }
 
-    func setGridSize(_ size: CGSize, from event: NSEvent) {
-        guard let gridNode else { return }
-
+    func setGridNode(_ gridNode: GridNode, size: CGSize, from event: NSEvent) {
         // Constrain to a square, maintaining direction, unless ⌥ is being held.
         if event.modifierFlags.contains(.option) {
             gridNode.rect!.size = size
@@ -70,7 +70,9 @@ class GridTool: NSResponder {
     }
 
     override func mouseUp(with event: NSEvent) {
-        guard let gridNode else { return }
+        guard let gridNode else {
+            preconditionFailure("mouseUp(with:) called without mouseDown(with:)")
+        }
         defer { mouseCancelled(with: event) }
 
         guard let node = gridNode.node,
@@ -86,9 +88,9 @@ class GridTool: NSResponder {
     }
 
     override func flagsChanged(with event: NSEvent) {
-        guard let lastMouseMovement else { return }
+        guard let gridNode, let lastMouseMovement else { return }
 
-        setGridSize(lastMouseMovement, from: event)
+        setGridNode(gridNode, size: lastMouseMovement, from: event)
     }
 
     override func mouseCancelled(with _: NSEvent) {

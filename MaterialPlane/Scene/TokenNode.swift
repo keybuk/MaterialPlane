@@ -76,6 +76,9 @@ class TokenNode: SKNode {
     /// - Parameter token: Token to update from.
     /// - Returns: `true` if the node was updated.
     func update(from token: Token) -> Bool {
+        guard let scene = scene as? DungeonScene else {
+            preconditionFailure("update(from:) called while TokenNode not in scene")
+        }
         print("🧌 \(token.creature?.name ?? token.fileWrapper.preferredFilename ?? key.uuidString)")
 
         var contentDidChange = !wasUpdated
