@@ -19,7 +19,6 @@ struct DungeonMasterView: View {
 
     @State private var selectedTool = Tool.select
     @State private var showInspector: Bool = true
-    @State private var showMapImporter: Bool = false
     @State private var showSidebar: NavigationSplitViewVisibility = .all
 
     @State private var creatureSearchText: String = ""
@@ -140,29 +139,13 @@ struct DungeonMasterView: View {
             }
         }
         .toolbarBackground(.hidden, for: .automatic)
-        .fileImporter(isPresented: $showMapImporter,
-                      allowedContentTypes: [.image, .movie])
-        { result in
-            switch result {
-            case let .success(url):
-                // FIXME: Don't crash here
-                do {
-                    try dungeon.addMap(fromSecurityScopedResource: url)
-                } catch {
-                    fatalError("Error: \(error.localizedDescription)")
-                }
-            case let .failure(error):
-                // FIXME: Don't crash here
-                fatalError("Error: \(error.localizedDescription)")
-            }
-        }
+        .mapFileImporter(dungeon: dungeon)
         .importTask()
         .focusedSceneObject(dungeon)
         .focusedSceneValue(session)
         .focusedSceneValue(\.camera, $dungeon.camera[.dungeonMaster])
         .focusedSceneValue(\.role, .dungeonMaster)
         .focusedSceneValue(\.selectedTool, $selectedTool)
-        .focusedSceneValue(\.showMapImporter, $showMapImporter)
         .onChange(of: ObjectIdentifier(dungeon), initial: true) { _, _ in
             print("💾 Dungeon Master")
             print("session = \(session.id)")

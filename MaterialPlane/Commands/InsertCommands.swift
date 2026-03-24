@@ -9,17 +9,17 @@ import SwiftUI
 
 struct InsertCommands: Commands {
     @FocusedBinding(\.selectedTool) private var selectedTool
-    @FocusedBinding(\.showMapImporter) private var showMapImporter
+    @FocusedBinding(\.showMapFileImporter) private var showMapFileImporter
 
     var body: some Commands {
         CommandMenu("Insert") {
             Button {
-                showMapImporter = true
+                showMapFileImporter = true
             } label: {
                 Label("Map...", systemImage: "map")
             }
             .keyboardShortcut("M")
-            .disabled(showMapImporter == nil)
+            .disabled(showMapFileImporter == nil)
 
             Divider()
 
