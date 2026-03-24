@@ -287,6 +287,23 @@ struct MapNodeUpdateTests {
     }
 
     @Test
+    func `update(from:) selects closest anchor point to actual center`() throws {
+        let scene = makeScene()
+        var map = try Map(
+            fileWrapper: FileWrapper(url: Resource.mapWinterCampDay23x16),
+        )
+        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        scene.addChild(mapNode)
+        _ = mapNode.update(from: map)
+
+        map.grid = CGRect(origin: CGPoint(x: -210, y: 280), size: .square(140))
+
+        #expect(mapNode.update(from: map) == true)
+        #expect(mapNode.scale.isAlmostEqual(to: scene.dungeon.gridSize / CGSize.square(140)))
+        #expect(mapNode.anchorPoint.isAlmostEqual(to: CGPoint(x: 1540, y: 1120) / CGSize(width: 3220, height: 2240)))
+    }
+
+    @Test
     func `update(from:) moves and scales the camera when the map is scaled`() throws {
         let scene = makeScene()
         var map = try Map(
@@ -302,11 +319,56 @@ struct MapNodeUpdateTests {
 
         #expect(mapNode.update(from: map) == true)
 
-        // Grid origin change, plus camera position, multiplied over the change in scale.
+        // Test the correctness of the camera movement by calculating it in a different way, since the test has access
+        // to a key piece of information that MapNode does not: the previous grid size.
+        //
+        // The expected scale is camera scale adjusted by the ratio of the previous grid size to the new.
         let scaleChange = scene.dungeon.gridSize / .square(140)
+        let expectedScale = .square(0.5) * scaleChange
+
+        // The expected position moves by two parts, the scale change results in the camera position moving by the
+        // same ratio, while the change in zero point results in the camera position moving by the equivalent in the
+        // new map scale itself.
+        let anchorPointChange = CGPoint(x: 1610, y: 1120) - CGPoint(x: 1540, y: 1120)
+        let expectedPosition = CGPoint(x: 100, y: 100) * scaleChange + anchorPointChange * mapNode.scale
+
+        #expect(scene.cameraNode.scale.isAlmostEqual(to: expectedScale))
+        #expect(scene.cameraNode.position.isAlmostEqual(to: expectedPosition, tolerance: 1e-4))
+    }
+
+    @Test
+    func `update(from:) moves and scales the camera by the ratio of change`() throws {
+        let scene = makeScene()
+        var map = try Map(
+            grid: CGRect(origin: CGPoint(x: -70, y: 0), size: .square(140)),
+            fileWrapper: FileWrapper(url: Resource.mapWinterCampDay23x16),
+        )
+        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        scene.addChild(mapNode)
+        _ = mapNode.update(from: map)
+
+        scene.cameraNode.position = CGPoint(x: 100, y: 100)
+        scene.cameraNode.scale = .square(0.5)
+
+        map.grid = CGRect(origin: CGPoint(x: 50, y: 0), size: .square(100))
+
+        #expect(mapNode.update(from: map) == true)
+
+        // Test the correctness of the camera movement by calculating it in a different way, since the test has access
+        // to a key piece of information that MapNode does not: the previous grid size.
+        //
+        // The expected scale is camera scale adjusted by the ratio of the previous grid size to the new.
+        let scaleChange = .square(140) / .square(100)
         #expect(scene.cameraNode.scale.isAlmostEqual(to: .square(0.5) * scaleChange))
-        #expect(scene.cameraNode.position.isAlmostEqual(to: CGPoint(x: 170, y: 100) * scaleChange,
-                                                        tolerance: 1e-4))
+
+        // The expected position moves by two parts, the scale change results in the camera position moving by the
+        // same ratio, while the change in zero point results in the camera position moving by the equivalent in the
+        // new map scale itself.
+        let anchorPointChange = CGPoint(x: 1540, y: 1120) - CGPoint(x: 1660, y: 1120)
+        #expect(scene.cameraNode.position.isAlmostEqual(
+            to: CGPoint(x: 100, y: 100) * scaleChange + anchorPointChange * mapNode.scale,
+            tolerance: 1e-4,
+        ))
     }
 
     @Test

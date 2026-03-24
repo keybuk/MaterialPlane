@@ -122,16 +122,9 @@ class MapNode: SKNode {
         }
 
         if let grid = map.grid {
+            // The new scale factor is simply the ratio of the dungeon grid size to the map grid size.
             var scaleChange: CGSize?
-            var anchorPointChange: CGSize?
-
-            // Grid coordinates can be converted directly to set an anchor point, but we don't just want any anchor
-            // point, we want the one closest to the true center. That keeps maps within a grid square of their center
-            // position, stops them drifting around, and makes housekeeping preventing overlap much easier. The scale
-            // factor is simply the ratio of the dungeon grid size to the map grid size.
             let newScale = scene.dungeon.gridSize / abs(grid.size)
-            let newAnchorPoint = .center + grid.origin.truncatingRemainder(dividingBy: grid.size) / bounds.size
-
             if !scale.isAlmostEqual(to: newScale, tolerance: 1e-6) {
                 scaleChange = newScale / scale
                 scale = newScale
@@ -139,6 +132,11 @@ class MapNode: SKNode {
                 contentDidChange = true
             }
 
+            // Grid coordinates can be converted directly to set an anchor point, but we don't just want any anchor
+            // point, we want the one closest to the true center. That keeps maps within a grid square of their center
+            // position, stops them drifting around, and makes housekeeping preventing overlap much easier.
+            var anchorPointChange = CGSize.zero
+            let newAnchorPoint = .center + grid.origin.truncatingRemainder(dividingBy: grid.size) / bounds.size
             if !anchorPoint.isAlmostEqual(to: newAnchorPoint, tolerance: 1e-6) {
                 anchorPointChange = anchorPoint - newAnchorPoint
                 anchorPoint = newAnchorPoint
@@ -148,18 +146,17 @@ class MapNode: SKNode {
 
             // In order to give the illusion that we adjusted the grid, rather than the map, we scale and move the
             // camera too.
-            if let cameraPosition {
+            if let cameraPosition, scaleChange != nil || anchorPointChange != .zero {
+                // Scaling the camera by the ratio of change in scale gives the appearance it didn't change.
                 if let scaleChange {
-                    // Scaling the camera by the ratio of change in scale gives the appearance it didn't change.
                     scene.setCamera(scaleBy: .square(scaleChange.max))
                 }
-                if let anchorPointChange {
-                    // Moving the camera is trickier, we know where the camera's position was in our coordinates, so
-                    // converting this back should center the camera on the same position as before. But we have to take
-                    // into account that changing the anchor point changes the zero point of our coordinate system.
-                    scene.setCamera(position: convert(cameraPosition, to: scene)
-                        + anchorPointChange * convert(bounds.size, to: scene))
-                }
+
+                // Moving the camera is trickier, we know where the camera's position was in our coordinates, so
+                // converting this back should center the camera on the same position as before. But we have to take
+                // into account that changing the anchor point changes the zero point of our coordinate system.
+                scene.setCamera(position: convert(cameraPosition, to: scene)
+                    + anchorPointChange * convert(bounds.size, to: scene))
             }
         }
 
