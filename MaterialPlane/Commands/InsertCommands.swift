@@ -10,6 +10,7 @@ import SwiftUI
 struct InsertCommands: Commands {
     @FocusedBinding(\.selectedTool) private var selectedTool
     @FocusedBinding(\.showMapFileImporter) private var showMapFileImporter
+    @FocusedBinding(\.showTokenFileImporter) private var showTokenFileImporter
 
     var body: some Commands {
         CommandMenu("Insert") {
@@ -20,6 +21,14 @@ struct InsertCommands: Commands {
             }
             .keyboardShortcut("M")
             .disabled(showMapFileImporter == nil)
+
+            Button {
+                showTokenFileImporter = true
+            } label: {
+                Label("Token...", systemImage: "map")
+            }
+            .keyboardShortcut("I")
+            .disabled(showTokenFileImporter == nil)
 
             Divider()
 

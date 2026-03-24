@@ -1,0 +1,52 @@
+//
+//  TokenFileImporter.swift
+//  MaterialPlane
+//
+//  Created by Scott James Remnant on 3/21/26.
+//
+
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct TokenFileImporter: ViewModifier {
+    let dungeon: Dungeon
+    let camera: Camera
+
+    @State private var showTokenFileImporter: Bool = false
+
+    func body(content: Content) -> some View {
+        // Only one fileImporter works on a given view hierarchy, so we have to attach it to a background view.
+        content
+            .background {
+                EmptyView()
+                    .fileImporter(isPresented: $showTokenFileImporter,
+                                  allowedContentTypes: [.image])
+                    { result in
+                        switch result {
+                        case let .success(url):
+                            // FIXME: Don't crash here
+                            do {
+                                try dungeon.addToken(fromSecurityScopedResource: url,
+                                                     at: camera.position.snapTo(dungeon.gridSize))
+                            } catch {
+                                fatalError("Error: \(error.localizedDescription)")
+                            }
+                        case let .failure(error):
+                            // FIXME: Don't crash here
+                            fatalError("Error: \(error.localizedDescription)")
+                        }
+                    }
+                    .focusedSceneValue(\.showTokenFileImporter, $showTokenFileImporter)
+            }
+    }
+}
+
+extension View {
+    func tokenFileImporter(dungeon: Dungeon, camera: Camera) -> some View {
+        modifier(TokenFileImporter(dungeon: dungeon, camera: camera))
+    }
+}
+
+extension FocusedValues {
+    @Entry var showTokenFileImporter: Binding<Bool>?
+}

@@ -140,6 +140,7 @@ struct DungeonMasterView: View {
         }
         .toolbarBackground(.hidden, for: .automatic)
         .mapFileImporter(dungeon: dungeon)
+        .tokenFileImporter(dungeon: dungeon, camera: dungeon.camera[.dungeonMaster])
         .importTask()
         .focusedSceneObject(dungeon)
         .focusedSceneValue(session)
