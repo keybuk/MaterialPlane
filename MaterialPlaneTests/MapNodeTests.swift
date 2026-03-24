@@ -294,8 +294,8 @@ struct MapNodeUpdateTests {
         )
         let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
         scene.addChild(mapNode)
-        scene.cameraNode?.position = CGPoint(x: 100, y: 100)
-        scene.cameraNode?.scale = .square(0.5)
+        scene.cameraNode.position = CGPoint(x: 100, y: 100)
+        scene.cameraNode.scale = .square(0.5)
         _ = mapNode.update(from: map)
 
         map.grid = CGRect(origin: CGPoint(x: -70, y: 0), size: .square(140))
@@ -304,9 +304,9 @@ struct MapNodeUpdateTests {
 
         // Grid origin change, plus camera position, multiplied over the change in scale.
         let scaleChange = scene.dungeon.gridSize / .square(140)
-        #expect(scene.cameraNode!.scale.isAlmostEqual(to: .square(0.5) * scaleChange))
-        #expect(scene.cameraNode!.position.isAlmostEqual(to: CGPoint(x: 170, y: 100) * scaleChange,
-                                                         tolerance: 1e-4))
+        #expect(scene.cameraNode.scale.isAlmostEqual(to: .square(0.5) * scaleChange))
+        #expect(scene.cameraNode.position.isAlmostEqual(to: CGPoint(x: 170, y: 100) * scaleChange,
+                                                        tolerance: 1e-4))
     }
 
     @Test
@@ -317,14 +317,14 @@ struct MapNodeUpdateTests {
         )
         let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
         scene.addChild(mapNode)
-        scene.cameraNode?.position = CGPoint(x: 10000, y: 10000)
-        scene.cameraNode?.scale = .square(0.5)
+        scene.cameraNode.position = CGPoint(x: 10000, y: 10000)
+        scene.cameraNode.scale = .square(0.5)
         _ = mapNode.update(from: map)
 
         map.grid = CGRect(origin: CGPoint(x: -70, y: 0), size: .square(140))
 
         #expect(mapNode.update(from: map) == true)
-        #expect(scene.cameraNode?.scale == .square(0.5))
-        #expect(scene.cameraNode?.position == CGPoint(x: 10000, y: 10000))
+        #expect(scene.cameraNode.scale == .square(0.5))
+        #expect(scene.cameraNode.position == CGPoint(x: 10000, y: 10000))
     }
 }

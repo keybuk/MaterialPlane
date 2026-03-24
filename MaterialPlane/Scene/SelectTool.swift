@@ -30,8 +30,6 @@ class SelectTool: NSResponder {
     }
 
     override func mouseDown(with event: NSEvent) {
-        guard let cameraNode = scene.cameraNode else { return }
-
         let mouseDownLocation = event.location(in: scene)
         let nodesAtLocation = scene.nodes(at: mouseDownLocation)
         let operation = SelectNode.Operation(modifierFlags: event.keyModifierFlags)
@@ -48,7 +46,7 @@ class SelectTool: NSResponder {
         } else {
             // Otherwise begin a selection box.
             selectNode = SelectNode(location: mouseDownLocation, operation: operation)
-            cameraNode.addChild(selectNode!)
+            scene.cameraNode.addChild(selectNode!)
         }
     }
 

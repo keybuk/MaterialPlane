@@ -73,12 +73,10 @@ class SelectNode: SKShapeNode, RedrawableNode {
     }
 
     func draw() {
-        guard let scene = scene as? DungeonScene,
-              let cameraNode = scene.cameraNode
-        else { return }
+        guard let scene = scene as? DungeonScene else { return }
 
         // Remove camera rotation, and draw a box matching the bounds of the selection.
-        zRotation = -cameraNode.zRotation
+        zRotation = -scene.cameraNode.zRotation
 
         let bounds = CGRect(origin: convert(rect.origin, from: scene),
                             size: convert(rect.size, from: scene))

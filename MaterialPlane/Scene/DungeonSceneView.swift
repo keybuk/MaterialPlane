@@ -162,10 +162,8 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
                 delta.x += keyboardPanningSpeed
             }
 
-            if let cameraNode = scene.cameraNode {
-                scene.setCamera(position: scene.convert(delta, from: cameraNode),
-                                coalesceUpdates: true)
-            }
+            scene.setCamera(position: scene.convert(delta, from: scene.cameraNode),
+                            coalesceUpdates: true)
         }
     }
 
@@ -272,8 +270,6 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
     // MARK: Trackpad
 
     override func scrollWheel(with event: NSEvent) {
-        guard let cameraNode = scene.cameraNode else { return }
-
         print("🖲️ scrollWheel \(event.scrollingDeltaX), \(event.scrollingDeltaY)")
 
         // Translate scrolling deltas (which move towards the bottom right) to the correct macOS feel for panning by
@@ -283,7 +279,7 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
             y: event.scrollingDeltaY,
         )
 
-        scene.setCamera(position: scene.convert(delta, from: cameraNode),
+        scene.setCamera(position: scene.convert(delta, from: scene.cameraNode),
                         coalesceUpdates: true)
     }
 
@@ -422,7 +418,7 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
                 }
 
                 let size = self.scene.dungeon.gridSize * CGFloat(creature.gridSquares)
-                let cameraSize = self.scene.convert(size, to: self.scene.cameraNode ?? self.scene)
+                let cameraSize = self.scene.convert(size, to: self.scene.cameraNode)
 
                 print("size [scene] = \(size)")
                 print("size [view] = \(cameraSize)")

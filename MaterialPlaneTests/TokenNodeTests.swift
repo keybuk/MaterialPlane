@@ -89,7 +89,9 @@ struct TokenNodeFrameTests {
             size: .square(50),
             fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
         )
+        let scene = DungeonScene(dungeon: Dungeon(), role: .dungeonMaster)
         let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        scene.addChild(tokenNode)
         _ = tokenNode.update(from: token)
 
         #expect(tokenNode.calculateAccumulatedFrame() == CGRect(origin: token.position, bounds: token.size))
@@ -102,11 +104,12 @@ struct TokenNodeFrameTests {
             size: .square(50),
             fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
         )
+        let scene = DungeonScene(dungeon: Dungeon(), role: .dungeonMaster)
         let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
         try await expectToEventuallyEqual(actual: {
             tokenNode.outlineNode != nil
         }, expected: true, timeout: 10)
-
+        scene.addChild(tokenNode)
         _ = tokenNode.update(from: token)
 
         #expect(tokenNode.calculateAccumulatedFrame() == CGRect(origin: token.position, bounds: token.size))
@@ -121,7 +124,9 @@ struct TokenNodeFrameTests {
             rotation: .pi / 4,
             fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
         )
+        let scene = DungeonScene(dungeon: Dungeon(), role: .dungeonMaster)
         let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        scene.addChild(tokenNode)
         _ = tokenNode.update(from: token)
 
         #expect(tokenNode.calculateAccumulatedFrame()
@@ -208,7 +213,9 @@ struct TokenNodeUpdateTests {
         let token = try Token(
             fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
         )
+        let scene = DungeonScene(dungeon: Dungeon(), role: .dungeonMaster)
         let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        scene.addChild(tokenNode)
 
         #expect(tokenNode.update(from: token) == true)
     }
@@ -218,7 +225,9 @@ struct TokenNodeUpdateTests {
         let token = try Token(
             fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
         )
+        let scene = DungeonScene(dungeon: Dungeon(), role: .dungeonMaster)
         let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        scene.addChild(tokenNode)
         _ = tokenNode.update(from: token)
 
         #expect(tokenNode.update(from: token) == false)
@@ -229,7 +238,9 @@ struct TokenNodeUpdateTests {
         var token = try Token(
             fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
         )
+        let scene = DungeonScene(dungeon: Dungeon(), role: .dungeonMaster)
         let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        scene.addChild(tokenNode)
         _ = tokenNode.update(from: token)
 
         token.position = CGPoint(x: 200, y: 150)
@@ -243,7 +254,9 @@ struct TokenNodeUpdateTests {
         var token = try Token(
             fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
         )
+        let scene = DungeonScene(dungeon: Dungeon(), role: .dungeonMaster)
         let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        scene.addChild(tokenNode)
         _ = tokenNode.update(from: token)
 
         token.size = .square(50)
@@ -257,7 +270,9 @@ struct TokenNodeUpdateTests {
         var token = try Token(
             fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
         )
+        let scene = DungeonScene(dungeon: Dungeon(), role: .dungeonMaster)
         let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        scene.addChild(tokenNode)
         _ = tokenNode.update(from: token)
 
         token.rotation = .pi / 4

@@ -98,8 +98,8 @@ class MapNode: SKNode {
         // Save the camera's position in node coordinates so we can adjust later; except on the initial update,
         // or if the map is off-screen.
         // SpriteKit BUG: `camera.contains(node)` always returns `false`.
-        let cameraPosition: CGPoint? = if wasUpdated, contains(scene.cameraNode!.position) {
-            convert(scene.cameraNode!.position, from: scene)
+        let cameraPosition: CGPoint? = if wasUpdated, contains(scene.cameraNode.position) {
+            convert(scene.cameraNode.position, from: scene)
         } else {
             nil
         }
