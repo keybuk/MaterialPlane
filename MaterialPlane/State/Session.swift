@@ -30,6 +30,9 @@ final class Session: Identifiable, RawRepresentable {
     /// Current Dungeon instance for the session.
     weak var dungeon: Dungeon?
 
+    /// URL of the Dungeon file.
+    var url: URL?
+
     private static let sessions = Mutex<[Session.ID: Weak<Session>]>([:])
 
     init(id: ID = UUID()) {

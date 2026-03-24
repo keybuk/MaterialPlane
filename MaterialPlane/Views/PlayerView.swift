@@ -15,6 +15,7 @@ struct PlayerView: View {
         GeometryReader { geometry in
             DungeonView(dungeon: dungeon,
                         role: .player,
+                        url: session.url,
                         selectedTool: .constant(.hand),
                         insets: geometry.safeAreaInsets)
                 .contentShape(
@@ -30,6 +31,7 @@ struct PlayerView: View {
             print("💾 Player")
             print("session = \(session.id)")
             print("dungeon = \(Unmanaged.passUnretained(dungeon).toOpaque())")
+            print("url = \(session.url?.standardizedFileURL.path() ?? "—")")
         }
     }
 }

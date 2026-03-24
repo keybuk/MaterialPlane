@@ -13,6 +13,15 @@ class DungeonScene: SKScene {
     let dungeon: Dungeon
     let role: Dungeon.Role
 
+    /// URL for the Dungeon document.
+    ///
+    /// Used against all SwiftUI advice to load video assets, because there's no other way to do it.
+    var url: URL? {
+        didSet {
+            print("url ← \(url?.standardizedFileURL.path() ?? "—")")
+        }
+    }
+
     /// Size of a grid square when rendered to the display.
     var displaySize = CGSize.square(72) {
         didSet {
@@ -68,9 +77,10 @@ class DungeonScene: SKScene {
         case ui
     }
 
-    init(dungeon: Dungeon, role: Dungeon.Role, size: CGSize = .zero) {
+    init(dungeon: Dungeon, role: Dungeon.Role, url: URL? = nil, size: CGSize = .zero) {
         self.dungeon = dungeon
         self.role = role
+        self.url = url
 
         super.init(size: size)
     }

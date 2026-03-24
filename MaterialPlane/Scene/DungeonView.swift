@@ -12,6 +12,7 @@ struct DungeonView: NSViewRepresentable {
     @ObservedObject var dungeon: Dungeon
 
     let role: Dungeon.Role
+    let url: URL?
 
     @Binding var selectedTool: Tool
 
@@ -27,7 +28,7 @@ struct DungeonView: NSViewRepresentable {
         let nsView = DungeonSceneView()
         nsView.viewDelegate = context.coordinator
 
-        let scene = DungeonScene(dungeon: dungeon, role: role)
+        let scene = DungeonScene(dungeon: dungeon, role: role, url: url)
         nsView.presentScene(scene)
 
         nsView.showsFPS = true
@@ -44,8 +45,13 @@ struct DungeonView: NSViewRepresentable {
         if nsView.scene.dungeon !== dungeon {
             print("💾 Dungeon changed")
 
-            let scene = DungeonScene(dungeon: dungeon, role: role)
+            let scene = DungeonScene(dungeon: dungeon, role: role, url: url)
             nsView.presentScene(scene)
+        }
+        if nsView.scene.url != url {
+            print("🕸️ URL changed")
+
+            nsView.scene.url = url
         }
         let scene = nsView.scene
 

@@ -11,6 +11,7 @@ import UniformTypeIdentifiers
 
 struct DungeonMasterView: View {
     @Environment(\.dismissWindow) private var dismissWindow
+    @Environment(\.documentConfiguration) private var documentConfiguration
     @Environment(\.undoManager) private var undoManager
 
     @ObservedObject var dungeon: Dungeon
@@ -32,6 +33,7 @@ struct DungeonMasterView: View {
             GeometryReader { geometry in
                 DungeonView(dungeon: dungeon,
                             role: .dungeonMaster,
+                            url: documentConfiguration?.fileURL,
                             selectedTool: $selectedTool,
                             insets: geometry.safeAreaInsets)
                     .contentShape(
@@ -165,7 +167,9 @@ struct DungeonMasterView: View {
             print("💾 Dungeon Master")
             print("session = \(session.id)")
             print("dungeon ← \(Unmanaged.passUnretained(dungeon).toOpaque())")
+            print("url ← \(documentConfiguration?.fileURL?.standardizedFileURL.path() ?? "—")")
             session.dungeon = dungeon
+            session.url = documentConfiguration?.fileURL
 
             // In the AppKit world, Dungeon (as an NSDocument subclass) would have an undoManager already;
             // but in SwiftUI we have to obtain it from the Environment (where it's placed because we use Document).
@@ -176,6 +180,12 @@ struct DungeonMasterView: View {
             // Also make sure we update the Dungeon if the undoManager changes.
             print("undoManager ← \(Unmanaged.passUnretained(undoManager!).toOpaque())")
             dungeon.undoManager = undoManager
+        }
+        .onChange(of: documentConfiguration?.fileURL) { _, _ in
+            // Update the session URL when it changes, e.g. on save.
+            print("🕸️ URL changed")
+            print("url ← \(documentConfiguration?.fileURL?.standardizedFileURL.path() ?? "—")")
+            session.url = documentConfiguration?.fileURL
         }
         .onDisappear {
             // Close the player window too.
