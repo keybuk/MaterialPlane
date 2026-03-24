@@ -80,6 +80,12 @@ class TokenNode: SKNode {
         print("🧌 \(token.creature?.name ?? token.fileWrapper.preferredFilename ?? key.uuidString)")
 
         var contentDidChange = !wasUpdated
+        #if DEBUG
+        if contentDidChange {
+            scene.camera?.debugNode("Project\(name ?? "")", node: ProjectionNode(projecting: self, color: .brown))
+        }
+        #endif
+
         if !size.isAlmostEqual(to: token.size) {
             size = token.size
             print("size ← \(size)")

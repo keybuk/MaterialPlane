@@ -62,6 +62,9 @@ class DungeonScene: SKScene {
         case maps
         case mapGrids
         case tokens
+        #if DEBUG
+        case debug
+        #endif
         case ui
     }
 
@@ -83,6 +86,9 @@ class DungeonScene: SKScene {
 
     override func sceneDidLoad() {
         print("🪟 sceneDidLoad")
+        #if DEBUG
+        debugNode("SceneCenter", node: MarkerNode(.cyan))
+        #endif
         addCameraNode()
     }
 
@@ -177,7 +183,6 @@ class DungeonScene: SKScene {
         }
 
         guard contentDidChange else { return }
-
         if role == .dungeonMaster {
             updateSelectionNode()
         }
@@ -431,6 +436,10 @@ class DungeonScene: SKScene {
         if role == .dungeonMaster {
             addGridNode()
         }
+
+        #if DEBUG
+        cameraNode.debugNode("CameraCenter", node: MarkerNode(.red))
+        #endif
 
         return cameraNode
     }

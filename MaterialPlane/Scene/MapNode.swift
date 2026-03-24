@@ -94,6 +94,12 @@ class MapNode: SKNode {
         print("🗺️ \(map.fileWrapper.preferredFilename ?? key.uuidString)")
 
         var contentDidChange = !wasUpdated
+        #if DEBUG
+        if contentDidChange {
+            scene.camera?.debugNode("Project\(name ?? "")", node: ProjectionNode(projecting: self, color: .purple))
+        }
+        #endif
+
 
         // Save the camera's position in node coordinates so we can adjust later; except on the initial update,
         // or if the map is off-screen.
