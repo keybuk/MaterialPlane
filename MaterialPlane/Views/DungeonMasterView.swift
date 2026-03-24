@@ -100,6 +100,12 @@ struct DungeonMasterView: View {
     }
 }
 
+extension FocusedValues {
+    @Entry var camera: Binding<Camera>?
+    @Entry var role: Dungeon.Role?
+    @Entry var selectedTool: Binding<Tool>?
+}
+
 #Preview {
     @Previewable @StateObject var dungeon = Dungeon()
     DungeonMasterView(dungeon: dungeon)
