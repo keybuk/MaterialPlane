@@ -43,7 +43,7 @@ struct DungeonMasterView: View {
             }
         }
         .inspector(isPresented: $showInspector) {
-            Text("Inspector")
+            DungeonInspector()
                 .inspectorColumnWidth(250)
                 .toolbar {
                     Button {
