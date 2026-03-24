@@ -31,9 +31,11 @@ struct DungeonView: NSViewRepresentable {
         let scene = DungeonScene(dungeon: dungeon, role: role, url: url)
         nsView.presentScene(scene)
 
+        #if DEBUG
         nsView.showsFPS = true
         nsView.showsDrawCount = true
         nsView.showsNodeCount = true
+        #endif
 
         return nsView
     }
