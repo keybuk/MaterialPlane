@@ -54,89 +54,11 @@ struct DungeonMasterView: View {
                 }
         }
         .toolbar {
-            ToolbarItemGroup(placement: .automatic) {
-                Picker("Tools", selection: $selectedTool) {
-                    Label("Select", systemImage: "pointer.arrow")
-                        .tag(Tool.select)
-                        .help("Select Tokens")
-
-                    Label("Hand", systemImage: "hand.raised.fill")
-                        .tag(Tool.hand)
-                        .help("Pan The Map")
-
-                    Label("Grid", systemImage: "grid")
-                        .tag(Tool.grid)
-                        .help("Scale Map to Grid")
-
-                    Label("Room", systemImage: "square.split.bottomrightquarter.fill")
-                        .tag(Tool.room)
-                        .help("Create Rooms")
-
-                    Label("Measure", systemImage: "ruler.fill")
-                        .tag(Tool.measure)
-                        .help("Measure Distances")
-                }
-                .pickerStyle(.segmented)
-            }
-
-            ToolbarItemGroup(placement: .automatic) {
-                Picker("Area of Effect", selection: $selectedTool) {
-                    Label("Sphere", systemImage: "circle")
-                        .tag(Tool.effect(.sphere))
-                        .help("Add a Sphere area effect")
-
-                    Label("Emanation", systemImage: "smallcircle.filled.circle")
-                        .tag(Tool.effect(.emanation))
-                        .help("Add an Emanation area effect")
-
-                    Label("Cylinder", systemImage: "cylinder")
-                        .tag(Tool.effect(.cylinder))
-                        .help("Add a Cylinder area effect")
-
-                    Label("Cube", systemImage: "cube")
-                        .tag(Tool.effect(.cube))
-                        .help("Add a Cube area effect")
-
-                    Label("Line", systemImage: "line.diagonal")
-                        .tag(Tool.effect(.line))
-                        .help("Add a Line area effect")
-
-                    Label("Line of Sight", systemImage: "eye")
-                        .tag(Tool.effect(.lineOfSight))
-                        .help("Add a Line of Sight area effect")
-
-                    Label("Cone", systemImage: "cone")
-                        .tag(Tool.effect(.cone))
-                        .help("Add a Cone area effect")
-                }
-                .pickerStyle(.segmented)
-            }
-
-            ToolbarSpacer()
-
-            ToolbarItemGroup(placement: .automatic) {
-                Button {
-                    dungeon.camera[.dungeonMaster].zoomOut()
-                } label: {
-                    Label("Zoom Out", systemImage: "minus.magnifyingglass")
-                }
-                .help("Zoom Out")
-
-                Button {
-                    dungeon.camera[.dungeonMaster].isActualSize = true
-                } label: {
-                    Label("Actual Size", systemImage: "1.magnifyingglass")
-                }
-                .help("Actual Size")
-                .disabled(dungeon.camera[.dungeonMaster].isActualSize)
-
-                Button {
-                    dungeon.camera[.dungeonMaster].zoomIn()
-                } label: {
-                    Label("Zoom In", systemImage: "plus.magnifyingglass")
-                }
-                .help("Zoom In")
-            }
+            ToolsToolbar(selectedTool: $selectedTool)
+            #if TODO
+            EffectToolbar(selectedTool: $selectedTool)
+            #endif
+            CameraToolbar(camera: $dungeon.camera[.dungeonMaster])
         }
         .toolbarBackground(.hidden, for: .automatic)
         .mapFileImporter(dungeon: dungeon)

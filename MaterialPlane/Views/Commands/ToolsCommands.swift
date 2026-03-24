@@ -25,6 +25,7 @@ struct ToolsCommands: Commands {
                     .tag(Tool.grid)
                     .keyboardShortcut("G", modifiers: [])
 
+                #if TODO
                 Label("Room", systemImage: "square.split.bottomrightquarter.fill")
                     .tag(Tool.room)
                     .keyboardShortcut("R", modifiers: [])
@@ -32,6 +33,7 @@ struct ToolsCommands: Commands {
                 Label("Measure", systemImage: "ruler.fill")
                     .tag(Tool.measure)
                     .keyboardShortcut("M", modifiers: [])
+                #endif
             }
             .pickerStyle(.inline)
             .labelsHidden()

@@ -1,5 +1,5 @@
 //
-//  ViewCommands.swift
+//  CameraCommands.swift
 //  MaterialPlane
 //
 //  Created by Scott James Remnant on 12/21/25.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct ViewCommands: Commands {
+struct CameraCommands: Commands {
     @FocusedBinding(\.camera) private var camera
     @FocusedObject private var dungeon: Dungeon?
 

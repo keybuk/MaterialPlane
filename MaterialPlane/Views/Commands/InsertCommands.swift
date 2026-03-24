@@ -30,6 +30,7 @@ struct InsertCommands: Commands {
             .keyboardShortcut("I")
             .disabled(showTokenFileImporter == nil)
 
+            #if TODO
             Divider()
 
             Picker("Area of Effect", selection: $selectedTool) {
@@ -64,6 +65,7 @@ struct InsertCommands: Commands {
             .pickerStyle(.inline)
             .labelsHidden()
             .disabled(selectedTool == nil)
+            #endif
         }
     }
 }
