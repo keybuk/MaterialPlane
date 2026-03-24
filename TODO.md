@@ -100,6 +100,12 @@
 - [ ] Break up a map into multiple maps (tool?)
     - [ ] Inherit scaling and grid alignment
 
+#### Inspector
+- [ ] While selected, show map details in Inspector
+- [ ] Show/hide grid
+- [ ] Edit grid position/size numerically
+- [ ] Base map height
+
 ### Pan Tool
 - [x] Hand icon
 - [x] Click and drag with mouse
@@ -121,9 +127,9 @@
     - This kinda starts to suggest tokens are sitting on a map.
 
 ### Add Token
-- [ ] Import from dialog box
-    - [ ] Copy file into temporary directory, then to final location on save
-    - [ ] Creates a Player token without a Creature
+- [x] Import from dialog box
+    - [x] Copy file into temporary directory, then to final location on save
+    - [x] Creates a Player token without a Creature
 - [ ] Drag and drop map from Finder as image
     - Tokens are square and <= 1024px to distinguish from maps
     - Can we detect transparency too?
@@ -141,6 +147,7 @@
 - [ ] While selected, show stat block in Inspector
 - [ ] Visibility: DM-only or All
     - Selectable before dropping
+- [ ] Set height numerically
 
 ### Select Tool
 - [x] Pointer icon
@@ -238,7 +245,7 @@
 - [ ] Click on radius or height text to edit directly
 - [ ] Before drawing, handles for grid intersection points appear to indicate snap points
 - [ ] Before drawing, handles for tokens near mouse appear to indicate snap/associate point
-- [ ] Base height above the map, defaults to room height, adjustable
+- [ ] Base height above the map, defaults to room height, adjustable in inspector
 
 #### Inspector
 - [ ] While selected, show effect details in Inspector
@@ -521,6 +528,7 @@ Also should work for map creation of light/dark sources, or dropping torches
 ## Select Tool
 - [ ] Select and resize the map
     - Not sure I want this, grid tool is the right way
+    - But we do want to be able to move and rotate maps
 - [ ] Rotate maps
 
 ### Grouping
