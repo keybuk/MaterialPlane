@@ -51,7 +51,6 @@ class HandTool: NSResponder {
     }
 
     override func mouseCancelled(with _: NSEvent) {
-        precondition(lastMouseLocation != nil, "mouseCancelled(with:) called without mouseDown(with:")
         lastMouseLocation = nil
     }
 }
