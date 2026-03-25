@@ -202,26 +202,27 @@ class SelectionNode: SKShapeNode, RedrawableNode {
         }
 
         let keyCode = Int(event.keyCode)
+        let keyModifierFlags = event.keyModifierFlags.subtracting([.capsLock])
 
         // Arrow keys move selection by grid squares.
         // FIXME: modifiers
         switch keyCode {
-        case kVK_LeftArrow:
+        case kVK_LeftArrow where keyModifierFlags.isSubset(of: [.function, .numericPad]):
             scene.dungeon.moveTokens(
                 scene.dungeon.selection,
                 by: CGSize(width: -scene.dungeon.gridSize.width, height: 0),
             )
-        case kVK_RightArrow:
+        case kVK_RightArrow where keyModifierFlags.isSubset(of: [.function, .numericPad]):
             scene.dungeon.moveTokens(
                 scene.dungeon.selection,
                 by: CGSize(width: scene.dungeon.gridSize.width, height: 0),
             )
-        case kVK_UpArrow:
+        case kVK_UpArrow where keyModifierFlags.isSubset(of: [.function, .numericPad]):
             scene.dungeon.moveTokens(
                 scene.dungeon.selection,
                 by: CGSize(width: 0, height: scene.dungeon.gridSize.height),
             )
-        case kVK_DownArrow:
+        case kVK_DownArrow where keyModifierFlags.isSubset(of: [.function, .numericPad]):
             scene.dungeon.moveTokens(
                 scene.dungeon.selection,
                 by: CGSize(width: 0, height: -scene.dungeon.gridSize.height),

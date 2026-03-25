@@ -177,20 +177,18 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
         let keyCode = Int(event.keyCode)
         let keyModifierFlags = event.keyModifierFlags.subtracting([.capsLock])
 
-        if !keyModifierFlags.isEmpty {
-            defaultResponder?.keyDown(with: event)
-            return
-        }
-
         switch keyCode {
         // Use WASD to pan the camera.
-        case kVK_ANSI_A, kVK_ANSI_D, kVK_ANSI_S, kVK_ANSI_W:
+        case kVK_ANSI_W where keyModifierFlags.isEmpty: fallthrough
+        case kVK_ANSI_A where keyModifierFlags.isEmpty: fallthrough
+        case kVK_ANSI_S where keyModifierFlags.isEmpty: fallthrough
+        case kVK_ANSI_D where keyModifierFlags.isEmpty:
             pressedKeys.insert(keyCode)
         // Escape cancels any in-progress event activity.
-        case kVK_Escape:
+        case kVK_Escape where keyModifierFlags.isEmpty:
             defaultResponder?.mouseCancelled(with: event)
         // Home sets the scene camera.
-        case kVK_Home:
+        case kVK_Home where keyModifierFlags.isSubset(of: .function):
             scene.setCamera(position: .zero)
 
         // SwiftUI doesn't take part in the AppKit responder chain, but defers to it; so once DungeonSceneView
@@ -200,23 +198,37 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
         // Workaround that here by capturing things that should come from SwiftUI and send them back so that
         // the source of truth state object gets changed, and then we get informed the right way.
         // Editing.
-        case kVK_Delete: NSApp.sendAction(#selector(NSText.delete(_:)), to: nil, from: nil)
+        case kVK_Delete where keyModifierFlags.isSubset(of: .command):
+            NSApp.sendAction(#selector(NSText.delete(_:)), to: nil, from: nil)
         // Tools.
-        case kVK_Space: viewDelegate?.shouldSetTool(.select)
-        case kVK_ANSI_V: viewDelegate?.shouldSetTool(.hand)
-        case kVK_ANSI_G: viewDelegate?.shouldSetTool(.grid)
-        case kVK_ANSI_R: viewDelegate?.shouldSetTool(.room)
-        case kVK_ANSI_M: viewDelegate?.shouldSetTool(.measure)
+        case kVK_Space where keyModifierFlags.isEmpty:
+            viewDelegate?.shouldSetTool(.select)
+        case kVK_ANSI_V where keyModifierFlags.isEmpty:
+            viewDelegate?.shouldSetTool(.hand)
+        case kVK_ANSI_G where keyModifierFlags.isEmpty:
+            viewDelegate?.shouldSetTool(.grid)
+        case kVK_ANSI_R where keyModifierFlags.isEmpty:
+            viewDelegate?.shouldSetTool(.room)
+        case kVK_ANSI_M where keyModifierFlags.isEmpty:
+            viewDelegate?.shouldSetTool(.measure)
         // Areas of Effect.
-        case kVK_ANSI_O: viewDelegate?.shouldSetTool(.effect(.sphere))
-        case kVK_ANSI_E: viewDelegate?.shouldSetTool(.effect(.emanation))
-        case kVK_ANSI_Y: viewDelegate?.shouldSetTool(.effect(.cylinder))
-        case kVK_ANSI_U: viewDelegate?.shouldSetTool(.effect(.cube))
-        case kVK_ANSI_L: viewDelegate?.shouldSetTool(.effect(.line))
-        case kVK_ANSI_I: viewDelegate?.shouldSetTool(.effect(.lineOfSight))
-        case kVK_ANSI_C: viewDelegate?.shouldSetTool(.effect(.cone))
+        case kVK_ANSI_O where keyModifierFlags.isEmpty:
+            viewDelegate?.shouldSetTool(.effect(.sphere))
+        case kVK_ANSI_E where keyModifierFlags.isEmpty:
+            viewDelegate?.shouldSetTool(.effect(.emanation))
+        case kVK_ANSI_Y where keyModifierFlags.isEmpty:
+            viewDelegate?.shouldSetTool(.effect(.cylinder))
+        case kVK_ANSI_U where keyModifierFlags.isEmpty:
+            viewDelegate?.shouldSetTool(.effect(.cube))
+        case kVK_ANSI_L where keyModifierFlags.isEmpty:
+            viewDelegate?.shouldSetTool(.effect(.line))
+        case kVK_ANSI_I where keyModifierFlags.isEmpty:
+            viewDelegate?.shouldSetTool(.effect(.lineOfSight))
+        case kVK_ANSI_C where keyModifierFlags.isEmpty:
+            viewDelegate?.shouldSetTool(.effect(.cone))
         // Call the default responder to handle the key.
-        default: defaultResponder?.keyDown(with: event)
+        default:
+            defaultResponder?.keyDown(with: event)
         }
     }
 
