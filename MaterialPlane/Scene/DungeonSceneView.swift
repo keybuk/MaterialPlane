@@ -186,7 +186,7 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
             pressedKeys.insert(keyCode)
         // Escape cancels any in-progress event activity.
         case kVK_Escape where keyModifierFlags.isEmpty:
-            defaultResponder?.mouseCancelled(with: event)
+            mouseCancelled(with: event)
         // Home sets the scene camera.
         case kVK_Home where keyModifierFlags.isSubset(of: .function):
             scene.setCamera(position: .zero)

@@ -30,9 +30,7 @@ class HandTool: NSResponder {
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard let lastMouseLocation else {
-            preconditionFailure("mouseDragged(with:) called without mouseDown(with:")
-        }
+        guard let lastMouseLocation else { return }
 
         // The delta of movement since the last event in camera coordinates, converted to scene
         // coordinates, gives the correct new location for the camera.
@@ -46,7 +44,6 @@ class HandTool: NSResponder {
     }
 
     override func mouseUp(with _: NSEvent) {
-        precondition(lastMouseLocation != nil, "mouseUp(with:) called without mouseDown(with:")
         lastMouseLocation = nil
     }
 

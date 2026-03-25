@@ -101,11 +101,10 @@ class SelectionNode: SKShapeNode, RedrawableNode {
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard let scene = scene as? DungeonScene,
-              let mouseDownLocation
-        else {
-            preconditionFailure("mouseDragged(with:) called without mouseDown(with:)")
+        guard let scene = scene as? DungeonScene else {
+            preconditionFailure("mouseDragged(with:) called while SelectionNode not in scene")
         }
+        guard let mouseDownLocation else { return }
 
         let dragMovement = event.location(in: scene) - mouseDownLocation
         guard lastDragMovement != nil || dragMovement.maxMagnitude >= 1 else { return }
@@ -150,11 +149,10 @@ class SelectionNode: SKShapeNode, RedrawableNode {
     }
 
     override func mouseUp(with event: NSEvent) {
-        guard let scene = scene as? DungeonScene,
-              let lastDragMovement
-        else {
-            preconditionFailure("mouseUp(with:) called without mouseDown(with:)")
+        guard let scene = scene as? DungeonScene else {
+            preconditionFailure("mouseUp(with:) called while SelectionNode not in scene")
         }
+        guard let lastDragMovement else { return }
 
         position = .zero
 
@@ -168,11 +166,10 @@ class SelectionNode: SKShapeNode, RedrawableNode {
     }
 
     override func mouseCancelled(with _: NSEvent) {
-        guard let scene = scene as? DungeonScene,
-              lastDragMovement != nil
-        else {
-            preconditionFailure("mouseCancelled(with:) called without mouseDown(with:)")
+        guard let scene = scene as? DungeonScene else {
+            preconditionFailure("mouseCancelled(with:) called while SelectionNode not in scene")
         }
+        guard lastDragMovement != nil else { return }
 
         position = .zero
 

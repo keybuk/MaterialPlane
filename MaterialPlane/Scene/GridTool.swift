@@ -42,9 +42,7 @@ class GridTool: NSResponder {
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard let gridNode else {
-            preconditionFailure("mouseDragged(with:) called without mouseDown(with:)")
-        }
+        guard let gridNode else { return }
 
         // The total delta of movement since the original event, in map node coordinates, gives us the
         // desired grid size.
@@ -70,9 +68,7 @@ class GridTool: NSResponder {
     }
 
     override func mouseUp(with event: NSEvent) {
-        guard let gridNode else {
-            preconditionFailure("mouseUp(with:) called without mouseDown(with:)")
-        }
+        guard let gridNode else { return }
         defer { mouseCancelled(with: event) }
 
         guard let node = gridNode.node,
