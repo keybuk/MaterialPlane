@@ -276,7 +276,7 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
     override func mouseCancelled(with event: NSEvent) {
         print("🖱️ mouseCancelled \(event.locationInWindow)")
 
-        defaultResponder?.mouseUp(with: event)
+        defaultResponder?.mouseCancelled(with: event)
     }
 
     // MARK: Trackpad
