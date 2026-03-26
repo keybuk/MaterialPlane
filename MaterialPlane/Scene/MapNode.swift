@@ -71,6 +71,8 @@ final class MapNode: SKNode {
     /// - Parameter fileWrapper: File wrapper containing the file.
     /// - Returns: Content type of file or `nil` if none could be found.
     private static func contentType(for fileWrapper: FileWrapper) -> UTType? {
+        // This isn't the same as url(for:) below because this doesn't look at the scene, and will accept the
+        // preferred filename.
         let url = if let securityScopedFileWrapper = fileWrapper as? SecurityScopedFileWrapper {
             securityScopedFileWrapper.url
         } else if let temporaryFileWrapper = fileWrapper as? TemporaryFileWrapper {
@@ -84,6 +86,57 @@ final class MapNode: SKNode {
         return url.contentType
     }
 
+    /// URL for accessing the file directly.
+    /// - Parameter fileWrapper: File wrapper containing the file.
+    /// - Returns: URL where the contents of the file can be accessed, or `nil` if none could be found.
+    private func url(for fileWrapper: FileWrapper) -> URL? {
+        if let securityScopedFileWrapper = fileWrapper as? SecurityScopedFileWrapper {
+            securityScopedFileWrapper.url
+        } else if let temporaryFileWrapper = fileWrapper as? TemporaryFileWrapper {
+            temporaryFileWrapper.url
+        } else if let scene = scene as? DungeonScene,
+                  let dungeonURL = scene.url,
+                  let filename = fileWrapper.filename
+        {
+            // Being sneaky and just constructing the URL knowing the Dungeon document format.
+            dungeonURL.appending(components: Dungeon.Path.mapsDir.rawValue, filename)
+        } else {
+            nil
+        }
+    }
+
+    func loadAsset(from map: Map) async {
+        #if DEBUG
+        guard let videoNode, let queuePlayer else { return }
+
+        let asset: AVAsset = if let mapURL = url(for: map.fileWrapper) {
+            AVURLAsset(url: mapURL)
+        } else if let mapData = map.fileWrapper.regularFileContents {
+            AVMovie(data: mapData)
+        } else {
+            preconditionFailure("Failed to find URL or Data for Map")
+        }
+
+        let playerItem = AVPlayerItem(asset: asset)
+        queuePlayer.removeAllItems()
+
+        do {
+            let tracks = try await asset.loadTracks(withMediaType: .video)
+            if let naturalSize = try await tracks.first?.load(.naturalSize) {
+                print("LOAD SIZED \(naturalSize) \(bounds.size) \(playerItem.presentationSize)")
+                videoNode.size = naturalSize
+            }
+        } catch {
+            print("Failed to get video size: \(error)")
+        }
+
+        queuePlayer.insert(playerItem, after: nil)
+
+        playerLooper = AVPlayerLooper(player: queuePlayer, templateItem: playerItem)
+        videoNode.play()
+        #endif
+    }
+
     /// Update the map node.
     /// - Parameter map: Map to update from.
     /// - Returns: `true` if the node was updated.
@@ -93,6 +146,7 @@ final class MapNode: SKNode {
         }
         guard map != self.map else { return false }
         print("🗺️ \(map.fileWrapper.preferredFilename ?? key.uuidString)")
+        print("UPDATE SIZED \(bounds.size)")
 
         // Save the camera's position in node coordinates so we can adjust later; except on the initial update,
         // or if the map is off-screen.

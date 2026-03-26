@@ -33,6 +33,14 @@ final class DungeonScene: SKScene {
     var url: URL? {
         didSet {
             print("url ← \(url?.filePath ?? "—")")
+            Task {
+                await withTaskGroup { group in
+                    for mapNode in childNodes(withType: MapNode.self) {
+                        guard let map = dungeon.maps[mapNode.key] else { continue }
+                        group.addTask { await mapNode.loadAsset(from: map) }
+                    }
+                }
+            }
         }
     }
 
@@ -156,6 +164,10 @@ final class DungeonScene: SKScene {
             let mapNode = updateNode(withName: key.nodeName, default: MapNode(forKey: key, map: map)) { mapNode in
                 let gridNode = GridNode(mapNode: mapNode)
                 cameraNode.addChild(gridNode)
+
+                Task {
+                    await mapNode.loadAsset(from: map)
+                }
             }
             mapsDidChange = mapNode.update(from: map) || mapsDidChange
 
