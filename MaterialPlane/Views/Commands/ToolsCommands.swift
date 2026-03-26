@@ -25,7 +25,7 @@ struct ToolsCommands: Commands {
                     .tag(Tool.grid)
                     .keyboardShortcut("G", modifiers: [])
 
-                #if TODO
+                #if DEBUG
                 Label("Room", systemImage: "square.split.bottomrightquarter.fill")
                     .tag(Tool.room)
                     .keyboardShortcut("R", modifiers: [])

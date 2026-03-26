@@ -55,7 +55,7 @@ struct DungeonMasterView: View {
         }
         .toolbar {
             ToolsToolbar(selectedTool: $selectedTool)
-            #if TODO
+            #if DEBUG
             EffectToolbar(selectedTool: $selectedTool)
             #endif
             CameraToolbar(camera: $dungeon.camera[.dungeonMaster])

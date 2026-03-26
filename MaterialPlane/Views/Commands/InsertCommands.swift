@@ -30,7 +30,7 @@ struct InsertCommands: Commands {
             .keyboardShortcut("I")
             .disabled(showTokenFileImporter == nil)
 
-            #if TODO
+            #if DEBUG
             Divider()
 
             Picker("Area of Effect", selection: $selectedTool) {

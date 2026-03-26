@@ -25,7 +25,7 @@ struct ToolsToolbar: ToolbarContent {
                     .tag(Tool.grid)
                     .help("Scale Map to Grid")
 
-                #if TODO
+                #if DEBUG
                 Label("Room", systemImage: "square.split.bottomrightquarter.fill")
                     .tag(Tool.room)
                     .help("Create Rooms")
