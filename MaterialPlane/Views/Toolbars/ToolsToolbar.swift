@@ -37,6 +37,10 @@ struct ToolsToolbar: ToolbarContent {
                 Label("Room", systemImage: "square.split.bottomrightquarter.fill")
                     .tag(Editor.Tool.room)
                     .help("Create Rooms")
+
+                Label("Cut", systemImage: "scissors")
+                    .tag(Editor.Tool.cut)
+                    .keyboardShortcut("T", modifiers: [])
                 #endif
             }
             .pickerStyle(.segmented)

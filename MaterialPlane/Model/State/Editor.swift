@@ -17,6 +17,7 @@ struct Editor {
         case measure
         case grid
         case room
+        case cut
     }
 
     /// Selected editing tool.

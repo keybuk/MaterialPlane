@@ -186,6 +186,7 @@ struct DungeonSceneViewKeyDownTests {
         (kVK_ANSI_M, "M", .measure),
         (kVK_ANSI_G, "G", .grid),
         (kVK_ANSI_R, "R", .room),
+        (kVK_ANSI_R, "T", .cut),
     ]
 
     static let effectShortcuts: [(Int, String, Effect?)] = [

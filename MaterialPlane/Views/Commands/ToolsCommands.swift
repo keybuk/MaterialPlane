@@ -44,6 +44,12 @@ struct ToolsCommands: Commands {
             }
             .keyboardShortcut("R", modifiers: [])
             .disabled(editor == nil)
+
+            Toggle(isOn: binding(tool: .cut)) {
+                Label("Cut", systemImage: "scissors")
+            }
+            .keyboardShortcut("T", modifiers: [])
+            .disabled(editor == nil)
             #endif
         }
     }

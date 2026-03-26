@@ -130,6 +130,8 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
             viewDelegate?.setEditor(tool: .grid, effect: nil)
         case kVK_ANSI_R where keyModifierFlags.isEmpty:
             viewDelegate?.setEditor(tool: .room, effect: nil)
+        case kVK_ANSI_T where keyModifierFlags.isEmpty:
+            viewDelegate?.setEditor(tool: .cut, effect: nil)
         // Areas of Effect.
         case kVK_ANSI_O where keyModifierFlags.isEmpty:
             viewDelegate?.setEditor(tool: .effect, effect: .sphere)
