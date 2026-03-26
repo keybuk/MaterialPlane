@@ -10,6 +10,7 @@
 		D21E052E2F705B6300310779 /* ExpectToEventuallyEqual in Frameworks */ = {isa = PBXBuildFile; productRef = D21E052D2F705B6300310779 /* ExpectToEventuallyEqual */; };
 		D29F088B2EFEB502008CFF52 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = D29F088A2EFEB502008CFF52 /* ZIPFoundation */; };
 		D29F097E2F00E0D5008CFF52 /* FifthEdition in Frameworks */ = {isa = PBXBuildFile; productRef = D29F097D2F00E0D5008CFF52 /* FifthEdition */; };
+		D2EAFD582F7482F700B49960 /* SnapshotTesting in Frameworks */ = {isa = PBXBuildFile; productRef = D2EAFD572F7482F700B49960 /* SnapshotTesting */; };
 		D2FB17F62F146C8300997467 /* OrderedCollections in Frameworks */ = {isa = PBXBuildFile; productRef = D2FB17F52F146C8300997467 /* OrderedCollections */; };
 /* End PBXBuildFile section */
 
@@ -75,6 +76,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D21E052E2F705B6300310779 /* ExpectToEventuallyEqual in Frameworks */,
+				D2EAFD582F7482F700B49960 /* SnapshotTesting in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -151,6 +153,7 @@
 			name = MaterialPlaneTests;
 			packageProductDependencies = (
 				D21E052D2F705B6300310779 /* ExpectToEventuallyEqual */,
+				D2EAFD572F7482F700B49960 /* SnapshotTesting */,
 			);
 			productName = MaterialPlaneTests;
 			productReference = D2E6119D2F08AE06004318F7 /* MaterialPlaneTests.xctest */;
@@ -188,6 +191,7 @@
 				D29F08862EFEB4D0008CFF52 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
 				D2FB17F42F146C8300997467 /* XCRemoteSwiftPackageReference "swift-collections" */,
 				D21E052C2F705B6300310779 /* XCRemoteSwiftPackageReference "ExpectToEventuallyEqual" */,
+				D2EAFD562F7482F700B49960 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D2510B942EEE7D280082C741 /* Products */;
@@ -536,6 +540,14 @@
 				minimumVersion = 0.9.20;
 			};
 		};
+		D2EAFD562F7482F700B49960 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-snapshot-testing";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.19.1;
+			};
+		};
 		D2FB17F42F146C8300997467 /* XCRemoteSwiftPackageReference "swift-collections" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/apple/swift-collections.git";
@@ -560,6 +572,11 @@
 		D29F097D2F00E0D5008CFF52 /* FifthEdition */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = FifthEdition;
+		};
+		D2EAFD572F7482F700B49960 /* SnapshotTesting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D2EAFD562F7482F700B49960 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */;
+			productName = SnapshotTesting;
 		};
 		D2FB17F52F146C8300997467 /* OrderedCollections */ = {
 			isa = XCSwiftPackageProductDependency;

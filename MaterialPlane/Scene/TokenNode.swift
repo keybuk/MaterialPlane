@@ -17,6 +17,9 @@ class TokenNode: SKNode {
     /// Sprite node containing the token outline.
     var outlineNode: SKSpriteNode?
 
+    /// Task generating outline node.
+    var outlineTask: Task<Void, Never>?
+
     /// Whether the node has been updated.
     private var wasUpdated: Bool = false
 
@@ -56,9 +59,11 @@ class TokenNode: SKNode {
     /// - Parameter size: Size of texture to create.
     private func generateOutlineNode(size: CGSize) {
         let texture = spriteNode.texture
-        Task.detached {
+        outlineTask?.cancel()
+        outlineTask = Task.detached {
             if let (texture, size) = await texture?.generateOutlineTexture(size: size, lineWidth: 2) {
                 await MainActor.run {
+                    guard !Task.isCancelled else { return }
                     self.outlineNode?.removeFromParent()
 
                     self.outlineNode = SKSpriteNode(texture: texture, color: .clear, size: size)

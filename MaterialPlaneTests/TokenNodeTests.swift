@@ -7,6 +7,7 @@
 
 import ExpectToEventuallyEqual
 import Foundation
+import SnapshotTesting
 import SpriteKit
 import Testing
 @testable import MaterialPlane
@@ -63,6 +64,8 @@ struct TokenNodeInitTests {
 
         #expect(try #require(tokenNode.children.firstIndex(of: outlineNode)) > tokenNode.children
             .firstIndex(of: tokenNode.spriteNode)!)
+
+        try assertSnapshot(of: #require(tokenNode.outlineNode?.texture), as: .image)
     }
 }
 
@@ -204,6 +207,28 @@ struct TokenNodeSizeTests {
 
         #expect(try #require(tokenNode.children.firstIndex(of: outlineNode)) > tokenNode.children
             .firstIndex(of: tokenNode.spriteNode)!)
+
+        try assertSnapshot(of: #require(tokenNode.outlineNode?.texture), as: .image)
+    }
+
+    @Test
+    func `size regenerates in flight OutlineNode`() async throws {
+        let token = try Token(
+            size: .square(50),
+            fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+        )
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        tokenNode.size = .square(100)
+
+        try await expectToEventuallyEqual(actual: {
+            tokenNode.outlineNode != nil
+        }, expected: true, timeout: 10)
+        let outlineNode = try #require(tokenNode.outlineNode)
+
+        #expect(outlineNode.size.width > token.size.width)
+        #expect(outlineNode.size.height > token.size.height)
+
+        try assertSnapshot(of: #require(tokenNode.outlineNode?.texture), as: .image)
     }
 }
 
