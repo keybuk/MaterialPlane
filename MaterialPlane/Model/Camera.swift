@@ -64,8 +64,26 @@ struct Camera {
     var actualSizeScale = CGSize.square(1)
 
     #if DEBUG
+    private static let exclusiveRenderOptions: Set<DebugOptions> = [
+        .showVision,
+        .showFogOfWar,
+        .showShaderInput,
+        .renderFogOfWar,
+        .renderDimLight,
+        .renderBrightLight,
+        .renderVision,
+    ]
+
     /// Debug options.
-    var debugOptions: Set<DebugOptions> = []
+    var debugOptions: Set<DebugOptions> = [] {
+        didSet {
+            let added = debugOptions.subtracting(oldValue)
+            if let exclusive = added.intersection(Camera.exclusiveRenderOptions).first {
+                debugOptions.subtract(Camera.exclusiveRenderOptions)
+                debugOptions.insert(exclusive)
+            }
+        }
+    }
     #endif
 }
 

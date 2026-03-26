@@ -12,6 +12,16 @@ extension Camera {
         case cameraCenter
         case mapBounds
         case tokenBounds
+
+        case showVision
+        case showFogOfWar
+        case showShaderInput
+        case renderFogOfWar
+        case renderDimLight
+        case renderBrightLight
+        case renderVision
+
+        case resetFogOfWar
     }
 }
 

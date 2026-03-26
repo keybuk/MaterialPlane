@@ -29,6 +29,42 @@ struct DebugToolbar: ToolbarContent {
                 Toggle(isOn: $camera.debugOptions[.tokenBounds]) {
                     Text("Show Token Bounds")
                 }
+
+                Divider()
+
+                Toggle(isOn: $camera.debugOptions[.showVision]) {
+                    Text("Show Vision")
+                }
+
+                Toggle(isOn: $camera.debugOptions[.showFogOfWar]) {
+                    Text("Show Fog of War")
+                }
+
+                Toggle(isOn: $camera.debugOptions[.showShaderInput]) {
+                    Text("Show Shader Input")
+                }
+
+                Toggle(isOn: $camera.debugOptions[.renderFogOfWar]) {
+                    Text("Render Fog of War")
+                }
+
+                Toggle(isOn: $camera.debugOptions[.renderDimLight]) {
+                    Text("Render Dim Light")
+                }
+
+                Toggle(isOn: $camera.debugOptions[.renderBrightLight]) {
+                    Text("Render Bright Light")
+                }
+
+                Toggle(isOn: $camera.debugOptions[.renderVision]) {
+                    Text("Render Vision")
+                }
+
+                Divider()
+
+                Toggle(isOn: $camera.debugOptions[.resetFogOfWar]) {
+                    Text("Reset Fog of War")
+                }
             } label: {
                 Label("Debug", systemImage: "ladybug")
             }

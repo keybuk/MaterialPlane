@@ -16,6 +16,7 @@ final class DungeonScene: SKScene {
         case holoGrid
         case maps
         case mapGrids
+        case stickers
         case tokens
         case templates
         #if DEBUG
@@ -134,6 +135,77 @@ final class DungeonScene: SKScene {
             node.draw()
         }
 
+//        Task {
+        for mapNode in childNodes(withType: MapNode.self) {
+//                async let visionFuture = mapNode.visionTexture!.modifyPixelData()
+//                async let fogFuture = mapNode.fogTexture!.modifyPixelData()
+//
+//                let (visionData, visionLength) = await visionFuture
+//                memcpy(visionData, mapNode.visionContext!.data, visionLength)
+//
+//                let (fogData, fogLength) = await fogFuture
+//                memcpy(fogData, mapNode.fogContext!.data, fogLength)
+
+            #if DEBUG
+            if dungeon.camera[role].debugOptions != debugOptions {
+                debugOptions = dungeon.camera[role].debugOptions
+                if debugOptions[.showVision] {
+                    mapNode.shader = SKShader(fileNamed: "Vision.fsh")
+                } else if debugOptions[.showFogOfWar] {
+                    mapNode.shader = SKShader(fileNamed: "Fog.fsh")
+                } else if debugOptions[.showShaderInput] {
+                    mapNode.shader = SKShader(fileNamed: "Combined.fsh")
+                } else if debugOptions[.renderFogOfWar] {
+                    mapNode.shader = SKShader(fileNamed: "Sobel.fsh")
+                } else if debugOptions[.renderDimLight] {
+                    mapNode.shader = SKShader(fileNamed: "Greyscale.fsh")
+                } else if debugOptions[.renderBrightLight] {
+                    mapNode.shader = SKShader(fileNamed: "Original.fsh")
+                } else if debugOptions[.renderVision] {
+                    mapNode.shader = SKShader(fileNamed: "Render.fsh")
+                } else {
+                    mapNode.shader = nil
+                }
+
+                if debugOptions[.resetFogOfWar] {
+                    Task {
+                        self.dungeon.camera[self.role].debugOptions[.resetFogOfWar] = false
+                    }
+                }
+            }
+            #endif
+
+            if let shader = mapNode.shader,
+               let visionContext = mapNode.visionContext,
+               let fogContext = mapNode.fogContext
+            {
+                let visionSize = visionContext.bytesPerRow * visionContext.height
+                let visionData = Data(bytes: visionContext.data!, count: visionSize)
+                let visionTexture = SKTexture(data: visionData,
+                                              size: CGSize(width: visionContext.width,
+                                                           height: visionContext.height),
+                                              flipped: true)
+
+                let fogSize = fogContext.bytesPerRow * fogContext.height
+                let fogData = Data(bytes: fogContext.data!, count: fogSize)
+                let fogTexture = SKTexture(data: fogData,
+                                           size: CGSize(width: fogContext.width,
+                                                        height: fogContext.height),
+                                           flipped: true)
+
+                shader.uniforms = [
+                    SKUniform(name: "u_texture_size",
+                              vectorFloat2: vector_float2(
+                                  Float(mapNode.bounds.width),
+                                  Float(mapNode.bounds.height),
+                              )),
+                    SKUniform(name: "u_vision_texture", texture: visionTexture),
+                    SKUniform(name: "u_fog_texture", texture: fogTexture),
+                ]
+            }
+        }
+//        }
+
         // Only update the dungeon camera once we have SpriteKit update without a camera change, otherwise we
         // overwhelm SwiftUI with updates.
         if cameraDidChange {
@@ -154,6 +226,9 @@ final class DungeonScene: SKScene {
 
         cameraNode.update(timeInterval)
     }
+
+    var accumulatedContext: CGContext?
+    var debugOptions: Set<Camera.DebugOptions> = []
 
     /// Update MapNodes from the model Maps.
     /// - Parameter contentFrame: Accumulated content frame.
@@ -179,6 +254,40 @@ final class DungeonScene: SKScene {
 
             let frame = mapNode.calculateAccumulatedFrame()
             contentFrame = contentFrame.map { $0.union(frame) } ?? frame
+
+            if mapNode.bounds.size != .zero {
+                if mapNode.visionTexture == nil {
+                    mapNode.visionTexture = SKMutableTexture(size: mapNode.bounds.size)
+                }
+
+                mapNode.visionContext = CGContext(data: nil,
+                                                  width: Int(mapNode.bounds.width),
+                                                  height: Int(mapNode.bounds.height),
+                                                  bitsPerComponent: 8,
+                                                  bytesPerRow: 4 * Int(mapNode.bounds.width),
+                                                  space: CGColorSpaceCreateDeviceRGB(),
+                                                  bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+
+                mapNode.visionContext!.setFillColor(.black)
+                mapNode.visionContext!.fill(CGRect(origin: .zero, size: mapNode.bounds.size))
+
+                if mapNode.fogTexture == nil {
+                    mapNode.fogTexture = SKMutableTexture(size: mapNode.bounds.size)
+                }
+
+                if mapNode.fogContext == nil || dungeon.camera[role].debugOptions.contains(.resetFogOfWar) {
+                    mapNode.fogContext = CGContext(data: nil,
+                                                   width: Int(mapNode.bounds.width),
+                                                   height: Int(mapNode.bounds.height),
+                                                   bitsPerComponent: 8,
+                                                   bytesPerRow: 4 * Int(mapNode.bounds.width),
+                                                   space: CGColorSpaceCreateDeviceRGB(),
+                                                   bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+
+                    mapNode.fogContext!.setFillColor(.black)
+                    mapNode.fogContext!.fill(CGRect(origin: .zero, size: mapNode.bounds.size))
+                }
+            }
         }
 
         let removedMapNodes = childNodes(withType: MapNode.self)
@@ -219,6 +328,104 @@ final class DungeonScene: SKScene {
 
             if dungeon.selection.contains(key) {
                 selectedFrame = selectedFrame.map { $0.union(frame) } ?? frame
+            }
+
+            let (dimRadius, lightRadius) = if token.fileWrapper.preferredFilename!.contains("Gwen") {
+                (12, 6)
+            } else if token.fileWrapper.preferredFilename!.contains("Finn") {
+                (0, 3)
+            } else {
+                (0, 0)
+            }
+
+            #if false
+            if let mapNode = node(at: tokenNode.position, withType: MapNode.self) {
+                let frame = mapNode.calculateAccumulatedFrame()
+                let visionNode = updateNode(withName: "Vision\(mapNode.name!)", default: SKShapeNode()) { visionNode in
+                    visionNode.zPosition = ZPosition.stickers.rawValue
+                    visionNode.fillColor = .black
+                    visionNode.strokeColor = .clear
+                }
+                visionNode.path = CGPath(rect: frame, transform: nil)
+//                visionNode.position = mapNode.position
+
+                let dimNode = visionNode
+                    .updateNode(withName: "DimLight\(tokenNode.name!)", default: SKShapeNode()) { dimNode in
+                        dimNode.fillColor = NSColor(white: 0.5, alpha: 1.0)
+                        dimNode.strokeColor = .clear
+                        dimNode.zPosition = ZPosition.stickers.rawValue
+                    }
+                var path = CGMutablePath()
+                path.addArc(center: tokenNode.position,
+                            radius: (dungeon.gridSize * CGFloat(dimRadius)).max + tokenNode.size.max / 2,
+                            startAngle: 0,
+                            endAngle: .pi * 2,
+                            clockwise: false)
+                dimNode.path = path
+
+//                dimNode.position = tokenNode.position // .zero + (tokenNode.position - mapNode.position)
+
+                let lightNode = visionNode.updateNode(
+                    withName: "BrightLight\(tokenNode.name!)",
+                    default: SKShapeNode(),
+                ) { lightNode in
+                    lightNode.strokeColor = .clear
+                    lightNode.fillColor = NSColor(white: 1.0, alpha: 1.0)
+                    lightNode.zPosition = ZPosition.stickers.rawValue
+                }
+//                lightNode.position = tokenNode.position // .zero + (tokenNode.position - mapNode.position)
+                path = CGMutablePath()
+                path.addArc(center: tokenNode.position,
+                            radius: (dungeon.gridSize * CGFloat(lightRadius)).max + tokenNode.size.max / 2,
+                            startAngle: 0,
+                            endAngle: .pi * 2,
+                            clockwise: false)
+                lightNode.path = path
+
+                view?.texture(from: visionNode)
+            }
+            #endif
+
+            if let mapNode = node(at: tokenNode.position, withType: MapNode.self) {
+                let tokenPosOnMap = convert(tokenNode.position, to: mapNode)
+                let tokenSizeOnMap = convert(tokenNode.size, to: mapNode)
+                let gridSizeOnMap = convert(dungeon.gridSize, to: mapNode)
+
+                if dimRadius > 0 {
+                    let path = CGMutablePath()
+                    path.addArc(center: .zero + (tokenPosOnMap - mapNode.bounds.min),
+                                radius: (gridSizeOnMap * CGFloat(dimRadius)).max + tokenSizeOnMap.max / 2,
+                                startAngle: 0,
+                                endAngle: .pi * 2,
+                                clockwise: false)
+                    mapNode.visionContext?.addPath(path)
+
+                    mapNode.visionContext?.setFillColor(CGColor(red: 0.5, green: 0.5, blue: 0.5, alpha: 1))
+                    mapNode.visionContext?.fillPath()
+
+                    mapNode.fogContext?.addPath(path)
+
+                    mapNode.fogContext?.setFillColor(.white)
+                    mapNode.fogContext?.fillPath()
+                }
+
+                if lightRadius > 0 {
+                    let path = CGMutablePath()
+                    path.addArc(center: .zero + (tokenPosOnMap - mapNode.bounds.min),
+                                radius: (gridSizeOnMap * CGFloat(lightRadius)).max + tokenSizeOnMap.max / 2,
+                                startAngle: 0,
+                                endAngle: .pi * 2,
+                                clockwise: false)
+                    mapNode.visionContext?.addPath(path)
+
+                    mapNode.visionContext?.setFillColor(.white)
+                    mapNode.visionContext?.fillPath()
+
+                    mapNode.fogContext?.addPath(path)
+
+                    mapNode.fogContext?.setFillColor(.white)
+                    mapNode.fogContext?.fillPath()
+                }
             }
         }
 

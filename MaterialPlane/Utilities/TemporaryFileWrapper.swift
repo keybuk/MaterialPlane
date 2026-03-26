@@ -51,6 +51,10 @@ class TemporaryFileWrapper: FileWrapper {
         preconditionFailure("init(coder:) has not been implemented")
     }
 
+    override func encode(with _: NSCoder) {
+        preconditionFailure("encode(with:) has not been implemented")
+    }
+
     deinit {
         do {
             try FileManager.default.removeItem(at: url)

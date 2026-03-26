@@ -9,7 +9,7 @@ import AVFoundation
 import Foundation
 import SpriteKit
 
-final class MapNode: SKNode {
+final class MapNode: SKEffectNode {
     let key: Dungeon.Key
     var map: Map?
 
@@ -24,6 +24,11 @@ final class MapNode: SKNode {
 
     /// Video looper.
     private var playerLooper: AVPlayerLooper?
+
+    var visionContext: CGContext?
+    var visionTexture: SKMutableTexture?
+    var fogContext: CGContext?
+    var fogTexture: SKMutableTexture?
 
     init(forKey key: Dungeon.Key, map: Map) {
         self.key = key
@@ -125,6 +130,29 @@ final class MapNode: SKNode {
             if let naturalSize = try await tracks.first?.load(.naturalSize) {
                 print("LOAD SIZED \(naturalSize) \(bounds.size) \(playerItem.presentationSize)")
                 videoNode.size = naturalSize
+                #if false
+                visionContext = CGContext(data: nil,
+                                          width: Int(videoNode.size.width),
+                                          height: Int(videoNode.size.height),
+                                          bitsPerComponent: 8,
+                                          bytesPerRow: 4 * Int(videoNode.size.width),
+                                          space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+
+                visionContext?.setFillColor(.black)
+                visionContext?.fill(CGRect(origin: .zero, size: videoNode.size))
+
+                fogContext = CGContext(data: nil,
+                                       width: Int(videoNode.size.width),
+                                       height: Int(videoNode.size.height),
+                                       bitsPerComponent: 8,
+                                       bytesPerRow: 4 * Int(videoNode.size.width),
+                                       space: CGColorSpaceCreateDeviceRGB(),
+                                       bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+
+                fogContext?.setFillColor(.black)
+                fogContext?.fill(CGRect(origin: .zero, size: videoNode.size))
+                #endif
             }
         } catch {
             print("Failed to get video size: \(error)")
