@@ -80,23 +80,29 @@ struct DictionaryTests {
 
 struct EdgeInsetsTests {
     @Test
-    func `NSDirectionalEdgeInsets equal`() {
-        let lhs = NSDirectionalEdgeInsets(top: 5, leading: 10, bottom: 15, trailing: 20)
-        let rhs = NSDirectionalEdgeInsets(top: 5, leading: 10, bottom: 15, trailing: 20)
+    func `NSEdgeInsets equal`() {
+        let lhs = NSEdgeInsets(top: 5, left: 10, bottom: 15, right: 20)
+        let rhs = NSEdgeInsets(top: 5, left: 10, bottom: 15, right: 20)
         #expect(lhs == rhs)
     }
 
     @Test
-    func `NSDirectionalEdgeInsets not equal`() {
-        let lhs = NSDirectionalEdgeInsets(top: 5, leading: 10, bottom: 15, trailing: 20)
-        let rhs = NSDirectionalEdgeInsets(top: 10, leading: 5, bottom: 20, trailing: 15)
+    func `NSEdgeInsets not equal`() {
+        let lhs = NSEdgeInsets(top: 5, left: 10, bottom: 15, right: 20)
+        let rhs = NSEdgeInsets(top: 10, left: 5, bottom: 20, right: 15)
         #expect(lhs != rhs)
     }
 
     @Test
+    func `zero returns zero insets`() {
+        let insets = NSEdgeInsets.zero
+        #expect(insets.centered == NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 0))
+    }
+
+    @Test
     func `centered returns center position`() {
-        let insets = NSDirectionalEdgeInsets(top: 5, leading: 10, bottom: 15, trailing: 20)
-        #expect(insets.centered == NSDirectionalEdgeInsets(top: 15, leading: 20, bottom: 15, trailing: 20))
+        let insets = NSEdgeInsets(top: 5, left: 10, bottom: 15, right: 20)
+        #expect(insets.centered == NSEdgeInsets(top: 15, left: 20, bottom: 15, right: 20))
     }
 
     @Test

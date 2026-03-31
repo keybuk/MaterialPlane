@@ -9,7 +9,8 @@ import FifthEdition
 import SpriteKit
 
 class TokenNode: SKNode {
-    var key: Dungeon.Key
+    let key: Dungeon.Key
+    var token: Token
 
     /// Sprite node containing the token.
     let spriteNode: SKSpriteNode
@@ -20,11 +21,10 @@ class TokenNode: SKNode {
     /// Task generating outline node.
     var outlineTask: Task<Void, Never>?
 
-    /// Whether the node has been updated.
-    private var wasUpdated: Bool = false
-
     init(forKey key: Dungeon.Key, token: Token) {
         self.key = key
+        // Initialize to empty token until update() is called.
+        self.token = Token()
 
         guard let texture = SKTexture(fileWrapper: token.fileWrapper) else {
             preconditionFailure("Failed to load image data from token")
@@ -79,38 +79,31 @@ class TokenNode: SKNode {
     /// - Parameter token: Token to update from.
     /// - Returns: `true` if the node was updated.
     func update(from token: Token) -> Bool {
-        guard let scene = scene as? DungeonScene else {
-            preconditionFailure("update(from:) called while TokenNode not in scene")
-        }
+        guard token != self.token else { return false }
         print("🧌 \(token.creature?.name ?? token.fileWrapper.preferredFilename ?? key.uuidString)")
 
-        var contentDidChange = !wasUpdated
-        #if DEBUG
-        if contentDidChange {
-            scene.camera?.debugNode("Project\(name ?? "")", node: ProjectionNode(projecting: self, color: .brown))
-        }
-        #endif
+        var didChange = false
 
         if !size.isAlmostEqual(to: token.size) {
             size = token.size
             print("size ← \(size)")
-            contentDidChange = true
+            didChange = true
         }
 
         if !position.isAlmostEqual(to: token.position) {
             position = token.position
             print("position ← \(position)")
-            contentDidChange = true
+            didChange = true
         }
 
         if !zRotation.isAlmostEqual(to: token.rotation) {
             zRotation = token.rotation
             print("zRotation ← \(zRotation)")
-            contentDidChange = true
+            didChange = true
         }
 
-        wasUpdated = true
-        return contentDidChange
+        self.token = token
+        return didChange
     }
 
     override func calculateAccumulatedFrame() -> CGRect {

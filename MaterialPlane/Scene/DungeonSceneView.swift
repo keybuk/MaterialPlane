@@ -55,8 +55,6 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
     }
 
     override func presentScene(_ scene: SKScene?) {
-        print("🪟 presentScene")
-
         let changingScene = super.scene != nil
         if changingScene {
             selectedTool = nil
@@ -71,8 +69,6 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
     }
 
     override func viewDidMoveToWindow() {
-        print("🪟 viewDidMoveToWindow")
-
         if let didChangeScreenObserver {
             NotificationCenter.default.removeObserver(didChangeScreenObserver)
             self.didChangeScreenObserver = nil
@@ -118,16 +114,6 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
         true
     }
 
-    override func becomeFirstResponder() -> Bool {
-        print("🚒 becomeFirstResponder")
-        return super.becomeFirstResponder()
-    }
-
-    override func resignFirstResponder() -> Bool {
-        print("🚒 resignFirstResponder")
-        return super.resignFirstResponder()
-    }
-
     /// Set the active editing tool.
     /// - Parameter tool: Selected tool to set.
     func setTool(_ tool: Tool) {
@@ -164,8 +150,7 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
                 delta.x += keyboardPanningSpeed
             }
 
-            scene.setCamera(position: scene.convert(delta, from: scene.cameraNode),
-                            coalesceUpdates: true)
+            scene.setCamera(position: scene.convert(delta, from: scene.cameraNode))
         }
     }
 
@@ -291,8 +276,7 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
             y: event.scrollingDeltaY,
         )
 
-        scene.setCamera(position: scene.convert(delta, from: scene.cameraNode),
-                        coalesceUpdates: true)
+        scene.setCamera(position: scene.convert(delta, from: scene.cameraNode))
     }
 
     override func magnify(with event: NSEvent) {
@@ -300,8 +284,7 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
 
         // Magnification is a multiplier where positive values mean zoom in and negative values mean zoom out, while the
         // camera uses a scale where a larger magnification is a smaller camera scale.
-        scene.setCamera(scaleBy: .square(1 - event.magnification),
-                        coalesceUpdates: true)
+        scene.setCamera(scaleBy: .square(1 - event.magnification))
     }
 
     // MARK: - Pasteboard

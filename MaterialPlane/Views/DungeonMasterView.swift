@@ -15,8 +15,8 @@ struct DungeonMasterView: View {
     @Environment(\.undoManager) private var undoManager
 
     @ObservedObject var dungeon: Dungeon
-    @SceneStorage("DungeonMasterView.session") private var session = Session()
 
+    @SceneStorage("DungeonMasterView.session") private var session = Session()
     @State private var selectedTool = Tool.select
     @State private var showInspector: Bool = true
     @State private var showSidebar: NavigationSplitViewVisibility = .all

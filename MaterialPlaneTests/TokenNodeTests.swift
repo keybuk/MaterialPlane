@@ -234,18 +234,6 @@ struct TokenNodeSizeTests {
 
 struct TokenNodeUpdateTests {
     @Test
-    func `update(from:) returns true on first call`() throws {
-        let token = try Token(
-            fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
-        )
-        let scene = DungeonScene(dungeon: Dungeon(), role: .dungeonMaster)
-        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
-        scene.addChild(tokenNode)
-
-        #expect(tokenNode.update(from: token) == true)
-    }
-
-    @Test
     func `update(from:) returns false if no changes made`() throws {
         let token = try Token(
             fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),

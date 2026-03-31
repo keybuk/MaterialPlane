@@ -13,7 +13,10 @@ import SpriteKit
 ///
 /// This is a UI element attached to the camera node that draws a box for the scene's selection.
 class SelectionNode: SKShapeNode, RedrawableNode {
-    /// Width of the selection border around scene `selectedFrame` in view coordinates.
+    /// Rectangle of selection in scene coordinates.
+    var rect = CGRect.zero
+
+    /// Width of the selection border around ``rect` in view coordinates.
     let borderWidth: CGFloat = 2
 
     /// Location of mouseDown event in scene coordinates.
@@ -56,6 +59,9 @@ class SelectionNode: SKShapeNode, RedrawableNode {
         set { preconditionFailure("yScale is not writable") }
     }
 
+    /// Bounds from last render, to avoid redrawing the texture unless necessary.
+    private var renderedBounds: CGRect = .zero
+
     func draw() {
         guard let scene = scene as? DungeonScene else {
             preconditionFailure("draw() called while SelectionNode not in scene")
@@ -63,8 +69,9 @@ class SelectionNode: SKShapeNode, RedrawableNode {
 
         zRotation = -scene.cameraNode.zRotation
 
-        let bounds = CGRect(origin: convert(scene.selectedFrame.origin, from: scene),
-                            size: convert(scene.selectedFrame.size, from: scene))
+        let bounds = CGRect(origin: convert(rect.origin, from: scene),
+                            size: convert(rect.size, from: scene))
+        guard bounds != renderedBounds else { return }
 
         // To make sure the white box stands out on all backgrounds, draw it as a filled rectangle
         // with a 0.5 pt (1 true px) black stroke around it.
@@ -82,6 +89,8 @@ class SelectionNode: SKShapeNode, RedrawableNode {
         path.addLine(to: CGPoint(x: bounds.minX - borderWidth, y: bounds.minY - borderWidth))
 
         self.path = path
+
+        renderedBounds = bounds
     }
 
     // MARK: - Responder
@@ -127,9 +136,9 @@ class SelectionNode: SKShapeNode, RedrawableNode {
                 .snapTo(scene.dungeon.gridSize, onto: .square)
                 - mouseDownToken.position
         } else {
-            (scene.selectedFrame.origin + movement)
+            (rect.origin + movement)
                 .snapTo(scene.dungeon.gridSize, onto: .intersection)
-                - scene.selectedFrame.origin
+                - rect.origin
         }
     }
 

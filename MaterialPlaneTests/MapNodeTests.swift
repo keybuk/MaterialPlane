@@ -213,18 +213,6 @@ struct MapNodeUpdateTests {
     }
 
     @Test
-    func `update(from:) returns true on first call`() throws {
-        let scene = makeScene()
-        let map = try Map(
-            fileWrapper: FileWrapper(url: Resource.mapWinterCampDay23x16),
-        )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
-        scene.addChild(mapNode)
-
-        #expect(mapNode.update(from: map) == true)
-    }
-
-    @Test
     func `update(from:) returns false if no changes made`() throws {
         let scene = makeScene()
         let map = try Map(

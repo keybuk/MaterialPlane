@@ -11,6 +11,7 @@ import SpriteKit
 
 class MapNode: SKNode {
     let key: Dungeon.Key
+    var map: Map
 
     /// Sprite node containing the map image.
     let spriteNode: SKSpriteNode?
@@ -24,11 +25,10 @@ class MapNode: SKNode {
     /// Video looper.
     private var playerLooper: AVPlayerLooper?
 
-    /// Whether the node has been updated.
-    private var wasUpdated: Bool = false
-
     init(forKey key: Dungeon.Key, map: Map) {
         self.key = key
+        // Initialize to empty map until update() is called.
+        self.map = Map()
 
         guard let contentType = Self.contentType(for: map.fileWrapper) else {
             preconditionFailure("Failed to infer content type from map filename")
@@ -91,34 +91,30 @@ class MapNode: SKNode {
         guard let scene = scene as? DungeonScene else {
             preconditionFailure("update(from:) called while MapNode not in scene")
         }
+        guard map != self.map else { return false }
         print("🗺️ \(map.fileWrapper.preferredFilename ?? key.uuidString)")
-
-        var contentDidChange = !wasUpdated
-        #if DEBUG
-        if contentDidChange {
-            scene.camera?.debugNode("Project\(name ?? "")", node: ProjectionNode(projecting: self, color: .purple))
-        }
-        #endif
 
         // Save the camera's position in node coordinates so we can adjust later; except on the initial update,
         // or if the map is off-screen.
         // SpriteKit BUG: `camera.contains(node)` always returns `false`.
-        let cameraPosition: CGPoint? = if wasUpdated, contains(scene.cameraNode.position) {
+        let cameraPosition: CGPoint? = if self.map != Map(), contains(scene.cameraNode.position) {
             convert(scene.cameraNode.position, from: scene)
         } else {
             nil
         }
 
+        var didChange = false
+
         if !position.isAlmostEqual(to: map.position) {
             position = map.position
             print("position ← \(position)")
-            contentDidChange = true
+            didChange = true
         }
 
         if !zRotation.isAlmostEqual(to: map.rotation) {
             zRotation = map.rotation
             print("zRotation ← \(zRotation)")
-            contentDidChange = true
+            didChange = true
         }
 
         if let grid = map.grid {
@@ -129,7 +125,7 @@ class MapNode: SKNode {
                 scaleChange = newScale / scale
                 scale = newScale
                 print("scale ← \(scale)")
-                contentDidChange = true
+                didChange = true
             }
 
             // Grid coordinates can be converted directly to set an anchor point, but we don't just want any anchor
@@ -141,7 +137,7 @@ class MapNode: SKNode {
                 anchorPointChange = anchorPoint - newAnchorPoint
                 anchorPoint = newAnchorPoint
                 print("anchorPoint ← \(anchorPoint)")
-                contentDidChange = true
+                didChange = true
             }
 
             // In order to give the illusion that we adjusted the grid, rather than the map, we scale and move the
@@ -160,8 +156,8 @@ class MapNode: SKNode {
             }
         }
 
-        wasUpdated = true
-        return contentDidChange
+        self.map = map
+        return didChange
     }
 
     /// Defines the point in the node's coordinate space that corresponds to the node’s position in its parent's.

@@ -73,6 +73,9 @@ class SelectNode: SKShapeNode, RedrawableNode {
         set { preconditionFailure("yScale is not writable") }
     }
 
+    /// Bounds from last render, to avoid redrawing the texture unless necessary.
+    private var renderedBounds: CGRect = .zero
+
     func draw() {
         guard let scene = scene as? DungeonScene else {
             preconditionFailure("draw() called while SelectNode not in scene")
@@ -83,6 +86,7 @@ class SelectNode: SKShapeNode, RedrawableNode {
 
         let bounds = CGRect(origin: convert(rect.origin, from: scene),
                             size: convert(rect.size, from: scene))
+        guard bounds != renderedBounds else { return }
 
         let path = CGMutablePath()
         path.move(to: CGPoint(x: bounds.minX, y: bounds.minY))
@@ -91,6 +95,8 @@ class SelectNode: SKShapeNode, RedrawableNode {
         path.addLine(to: CGPoint(x: bounds.minX, y: bounds.maxY))
         path.addLine(to: CGPoint(x: bounds.minX, y: bounds.minY))
         self.path = path
+
+        renderedBounds = bounds
     }
 
     // MARK: - Responder

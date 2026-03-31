@@ -37,8 +37,7 @@ class HandTool: NSResponder {
         let currentMouseLocation = event.location(in: scene.cameraNode)
         let delta = lastMouseLocation - currentMouseLocation
 
-        scene.setCamera(position: scene.convert(.zero + delta, from: scene.cameraNode),
-                        coalesceUpdates: true)
+        scene.setCamera(position: scene.convert(.zero + delta, from: scene.cameraNode))
 
         self.lastMouseLocation = currentMouseLocation
     }

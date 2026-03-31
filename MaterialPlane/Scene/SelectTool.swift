@@ -42,7 +42,7 @@ class SelectTool: NSResponder {
             // Mouse down on token outside selection selects the token and then continues as selected.
             scene.dungeon.select([tokenNode.key])
 
-            let selectionNode = scene.updateSelectionNode()
+            let selectionNode = scene.updateSelectionNode(selectedFrame: tokenNode.calculateAccumulatedFrame())
             selectionNode?.mouseDown(with: event)
         } else {
             // Otherwise begin a selection box.

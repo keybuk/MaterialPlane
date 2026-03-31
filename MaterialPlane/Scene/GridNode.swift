@@ -89,7 +89,6 @@ class GridNode: SKShapeNode, RedrawableNode {
         guard let scene = scene as? DungeonScene else {
             preconditionFailure("draw() called while GridNode not in scene")
         }
-        print("🔳 draw")
 
         // Invert out the camera's rotation so the grid aligns with the scene.
         zRotation = -scene.cameraNode.zRotation
@@ -97,20 +96,13 @@ class GridNode: SKShapeNode, RedrawableNode {
         let gridSize: CGSize
         let subGridDivider: CGFloat
         if let node, let rect {
-            print("rect ← \(rect)")
-
             // When drawing, convert the origin to camera coordinates for a correct screen location.
             // Convert the size to our coordinates to ignore the camera's rotation.
             position = scene.cameraNode.convert(rect.origin, from: node)
             gridSize = convert(rect.size, from: node)
 
-            print("rect ← \(position)")
-            print("rect ← \(gridSize)")
-
             subGridDivider = 0
         } else {
-            if let node { print("frame = \(node.frame)") }
-
             // When zooming out, snap to the grid logarithmically.
             let scale = max(1, ceil(scene.cameraNode.scale.max))
             let multiple = exp2(ceil(log2(scale)))
@@ -126,35 +118,34 @@ class GridNode: SKShapeNode, RedrawableNode {
             )
             gridSize = convert(scene.dungeon.gridSize * multiple, from: scene)
 
-            print("position ← \(position)")
-            print("gridSize ← \(gridSize)")
-
             subGridDivider = multiple > 1 ? 2 : 0
         }
 
-        let bounds: CGRect
-        if let node {
+        let bounds = if let node {
             // For overlay grids convert the node's bounds to our own coordinates to ignore the camera's rotation.
             // FIXME: If this node is rotated, we need a crop node.
-            bounds = project(node.bounds, from: node)
+            project(node.bounds, from: node)
                 .frame
-            print("bounds ← \(bounds)")
-
         } else {
             // For the background grid, the camera is always centered in the view, so use bounds large enough to fully
             // rotate the size of the view within.
-            bounds = CGRect(bounds: .square(scene.size.max * 2.squareRoot()))
-            print("bounds ← \(bounds)")
+            CGRect(bounds: .square(scene.size.max * 2.squareRoot()))
         }
 
         // Only redraw the texture on bounds or scale change; or the color.
-        if bounds == renderedBounds,
-           gridSize == renderedGridSize,
-           scene.cameraNode.scale == renderedScale,
-           strokeColor == renderedStrokeColor
-        {
+        guard bounds != renderedBounds
+            || gridSize != renderedGridSize
+            || scene.cameraNode.scale != renderedScale
+            || strokeColor != renderedStrokeColor
+        else {
             return
         }
+
+        print("🔳 draw")
+        if let rect { print("rect ← \(rect)") }
+        print("position ← \(position)")
+        print("gridSize ← \(gridSize)")
+        print("bounds ← \(bounds)")
 
         // Draw the grid, adjusting line width based on camera scale.
         // If the grid square would be too small, just draw as a single box, to avoid overwhelming the screen.

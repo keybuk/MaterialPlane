@@ -10,6 +10,18 @@ import OrderedCollections
 import SpriteKit
 
 class DungeonScene: SKScene {
+    /// Z positions assigned to nodes.
+    enum ZPosition: CGFloat {
+        case holoGrid
+        case maps
+        case mapGrids
+        case tokens
+        #if DEBUG
+        case debug
+        #endif
+        case ui
+    }
+
     let dungeon: Dungeon
     let role: Dungeon.Role
 
@@ -30,25 +42,8 @@ class DungeonScene: SKScene {
                 displaySize = displaySize.constrainedToSquare
             }
             print("displaySize ← \(displaySize)")
-
-            didUpdateScene()
         }
     }
-
-    /// Safe area insets received from SwiftUI.
-    var safeAreaInsets = NSDirectionalEdgeInsetsZero
-
-    /// Safe area in camera coordinates.
-    var safeArea = CGRect.zero
-
-    /// Area within we fit the scene in camera coordinates.
-    var fittedArea = CGRect.zero
-
-    /// Calculated frame containing the contents of the scene.
-    var contentFrame = CGRect.zero
-
-    /// Calculated frame containing the contents of the selection.
-    var selectedFrame = CGRect.zero
 
     /// Whether a camera change has occurred.
     private var cameraDidChange = false
@@ -63,18 +58,6 @@ class DungeonScene: SKScene {
             return super.camera!
         }
         set { super.camera = newValue }
-    }
-
-    /// Z positions assigned to nodes.
-    enum ZPosition: CGFloat {
-        case holoGrid
-        case maps
-        case mapGrids
-        case tokens
-        #if DEBUG
-        case debug
-        #endif
-        case ui
     }
 
     init(dungeon: Dungeon, role: Dungeon.Role, url: URL? = nil, size: CGSize = .zero) {
@@ -95,7 +78,6 @@ class DungeonScene: SKScene {
     // MARK: Lifecycle
 
     override func sceneDidLoad() {
-        print("🪟 sceneDidLoad")
         #if DEBUG
         debugNode("SceneCenter", node: MarkerNode(.cyan))
         #endif
@@ -103,7 +85,6 @@ class DungeonScene: SKScene {
     }
 
     override func didMove(to view: SKView) {
-        print("🪟 didMove(to:)")
         scaleMode = .resizeFill
 
         // Update the size from the view, triggering didChangeSize()
@@ -112,41 +93,76 @@ class DungeonScene: SKScene {
 
     override func didChangeSize(_ oldSize: CGSize) {
         guard size != oldSize else { return }
-        print("🪟 didChangeSize")
         print("size ← \(size)")
-
-        didUpdateScene()
-        redrawNodes()
     }
 
-    // MARK: Updates
+    // MARK: Update Loop
 
-    /// Update the SpriteKit scene from the model.
-    func updateScene() {
-        print("👨🏼‍💻 updateScene")
-
-        var contentDidChange = false
+    override func update(_ timeInterval: TimeInterval) {
         var contentFrame: CGRect?
+        var selectedFrame: CGRect?
+
+        // Update the scene nodes.
+        _ = updateMaps(contentFrame: &contentFrame)
+        let tokensDidChange = updateTokens(contentFrame: &contentFrame, selectedFrame: &selectedFrame)
+
+        // Update the scene camera properties, and if they changed, the selection node.
+        let framesDidChange = updateFrames(contentFrame: contentFrame, selectedFrame: selectedFrame)
+        if framesDidChange || tokensDidChange {
+            updateSelectionNode(selectedFrame: selectedFrame)
+        }
+
+        // Redraw camera-attached nodes.
+        for node in cameraNode.childNodes(withType: RedrawableNode.self) {
+            node.draw()
+        }
+
+        // Only update the dungeon camera once we have SpriteKit update without a camera change, otherwise we
+        // overwhelm SwiftUI with updates.
+        if cameraDidChange {
+            if cameraChangeTime == nil {
+                cameraChangeTime = timeInterval
+            }
+            cameraDidChange = false
+        } else if cameraChangeTime != nil {
+            Task {
+                self.dungeon.camera.update(self.role) { camera in
+                    camera.position = self.cameraNode.position
+                    camera.scale = self.cameraNode.scale
+                    camera.rotation = self.cameraNode.zRotation
+                }
+            }
+            cameraChangeTime = nil
+        }
+
+        // Call the view's update function. It's not the delegate because then it would get called instead.
+        (view as? DungeonSceneView)?.update(timeInterval)
+    }
+
+    /// Update MapNodes from the model Maps.
+    /// - Parameter contentFrame: Accumulated content frame.
+    /// - Returns: `true` if map nodes were changed.
+    func updateMaps(contentFrame: inout CGRect?) -> Bool {
+        var mapsDidChange = false
         for (key, map) in dungeon.maps {
             let mapNode = updateNode(withName: key.nodeName, default: MapNode(forKey: key, map: map)) { mapNode in
                 addGridNode(for: mapNode)
             }
-            if mapNode.update(from: map) {
-                contentDidChange = true
-            }
+            mapsDidChange = mapNode.update(from: map) || mapsDidChange
+
+            #if DEBUG
+            cameraNode.debugNode("Project\(key.nodeName)", node: ProjectionNode(projecting: mapNode, color: .purple))
+            #endif
 
             let frame = mapNode.calculateAccumulatedFrame()
             contentFrame = contentFrame.map { $0.union(frame) } ?? frame
-
-            print("frame = \(frame)")
-            print("contentFrame ← \(contentFrame!)")
         }
 
         let removedMapNodes = childNodes(withType: MapNode.self)
             .filter { dungeon.maps[$0.key] == nil }
         if !removedMapNodes.isEmpty {
             removeChildren(in: removedMapNodes)
-            contentDidChange = true
+            mapsDidChange = true
 
             for mapNode in removedMapNodes {
                 if let gridNode = gridNode(for: mapNode) {
@@ -155,22 +171,29 @@ class DungeonScene: SKScene {
             }
         }
 
-        var selectedFrame: CGRect?
+        return mapsDidChange
+    }
+
+    /// Update TokenNodes from the model Tokens.
+    /// - Parameters:
+    ///   - contentFrame: Accumulated content frame.
+    ///   - selectedFrame: Accumulated selected frame.
+    /// - Returns: `true` if token nodes were changed.
+    func updateTokens(contentFrame: inout CGRect?, selectedFrame: inout CGRect?) -> Bool {
+        var tokensDidChange = false
         for (key, token) in dungeon.tokens {
             let tokenNode = updateNode(withName: key.nodeName, default: TokenNode(forKey: key, token: token))
-            if tokenNode.update(from: token) {
-                contentDidChange = true
-            }
+            tokensDidChange = tokenNode.update(from: token) || tokensDidChange
+
+            #if DEBUG
+            cameraNode.debugNode("Project\(key.nodeName)", node: ProjectionNode(projecting: tokenNode, color: .brown))
+            #endif
 
             let frame = tokenNode.calculateAccumulatedFrame()
             contentFrame = contentFrame.map { $0.union(frame) } ?? frame
 
-            print("frame = \(frame)")
-            print("contentFrame ← \(contentFrame!)")
-
             if dungeon.selection.contains(key) {
                 selectedFrame = selectedFrame.map { $0.union(frame) } ?? frame
-                print("selectedFrame ← \(selectedFrame!)")
             }
         }
 
@@ -178,95 +201,73 @@ class DungeonScene: SKScene {
             .filter { dungeon.tokens[$0.key] == nil }
         if !removedTokenNodes.isEmpty {
             removeChildren(in: removedTokenNodes)
-            contentDidChange = true
+            tokensDidChange = true
         }
 
-        // Update content frames.
-        contentFrame = contentFrame ?? .zero
-        if self.contentFrame != contentFrame! {
-            self.contentFrame = contentFrame!
-            contentDidChange = true
-        }
-
-        selectedFrame = selectedFrame ?? .zero
-        if self.selectedFrame != selectedFrame! {
-            self.selectedFrame = selectedFrame!
-            contentDidChange = true
-        }
-
-        guard contentDidChange else { return }
-        if role == .dungeonMaster {
-            updateSelectionNode()
-        }
-
-        didUpdateScene()
-        redrawNodes()
+        return tokensDidChange
     }
 
-    /// Called when the SpriteKit scene changes.
-    ///
-    /// Updates the ``safeArea`` and ``fittedArea`` properties, and the camera model.
-    private func didUpdateScene() {
-        print("🪟 didUpdateScene")
+    /// Update scene camera properties.
+    /// - Parameters:
+    ///   - contentFrame: Accumulated content frame.
+    ///   - selectedFrame: Accumulated selected frame.
+    /// - Returns: `true` if scene camera properites were changed.
+    func updateFrames(contentFrame: CGRect?, selectedFrame: CGRect?) -> Bool {
+        var framesDidChange = false
 
         // Ideally we'd use the safe area for fitting content, with the camera center in the center of the safe area,
         // rather than the view. Unfortunately it doesn't seem that there's any way to get SpriteKit to do that, the
         // camera is fixed at the view center.
-        safeArea = CGRect(origin: .zero, size: size).insetBy(safeAreaInsets)
-        fittedArea = CGRect(origin: .zero, size: size).insetBy(safeAreaInsets.centered)
+        let safeAreaInsets = view?.safeAreaInsets ?? .zero
+        let fittedArea = CGRect(origin: .zero, size: size).insetBy(safeAreaInsets.centered)
 
-        print("safeArea ← \(safeArea)")
-        print("fittedArea ← \(fittedArea)")
-
-        // Transform contentFrame and selectedFrame, applying the inverse of the camera rotation, to provide an
-        // unrotated frame that fits the scene. Convert fittedArea into scene coordinates.
-        let fittedContentFrame = contentFrame.rotated(by: -cameraNode.zRotation)
-        let fittedSelectedFrame = selectedFrame.rotated(by: -cameraNode.zRotation)
-
-        print("fittedContentFrame ← \(fittedContentFrame)")
-        print("fittedSelectedFrame ← \(fittedSelectedFrame)")
-
-        var cameraShouldChange = false
         let camera = dungeon.camera[role]
 
+        // Convert fittedArea into scene coordinates to give the visible portion of the scene.
         let size = convert(fittedArea.size, from: cameraNode)
         if !camera.size.isAlmostEqual(to: size, tolerance: Camera.tolerance) {
             print("size ← \(size)")
-            cameraShouldChange = true
+            framesDidChange = true
         }
 
-        let fittedPosition = fittedContentFrame.mid
+        // Transform contentFrame, applying the inverse of the camera rotation, to provide a frame that fits the
+        // rotated scene.
+        let contentFrame = (contentFrame ?? .zero).rotated(by: -cameraNode.zRotation)
+        let fittedPosition = contentFrame.mid
         if !camera.fittedPosition.isAlmostEqual(to: fittedPosition, tolerance: Camera.tolerance) {
             print("fittedPosition ← \(fittedPosition)")
-            cameraShouldChange = true
+            framesDidChange = true
         }
 
-        let fittedScale = fittedArea.size != .zero
-            ? CGSize.square((fittedContentFrame.size / fittedArea.size).max)
+        let fittedScale: CGSize = fittedArea.size != .zero
+            ? .square((contentFrame.size / fittedArea.size).max)
             : .zero
         if !camera.fittedScale.isAlmostEqual(to: fittedScale, tolerance: Camera.tolerance) {
             print("fittedScale ← \(fittedScale)")
-            cameraShouldChange = true
+            framesDidChange = true
         }
 
-        let selectedPosition = fittedSelectedFrame.mid
+        // Transform selectedFrame, applying the inverse of the camera rotation, to provide a frame that fits the
+        // rotated selection.
+        let selectedFrame = (selectedFrame ?? .zero).rotated(by: -cameraNode.zRotation)
+        let selectedPosition = selectedFrame.mid
         if !camera.selectedPosition.isAlmostEqual(to: selectedPosition, tolerance: Camera.tolerance) {
             print("selectedPosition ← \(selectedPosition)")
-            cameraShouldChange = true
+            framesDidChange = true
         }
 
-        let selectedScale = fittedArea.size != .zero
-            ? CGSize.square((fittedSelectedFrame.size / fittedArea.size).max)
+        let selectedScale: CGSize = fittedArea.size != .zero
+            ? .square((selectedFrame.size / fittedArea.size).max)
             : .zero
         if !camera.selectedScale.isAlmostEqual(to: selectedScale, tolerance: Camera.tolerance) {
             print("selectedScale ← \(selectedScale)")
-            cameraShouldChange = true
+            framesDidChange = true
         }
 
         let actualSizeScale = dungeon.gridSize / displaySize
         if !camera.actualSizeScale.isAlmostEqual(to: actualSizeScale, tolerance: Camera.tolerance) {
             print("actualSizeScale ← \(actualSizeScale)")
-            cameraShouldChange = true
+            framesDidChange = true
 
             // Update camera scale to new 1:1 scale if at previous 1:1 scale.
             if camera.scale.isAlmostEqual(to: camera.actualSizeScale, tolerance: Camera.tolerance) {
@@ -274,18 +275,48 @@ class DungeonScene: SKScene {
             }
         }
 
-        guard cameraShouldChange else { return }
-        Task {
-            print("👷🏻‍♂️ didUpdateScene")
-            self.dungeon.camera.update(self.role) { camera in
-                camera.size = size
-                camera.fittedPosition = fittedPosition
-                camera.fittedScale = fittedScale
-                camera.selectedPosition = selectedPosition
-                camera.selectedScale = selectedScale
-                camera.actualSizeScale = actualSizeScale
+        if framesDidChange {
+            Task {
+                self.dungeon.camera.update(self.role) { camera in
+                    camera.size = size
+                    camera.fittedPosition = fittedPosition
+                    camera.fittedScale = fittedScale
+                    camera.selectedPosition = selectedPosition
+                    camera.selectedScale = selectedScale
+                    camera.actualSizeScale = actualSizeScale
+                }
             }
         }
+
+        return framesDidChange
+    }
+
+    // MARK: -
+
+    // MARK: Camera
+
+    /// Adds the camera node to the scene.
+    @discardableResult
+    func addCameraNode() -> SKCameraNode {
+        let cameraNode = SKCameraNode()
+
+        // Set the initial camera position.
+        cameraNode.position = dungeon.camera[role].position
+        cameraNode.scale = dungeon.camera[role].scale
+        cameraNode.zRotation = dungeon.camera[role].rotation
+
+        addChild(cameraNode)
+        self.cameraNode = cameraNode
+
+        if role == .dungeonMaster {
+            addGridNode()
+        }
+
+        #if DEBUG
+        cameraNode.debugNode("CameraCenter", node: MarkerNode(.red))
+        #endif
+
+        return cameraNode
     }
 
     /// Set SpriteKit camera parameters.
@@ -296,7 +327,6 @@ class DungeonScene: SKScene {
     ///   - factor: Factor to scale the camera by, or `nil` to leave unchanged.
     ///   - zRotation: New rotation for the camera, or `nil` to leave unchanged.
     ///   - angle: Angle to rotate the camera by, or `nil` to leave unchanged.
-    ///   - coalesceUpdates: Set to `true` to coalesce multiple camera updates to one delegate call.
     ///
     /// Parameters are applied in argument order.
     func setCamera(position: CGPoint? = nil,
@@ -304,8 +334,7 @@ class DungeonScene: SKScene {
                    scale: CGSize? = nil,
                    scaleBy factor: CGSize? = nil,
                    zRotation: CGFloat? = nil,
-                   rotateBy angle: CGFloat? = nil,
-                   coalesceUpdates: Bool = false)
+                   rotateBy angle: CGFloat? = nil)
     {
         if let position,
            !cameraNode.position.isAlmostEqual(to: position, tolerance: Camera.tolerance)
@@ -356,82 +385,6 @@ class DungeonScene: SKScene {
             print("📐 ← \(cameraNode.zRotation) = \(cameraNode.zRotation - angle) + \(angle)")
             cameraDidChange = true
         }
-
-        guard cameraDidChange else { return }
-        if !coalesceUpdates {
-            Task {
-                print("👷🏻‍♂️ setCamera")
-                self.dungeon.camera.update(self.role) { camera in
-                    camera.position = self.cameraNode.position
-                    camera.scale = self.cameraNode.scale
-                    camera.rotation = self.cameraNode.zRotation
-                }
-            }
-            cameraDidChange = false
-        }
-
-        redrawNodes()
-    }
-
-    override func update(_ timeInterval: TimeInterval) {
-        // Only update the dungeon camera once we have SpriteKit update without a camera change, otherwise we
-        // overwhelm SwiftUI with updates.
-        if cameraDidChange {
-            if cameraChangeTime == nil {
-                cameraChangeTime = timeInterval
-            }
-            cameraDidChange = false
-        } else if cameraChangeTime != nil {
-            Task {
-                print("👷🏻‍♂️ cameraDidChange")
-                self.dungeon.camera.update(self.role) { camera in
-                    camera.position = self.cameraNode.position
-                    camera.scale = self.cameraNode.scale
-                    camera.rotation = self.cameraNode.zRotation
-                }
-            }
-            cameraChangeTime = nil
-        }
-
-        // Call the view's update function. It's not the delegate because then it would get called instead.
-        (view as? DungeonSceneView)?.update(timeInterval)
-    }
-
-    // MARK: - Nodes
-
-    /// Redraw camera nodes.
-    ///
-    /// Call after the camera position, scale, or rotation have been changed to ensure child nodes reflect the changes.
-    func redrawNodes() {
-        for node in cameraNode.childNodes(withType: RedrawableNode.self) {
-            node.draw()
-        }
-    }
-
-    // MARK: Camera
-
-    /// Adds the camera node to the scene.
-    @discardableResult
-    func addCameraNode() -> SKCameraNode {
-        let cameraNode = SKCameraNode()
-
-        // Set the initial camera position.
-        cameraNode.position = dungeon.camera[role].position
-        cameraNode.scale = dungeon.camera[role].scale
-        cameraNode.zRotation = dungeon.camera[role].rotation
-
-        addChild(cameraNode)
-        self.cameraNode = cameraNode
-
-        if role == .dungeonMaster {
-            addGridNode()
-        }
-
-        #if DEBUG
-        cameraNode.debugNode("CameraCenter", node: MarkerNode(.red))
-        #endif
-
-        return cameraNode
     }
 
     // MARK: Grids
@@ -453,8 +406,6 @@ class DungeonScene: SKScene {
         }
         cameraNode.addChild(gridNode)
 
-        gridNode.draw()
-
         return gridNode
     }
 
@@ -470,10 +421,12 @@ class DungeonScene: SKScene {
 
     // MARK: Selection
 
-    /// Updates the selection node.
+    /// Updates SelectionNode.
     /// - Returns: Selection node or `nil` if there is no selection.
     @discardableResult
-    func updateSelectionNode() -> SelectionNode? {
+    func updateSelectionNode(selectedFrame: CGRect?) -> SelectionNode? {
+        guard role == .dungeonMaster else { return nil }
+
         var selectionNode = cameraNode.childNode(withType: SelectionNode.self)
         if dungeon.selection.isEmpty {
             selectionNode?.removeFromParent()
@@ -482,6 +435,8 @@ class DungeonScene: SKScene {
             selectionNode = SelectionNode()
             cameraNode.addChild(selectionNode!)
         }
+
+        selectionNode?.rect = selectedFrame ?? .zero
 
         return selectionNode
     }

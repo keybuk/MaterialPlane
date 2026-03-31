@@ -133,7 +133,7 @@ struct CGSizeTests {
     }
 
     @Test
-    func `.constrainedToSquare retains direction`() {
+    func `constrainedToSquare retains direction`() {
         #expect(CGSize(width: 22.5, height: 20).constrainedToSquare == CGSize(width: 20, height: 20))
         #expect(CGSize(width: 22.5, height: -20).constrainedToSquare == CGSize(width: 20, height: -20))
         #expect(CGSize(width: -22.5, height: 20).constrainedToSquare == CGSize(width: -20, height: 20))

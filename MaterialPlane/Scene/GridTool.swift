@@ -36,7 +36,6 @@ class GridTool: NSResponder {
         else { return }
 
         gridNode.rect = CGRect(origin: event.location(in: mapNode), size: .zero)
-        gridNode.draw()
 
         self.gridNode = gridNode
     }
@@ -63,8 +62,6 @@ class GridTool: NSResponder {
         } else {
             gridNode.rect!.size = size.constrainedToSquare
         }
-
-        gridNode.draw()
     }
 
     override func mouseUp(with event: NSEvent) {
@@ -91,7 +88,6 @@ class GridTool: NSResponder {
 
     override func mouseCancelled(with _: NSEvent) {
         gridNode?.rect = nil
-        gridNode?.draw()
         gridNode = nil
     }
 }

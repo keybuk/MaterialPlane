@@ -10,14 +10,14 @@ import CoreGraphics
 
 nonisolated extension CGRect {
     /// Insets a rect by the given edge insets.
-    /// - Parameter insets: Directional edge insets.
-    /// - Returns: A rect with each side inset by insets.
+    /// - Parameter insets: Edge insets.
+    /// - Returns: A rect with each side inset by `insets`.
     ///
     /// Assumes a coordinate system where `(0, 0)` is the bottom-left.
-    func insetBy(_ insets: NSDirectionalEdgeInsets) -> Self {
-        Self(x: origin.x + insets.leading,
+    func insetBy(_ insets: NSEdgeInsets) -> Self {
+        Self(x: origin.x + insets.left,
              y: origin.y + insets.bottom,
-             width: size.width - insets.leading - insets.trailing,
+             width: size.width - insets.left - insets.right,
              height: size.height - insets.top - insets.bottom)
     }
 }

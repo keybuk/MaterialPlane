@@ -10,10 +10,8 @@ import SwiftUI
 
 struct DungeonView: NSViewRepresentable {
     @ObservedObject var dungeon: Dungeon
-
     let role: Dungeon.Role
     let url: URL?
-
     @Binding var selectedTool: Tool
 
     let insets: EdgeInsets?
@@ -23,8 +21,6 @@ struct DungeonView: NSViewRepresentable {
     }
 
     func makeNSView(context: Context) -> DungeonSceneView {
-        print("🪟 makeNSView")
-
         let nsView = DungeonSceneView()
         nsView.viewDelegate = context.coordinator
 
@@ -55,21 +51,11 @@ struct DungeonView: NSViewRepresentable {
 
             nsView.scene.url = url
         }
-        let scene = nsView.scene
-
-        // Update the insets from SwiftUI, ensuring updateNSView() is called if they change again, and that
-        // `updateScene()` has the current values.
-        if let insets {
-            scene.safeAreaInsets = NSDirectionalEdgeInsets(insets)
-        }
 
         // Update the scene camera from the model.
-        scene.setCamera(position: dungeon.camera[role].pendingPosition,
-                        scale: dungeon.camera[role].pendingScale,
-                        zRotation: dungeon.camera[role].pendingRotation)
-
-        // Update the scene from the model.
-        scene.updateScene()
+        nsView.scene.setCamera(position: dungeon.camera[role].pendingPosition,
+                               scale: dungeon.camera[role].pendingScale,
+                               zRotation: dungeon.camera[role].pendingRotation)
 
         // Update the tool from SwiftUI.
         nsView.setTool(selectedTool)
