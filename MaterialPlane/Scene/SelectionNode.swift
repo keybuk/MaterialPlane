@@ -96,7 +96,7 @@ class SelectionNode: SKShapeNode, RedrawableNode {
         }
 
         mouseDownLocation = event.location(in: scene)
-        mouseDownToken = scene.tokenNode(at: mouseDownLocation!)
+        mouseDownToken = scene.node(at: mouseDownLocation!, withType: TokenNode.self)
             .flatMap { scene.dungeon.tokens[$0.key] }
     }
 
@@ -142,7 +142,7 @@ class SelectionNode: SKShapeNode, RedrawableNode {
 
         for key in scene.dungeon.selection {
             guard let token = scene.dungeon.tokens[key],
-                  let tokenNode = scene.tokenNode(forKey: key) else { continue }
+                  let tokenNode = scene.childNode(withName: key.nodeName) else { continue }
 
             tokenNode.position = token.position + movement
         }
@@ -175,7 +175,7 @@ class SelectionNode: SKShapeNode, RedrawableNode {
 
         for key in scene.dungeon.selection {
             guard let token = scene.dungeon.tokens[key],
-                  let tokenNode = scene.tokenNode(forKey: key) else { continue }
+                  let tokenNode = scene.childNode(withName: key.nodeName) as? TokenNode else { continue }
 
             tokenNode.position = token.position
         }

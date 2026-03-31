@@ -31,7 +31,7 @@ class GridTool: NSResponder {
     override func mouseDown(with event: NSEvent) {
         // Use the mouse down location in scene coordinates to find the map, but then record the location in
         // map node coordinates, since that's what we'll be drawing on.
-        guard let mapNode = scene.mapNode(at: event.location(in: scene)),
+        guard let mapNode = scene.node(at: event.location(in: scene), withType: MapNode.self),
               let gridNode = scene.gridNode(for: mapNode)
         else { return }
 

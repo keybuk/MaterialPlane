@@ -31,13 +31,14 @@ class SelectTool: NSResponder {
 
     override func mouseDown(with event: NSEvent) {
         let mouseDownLocation = event.location(in: scene)
-        let nodesAtLocation = scene.nodes(at: mouseDownLocation)
+        let selectionNode = scene.node(at: mouseDownLocation, withType: SelectionNode.self)
+        let tokenNode = scene.node(at: mouseDownLocation, withType: TokenNode.self)
         let operation = SelectNode.Operation(modifierFlags: event.keyModifierFlags)
 
-        if operation == .replace, let selectionNode = nodesAtLocation.first(SelectionNode.self) {
+        if operation == .replace, let selectionNode {
             // Mouse down within selection.
             selectionNode.mouseDown(with: event)
-        } else if operation == .replace, let tokenNode = nodesAtLocation.first(TokenNode.self) {
+        } else if operation == .replace, let tokenNode {
             // Mouse down on token outside selection selects the token and then continues as selected.
             scene.dungeon.select([tokenNode.key])
 
@@ -53,7 +54,7 @@ class SelectTool: NSResponder {
     override func mouseDragged(with event: NSEvent) {
         if let selectNode {
             selectNode.mouseDragged(with: event)
-        } else if let selectionNode = scene.selectionNode {
+        } else if let selectionNode = scene.cameraNode.childNode(withType: SelectionNode.self) {
             selectionNode.mouseDragged(with: event)
         }
     }
@@ -63,7 +64,7 @@ class SelectTool: NSResponder {
             selectNode.mouseUp(with: event)
             selectNode.removeFromParent()
             self.selectNode = nil
-        } else if let selectionNode = scene.selectionNode {
+        } else if let selectionNode = scene.cameraNode.childNode(withType: SelectionNode.self) {
             selectionNode.mouseUp(with: event)
         }
     }
@@ -73,7 +74,7 @@ class SelectTool: NSResponder {
             selectNode.mouseCancelled(with: event)
             selectNode.removeFromParent()
             self.selectNode = nil
-        } else if let selectionNode = scene.selectionNode {
+        } else if let selectionNode = scene.cameraNode.childNode(withType: SelectionNode.self) {
             selectionNode.mouseCancelled(with: event)
         }
     }
@@ -81,7 +82,7 @@ class SelectTool: NSResponder {
     override func flagsChanged(with event: NSEvent) {
         if let selectNode {
             selectNode.flagsChanged(with: event)
-        } else if let selectionNode = scene.selectionNode {
+        } else if let selectionNode = scene.cameraNode.childNode(withType: SelectionNode.self) {
             selectionNode.flagsChanged(with: event)
         }
     }
@@ -89,7 +90,7 @@ class SelectTool: NSResponder {
     override func keyDown(with event: NSEvent) {
         if let selectNode {
             selectNode.keyDown(with: event)
-        } else if let selectionNode = scene.selectionNode {
+        } else if let selectionNode = scene.cameraNode.childNode(withType: SelectionNode.self) {
             selectionNode.keyDown(with: event)
         }
     }

@@ -128,7 +128,7 @@ class DungeonScene: SKScene {
         var contentDidChange = false
         var contentFrame: CGRect?
         for (key, map) in dungeon.maps {
-            let mapNode = updateNode(forKey: key, default: MapNode(forKey: key, map: map)) { mapNode in
+            let mapNode = updateNode(withName: key.nodeName, default: MapNode(forKey: key, map: map)) { mapNode in
                 addGridNode(for: mapNode)
             }
             if mapNode.update(from: map) {
@@ -142,7 +142,8 @@ class DungeonScene: SKScene {
             print("contentFrame ← \(contentFrame!)")
         }
 
-        let removedMapNodes = mapNodes.filter { dungeon.maps[$0.key] == nil }
+        let removedMapNodes = childNodes(withType: MapNode.self)
+            .filter { dungeon.maps[$0.key] == nil }
         if !removedMapNodes.isEmpty {
             removeChildren(in: removedMapNodes)
             contentDidChange = true
@@ -156,7 +157,7 @@ class DungeonScene: SKScene {
 
         var selectedFrame: CGRect?
         for (key, token) in dungeon.tokens {
-            let tokenNode = updateNode(forKey: key, default: TokenNode(forKey: key, token: token))
+            let tokenNode = updateNode(withName: key.nodeName, default: TokenNode(forKey: key, token: token))
             if tokenNode.update(from: token) {
                 contentDidChange = true
             }
@@ -173,7 +174,8 @@ class DungeonScene: SKScene {
             }
         }
 
-        let removedTokenNodes = tokenNodes.filter { dungeon.tokens[$0.key] == nil }
+        let removedTokenNodes = childNodes(withType: TokenNode.self)
+            .filter { dungeon.tokens[$0.key] == nil }
         if !removedTokenNodes.isEmpty {
             removeChildren(in: removedTokenNodes)
             contentDidChange = true
@@ -391,39 +393,11 @@ class DungeonScene: SKScene {
 
     // MARK: - Nodes
 
-    /// Create a node if it doesn't exist.
-    /// - Parameters:
-    ///   - key: Key for the node.
-    ///   - defaultValue: Value to use when creating the node.
-    ///   - creation: Run if the node is newly created
-    /// - Returns: Pre-existing or created node.
-    func updateNode<Node: SKNode>(forKey key: Dungeon.Key,
-                                  default defaultValue: @autoclosure () -> Node,
-                                  creation: (Node) -> Void = { _ in })
-        -> Node
-    {
-        let name = key
-            .uuidString
-            .replacingOccurrences(of: "-", with: "")
-            .lowercased()
-
-        if let node = childNode(withName: name) as? Node {
-            return node
-        }
-
-        let node = defaultValue()
-        node.name = name
-        addChild(node)
-        creation(node)
-
-        return node
-    }
-
     /// Redraw camera nodes.
     ///
     /// Call after the camera position, scale, or rotation have been changed to ensure child nodes reflect the changes.
     func redrawNodes() {
-        for case let node as RedrawableNode in cameraNode.children {
+        for node in cameraNode.childNodes(withType: RedrawableNode.self) {
             node.draw()
         }
     }
@@ -482,81 +456,27 @@ class DungeonScene: SKScene {
     /// - Parameter node: Node the grid node is overlaying.
     /// - Returns: Grid node that overlays the given node, or `nil` if none exists.
     func gridNode(for node: MapNode? = nil) -> GridNode? {
-        cameraNode.children
-            .map(GridNode.self)
+        cameraNode
+            .childNodes(withType: GridNode.self)
             .filter { $0.node == node }
             .first
     }
 
     // MARK: Selection
 
-    /// Selection node or `nil` if no selection.
-    var selectionNode: SelectionNode? {
-        cameraNode.children
-            .first(SelectionNode.self)
-    }
-
     /// Updates the selection node.
     /// - Returns: Selection node or `nil` if there is no selection.
     @discardableResult
     func updateSelectionNode() -> SelectionNode? {
+        var selectionNode = cameraNode.childNode(withType: SelectionNode.self)
         if dungeon.selection.isEmpty {
             selectionNode?.removeFromParent()
+            selectionNode = nil
         } else if selectionNode == nil {
-            let selectionNode = SelectionNode()
-            cameraNode.addChild(selectionNode)
+            selectionNode = SelectionNode()
+            cameraNode.addChild(selectionNode!)
         }
 
         return selectionNode
-    }
-
-    // MARK: Maps
-
-    /// Map nodes in the scene.
-    var mapNodes: [MapNode] {
-        children
-            .map(MapNode.self)
-    }
-
-    /// Returns the map node for a given key.
-    /// - Parameter key: Key of map.
-    /// - Returns: Map node.
-    func mapNode(forKey key: Dungeon.Key) -> MapNode? {
-        mapNodes
-            .filter { $0.key == key }
-            .first
-    }
-
-    /// Returns the map node at the point in this node’s coordinate system.
-    /// - Parameter point: Point in this node’s coordinate system.
-    /// - Returns: Map node at that point or `nil` if none was found.
-    func mapNode(at point: CGPoint) -> MapNode? {
-        nodes(at: point)
-            .first(MapNode.self)
-    }
-
-    // MARK: Token Nodes
-
-    /// Token nodes in the scene.
-    var tokenNodes: [TokenNode] {
-        children
-            .map(TokenNode.self)
-    }
-
-    /// Returns the token node for a given key.
-    /// - Parameter key: Key of token.
-    /// - Returns: Token node.
-    func tokenNode(forKey key: Dungeon.Key) -> TokenNode? {
-        tokenNodes
-            .filter { $0.key == key }
-            .first
-    }
-
-    /// Returns the token node at the point in this node’s coordinate system.
-    /// - Parameter point: Point in this node’s coordinate system.
-    /// - Returns: Token node at that point or `nil` if none was found.
-    func tokenNode(at point: CGPoint) -> TokenNode? {
-        nodes(at: point)
-            .first(TokenNode.self)
     }
 }

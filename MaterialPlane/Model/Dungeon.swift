@@ -26,9 +26,6 @@ final class Dungeon: ObservableObject {
         }
     }
 
-    /// Identifying key for maps and tokens.
-    typealias Key = UUID
-
     /// Size of the grid.
     ///
     /// Each grid square represents a 5 ft square.

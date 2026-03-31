@@ -36,6 +36,20 @@ struct DungeonInitTests {
     }
 }
 
+struct DungeonKeyTests {
+    @Test
+    func `nodeName contains only alphanumeric characters`() {
+        let name = Dungeon.Key().nodeName
+        #expect(name.rangeOfCharacter(from: CharacterSet.alphanumerics.inverted) == nil)
+    }
+
+    @Test
+    func `nodeName is lowercased`() {
+        let name = Dungeon.Key().nodeName
+        #expect(name == name.lowercased())
+    }
+}
+
 struct DungeonAddMapFromURLTests {
     @Test
     func `addMap(fromSecurityScopedResource:) adds map`() throws {

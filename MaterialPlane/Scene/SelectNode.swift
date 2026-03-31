@@ -113,7 +113,7 @@ class SelectNode: SKShapeNode, RedrawableNode {
         draw()
 
         // Outline any tokens within the box.
-        for tokenNode in scene.tokenNodes {
+        for tokenNode in scene.childNodes(withType: TokenNode.self) {
             if rect.contains(tokenNode.position) {
                 tokenNode.outlineNode?.color = strokeColor
                 tokenNode.outlineNode?.isHidden = false
@@ -135,7 +135,7 @@ class SelectNode: SKShapeNode, RedrawableNode {
 
         if drawingBox {
             // When drawing a box, select all the tokens within it.
-            for tokenNode in scene.tokenNodes {
+            for tokenNode in scene.childNodes(withType: TokenNode.self) {
                 tokenNode.outlineNode?.isHidden = true
 
                 guard rect.contains(tokenNode.position) else { continue }
@@ -154,7 +154,7 @@ class SelectNode: SKShapeNode, RedrawableNode {
                     }
                 }
             }
-        } else if let tokenNode = scene.tokenNode(at: rect.origin) {
+        } else if let tokenNode = scene.node(at: rect.origin, withType: TokenNode.self) {
             // If the mouse didn't move far enough to draw a box, select the token where clicked.
             switch operation {
             case .subtract:
@@ -179,7 +179,7 @@ class SelectNode: SKShapeNode, RedrawableNode {
             preconditionFailure("mouseCancelled(with:) called while SelectNode not in scene")
         }
 
-        for tokenNode in scene.tokenNodes {
+        for tokenNode in scene.childNodes(withType: TokenNode.self) {
             tokenNode.outlineNode?.isHidden = true
         }
     }
