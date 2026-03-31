@@ -78,9 +78,6 @@ class DungeonScene: SKScene {
     // MARK: Lifecycle
 
     override func sceneDidLoad() {
-        #if DEBUG
-        debugNode("SceneCenter", node: MarkerNode(.cyan))
-        #endif
         addCameraNode()
     }
 
@@ -99,6 +96,16 @@ class DungeonScene: SKScene {
     // MARK: Update Loop
 
     override func update(_ timeInterval: TimeInterval) {
+        #if DEBUG
+        debugNode("SceneCenter",
+                  visible: dungeon.camera[role].debugOptions[.sceneCenter],
+                  node: MarkerNode(.cyan))
+
+        cameraNode.debugNode("CameraCenter",
+                             visible: dungeon.camera[role].debugOptions[.cameraCenter],
+                             node: MarkerNode(.red))
+        #endif
+
         var contentFrame: CGRect?
         var selectedFrame: CGRect?
 
@@ -151,7 +158,9 @@ class DungeonScene: SKScene {
             mapsDidChange = mapNode.update(from: map) || mapsDidChange
 
             #if DEBUG
-            cameraNode.debugNode("Project\(key.nodeName)", node: ProjectionNode(projecting: mapNode, color: .purple))
+            cameraNode.debugNode("Project\(key.nodeName)",
+                                 visible: dungeon.camera[role].debugOptions[.mapBounds],
+                                 node: ProjectionNode(projecting: mapNode, color: .purple))
             #endif
 
             let frame = mapNode.calculateAccumulatedFrame()
@@ -186,7 +195,9 @@ class DungeonScene: SKScene {
             tokensDidChange = tokenNode.update(from: token) || tokensDidChange
 
             #if DEBUG
-            cameraNode.debugNode("Project\(key.nodeName)", node: ProjectionNode(projecting: tokenNode, color: .brown))
+            cameraNode.debugNode("Project\(key.nodeName)",
+                                 visible: dungeon.camera[role].debugOptions[.tokenBounds],
+                                 node: ProjectionNode(projecting: tokenNode, color: .brown))
             #endif
 
             let frame = tokenNode.calculateAccumulatedFrame()
@@ -311,10 +322,6 @@ class DungeonScene: SKScene {
         if role == .dungeonMaster {
             addGridNode()
         }
-
-        #if DEBUG
-        cameraNode.debugNode("CameraCenter", node: MarkerNode(.red))
-        #endif
 
         return cameraNode
     }

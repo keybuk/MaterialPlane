@@ -56,6 +56,11 @@ nonisolated struct Camera {
 
     /// Camera scale when ``isActualSize``.
     var actualSizeScale = CGSize.square(1)
+
+    #if DEBUG
+    /// Debug options.
+    var debugOptions: Set<DebugOptions> = []
+    #endif
 }
 
 nonisolated extension Camera: Equatable {}

@@ -10,15 +10,26 @@ import SpriteKit
 
 extension SKNode {
     @discardableResult
-    func debugNode<Node: SKNode>(_ name: String, node makeNode: @autoclosure () -> Node?) -> Node? {
-        if let childNode = childNode(withName: name) as? Node {
-            return childNode
-        } else if let node = makeNode() {
-            node.name = name
-            addChild(node)
+    func debugNode<Node: SKNode>(_ name: String,
+                                 visible: Bool = true,
+                                 node makeNode: @autoclosure () -> Node)
+        -> Node?
+    {
+        if let node = childNode(withName: name) as? Node {
+            if !visible {
+                node.removeFromParent()
+                return nil
+            }
+
             return node
+        } else if !visible {
+            return nil
         }
-        return nil
+
+        let node = makeNode()
+        node.name = name
+        addChild(node)
+        return node
     }
 }
 #endif
