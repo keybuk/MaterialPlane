@@ -17,15 +17,6 @@ final class Dungeon: ObservableObject {
         case player
     }
 
-    nonisolated struct Cameras {
-        private var cameras: [Role: Camera] = [:]
-
-        subscript(_ role: Role) -> Camera {
-            get { cameras[role, default: Camera()] }
-            set { cameras[role] = newValue }
-        }
-    }
-
     /// Size of the grid.
     ///
     /// Each grid square represents a 5 ft square.

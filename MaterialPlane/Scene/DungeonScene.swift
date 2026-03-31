@@ -275,14 +275,16 @@ class DungeonScene: SKScene {
         }
 
         guard cameraShouldChange else { return }
-        DispatchQueue.main.async {
+        Task {
             print("👷🏻‍♂️ didUpdateScene")
-            self.dungeon.camera[self.role].size = size
-            self.dungeon.camera[self.role].fittedPosition = fittedPosition
-            self.dungeon.camera[self.role].fittedScale = fittedScale
-            self.dungeon.camera[self.role].selectedPosition = selectedPosition
-            self.dungeon.camera[self.role].selectedScale = selectedScale
-            self.dungeon.camera[self.role].actualSizeScale = actualSizeScale
+            self.dungeon.camera.update(self.role) { camera in
+                camera.size = size
+                camera.fittedPosition = fittedPosition
+                camera.fittedScale = fittedScale
+                camera.selectedPosition = selectedPosition
+                camera.selectedScale = selectedScale
+                camera.actualSizeScale = actualSizeScale
+            }
         }
     }
 
@@ -357,11 +359,13 @@ class DungeonScene: SKScene {
 
         guard cameraDidChange else { return }
         if !coalesceUpdates {
-            DispatchQueue.main.async {
+            Task {
                 print("👷🏻‍♂️ setCamera")
-                self.dungeon.camera[self.role].position = self.cameraNode.position
-                self.dungeon.camera[self.role].scale = self.cameraNode.scale
-                self.dungeon.camera[self.role].rotation = self.cameraNode.zRotation
+                self.dungeon.camera.update(self.role) { camera in
+                    camera.position = self.cameraNode.position
+                    camera.scale = self.cameraNode.scale
+                    camera.rotation = self.cameraNode.zRotation
+                }
             }
             cameraDidChange = false
         }
@@ -378,11 +382,13 @@ class DungeonScene: SKScene {
             }
             cameraDidChange = false
         } else if cameraChangeTime != nil {
-            DispatchQueue.main.async {
+            Task {
                 print("👷🏻‍♂️ cameraDidChange")
-                self.dungeon.camera[self.role].position = self.cameraNode.position
-                self.dungeon.camera[self.role].scale = self.cameraNode.scale
-                self.dungeon.camera[self.role].rotation = self.cameraNode.zRotation
+                self.dungeon.camera.update(self.role) { camera in
+                    camera.position = self.cameraNode.position
+                    camera.scale = self.cameraNode.scale
+                    camera.rotation = self.cameraNode.zRotation
+                }
             }
             cameraChangeTime = nil
         }
