@@ -11,6 +11,8 @@ struct ToolsToolbar: ToolbarContent {
     @Binding var editor: Editor
 
     var body: some ToolbarContent {
+        // .principal is placed in the middle of the view, and moved to the right to make room for .secondaryAction,
+        // while remaining visible. If there isn't room, toolbar icons appear in the >> menu, not just menu items.
         ToolbarItemGroup(placement: .principal) {
             Picker("Tools", selection: $editor.tool) {
                 Label("Select", systemImage: "pointer.arrow")

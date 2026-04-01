@@ -11,7 +11,8 @@ struct EffectToolbar: ToolbarContent {
     @Binding var editor: Editor
 
     var body: some ToolbarContent {
-        ToolbarItemGroup(placement: .principal) {
+        // .secondaryAction is placed in the middle of the view to the left of .primaryAction and .principal
+        ToolbarItemGroup(placement: .secondaryAction) {
             Picker("Area of Effect", selection: $editor.effect) {
                 Label("Sphere", systemImage: "circle")
                     .tag(Effect.sphere)

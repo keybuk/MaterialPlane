@@ -52,11 +52,14 @@ struct DungeonMasterView: View {
                 }
         }
         .toolbar {
+            // Always available toolbars.
             ToolsToolbar(editor: $editor)
             CameraToolbar(camera: $dungeon.camera[.dungeonMaster])
             #if DEBUG
             DebugToolbar(camera: $dungeon.camera[.dungeonMaster])
             #endif
+
+            // Tool-specific toolbars.
             #if DEBUG
             if editor.tool == .effect {
                 EffectToolbar(editor: $editor)

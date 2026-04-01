@@ -11,7 +11,9 @@ struct CameraToolbar: ToolbarContent {
     @Binding var camera: Camera
 
     var body: some ToolbarContent {
-        ToolbarItemGroup(placement: .automatic) {
+        // .primaryAction is placed on the right of the view, and is hidden to make room for .principal and
+        // .secondaryAction
+        ToolbarItemGroup(placement: .primaryAction) {
             Button {
                 camera.zoomOut()
             } label: {
