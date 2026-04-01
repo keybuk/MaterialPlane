@@ -11,7 +11,7 @@ import SpriteKit
 
 class MapNode: SKNode {
     let key: Dungeon.Key
-    var map: Map
+    var map: Map?
 
     /// Sprite node containing the map image.
     let spriteNode: SKSpriteNode?
@@ -27,8 +27,6 @@ class MapNode: SKNode {
 
     init(forKey key: Dungeon.Key, map: Map) {
         self.key = key
-        // Initialize to empty map until update() is called.
-        self.map = Map()
 
         guard let contentType = Self.contentType(for: map.fileWrapper) else {
             preconditionFailure("Failed to infer content type from map filename")
@@ -97,7 +95,7 @@ class MapNode: SKNode {
         // Save the camera's position in node coordinates so we can adjust later; except on the initial update,
         // or if the map is off-screen.
         // SpriteKit BUG: `camera.contains(node)` always returns `false`.
-        let cameraPosition: CGPoint? = if self.map != Map(), contains(scene.cameraNode.position) {
+        let cameraPosition: CGPoint? = if self.map != nil, contains(scene.cameraNode.position) {
             convert(scene.cameraNode.position, from: scene)
         } else {
             nil

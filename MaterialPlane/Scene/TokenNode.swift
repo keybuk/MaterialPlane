@@ -10,7 +10,7 @@ import SpriteKit
 
 class TokenNode: SKNode {
     let key: Dungeon.Key
-    var token: Token
+    var token: Token?
 
     /// Sprite node containing the token.
     let spriteNode: SKSpriteNode
@@ -23,8 +23,6 @@ class TokenNode: SKNode {
 
     init(forKey key: Dungeon.Key, token: Token) {
         self.key = key
-        // Initialize to empty token until update() is called.
-        self.token = Token()
 
         guard let texture = SKTexture(fileWrapper: token.fileWrapper) else {
             preconditionFailure("Failed to load image data from token")
