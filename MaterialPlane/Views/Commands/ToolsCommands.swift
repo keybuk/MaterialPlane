@@ -8,36 +8,59 @@
 import SwiftUI
 
 struct ToolsCommands: Commands {
-    @FocusedBinding(\.selectedTool) private var selectedTool
+    @FocusedBinding(\.editor) private var editor
 
     var body: some Commands {
         CommandMenu("Tools") {
-            Picker("Area of Effect", selection: $selectedTool) {
+            Toggle(isOn: binding(tool: .select)) {
                 Label("Select", systemImage: "pointer.arrow")
-                    .tag(Tool.select)
-                    .keyboardShortcut(" ", modifiers: [])
-
-                Label("Hand", systemImage: "hand.raised.fill")
-                    .tag(Tool.hand)
-                    .keyboardShortcut("V", modifiers: [])
-
-                Label("Grid", systemImage: "grid")
-                    .tag(Tool.grid)
-                    .keyboardShortcut("G", modifiers: [])
-
-                #if DEBUG
-                Label("Room", systemImage: "square.split.bottomrightquarter.fill")
-                    .tag(Tool.room)
-                    .keyboardShortcut("R", modifiers: [])
-
-                Label("Measure", systemImage: "ruler.fill")
-                    .tag(Tool.measure)
-                    .keyboardShortcut("M", modifiers: [])
-                #endif
             }
-            .pickerStyle(.inline)
-            .labelsHidden()
-            .disabled(selectedTool == nil)
+            .keyboardShortcut(" ", modifiers: [])
+            .disabled(editor?.tool == nil)
+
+            Toggle(isOn: binding(tool: .hand)) {
+                Label("Hand", systemImage: "hand.raised.fill")
+            }
+            .keyboardShortcut("V", modifiers: [])
+            .disabled(editor?.tool == nil)
+
+            #if DEBUG
+            Toggle(isOn: binding(tool: .effect)) {
+                Label("Effect", systemImage: "circle.badge.plus")
+            }
+            .keyboardShortcut("F", modifiers: [])
+            .disabled(editor?.tool == nil)
+
+            Toggle(isOn: binding(tool: .measure)) {
+                Label("Measure", systemImage: "ruler.fill")
+            }
+            .keyboardShortcut("M", modifiers: [])
+            .disabled(editor?.tool == nil)
+            #endif
+
+            Toggle(isOn: binding(tool: .grid)) {
+                Label("Grid", systemImage: "grid")
+            }
+            .keyboardShortcut("G", modifiers: [])
+            .disabled(editor?.tool == nil)
+
+            #if DEBUG
+            Toggle(isOn: binding(tool: .room)) {
+                Label("Room", systemImage: "square.split.bottomrightquarter.fill")
+            }
+            .keyboardShortcut("R", modifiers: [])
+            .disabled(editor?.tool == nil)
+            #endif
+        }
+    }
+
+    private func binding(tool: Editor.Tool) -> Binding<Bool> {
+        Binding {
+            editor?.tool == tool
+        } set: { newValue in
+            if newValue {
+                editor?.tool = tool
+            }
         }
     }
 }

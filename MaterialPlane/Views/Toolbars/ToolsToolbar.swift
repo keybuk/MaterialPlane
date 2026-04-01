@@ -8,31 +8,37 @@
 import SwiftUI
 
 struct ToolsToolbar: ToolbarContent {
-    @Binding var selectedTool: Tool
+    @Binding var editor: Editor
 
     var body: some ToolbarContent {
         ToolbarItemGroup(placement: .principal) {
-            Picker("Tools", selection: $selectedTool) {
+            Picker("Tools", selection: $editor.tool) {
                 Label("Select", systemImage: "pointer.arrow")
-                    .tag(Tool.select)
+                    .tag(Editor.Tool.select)
                     .help("Select Tokens")
 
                 Label("Hand", systemImage: "hand.raised.fill")
-                    .tag(Tool.hand)
+                    .tag(Editor.Tool.hand)
                     .help("Pan The Map")
 
+                #if DEBUG
+                Label("Effect", systemImage: "circle.badge.plus")
+                    .tag(Editor.Tool.effect)
+                    .help("Area of Effect")
+
+                Label("Measure", systemImage: "ruler.fill")
+                    .tag(Editor.Tool.measure)
+                    .help("Measure Distances")
+                #endif
+
                 Label("Grid", systemImage: "grid")
-                    .tag(Tool.grid)
+                    .tag(Editor.Tool.grid)
                     .help("Scale Map to Grid")
 
                 #if DEBUG
                 Label("Room", systemImage: "square.split.bottomrightquarter.fill")
-                    .tag(Tool.room)
+                    .tag(Editor.Tool.room)
                     .help("Create Rooms")
-
-                Label("Measure", systemImage: "ruler.fill")
-                    .tag(Tool.measure)
-                    .help("Measure Distances")
                 #endif
             }
             .pickerStyle(.segmented)
@@ -41,9 +47,9 @@ struct ToolsToolbar: ToolbarContent {
 }
 
 #Preview {
-    @Previewable @State var selectedTool: Tool = .select
+    @Previewable @State var editor = Editor(role: .dungeonMaster)
     NavigationView {}
         .toolbar {
-            ToolsToolbar(selectedTool: $selectedTool)
+            ToolsToolbar(editor: $editor)
         }
 }

@@ -9,6 +9,6 @@ import Foundation
 
 /// Receives updates from DungeonSceneView.
 protocol DungeonSceneViewDelegate {
-    /// Informs the delegate that the selected tool should be changed.
-    mutating func shouldSetTool(_ tool: Tool)
+    /// Informs the delegate that the editor should be changed.
+    mutating func setEditor(tool: Editor.Tool?, effect: Effect?)
 }

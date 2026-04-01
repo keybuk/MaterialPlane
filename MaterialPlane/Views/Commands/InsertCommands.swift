@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct InsertCommands: Commands {
-    @FocusedBinding(\.selectedTool) private var selectedTool
+    @FocusedBinding(\.editor) private var editor
     @FocusedBinding(\.showMapFileImporter) private var showMapFileImporter
     @FocusedBinding(\.showTokenFileImporter) private var showTokenFileImporter
 
@@ -33,38 +33,68 @@ struct InsertCommands: Commands {
             #if DEBUG
             Divider()
 
-            Picker("Area of Effect", selection: $selectedTool) {
+            Button {
+                editor?.tool = .effect
+                editor?.effect = .sphere
+            } label: {
                 Label("Sphere", systemImage: "circle")
-                    .tag(Tool.effect(.sphere))
-                    .keyboardShortcut("O", modifiers: [])
-
-                Label("Emanation", systemImage: "smallcircle.filled.circle")
-                    .tag(Tool.effect(.emanation))
-                    .keyboardShortcut("E", modifiers: [])
-
-                Label("Cylinder", systemImage: "cylinder")
-                    .tag(Tool.effect(.cylinder))
-                    .keyboardShortcut("Y", modifiers: [])
-
-                Label("Cube", systemImage: "cube")
-                    .tag(Tool.effect(.cube))
-                    .keyboardShortcut("U", modifiers: [])
-
-                Label("Line", systemImage: "line.diagonal")
-                    .tag(Tool.effect(.line))
-                    .keyboardShortcut("L", modifiers: [])
-
-                Label("Line of Sight", systemImage: "eye")
-                    .tag(Tool.effect(.lineOfSight))
-                    .keyboardShortcut("I", modifiers: [])
-
-                Label("Cone", systemImage: "cone")
-                    .tag(Tool.effect(.cone))
-                    .keyboardShortcut("C", modifiers: [])
             }
-            .pickerStyle(.inline)
-            .labelsHidden()
-            .disabled(selectedTool == nil)
+            .keyboardShortcut("O", modifiers: [])
+            .disabled(editor?.effect == nil)
+
+            Button {
+                editor?.tool = .effect
+                editor?.effect = .emanation
+            } label: {
+                Label("Emanation", systemImage: "smallcircle.filled.circle")
+            }
+            .keyboardShortcut("E", modifiers: [])
+            .disabled(editor?.effect == nil)
+
+            Button {
+                editor?.tool = .effect
+                editor?.effect = .cylinder
+            } label: {
+                Label("Cylinder", systemImage: "cylinder")
+            }
+            .keyboardShortcut("Y", modifiers: [])
+            .disabled(editor?.effect == nil)
+
+            Button {
+                editor?.tool = .effect
+                editor?.effect = .cube
+            } label: {
+                Label("Cube", systemImage: "cube")
+            }
+            .keyboardShortcut("U", modifiers: [])
+            .disabled(editor?.effect == nil)
+
+            Button {
+                editor?.tool = .effect
+                editor?.effect = .line
+            } label: {
+                Label("Line", systemImage: "line.diagonal")
+            }
+            .keyboardShortcut("L", modifiers: [])
+            .disabled(editor?.effect == nil)
+
+            Button {
+                editor?.tool = .effect
+                editor?.effect = .line
+            } label: {
+                Label("Line of Sight", systemImage: "eye")
+            }
+            .keyboardShortcut("I", modifiers: [])
+            .disabled(editor?.effect == nil)
+
+            Button {
+                editor?.tool = .effect
+                editor?.effect = .cone
+            } label: {
+                Label("Cone", systemImage: "cone")
+            }
+            .keyboardShortcut("C", modifiers: [])
+            .disabled(editor?.effect == nil)
             #endif
         }
     }

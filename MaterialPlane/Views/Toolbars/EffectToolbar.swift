@@ -8,37 +8,37 @@
 import SwiftUI
 
 struct EffectToolbar: ToolbarContent {
-    @Binding var selectedTool: Tool
+    @Binding var editor: Editor
 
     var body: some ToolbarContent {
         ToolbarItemGroup(placement: .principal) {
-            Picker("Area of Effect", selection: $selectedTool) {
+            Picker("Area of Effect", selection: $editor.effect) {
                 Label("Sphere", systemImage: "circle")
-                    .tag(Tool.effect(.sphere))
+                    .tag(Effect.sphere)
                     .help("Add a Sphere area effect")
 
                 Label("Emanation", systemImage: "smallcircle.filled.circle")
-                    .tag(Tool.effect(.emanation))
+                    .tag(Effect.emanation)
                     .help("Add an Emanation area effect")
 
                 Label("Cylinder", systemImage: "cylinder")
-                    .tag(Tool.effect(.cylinder))
+                    .tag(Effect.cylinder)
                     .help("Add a Cylinder area effect")
 
                 Label("Cube", systemImage: "cube")
-                    .tag(Tool.effect(.cube))
+                    .tag(Effect.cube)
                     .help("Add a Cube area effect")
 
                 Label("Line", systemImage: "line.diagonal")
-                    .tag(Tool.effect(.line))
+                    .tag(Effect.line)
                     .help("Add a Line area effect")
 
                 Label("Line of Sight", systemImage: "eye")
-                    .tag(Tool.effect(.lineOfSight))
+                    .tag(Effect.lineOfSight)
                     .help("Add a Line of Sight area effect")
 
                 Label("Cone", systemImage: "cone")
-                    .tag(Tool.effect(.cone))
+                    .tag(Effect.cone)
                     .help("Add a Cone area effect")
             }
             .pickerStyle(.segmented)
@@ -47,9 +47,9 @@ struct EffectToolbar: ToolbarContent {
 }
 
 #Preview {
-    @Previewable @State var selectedTool: Tool = .select
+    @Previewable @State var editor = Editor(role: .dungeonMaster)
     NavigationView {}
         .toolbar {
-            EffectToolbar(selectedTool: $selectedTool)
+            EffectToolbar(editor: $editor)
         }
 }

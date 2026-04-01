@@ -17,7 +17,7 @@ struct DungeonMasterView: View {
     @ObservedObject var dungeon: Dungeon
 
     @SceneStorage("DungeonMasterView.session") private var session = Session()
-    @State private var selectedTool = Tool.select
+    @State private var editor = Editor(role: .dungeonMaster)
     @State private var showInspector: Bool = true
     @State private var showSidebar: NavigationSplitViewVisibility = .all
 
@@ -31,10 +31,8 @@ struct DungeonMasterView: View {
         } detail: {
             GeometryReader { geometry in
                 DungeonView(dungeon: dungeon,
-                            role: .dungeonMaster,
-                            url: documentConfiguration?.fileURL,
-                            selectedTool: $selectedTool,
-                            insets: geometry.safeAreaInsets)
+                            editor: $editor,
+                            url: documentConfiguration?.fileURL)
                     .contentShape(
                         Rectangle()
                             .offset(x: 0, y: geometry.safeAreaInsets.top),
@@ -54,14 +52,16 @@ struct DungeonMasterView: View {
                 }
         }
         .toolbar {
+            ToolsToolbar(editor: $editor)
+            CameraToolbar(camera: $dungeon.camera[.dungeonMaster])
             #if DEBUG
             DebugToolbar(camera: $dungeon.camera[.dungeonMaster])
             #endif
-            ToolsToolbar(selectedTool: $selectedTool)
             #if DEBUG
-            EffectToolbar(selectedTool: $selectedTool)
+            if editor.tool == .effect {
+                EffectToolbar(editor: $editor)
+            }
             #endif
-            CameraToolbar(camera: $dungeon.camera[.dungeonMaster])
         }
         .toolbarBackground(.hidden, for: .automatic)
         .mapFileImporter(dungeon: dungeon)
@@ -70,8 +70,7 @@ struct DungeonMasterView: View {
         .focusedSceneObject(dungeon)
         .focusedSceneValue(session)
         .focusedSceneValue(\.camera, $dungeon.camera[.dungeonMaster])
-        .focusedSceneValue(\.role, .dungeonMaster)
-        .focusedSceneValue(\.selectedTool, $selectedTool)
+        .focusedSceneValue(\.editor, $editor)
         .onChange(of: ObjectIdentifier(dungeon), initial: true) { _, _ in
             print("💾 Dungeon Master")
             print("session = \(session.id)")
@@ -105,8 +104,8 @@ struct DungeonMasterView: View {
 
 extension FocusedValues {
     @Entry var camera: Binding<Camera>?
+    @Entry var editor: Binding<Editor>?
     @Entry var role: Dungeon.Role?
-    @Entry var selectedTool: Binding<Tool>?
 }
 
 #Preview {

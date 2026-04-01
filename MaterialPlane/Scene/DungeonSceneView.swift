@@ -18,12 +18,7 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
 
     var viewDelegate: DungeonSceneViewDelegate?
 
-    /// Selected editing tool.
-    private var selectedTool: Tool?
-
     /// Default responder for events.
-    ///
-    /// Set to a tool instance that matches ``selectedTool``.
     private var defaultResponder: NSResponder?
 
     /// Observer for ``NSWindow.didChangeScreenNotification``
@@ -57,7 +52,6 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
     override func presentScene(_ scene: SKScene?) {
         let changingScene = super.scene != nil
         if changingScene {
-            selectedTool = nil
             defaultResponder = nil
         }
 
@@ -114,22 +108,26 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
         true
     }
 
-    /// Set the active editing tool.
-    /// - Parameter tool: Selected tool to set.
-    func setTool(_ tool: Tool) {
-        guard selectedTool != tool else { return }
-        print("🔨 \(tool)")
+    /// Set the view editing settings.
+    /// - Parameter editor: Editor settings.
+    func setEditor(_ editor: Editor) {
+        let currentTool: Editor.Tool? = switch defaultResponder {
+        case is SelectTool: .select
+        case is HandTool: .hand
+        case is GridTool: .grid
+        default: nil
+        }
+        guard editor.tool != currentTool else { return }
+        print("🔨 \(editor.tool)")
 
         defaultResponder?.mouseCancelled(with: NSEvent())
 
-        defaultResponder = switch tool {
+        defaultResponder = switch editor.tool {
         case .select: SelectTool(scene: scene)
         case .hand: HandTool(scene: scene)
         case .grid: GridTool(scene: scene)
         default: nil
         }
-
-        selectedTool = tool
     }
 
     func update(_: TimeInterval) {
@@ -187,30 +185,32 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
             NSApp.sendAction(#selector(NSText.delete(_:)), to: nil, from: nil)
         // Tools.
         case kVK_Space where keyModifierFlags.isEmpty:
-            viewDelegate?.shouldSetTool(.select)
+            viewDelegate?.setEditor(tool: .select, effect: nil)
         case kVK_ANSI_V where keyModifierFlags.isEmpty:
-            viewDelegate?.shouldSetTool(.hand)
-        case kVK_ANSI_G where keyModifierFlags.isEmpty:
-            viewDelegate?.shouldSetTool(.grid)
-        case kVK_ANSI_R where keyModifierFlags.isEmpty:
-            viewDelegate?.shouldSetTool(.room)
+            viewDelegate?.setEditor(tool: .hand, effect: nil)
+        case kVK_ANSI_F where keyModifierFlags.isEmpty:
+            viewDelegate?.setEditor(tool: .effect, effect: nil)
         case kVK_ANSI_M where keyModifierFlags.isEmpty:
-            viewDelegate?.shouldSetTool(.measure)
+            viewDelegate?.setEditor(tool: .measure, effect: nil)
+        case kVK_ANSI_G where keyModifierFlags.isEmpty:
+            viewDelegate?.setEditor(tool: .grid, effect: nil)
+        case kVK_ANSI_R where keyModifierFlags.isEmpty:
+            viewDelegate?.setEditor(tool: .room, effect: nil)
         // Areas of Effect.
         case kVK_ANSI_O where keyModifierFlags.isEmpty:
-            viewDelegate?.shouldSetTool(.effect(.sphere))
+            viewDelegate?.setEditor(tool: .effect, effect: .sphere)
         case kVK_ANSI_E where keyModifierFlags.isEmpty:
-            viewDelegate?.shouldSetTool(.effect(.emanation))
+            viewDelegate?.setEditor(tool: .effect, effect: .emanation)
         case kVK_ANSI_Y where keyModifierFlags.isEmpty:
-            viewDelegate?.shouldSetTool(.effect(.cylinder))
+            viewDelegate?.setEditor(tool: .effect, effect: .cylinder)
         case kVK_ANSI_U where keyModifierFlags.isEmpty:
-            viewDelegate?.shouldSetTool(.effect(.cube))
+            viewDelegate?.setEditor(tool: .effect, effect: .cube)
         case kVK_ANSI_L where keyModifierFlags.isEmpty:
-            viewDelegate?.shouldSetTool(.effect(.line))
+            viewDelegate?.setEditor(tool: .effect, effect: .line)
         case kVK_ANSI_I where keyModifierFlags.isEmpty:
-            viewDelegate?.shouldSetTool(.effect(.lineOfSight))
+            viewDelegate?.setEditor(tool: .effect, effect: .lineOfSight)
         case kVK_ANSI_C where keyModifierFlags.isEmpty:
-            viewDelegate?.shouldSetTool(.effect(.cone))
+            viewDelegate?.setEditor(tool: .effect, effect: .cone)
         // Call the default responder to handle the key.
         default:
             defaultResponder?.keyDown(with: event)

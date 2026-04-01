@@ -9,8 +9,8 @@ import OrderedCollections
 import SwiftUI
 
 struct PasteboardCommands: Commands {
+    @FocusedBinding(\.editor) private var editor
     @FocusedObject private var dungeon: Dungeon?
-    @FocusedValue(\.role) private var role
 
     var body: some Commands {
         // 💬 FB22181365: Ideally we'd clean up this menu: place Duplicate before Delete, add a ⌘⌫ keyboard shortcut
@@ -18,7 +18,7 @@ struct PasteboardCommands: Commands {
         // of Cut, Copy, Paste, and Delete and cannot replicate them. Fuck yeah, SwiftUI!
         CommandGroup(after: .pasteboard) {
             Button {
-                guard let dungeon, role == .dungeonMaster else { return }
+                guard let dungeon, editor != nil else { return }
                 print("📋 Deselect All")
                 dungeon.select([])
             } label: {
@@ -26,12 +26,12 @@ struct PasteboardCommands: Commands {
             }
             .keyboardShortcut("A", modifiers: [.option, .command])
             .disabled(
-                role != .dungeonMaster
+                editor == nil
                     || dungeon?.selection.isEmpty ?? true,
             )
 
             Button {
-                guard let dungeon, role == .dungeonMaster else { return }
+                guard let dungeon, editor != nil else { return }
                 print("📋 Invert Selection")
                 dungeon.select(
                     dungeon.tokens.keys
@@ -42,12 +42,12 @@ struct PasteboardCommands: Commands {
             }
             .keyboardShortcut("I", modifiers: [.shift, .command])
             .disabled(
-                role != .dungeonMaster
+                editor == nil
                     || dungeon?.tokens.isEmpty ?? true,
             )
 
             Button {
-                guard let dungeon, let role, role == .dungeonMaster else { return }
+                guard let dungeon, let role = editor?.role else { return }
                 print("📋 Duplicate")
                 let tokens = dungeon.selection.compactMap { key in
                     dungeon.tokens[key]
@@ -59,7 +59,7 @@ struct PasteboardCommands: Commands {
             }
             .keyboardShortcut("D")
             .disabled(
-                role != .dungeonMaster
+                editor == nil
                     || dungeon?.selection.isEmpty ?? true,
             )
         }

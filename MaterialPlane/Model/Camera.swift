@@ -8,6 +8,11 @@
 import CoreGraphics
 
 /// Camera position within the Dungeon.
+///
+/// `Camera` is a `Dungeon` property that is updated based on the SpriteKit camera and scene, and observed by SwiftUI.
+/// Since setting these properties does not directly change the SpriteKit camera, `DungeonView` uses the
+/// ``pendingPosition``, ``pendingScale``, and ``pendingRotation`` properties to determine if the camera needs to be
+/// changed.
 nonisolated struct Camera {
     /// Position of the camera in scene coordinates.
     var position = CGPoint.zero {
@@ -30,9 +35,6 @@ nonisolated struct Camera {
         }
     }
 
-    /// Size of scene visible.
-    var size = CGSize.zero
-
     /// Position to be set when the scene is updated.
     var pendingPosition: CGPoint?
 
@@ -41,6 +43,9 @@ nonisolated struct Camera {
 
     /// Rotation to be set when the scene is updated.
     var pendingRotation: CGFloat?
+
+    /// Size of scene visible.
+    var size = CGSize.zero
 
     /// Camera position when ``isFitted``.
     var fittedPosition = CGPoint.zero
