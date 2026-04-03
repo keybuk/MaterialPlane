@@ -34,6 +34,8 @@ extension ContentIndex {
             throw ImportError.missingZipEntry(Bestiary.indexEntryPath)
         }
 
+        creatureIndexes.removeAll()
+
         // TODO: Progress reporting
         let bestiaryIndex = try sourceArchive.extract(bestiaryIndexEntry, as: IndexFile.self)
         for (_, bestiaryPath) in bestiaryIndex.entries {
