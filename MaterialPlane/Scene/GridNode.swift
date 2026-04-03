@@ -18,11 +18,27 @@ import SpriteKit
 /// The background grid has no associated node, and instead it's drawn with bounds big enough to fully rotate the camera
 /// within, and its position adjusted based on the camera's own position.
 class GridNode: SKShapeNode, RedrawableNode {
+    /// Default `strokeColor` of the background grid.
+    static let holodeckColor: NSColor = .yellow
+
+    /// Default `strokeColor` for grids overlaying other nodes.
+    static let overlayColor = NSColor(deviceWhite: 0.2, alpha: 0.8)
+
+    /// Minimum length in pixels of a grid side.
+    ///
+    /// Below this threshold we draw a single box rather than the full grid, so as not to overwhelm the scene.
+    static let minimumGridLength: CGFloat = 25
+
+    /// Minimum length in pixels of a single grid box.
+    ///
+    /// Below this threshold, nothing is drawn.
+    static let minimumSingleGridLength: CGFloat = 0.1
+
     /// Node onto which this grid is overlayed.
     ///
     /// When set, the grid's position and bounds tracks the given node, when unset the grid's position reflects the
     /// camera's position.
-    var node: MapNode?
+    var mapNode: MapNode?
 
     /// Grid rectangle being explicitly drawn by the user.
     ///
@@ -32,22 +48,22 @@ class GridNode: SKShapeNode, RedrawableNode {
     /// Ignored if `node` is `nil`.
     var rect: CGRect?
 
-    /// Default `strokeColor` of the background grid.
-    static let holodeckColor: NSColor = .yellow
-
-    /// Default `strokeColor` for grids overlaying other nodes.
-    static let overlayColor = NSColor(deviceWhite: 0.2, alpha: 0.8)
-
     /// Node used to draw intermediate grid lines when zoomed out.
     private let subGrid = SKShapeNode()
 
-    init(overlaying node: MapNode? = nil) {
-        self.node = node
+    // Values from last render, to avoid redrawing the texture unless necessary.
+    private var renderedBounds: CGRect = .zero
+    private var renderedGridSize: CGSize = .zero
+    private var renderedScale: CGSize = .zero
+    private var renderedStrokeColor: NSColor = .clear
+
+    init(mapNode: MapNode? = nil) {
+        self.mapNode = mapNode
 
         super.init()
 
         isAntialiased = false
-        strokeColor = node != nil ? Self.overlayColor : Self.holodeckColor
+        strokeColor = mapNode != nil ? Self.overlayColor : Self.holodeckColor
 
         subGrid.isAntialiased = false
         subGrid.isHidden = true
@@ -70,17 +86,6 @@ class GridNode: SKShapeNode, RedrawableNode {
         set { preconditionFailure("yScale is not writable") }
     }
 
-    // Values from last render, to avoid redrawing the texture unless necessary.
-    private var renderedBounds: CGRect = .zero
-    private var renderedGridSize: CGSize = .zero
-    private var renderedScale: CGSize = .zero
-    private var renderedStrokeColor: NSColor = .clear
-
-    /// Minimum length in pixels of a grid side.
-    ///
-    /// Below this threshold we draw a single box rather than the full grid, so as not to overwhelm the scene.
-    let minimumGridLength: CGFloat = 25
-
     /// Draw the grid
     ///
     /// Calculates the grid's position, bounds, and drawn grid size and only redraws the texture if those have changed
@@ -95,11 +100,11 @@ class GridNode: SKShapeNode, RedrawableNode {
 
         let gridSize: CGSize
         let subGridDivider: CGFloat
-        if let node, let rect {
+        if let mapNode, let rect {
             // When drawing, convert the origin to camera coordinates for a correct screen location.
             // Convert the size to our coordinates to ignore the camera's rotation.
-            position = scene.cameraNode.convert(rect.origin, from: node)
-            gridSize = convert(rect.size, from: node)
+            position = scene.cameraNode.convert(rect.origin, from: mapNode)
+            gridSize = convert(rect.size, from: mapNode)
 
             subGridDivider = 0
         } else {
@@ -112,7 +117,7 @@ class GridNode: SKShapeNode, RedrawableNode {
             // Convert the scene reference grid size into our coordinates, including any multiple, to ignore the
             // camera's rotation.
             position = scene.cameraNode.convert(
-                scene.convert(.zero, from: node ?? scene.cameraNode)
+                scene.convert(.zero, from: mapNode ?? scene.cameraNode)
                     .snapTo(scene.dungeon.gridSize * multiple, onto: .intersection),
                 from: scene,
             )
@@ -121,10 +126,10 @@ class GridNode: SKShapeNode, RedrawableNode {
             subGridDivider = multiple > 1 ? 2 : 0
         }
 
-        let bounds = if let node {
+        let bounds = if let mapNode {
             // For overlay grids convert the node's bounds to our own coordinates to ignore the camera's rotation.
             // FIXME: If this node is rotated, we need a crop node.
-            project(node.bounds, from: node)
+            project(mapNode.bounds, from: mapNode)
                 .frame
         } else {
             // For the background grid, the camera is always centered in the view, so use bounds large enough to fully
@@ -150,9 +155,9 @@ class GridNode: SKShapeNode, RedrawableNode {
         // Draw the grid, adjusting line width based on camera scale.
         // If the grid square would be too small, just draw as a single box, to avoid overwhelming the screen.
         lineWidth = scene.cameraNode.scale.max < 1 ? 2 / scene.cameraNode.scale.max : 2
-        if gridSize.minMagnitude >= minimumGridLength {
+        if gridSize.minMagnitude >= GridNode.minimumGridLength {
             path = pathForGrid(size: abs(gridSize), bounds: bounds)
-        } else if gridSize.minMagnitude >= 0.1 {
+        } else if gridSize.minMagnitude >= GridNode.minimumSingleGridLength {
             path = CGPath(rect: CGRect(origin: .zero, size: gridSize),
                           transform: nil)
         } else {

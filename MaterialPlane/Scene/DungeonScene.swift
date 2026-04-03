@@ -397,14 +397,14 @@ class DungeonScene: SKScene {
     // MARK: Grids
 
     /// Adds a grid node overlaying the given node.
-    /// - Parameter node: Node to overlay the grid onto.
+    /// - Parameter mapNode: Node to overlay the grid onto.
     ///
     /// The grid node is added as a child node of the camera, but reflects the bounds of the given map node.
     /// When `node` is `nil`, the grid represents the infinite background scrolling grid.
     @discardableResult
-    func addGridNode(for node: MapNode? = nil) -> GridNode? {
-        let gridNode = GridNode(overlaying: node)
-        if node != nil {
+    func addGridNode(for mapNode: MapNode? = nil) -> GridNode? {
+        let gridNode = GridNode(mapNode: mapNode)
+        if mapNode != nil {
             gridNode.strokeColor = GridNode.overlayColor
             gridNode.zPosition = ZPosition.mapGrids.rawValue
         } else {
@@ -417,12 +417,12 @@ class DungeonScene: SKScene {
     }
 
     /// Returns the grid node overlaying the given node,
-    /// - Parameter node: Node the grid node is overlaying.
+    /// - Parameter mapNode: Node the grid node is overlaying.
     /// - Returns: Grid node that overlays the given node, or `nil` if none exists.
-    func gridNode(for node: MapNode? = nil) -> GridNode? {
+    func gridNode(for mapNode: MapNode? = nil) -> GridNode? {
         cameraNode
             .childNodes(withType: GridNode.self)
-            .filter { $0.node == node }
+            .filter { $0.mapNode == mapNode }
             .first
     }
 

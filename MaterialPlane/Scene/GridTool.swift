@@ -45,7 +45,7 @@ class GridTool: NSResponder {
 
         // The total delta of movement since the original event, in map node coordinates, gives us the
         // desired grid size.
-        let currentMouseLocation = event.location(in: gridNode.node!)
+        let currentMouseLocation = event.location(in: gridNode.mapNode!)
         let mouseMovement = currentMouseLocation - gridNode.rect!.origin
 
         // Save the mouse movement before constraining so we can toggle back and forth with ⌥ without
@@ -68,16 +68,16 @@ class GridTool: NSResponder {
         guard let gridNode else { return }
         defer { mouseCancelled(with: event) }
 
-        guard let node = gridNode.node,
+        guard let mapNode = gridNode.mapNode,
               let rect = gridNode.rect,
               rect.size.minMagnitude > 0.1
         else { return }
 
         // Our coordinates are relative to the current anchor point, so we need to convert them to source
         // coordinates first.
-        let offset = (node.anchorPoint - .center) * node.bounds.size
+        let offset = (mapNode.anchorPoint - .center) * mapNode.bounds.size
 
-        scene.dungeon.setMap(node.key, grid: CGRect(origin: rect.origin + offset, size: rect.size))
+        scene.dungeon.setMap(mapNode.key, grid: CGRect(origin: rect.origin + offset, size: rect.size))
     }
 
     override func flagsChanged(with event: NSEvent) {

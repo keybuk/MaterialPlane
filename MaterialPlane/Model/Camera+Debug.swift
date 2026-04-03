@@ -21,5 +21,4 @@ nonisolated extension Set<Camera.DebugOptions> {
         set { if newValue { insert(option) } else { remove(option) } }
     }
 }
-
 #endif
