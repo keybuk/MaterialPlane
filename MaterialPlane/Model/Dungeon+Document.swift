@@ -30,7 +30,13 @@ extension Dungeon: ReferenceFileDocument {
     }
 
     convenience init(configuration: ReadConfiguration) throws {
-        guard let fileWrappers = configuration.file.fileWrappers else {
+        try self.init(fileWrapper: configuration.file)
+    }
+
+    /// Creates a dungeon and initializes it with the contents of a file.
+    /// - Parameter fileWrapper: File Wrapper containing the saved dungeon.
+    convenience init(fileWrapper: FileWrapper) throws {
+        guard let fileWrappers = fileWrapper.fileWrappers else {
             throw CocoaError(.fileReadCorruptFile)
         }
 
@@ -81,7 +87,11 @@ extension Dungeon: ReferenceFileDocument {
         }
     }
 
-    func snapshot(contentType _: UTType) throws -> Snapshot {
+    func snapshot(contentType: UTType) throws -> Snapshot {
+        guard contentType == .dungeon else {
+            preconditionFailure("snapshot(contentType:) called with unexpected \(contentType.identifier)")
+        }
+
         let mapsFileWrapper = FileWrapper(directoryWithFileWrappers: [:])
         for map in maps.values {
             map.fileWrapper.filename = mapsFileWrapper.addFileWrapper(map.fileWrapper)
@@ -104,7 +114,16 @@ extension Dungeon: ReferenceFileDocument {
         )
     }
 
-    func fileWrapper(snapshot: Snapshot, configuration _: WriteConfiguration) throws -> FileWrapper {
+    func fileWrapper(snapshot: Snapshot, configuration: WriteConfiguration) throws -> FileWrapper {
+        try fileWrapper(snapshot: snapshot, existingFile: configuration.existingFile)
+    }
+
+    /// Serializes a document snapshot to a file wrapper.
+    /// - Parameters:
+    ///   - snapshot: The document snapshot to save.
+    ///   - existingFile: The file wrapper containing the current document content. `nil` if the document is unsaved.
+    /// - Returns: Newly created FileWrapper.
+    func fileWrapper(snapshot: Snapshot, existingFile _: FileWrapper?) throws -> FileWrapper {
         FileWrapper(directoryWithFileWrappers: [
             Path.dungeon.rawValue: FileWrapper(regularFileWithContents: snapshot.dungeonData),
             Path.maps.rawValue: FileWrapper(regularFileWithContents: snapshot.mapsData),
