@@ -6,7 +6,7 @@
 //
 
 import AppKit
-import SnapshotTesting
+@preconcurrency import SnapshotTesting
 import SpriteKit
 import Testing
 

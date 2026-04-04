@@ -208,6 +208,7 @@ struct TemporaryFileWrapperTests {
     }
 }
 
+@MainActor
 struct UndoManagerTests {
     @Test
     func `withoutUndoRegistration disables undo`() {

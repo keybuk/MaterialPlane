@@ -13,6 +13,7 @@ import Testing
 import UniformTypeIdentifiers
 @testable import MaterialPlane
 
+@MainActor
 struct DungeonDocumentContentTypeTests {
     @Test
     func `readableContentTypes is the Dungeon file type`() {

@@ -7,7 +7,7 @@
 
 import Foundation
 
-extension Map {
+nonisolated extension Map {
     /// Create a Map from the contents of a URL.
     /// - Parameter url: URL containing the map contents
     ///

@@ -9,6 +9,7 @@ import SpriteKit
 import Testing
 @testable import MaterialPlane
 
+@MainActor
 struct ShadowNodeInitTests {
     @Test
     func `init(texture:size:) has expected zPosition`() throws {
@@ -57,6 +58,7 @@ struct ShadowNodeInitTests {
     }
 }
 
+@MainActor
 struct ShadowNodeSizeTests {
     @Test
     func `size returns expected size`() throws {

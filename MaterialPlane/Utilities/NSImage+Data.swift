@@ -7,7 +7,7 @@
 
 import AppKit
 
-extension NSImage {
+nonisolated extension NSImage {
     /// A PNG representation of the bitmap image data.
     var pngRepresentation: Data? {
         tiffRepresentation

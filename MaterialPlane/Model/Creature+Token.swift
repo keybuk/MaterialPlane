@@ -11,7 +11,7 @@ import Foundation
 
 extension Creature {
     /// URL of token image for this creature.
-    var tokenURL: URL? {
+    nonisolated var tokenURL: URL? {
         if let tokenPath {
             URL.applicationSupportDirectory.appending(path: tokenPath)
         } else {
@@ -22,7 +22,7 @@ extension Creature {
     /// Token image for this creature.
     ///
     /// Returns the file at `tokenURL` if it exists, otherwse returns the default token resource image.
-    var tokenImage: NSImage {
+    nonisolated var tokenImage: NSImage {
         if let tokenURL, let image = NSImage(contentsOf: tokenURL) {
             image
         } else {

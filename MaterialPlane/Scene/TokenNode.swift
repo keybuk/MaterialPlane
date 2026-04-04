@@ -5,7 +5,10 @@
 //  Created by Scott James Remnant on 1/21/26.
 //
 
+import CoreImage
+import CoreImage.CIFilterBuiltins
 import FifthEdition
+import OrderedCollections
 import SpriteKit
 
 class TokenNode: SKNode {
@@ -56,21 +59,85 @@ class TokenNode: SKNode {
     /// Generate ``outlineNode`` in the background.
     /// - Parameter size: Size of texture to create.
     private func generateOutlineNode(size: CGSize) {
-        let texture = spriteNode.texture
+        guard let image = spriteNode.texture?.cgImage() else { return }
         outlineTask?.cancel()
         outlineTask = Task.detached {
-            if let (texture, size) = await texture?.generateOutlineTexture(size: size, lineWidth: 2) {
-                await MainActor.run {
-                    guard !Task.isCancelled else { return }
-                    self.outlineNode?.removeFromParent()
+            guard let (outlineImage, outlineSize)
+                = Self.generateOutline(from: image, size: size, lineWidth: 2) else { return }
+            await MainActor.run {
+                guard !Task.isCancelled else { return }
+                self.outlineNode?.removeFromParent()
 
-                    self.outlineNode = SKSpriteNode(texture: texture, color: .clear, size: size)
-                    self.outlineNode!.colorBlendFactor = 1
+                self.outlineNode = SKSpriteNode(
+                    texture: SKTexture(cgImage: outlineImage),
+                    color: .clear,
+                    size: outlineSize,
+                )
+                self.outlineNode!.colorBlendFactor = 1
 
-                    self.addChild(self.outlineNode!)
-                }
+                self.addChild(self.outlineNode!)
             }
         }
+    }
+
+    /// Generate an outline of an image.
+    /// - Parameters:
+    ///   - cgImage: Source image.
+    ///   - size: Intended renderded size.
+    ///   - lineWidth: Width of the outline.
+    /// - Returns: Outline image and its size, or `nil` on failure.
+    ///
+    /// The returned image will have a size at least as large as `cgImage`, extended by `lineWidth` points according to
+    /// an intended rendered size of `size`.
+    nonisolated static func generateOutline(from cgImage: CGImage,
+                                            size: CGSize,
+                                            lineWidth: CGFloat)
+        -> (CGImage, CGSize)?
+    {
+        let inputImage = CIImage(cgImage: cgImage)
+        let scaleFactor = CGSize(width: cgImage.width, height: cgImage.height) / size
+
+        // Extract the alpha channel as a mask.
+        let colorMatrix = CIFilter.colorMatrix()
+        colorMatrix.rVector = CIVector(x: 0, y: 0, z: 0, w: 1)
+        colorMatrix.gVector = CIVector(x: 0, y: 0, z: 0, w: 1)
+        colorMatrix.bVector = CIVector(x: 0, y: 0, z: 0, w: 1)
+        colorMatrix.aVector = CIVector(x: 0, y: 0, z: 0, w: 1)
+        colorMatrix.biasVector = CIVector()
+        colorMatrix.inputImage = inputImage
+
+        // Dilate the alpha mask to stroke the image.
+        let morphologyMaximum = CIFilter.morphologyMaximum()
+        morphologyMaximum.radius = Float(lineWidth * scaleFactor.max)
+        morphologyMaximum.inputImage = colorMatrix.outputImage
+
+        // Subtract the original mask to get just the outline.
+        let subtractBlendMode = CIFilter.subtractBlendMode()
+        subtractBlendMode.backgroundImage = colorMatrix.outputImage
+        subtractBlendMode.inputImage = morphologyMaximum.outputImage
+
+        // Create a solid white image.
+        let colorImage = CIImage(color: CIColor.white)
+            .cropped(to: subtractBlendMode.outputImage?.extent ?? .zero)
+
+        // Blend together with the outline mask to extract the outline alone.
+        let blendWithMask = CIFilter.blendWithMask()
+        blendWithMask.inputImage = colorImage
+        blendWithMask.maskImage = subtractBlendMode.outputImage
+
+        // Create an SKTexture.
+        guard let outputImage = blendWithMask.outputImage,
+              let outputCGImage = CIContext().createCGImage(outputImage,
+                                                            from: outputImage.extent)
+        else {
+            print("Failed to generate outline texture")
+            return nil
+        }
+
+        let outputSize = CGSize(width: CGFloat(outputCGImage.width),
+                                height: CGFloat(outputCGImage.height)) / scaleFactor
+
+        return (outputCGImage, outputSize)
     }
 
     /// Update the token node.

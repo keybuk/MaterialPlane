@@ -26,11 +26,15 @@ final class Screens {
             object: nil,
             queue: .main,
         ) { [weak self] _ in
-            print("🪟 NSApplication.didChangeScreenParametersNotification")
-            self?.updateScreens()
+            Task {
+                await MainActor.run {
+                    self?.updateScreens()
+                }
+            }
         }
     }
 
+    @MainActor
     deinit {
         if let didChangeScreenParametersObserver {
             NotificationCenter.default.removeObserver(didChangeScreenParametersObserver)

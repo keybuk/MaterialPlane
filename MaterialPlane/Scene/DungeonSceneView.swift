@@ -43,12 +43,6 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
         preconditionFailure("init(coder:) has not been implemented")
     }
 
-    deinit {
-        if let didChangeScreenObserver {
-            NotificationCenter.default.removeObserver(didChangeScreenObserver)
-        }
-    }
-
     override func presentScene(_ scene: SKScene?) {
         let changingScene = super.scene != nil
         if changingScene {
@@ -74,8 +68,11 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
                 object: window,
                 queue: .main,
             ) { [weak self] _ in
-                print("🪟 NSWindow.didChangeScreenNotification")
-                self?.didChangeScreen()
+                Task {
+                    await MainActor.run {
+                        self?.didChangeScreen()
+                    }
+                }
             }
         }
 

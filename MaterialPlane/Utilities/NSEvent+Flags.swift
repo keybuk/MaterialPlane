@@ -7,7 +7,7 @@
 
 import AppKit
 
-extension NSEvent {
+nonisolated extension NSEvent {
     var keyModifierFlags: NSEvent.ModifierFlags {
         NSEvent.ModifierFlags(
             rawValue: modifierFlags.rawValue

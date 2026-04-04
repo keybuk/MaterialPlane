@@ -33,6 +33,8 @@ final class Dungeon: ObservableObject {
     /// Object that the dungeon uses to support undo/redo actions.
     var undoManager: UndoManager?
 
+    nonisolated init() {}
+
     // MARK: Maps
 
     /// Add map from a security scoped URL.

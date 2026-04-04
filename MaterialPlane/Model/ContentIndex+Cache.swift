@@ -9,14 +9,14 @@ import FifthEdition
 import Foundation
 import ZIPFoundation
 
-extension GitHubAsset {
+nonisolated extension GitHubAsset {
     var cacheURL: URL {
         URL.cachesDirectory.appending(path: name, directoryHint: .notDirectory)
     }
 }
 
 extension ContentIndex {
-    var imagesZipCacheURL: URL? {
+    nonisolated var imagesZipCacheURL: URL? {
         if let sourceCacheURL = sourceRelease.zipAsset?.cacheURL {
             let baseName = sourceCacheURL
                 .deletingPathExtension()
@@ -34,23 +34,24 @@ extension ContentIndex {
     func downloadIntoCache() async throws {
         // TODO: Progress reporting
         try await withThrowingTaskGroup(of: Void.self) { group in
+            let name = name
             if let asset = sourceRelease.zipAsset {
                 group.addTask {
-                    print("Downloading \(self.name) \(asset.name)")
+                    print("Downloading \(name) \(asset.name)")
                     try await asset.downloadInto(asset.cacheURL)
                 }
             }
 
             for asset in imageRelease.zipPartAssets {
                 group.addTask {
-                    print("Downloading \(self.name) \(asset.name)")
+                    print("Downloading \(name) \(asset.name)")
                     try await asset.downloadInto(asset.cacheURL)
                 }
             }
 
             try await group.waitForAll()
 
-            if let cacheURL = await imageRelease.zipAsset?.cacheURL, let imagesZipCacheURL {
+            if let cacheURL = imageRelease.zipAsset?.cacheURL, let imagesZipCacheURL {
                 print("Recombining Images ZIP")
                 do {
                     try FileManager.default.removeItem(at: imagesZipCacheURL)

@@ -10,10 +10,14 @@ import OrderedCollections
 import SwiftUI
 import UniformTypeIdentifiers
 
-extension Dungeon: ReferenceFileDocument {
+// 💬 FB22416519: ReferenceFileDocument is marked @preconcurrency, but we need Dungeon to be @MainActor so that we can,
+// y'know, use it. Since none of the ReferenceFileDocument methods are async, and all nonisolated, there's no obvious
+// way to actually implement this in Swift 6's language model right now.
+
+extension Dungeon: @preconcurrency ReferenceFileDocument {
     static let readableContentTypes: [UTType] = [.dungeon]
 
-    enum Path: String {
+    nonisolated enum Path: String {
         case dungeon = "Dungeon.json"
         case maps = "Maps.json"
         case mapsDir = "Maps"
@@ -21,7 +25,7 @@ extension Dungeon: ReferenceFileDocument {
         case tokensDir = "Tokens"
     }
 
-    struct Snapshot {
+    nonisolated struct Snapshot {
         let dungeonData: Data
         let mapsData: Data
         let mapsFileWrapper: FileWrapper

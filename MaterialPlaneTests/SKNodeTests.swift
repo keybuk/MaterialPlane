@@ -9,6 +9,7 @@ import SpriteKit
 import Testing
 @testable import MaterialPlane
 
+@MainActor
 struct SKNodeTests {
     private var scene: SKNode!
     private var smaller: SKSpriteNode!
@@ -397,6 +398,7 @@ struct SKNodeTests {
     }
 }
 
+@MainActor
 struct SKNodeChildrenTests {
     @Test
     func `updateNode(default:) creates the child if none exists`() {

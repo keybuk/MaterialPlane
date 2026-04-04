@@ -11,7 +11,7 @@ import CoreGraphics
 ///
 /// Box describes a rectangular shape, drawn from a reference ``anchor`` with bounds of ``bounds``,
 /// rotated ``zRotation`` radians around the anchor point.
-struct Box {
+nonisolated struct Box {
     /// Reference point from which the box is described.
     var anchor = CGPoint.zero
 
@@ -25,10 +25,10 @@ struct Box {
     static let zero = Box()
 }
 
-extension Box: Codable {}
-extension Box: Equatable {}
+nonisolated extension Box: Codable {}
+nonisolated extension Box: Equatable {}
 
-extension Box: CustomDebugStringConvertible {
+nonisolated extension Box: CustomDebugStringConvertible {
     var debugDescription: String {
         [
             String(describing: anchor),
@@ -38,7 +38,7 @@ extension Box: CustomDebugStringConvertible {
     }
 }
 
-extension Box {
+nonisolated extension Box {
     /// Returns a frame that can fit the box.
     ///
     /// Applies both the ``zRotation`` and translation to ``anchor``.
@@ -52,7 +52,7 @@ extension Box {
     }
 }
 
-extension Box {
+nonisolated extension Box {
     /// The origin of the box, relative to ``anchor``.
     var origin: CGPoint {
         get { bounds.origin }
@@ -100,7 +100,7 @@ extension Box {
     }
 }
 
-extension Box {
+nonisolated extension Box {
     /// Compare two boxes for near quality.
     /// - Parameters:
     ///   - other: Box to compare to.

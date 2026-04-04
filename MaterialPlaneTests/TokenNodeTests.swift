@@ -69,6 +69,7 @@ struct TokenNodeInitTests {
     }
 }
 
+@MainActor
 struct TokenNodeBoundsTests {
     @Test
     func `bounds returns SpriteNode size`() throws {
@@ -232,6 +233,7 @@ struct TokenNodeSizeTests {
     }
 }
 
+@MainActor
 struct TokenNodeUpdateTests {
     @Test
     func `update(from:) returns false if no changes made`() throws {

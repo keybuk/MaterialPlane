@@ -10,6 +10,7 @@ import SpriteKit
 import Testing
 @testable import MaterialPlane
 
+@MainActor
 struct MapNodeInitTests {
     @Test
     func `init(forKey:map:) sets expected values`() throws {
@@ -62,6 +63,7 @@ struct MapNodeInitTests {
     }
 }
 
+@MainActor
 struct MapAnchorNodeTests {
     @Test
     func `anchorPoint sets and gets SpriteNode anchorPoint`() throws {
@@ -114,6 +116,7 @@ struct MapAnchorNodeTests {
     }
 }
 
+@MainActor
 struct MapNodeBoundsTests {
     @Test
     func `bounds returns SpriteNode size`() throws {
@@ -201,6 +204,7 @@ struct MapNodeBoundsTests {
     }
 }
 
+@MainActor
 struct MapNodeUpdateTests {
     private func makeScene() -> DungeonScene {
         let scene = DungeonScene(dungeon: Dungeon(), role: .dungeonMaster)

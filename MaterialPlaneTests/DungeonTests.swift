@@ -13,6 +13,7 @@ import Testing
 import UniformTypeIdentifiers
 @testable import MaterialPlane
 
+@MainActor
 struct DungeonInitTests {
     @Test
     func `init() sets default gridSize`() {
@@ -36,6 +37,7 @@ struct DungeonInitTests {
     }
 }
 
+@MainActor
 struct DungeonCameraTests {
     @Test
     func `camera[.dungeonMaster] returns default camera`() {
@@ -106,6 +108,7 @@ struct DungeonCameraTests {
     }
 }
 
+@MainActor
 struct DungeonKeyTests {
     @Test
     func `nodeName contains only alphanumeric characters`() {
@@ -120,6 +123,7 @@ struct DungeonKeyTests {
     }
 }
 
+@MainActor
 struct DungeonAddMapFromURLTests {
     @Test
     func `addMap(fromSecurityScopedResource:) adds map`() throws {
@@ -182,6 +186,7 @@ struct DungeonAddMapFromURLTests {
     }
 }
 
+@MainActor
 struct DungeeonAddMapsTests {
     @Test
     func `addMaps(_:) adds map`() {
@@ -303,6 +308,7 @@ struct DungeeonAddMapsTests {
     }
 }
 
+@MainActor
 struct DungeonRemoveMapsTests {
     @Test
     func `removeMaps(_:) removes map`() {
@@ -438,6 +444,7 @@ struct DungeonRemoveMapsTests {
     }
 }
 
+@MainActor
 struct DungeonSetMapTests {
     @Test
     func `setMap(_:grid:) sets map grid`() {
@@ -577,6 +584,7 @@ struct DungeonSetMapTests {
     }
 }
 
+@MainActor
 struct DungeonAddTokenForCreatureTests {
     @Test
     func `addToken(forCreature:) adds token`() {
@@ -696,6 +704,7 @@ struct DungeonAddTokenForCreatureTests {
     }
 }
 
+@MainActor
 struct DungeonAddTokenFromURLTests {
     @Test
     func `addToken(fromSecurityScopedResource:) adds token`() throws {
@@ -757,6 +766,7 @@ struct DungeonAddTokenFromURLTests {
     }
 }
 
+@MainActor
 struct DungeonAddTokensTests {
     @Test
     func `addTokens(_:) adds token`() {
@@ -1049,6 +1059,7 @@ struct DungeonAddTokensTests {
     }
 }
 
+@MainActor
 struct DungeonRemoveTokensTests {
     @Test
     func `removeTokens(_:) removes token`() {
@@ -1246,6 +1257,7 @@ struct DungeonRemoveTokensTests {
     }
 }
 
+@MainActor
 struct DungeonMoveTokensTests {
     @Test
     func `moveTokens(_:by:) moves tokens by offset`() {
@@ -1342,6 +1354,7 @@ struct DungeonMoveTokensTests {
     }
 }
 
+@MainActor
 struct DungeonSelectTests {
     @Test
     func `select(_:) sets selection`() {

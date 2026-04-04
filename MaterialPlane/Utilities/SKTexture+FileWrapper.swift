@@ -8,7 +8,7 @@
 import ImageIO
 import SpriteKit
 
-extension SKTexture {
+nonisolated extension SKTexture {
     /// Create a new texture object from a file wrapper.
     /// - Parameter fileWrapper: File wrapper containing the texture data.
     ///

@@ -9,6 +9,7 @@ import Foundation
 import Testing
 @testable import MaterialPlane
 
+@MainActor
 struct SessionTests {
     @Test
     func `init() assigns a unique id each time`() {
