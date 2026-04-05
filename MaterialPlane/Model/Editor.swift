@@ -5,6 +5,8 @@
 //  Created by Scott James Remnant on 3/31/26.
 //
 
+import SwiftUI
+
 /// Editor settings.
 ///
 /// `Editor` is a SwiftUI state value that is used to update `DungeonSceneView`, and return updates performed through a
@@ -30,3 +32,7 @@ nonisolated struct Editor {
 }
 
 nonisolated extension Editor: Equatable {}
+
+extension FocusedValues {
+    @Entry var editor: Binding<Editor>?
+}

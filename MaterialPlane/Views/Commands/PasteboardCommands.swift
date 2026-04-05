@@ -26,7 +26,7 @@ struct PasteboardCommands: Commands {
             }
             .keyboardShortcut("A", modifiers: [.option, .command])
             .disabled(
-                editor == nil
+                editor?.role != .dungeonMaster
                     || dungeon?.selection.isEmpty ?? true,
             )
 
@@ -42,7 +42,7 @@ struct PasteboardCommands: Commands {
             }
             .keyboardShortcut("I", modifiers: [.shift, .command])
             .disabled(
-                editor == nil
+                editor?.role != .dungeonMaster
                     || dungeon?.tokens.isEmpty ?? true,
             )
 
@@ -59,7 +59,7 @@ struct PasteboardCommands: Commands {
             }
             .keyboardShortcut("D")
             .disabled(
-                editor == nil
+                editor?.role != .dungeonMaster
                     || dungeon?.selection.isEmpty ?? true,
             )
         }

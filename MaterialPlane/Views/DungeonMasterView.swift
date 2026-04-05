@@ -72,7 +72,6 @@ struct DungeonMasterView: View {
         .importTask()
         .focusedSceneObject(dungeon)
         .focusedSceneValue(session)
-        .focusedSceneValue(\.camera, $dungeon.camera[.dungeonMaster])
         .focusedSceneValue(\.editor, $editor)
         .onChange(of: ObjectIdentifier(dungeon), initial: true) { _, _ in
             print("💾 Dungeon Master")
@@ -103,12 +102,6 @@ struct DungeonMasterView: View {
             dismissWindow(id: "player", value: session.id)
         }
     }
-}
-
-extension FocusedValues {
-    @Entry var camera: Binding<Camera>?
-    @Entry var editor: Binding<Editor>?
-    @Entry var role: Dungeon.Role?
 }
 
 #Preview {
