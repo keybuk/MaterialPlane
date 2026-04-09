@@ -21,6 +21,27 @@ final class CreatureIndex {
     @Relationship(inverse: \ContentIndex.creatureIndexes)
     var contentIndex: ContentIndex?
 
+    init?(_ creature: Creature) {
+        guard let uid = creature.uid,
+              let name = creature.name,
+              let source = creature.source
+        else {
+            preconditionFailure("Creature is missing UID, name, or source")
+        }
+
+        self.uid = uid
+        self.name = name
+        self.source = source
+
+        do {
+            data = try JSONEncoder().encode(creature)
+        } catch {
+            preconditionFailure("Creature \(name) (\(source)) could not be encoded: \(error.localizedDescription)")
+        }
+    }
+}
+
+extension CreatureIndex {
     @Transient
     var creature: Creature {
         get {
@@ -40,25 +61,6 @@ final class CreatureIndex {
                     "Creature \(name) (\(source)) could not be encoded into CreatureIndex: \(error.localizedDescription)",
                 )
             }
-        }
-    }
-
-    init?(_ creature: Creature) {
-        guard let uid = creature.uid,
-              let name = creature.name,
-              let source = creature.source
-        else {
-            preconditionFailure("Creature is missing UID, name, or source")
-        }
-
-        self.uid = uid
-        self.name = name
-        self.source = source
-
-        do {
-            data = try JSONEncoder().encode(creature)
-        } catch {
-            preconditionFailure("Creature \(name) (\(source)) could not be decoded: \(error.localizedDescription)")
         }
     }
 }
