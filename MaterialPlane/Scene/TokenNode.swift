@@ -58,25 +58,28 @@ class TokenNode: SKNode {
 
     /// Generate ``outlineNode`` in the background.
     /// - Parameter size: Size of texture to create.
-    private func generateOutlineNode(size: CGSize) {
-        guard let image = spriteNode.texture?.cgImage() else { return }
+    private func generateOutlineNode(size tokenSize: CGSize) {
         outlineTask?.cancel()
-        outlineTask = Task.detached {
-            guard let (outlineImage, outlineSize)
-                = Self.generateOutline(from: image, size: size, lineWidth: 2) else { return }
-            await MainActor.run {
-                guard !Task.isCancelled else { return }
-                self.outlineNode?.removeFromParent()
+        outlineTask = Task {
+            guard let tokenImage = spriteNode.texture?.cgImage(),
+                  let (outlineImage, outlineSize) = await Self.generateOutline(
+                      from: tokenImage,
+                      size: tokenSize,
+                      lineWidth: 2
+                  ),
+                  !Task.isCancelled
+            else { return }
 
-                self.outlineNode = SKSpriteNode(
-                    texture: SKTexture(cgImage: outlineImage),
-                    color: .clear,
-                    size: outlineSize,
-                )
-                self.outlineNode!.colorBlendFactor = 1
+            self.outlineNode?.removeFromParent()
 
-                self.addChild(self.outlineNode!)
-            }
+            self.outlineNode = SKSpriteNode(
+                texture: SKTexture(cgImage: outlineImage),
+                color: .clear,
+                size: outlineSize
+            )
+            self.outlineNode!.colorBlendFactor = 1
+
+            self.addChild(self.outlineNode!)
         }
     }
 
@@ -89,10 +92,11 @@ class TokenNode: SKNode {
     ///
     /// The returned image will have a size at least as large as `cgImage`, extended by `lineWidth` points according to
     /// an intended rendered size of `size`.
-    nonisolated static func generateOutline(from cgImage: CGImage,
-                                            size: CGSize,
-                                            lineWidth: CGFloat)
-        -> (CGImage, CGSize)?
+    @concurrent
+    static func generateOutline(from cgImage: CGImage,
+                                size: CGSize,
+                                lineWidth: CGFloat)
+        async -> (CGImage, CGSize)?
     {
         let inputImage = CIImage(cgImage: cgImage)
         let scaleFactor = CGSize(width: cgImage.width, height: cgImage.height) / size
