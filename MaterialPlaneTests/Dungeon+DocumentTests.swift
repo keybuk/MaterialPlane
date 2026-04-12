@@ -114,11 +114,10 @@ struct DungeonDocumentInitTests {
             Dungeon.Path.tokensDir.rawValue: FileWrapper(directoryWithFileWrappers: [:]),
         ])
 
-        #expect {
+        let error = #expect(throws: CocoaError.self) {
             try Dungeon(fileWrapper: fileWrapper)
-        } throws: { error in
-            (error as? CocoaError)?.code == .fileReadCorruptFile
         }
+        #expect(error?.code == .fileReadCorruptFile)
     }
 
     @Test
@@ -133,11 +132,10 @@ struct DungeonDocumentInitTests {
             Dungeon.Path.tokensDir.rawValue: FileWrapper(directoryWithFileWrappers: [:]),
         ])
 
-        #expect {
+        let error = #expect(throws: CocoaError.self) {
             try Dungeon(fileWrapper: fileWrapper)
-        } throws: { error in
-            (error as? CocoaError)?.code == .fileReadCorruptFile
         }
+        #expect(error?.code == .fileReadCorruptFile)
     }
 
     @Test
@@ -152,11 +150,10 @@ struct DungeonDocumentInitTests {
             Dungeon.Path.tokensDir.rawValue: FileWrapper(directoryWithFileWrappers: [:]),
         ])
 
-        #expect {
+        let error = #expect(throws: CocoaError.self) {
             try Dungeon(fileWrapper: fileWrapper)
-        } throws: { error in
-            (error as? CocoaError)?.code == .fileReadCorruptFile
         }
+        #expect(error?.code == .fileReadCorruptFile)
     }
 
     @Test
@@ -172,11 +169,10 @@ struct DungeonDocumentInitTests {
             Dungeon.Path.tokensDir.rawValue: FileWrapper(directoryWithFileWrappers: [:]),
         ])
 
-        #expect {
+        let error = #expect(throws: CocoaError.self) {
             try Dungeon(fileWrapper: fileWrapper)
-        } throws: { error in
-            (error as? CocoaError)?.code == .fileReadCorruptFile
         }
+        #expect(error?.code == .fileReadCorruptFile)
     }
 
     @Test
@@ -192,11 +188,10 @@ struct DungeonDocumentInitTests {
             Dungeon.Path.tokens.rawValue: FileWrapper(regularFileWithContents: JSONEncoder().encode(tokens)),
         ])
 
-        #expect {
+        let error = #expect(throws: CocoaError.self) {
             try Dungeon(fileWrapper: fileWrapper)
-        } throws: { error in
-            (error as? CocoaError)?.code == .fileReadCorruptFile
         }
+        #expect(error?.code == .fileReadCorruptFile)
     }
 
     @Test
@@ -217,11 +212,10 @@ struct DungeonDocumentInitTests {
             Dungeon.Path.tokensDir.rawValue: FileWrapper(directoryWithFileWrappers: [:]),
         ])
 
-        #expect {
+        let error = #expect(throws: CocoaError.self) {
             try Dungeon(fileWrapper: fileWrapper)
-        } throws: { error in
-            (error as? CocoaError)?.code == .fileReadCorruptFile
         }
+        #expect(error?.code == .fileReadCorruptFile)
     }
 
     @Test
@@ -242,11 +236,10 @@ struct DungeonDocumentInitTests {
             Dungeon.Path.tokensDir.rawValue: FileWrapper(directoryWithFileWrappers: [:]),
         ])
 
-        #expect {
+        let error = #expect(throws: CocoaError.self) {
             try Dungeon(fileWrapper: fileWrapper)
-        } throws: { error in
-            (error as? CocoaError)?.code == .fileReadCorruptFile
         }
+        #expect(error?.code == .fileReadCorruptFile)
     }
 }
 
