@@ -7,6 +7,7 @@
 
 import FifthEdition
 import Foundation
+import SwiftData
 import ZIPFoundation
 
 nonisolated extension GitHubAsset {
@@ -17,7 +18,7 @@ nonisolated extension GitHubAsset {
 
 extension ContentIndex {
     nonisolated var imagesZipCacheURL: URL? {
-        if let sourceCacheURL = sourceRelease.zipAsset?.cacheURL {
+        if let sourceCacheURL = sourceRelease.zipAssets.first?.cacheURL {
             let baseName = sourceCacheURL
                 .deletingPathExtension()
                 .lastPathComponent
@@ -35,7 +36,7 @@ extension ContentIndex {
         // TODO: Progress reporting
         try await withThrowingTaskGroup(of: Void.self) { group in
             let name = name
-            if let asset = sourceRelease.zipAsset {
+            for asset in sourceRelease.zipAssets {
                 group.addTask {
                     print("Downloading \(name) \(asset.name)")
                     try await asset.downloadInto(asset.cacheURL)
@@ -51,7 +52,7 @@ extension ContentIndex {
 
             try await group.waitForAll()
 
-            if let cacheURL = imageRelease.zipAsset?.cacheURL, let imagesZipCacheURL {
+            if let cacheURL = imageRelease.zipAssets.first?.cacheURL, let imagesZipCacheURL {
                 print("Recombining Images ZIP")
                 do {
                     try FileManager.default.removeItem(at: imagesZipCacheURL)
@@ -65,7 +66,7 @@ extension ContentIndex {
 
     /// Removes cached downloads for this content index.
     func removeFromCache() throws {
-        if let cacheURL = sourceRelease.zipAsset?.cacheURL {
+        if let cacheURL = sourceRelease.zipAssets.first?.cacheURL {
             do {
                 try FileManager.default.removeItem(at: cacheURL)
             } catch {

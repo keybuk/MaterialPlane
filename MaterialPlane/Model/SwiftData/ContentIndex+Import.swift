@@ -25,7 +25,7 @@ extension ContentIndex {
     }
 
     func importContentFromCache() throws {
-        guard let sourceURL = sourceRelease.zipAsset?.cacheURL else {
+        guard let sourceURL = sourceRelease.zipAssets.first?.cacheURL else {
             return
         }
 
