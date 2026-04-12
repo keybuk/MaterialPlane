@@ -21,6 +21,9 @@ final class CreatureIndex {
     @Relationship(inverse: \ContentIndex.creatureIndexes)
     var contentIndex: ContentIndex?
 
+    @Relationship(inverse: \BookIndex.creatureIndexes)
+    var bookIndex: BookIndex?
+
     init?(_ creature: Creature) {
         guard let uid = creature.uid,
               let name = creature.name,

@@ -112,9 +112,16 @@ final actor Importer {
         }
         let sourceArchive = try Archive(url: sourceURL, accessMode: .read)
 
+        let books = try await importBooks(from: sourceArchive)
         let creatures = try await importCreatures(from: sourceArchive)
 
-        let images = Dictionary(creatures.compactMap {
+        let images = Dictionary(books.compactMap {
+            if let coverPath = $0.coverPath, let coverURL = $0.coverURL {
+                (coverPath, coverURL)
+            } else {
+                nil
+            }
+        } + creatures.compactMap {
             if let tokenPath = $0.tokenPath, let tokenURL = $0.tokenURL {
                 (tokenPath, tokenURL)
             } else {
@@ -143,6 +150,42 @@ final actor Importer {
         imageRelease.removeFromCache()
     }
 
+    /// Import books from archive.
+    /// - Parameter archive: 5etools source archive.
+    /// - Returns: List of `Book` imported.
+    func importBooks(from archive: Archive) async throws -> [BookIndex] {
+        var task = await activities.append(title: String(localized: "Importing Books"),
+                                           systemImage: "books.vertical")
+        defer { activities.deferredRemove(activity) }
+
+        guard let booksEntry = archive[Books.entryPath] else {
+            throw Error.missingZipEntry(Books.entryPath)
+        }
+        let books = try archive.extract(booksEntry, as: Books.self)
+
+        guard let adventuresEntry = archive[Adventures.entryPath] else {
+            throw Error.missingZipEntry(Adventures.entryPath)
+        }
+        let adventures = try archive.extract(adventuresEntry, as: Adventures.self)
+
+        activity.progress = 0
+        activity.total = Double(books.book.count + adventures.adventure.count)
+        await activity.update(task)
+
+        var books: [Book] = []
+        for book in books.book + adventures.adventure {
+            guard await contentIndexActor.importBook(book) else {
+                throw Error.encodingError
+            }
+            books.append(book)
+
+            activity.progress? += 1
+            await activities.update(activity)
+        }
+
+        return books
+    }
+
     /// Import creatures from archive.
     /// - Parameter archive: 5etools source archive.
     /// - Returns: List of `Creature` imported.
@@ -161,11 +204,16 @@ final actor Importer {
         await activities.update(activity)
 
         var creatures: [Creature] = []
-        for (_, bestiaryPath) in bestiaryIndex.entries {
+        for (bestiarySource, bestiaryPath) in bestiaryIndex.entries {
             let bestiaryEntryPath = "\(Bestiary.entryBasePath)/\(bestiaryPath)"
             guard let bestiaryEntry = archive[bestiaryEntryPath] else {
                 throw Error.missingZipEntry(Bestiary.indexEntryPath)
             }
+
+            let bookIndex = await contentIndexActor.bookWith(source: bestiarySource)
+
+            task.caption = bookIndex?.name
+            await activity.update(task)
 
             // TODO: Don't fail entire import for a single creature, or even whole book.
             let bestiary = try archive.extract(bestiaryEntry, as: Bestiary.self)

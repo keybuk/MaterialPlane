@@ -83,6 +83,16 @@ final actor ContentIndexActor {
         try modelContext.save()
     }
 
+    /// Import a book into the content.
+    /// - Parameter book: Book to import.
+    /// - Returns: `true` if the book was successfully imported.
+    func importBook(_ book: Book) -> Bool {
+        guard let contentIndex else { preconditionFailure("ContentIndex missing") }
+        guard let bookIndex = BookIndex(book) else { return false }
+        contentIndex.bookIndexes.append(bookIndex)
+        return true
+    }
+
     /// Import a creature into the content.
     /// - Parameter creature: Creature to import.
     /// - Returns: `true` if the creature was successfully imported.

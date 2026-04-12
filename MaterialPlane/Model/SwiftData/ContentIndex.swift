@@ -27,6 +27,9 @@ final class ContentIndex {
     var shouldImport: Bool?
 
     @Relationship(deleteRule: .cascade)
+    var bookIndexes = [BookIndex]()
+
+    @Relationship(deleteRule: .cascade)
     var creatureIndexes = [CreatureIndex]()
 
     init?(sourceRelease: GitHubRelease, imageRelease: GitHubRelease) {
