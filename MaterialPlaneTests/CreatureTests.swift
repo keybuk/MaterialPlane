@@ -54,7 +54,7 @@ struct CreatureTokenImageTests {
                                                 withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: tokenURL.deletingLastPathComponent()) }
 
-        try FileManager.default.copyItem(at: Resource.tokenGoblin1024, to: tokenURL)
+        try FileManager.default.copyItem(at: Resource["token-goblin-1024", extension: "webp"], to: tokenURL)
 
         #expect(creature.tokenImage.size == CGSize.square(1024))
     }
@@ -99,7 +99,7 @@ struct CreatureTokenFileWrapperTests {
                                                 withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: tokenURL.deletingLastPathComponent()) }
 
-        try FileManager.default.copyItem(at: Resource.tokenGoblin1024, to: tokenURL)
+        try FileManager.default.copyItem(at: Resource["token-goblin-1024", extension: "webp"], to: tokenURL)
 
         let fileWrapper = creature.tokenFileWrapper
         #expect(fileWrapper.isRegularFile)

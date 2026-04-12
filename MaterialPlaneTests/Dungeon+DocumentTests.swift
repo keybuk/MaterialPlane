@@ -38,7 +38,7 @@ struct DungeonDocumentInitTests {
         let maps: OrderedDictionary<Dungeon.Key, Map> = try [
             Dungeon.Key(): Map(
                 position: CGPoint(x: 100, y: 200),
-                fileWrapper: FileWrapper(url: Resource.mapWinterCampDay23x16),
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "jpg"]),
             ),
         ]
 
@@ -51,7 +51,7 @@ struct DungeonDocumentInitTests {
             Dungeon.Key(): Token(
                 position: CGPoint(x: 50, y: 50),
                 size: CGSize(width: 100, height: 100),
-                fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+                fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
             ),
         ]
 
@@ -204,7 +204,7 @@ struct DungeonDocumentInitTests {
         let dungeon = Dungeon()
         let maps: OrderedDictionary<Dungeon.Key, Map> = try [
             Dungeon.Key(): Map(
-                fileWrapper: FileWrapper(url: Resource.mapWinterCampDay23x16),
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "jpg"]),
             ),
         ]
         let tokens: OrderedDictionary<Dungeon.Key, Token> = [:]
@@ -230,7 +230,7 @@ struct DungeonDocumentInitTests {
         let maps: OrderedDictionary<Dungeon.Key, Map> = [:]
         let tokens: OrderedDictionary<Dungeon.Key, Token> = try [
             Dungeon.Key(): Token(
-                fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+                fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
             ),
         ]
 
@@ -263,14 +263,14 @@ struct DungeonDocumentSnapshotTests {
         dungeon.maps = try [
             Dungeon.Key(): Map(
                 position: CGPoint(x: 100, y: 200),
-                fileWrapper: FileWrapper(url: Resource.mapWinterCampDay23x16),
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "jpg"]),
             ),
         ]
         dungeon.tokens = try [
             Dungeon.Key(): Token(
                 position: CGPoint(x: 50, y: 50),
                 size: CGSize(width: 100, height: 100),
-                fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+                fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
             ),
         ]
         dungeon.selection = dungeon.tokens.keys
@@ -332,14 +332,14 @@ struct DungeonDocumentFileWrapperTests {
         dungeon.maps = try [
             Dungeon.Key(): Map(
                 position: CGPoint(x: 100, y: 200),
-                fileWrapper: FileWrapper(url: Resource.mapWinterCampDay23x16),
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "jpg"]),
             ),
         ]
         dungeon.tokens = try [
             Dungeon.Key(): Token(
                 position: CGPoint(x: 50, y: 50),
                 size: CGSize(width: 100, height: 100),
-                fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+                fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
             ),
         ]
         dungeon.selection = dungeon.tokens.keys
@@ -381,14 +381,14 @@ struct DungeonDocumentFileWrapperTests {
         dungeon.maps = try [
             Dungeon.Key(): Map(
                 position: CGPoint(x: 100, y: 200),
-                fileWrapper: FileWrapper(url: Resource.mapWinterCampDay23x16),
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "jpg"]),
             ),
         ]
         dungeon.tokens = try [
             Dungeon.Key(): Token(
                 position: CGPoint(x: 50, y: 50),
                 size: CGSize(width: 100, height: 100),
-                fileWrapper: FileWrapper(url: Resource.tokenGoblin1024),
+                fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
             ),
         ]
         dungeon.selection = dungeon.tokens.keys

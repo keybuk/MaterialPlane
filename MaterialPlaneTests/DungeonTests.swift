@@ -128,7 +128,7 @@ struct DungeonAddMapFromURLTests {
     @Test
     func `addMap(fromSecurityScopedResource:) adds map`() throws {
         let dungeon = Dungeon()
-        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
+        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "jpg"])
         let key = try dungeon.addMap(fromSecurityScopedResource: url)
         #expect(!dungeon.maps.isEmpty)
         #expect(dungeon.maps[key] != nil)
@@ -141,7 +141,7 @@ struct DungeonAddMapFromURLTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
+        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "jpg"])
         try dungeon.addMap(fromSecurityScopedResource: url)
         #expect(undoManager.canUndo)
         #expect(undoManager.undoActionName == "Import Map")
@@ -153,7 +153,7 @@ struct DungeonAddMapFromURLTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
+        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "jpg"])
         try dungeon.addMap(fromSecurityScopedResource: url)
         undoManager.undo()
         #expect(dungeon.maps.isEmpty)
@@ -165,7 +165,7 @@ struct DungeonAddMapFromURLTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
+        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "jpg"])
         try dungeon.addMap(fromSecurityScopedResource: url)
         undoManager.undo()
         #expect(undoManager.canRedo)
@@ -178,7 +178,7 @@ struct DungeonAddMapFromURLTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
+        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "jpg"])
         let key = try dungeon.addMap(fromSecurityScopedResource: url)
         undoManager.undo()
         undoManager.redo()
@@ -628,7 +628,7 @@ struct DungeonAddTokenForCreatureTests {
                                                 withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: tokenURL.deletingLastPathComponent()) }
 
-        try FileManager.default.copyItem(at: Resource.tokenGoblin1024, to: tokenURL)
+        try FileManager.default.copyItem(at: Resource["token-goblin-1024", extension: "webp"], to: tokenURL)
 
         let key = dungeon.addToken(forCreature: creature)
         #expect(!dungeon.tokens.isEmpty)
@@ -709,7 +709,7 @@ struct DungeonAddTokenFromURLTests {
     @Test
     func `addToken(fromSecurityScopedResource:) adds token`() throws {
         let dungeon = Dungeon()
-        let url = try Resource.securityScopedBookmark(for: Resource.tokenGoblin1024)
+        let url = try Resource.securityScopedBookmark(for: Resource["token-goblin-1024", extension: "webp"])
         let key = try dungeon.addToken(fromSecurityScopedResource: url)
         #expect(!dungeon.tokens.isEmpty)
         #expect(dungeon.tokens[key] != nil)
@@ -721,7 +721,7 @@ struct DungeonAddTokenFromURLTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let url = try Resource.securityScopedBookmark(for: Resource.tokenGoblin1024)
+        let url = try Resource.securityScopedBookmark(for: Resource["token-goblin-1024", extension: "webp"])
         try dungeon.addToken(fromSecurityScopedResource: url)
         #expect(undoManager.canUndo)
         #expect(undoManager.undoActionName == "Import Token")
@@ -733,7 +733,7 @@ struct DungeonAddTokenFromURLTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let url = try Resource.securityScopedBookmark(for: Resource.tokenGoblin1024)
+        let url = try Resource.securityScopedBookmark(for: Resource["token-goblin-1024", extension: "webp"])
         try dungeon.addToken(fromSecurityScopedResource: url)
         undoManager.undo()
         #expect(dungeon.tokens.isEmpty)
@@ -745,7 +745,7 @@ struct DungeonAddTokenFromURLTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let url = try Resource.securityScopedBookmark(for: Resource.tokenGoblin1024)
+        let url = try Resource.securityScopedBookmark(for: Resource["token-goblin-1024", extension: "webp"])
         try dungeon.addToken(fromSecurityScopedResource: url)
         undoManager.undo()
         #expect(undoManager.canRedo)
@@ -758,7 +758,7 @@ struct DungeonAddTokenFromURLTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let url = try Resource.securityScopedBookmark(for: Resource.tokenGoblin1024)
+        let url = try Resource.securityScopedBookmark(for: Resource["token-goblin-1024", extension: "webp"])
         let key = try dungeon.addToken(fromSecurityScopedResource: url)
         undoManager.undo()
         undoManager.redo()

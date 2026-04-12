@@ -116,12 +116,13 @@ struct EdgeInsetsTests {
 struct NSImageTests {
     @Test
     func `pngRepresentation is not nil`() throws {
-        #expect(try NSImage(contentsOf: Resource.tokenGoblin1024)?.pngRepresentation != nil)
+        #expect(try NSImage(contentsOf: Resource["token-goblin-1024", extension: "webp"])?.pngRepresentation != nil)
     }
 
     @Test
     func `pngRepresentation returns data of an image of the same size`() throws {
-        let data = try #require(NSImage(contentsOf: Resource.tokenGoblin1024)?.pngRepresentation)
+        let data = try #require(NSImage(contentsOf: Resource["token-goblin-1024", extension: "webp"])?
+            .pngRepresentation)
         let image = NSImage(data: data)
         #expect(image != nil)
         #expect(image?.size == NSSize(width: 1024, height: 1024))
@@ -161,7 +162,7 @@ struct OrderedDictionaryTests {
 struct SecurityScopedFileWrapperTests {
     @Test
     func `init(url:) allows accessing a security scoped URL`() throws {
-        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
+        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "jpg"])
         let fileWrapper = try SecurityScopedFileWrapper(url: url)
         #expect(fileWrapper.url == url)
         try #require(try fileWrapper.url.checkResourceIsReachable())
@@ -172,7 +173,7 @@ struct SecurityScopedFileWrapperTests {
 struct SKTextureFileWrapperTests {
     @Test
     func `init(fileWrapper:) works and maintains original image size`() throws {
-        let fileWrapper = try FileWrapper(url: Resource.mapWinterCampDay23x16)
+        let fileWrapper = try FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "jpg"])
         let texture = SKTexture(fileWrapper: fileWrapper)
         #expect(texture != nil)
         #expect(texture?.size() == CGSize(width: 3220, height: 2240))
@@ -182,8 +183,8 @@ struct SKTextureFileWrapperTests {
 struct TemporaryFileWrapperTests {
     @Test
     func `init(url:) makes a temporary copy of the URL`() throws {
-        let fileWrapper = try TemporaryFileWrapper(url: Resource.mapWinterCampDay23x16)
-        #expect(try fileWrapper.url != Resource.mapWinterCampDay23x16)
+        let fileWrapper = try TemporaryFileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "jpg"])
+        #expect(try fileWrapper.url != Resource["map-winter-camp-day-23x16", extension: "jpg"])
         #expect(fileWrapper.url.isFileURL)
         #expect(fileWrapper.url.standardizedFileURL.path
             .hasPrefix(URL.temporaryDirectory.standardizedFileURL.path))
@@ -201,7 +202,7 @@ struct TemporaryFileWrapperTests {
 
     @Test
     func `deinit() removes temporary file`() throws {
-        let temporaryURL = try TemporaryFileWrapper(url: Resource.mapWinterCampDay23x16).url
+        let temporaryURL = try TemporaryFileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "jpg"]).url
         #expect(throws: NSError.self) {
             try temporaryURL.checkResourceIsReachable()
         }
@@ -256,7 +257,7 @@ struct UndoManagerTests {
 struct URLContentTypeTests {
     @Test
     func `contentType for file based on data`() throws {
-        #expect(try Resource.mapWinterCampDay23x16.contentType == UTType.jpeg)
+        #expect(try Resource["map-winter-camp-day-23x16", extension: "jpg"].contentType == UTType.jpeg)
     }
 
     @Test

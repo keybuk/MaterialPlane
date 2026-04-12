@@ -59,7 +59,7 @@ struct TokenForCreatureTests {
                                                 withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: tokenURL.deletingLastPathComponent()) }
 
-        try FileManager.default.copyItem(at: Resource.tokenGoblin1024, to: tokenURL)
+        try FileManager.default.copyItem(at: Resource["token-goblin-1024", extension: "webp"], to: tokenURL)
 
         let token = Token(forCreature: creature)
         #expect(token.fileWrapper != nil)
@@ -89,7 +89,7 @@ struct TokenForCreatureTests {
 struct TokenFromURLTests {
     @Test
     func `init(fromSecurityScopedResource:) creates fileWrapper`() throws {
-        let url = try Resource.securityScopedBookmark(for: Resource.tokenGoblin1024)
+        let url = try Resource.securityScopedBookmark(for: Resource["token-goblin-1024", extension: "webp"])
         let token = try Token(fromSecurityScopedResource: url)
         #expect(token.fileWrapper != nil)
         #expect(token.fileWrapper.preferredFilename == url.lastPathComponent)
@@ -97,7 +97,7 @@ struct TokenFromURLTests {
 
     @Test
     func `init(fromSecurityScopedResource:) sets default properties`() throws {
-        let url = try Resource.securityScopedBookmark(for: Resource.tokenGoblin1024)
+        let url = try Resource.securityScopedBookmark(for: Resource["token-goblin-1024", extension: "webp"])
         let token = try Token(fromSecurityScopedResource: url)
         #expect(token.position == .zero)
         #expect(token.size == .zero)
@@ -109,7 +109,7 @@ struct TokenFromURLTests {
 struct TokenPasteboardTests {
     @Test
     func `pasteboardItem returns item with token and image`() throws {
-        let url = try Resource.securityScopedBookmark(for: Resource.tokenGoblin1024)
+        let url = try Resource.securityScopedBookmark(for: Resource["token-goblin-1024", extension: "webp"])
         var token = try Token(fromSecurityScopedResource: url)
         token.position = CGPoint(x: 100, y: 150)
         token.size = .square(50)

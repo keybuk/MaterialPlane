@@ -13,7 +13,7 @@ import Testing
 struct MapFromURLTests {
     @Test
     func `init(fromSecurityScopedResource:) creates fileWrapper`() throws {
-        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
+        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "jpg"])
         let map = try Map(fromSecurityScopedResource: url)
         #expect(map.fileWrapper != nil)
         #expect(map.fileWrapper.preferredFilename == url.lastPathComponent)
@@ -21,7 +21,7 @@ struct MapFromURLTests {
 
     @Test
     func `init(fromSecurityScopedResource:) sets default properties`() throws {
-        let url = try Resource.securityScopedBookmark(for: Resource.mapWinterCampDay23x16)
+        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "jpg"])
         let map = try Map(fromSecurityScopedResource: url)
         #expect(map.position == .zero)
         #expect(map.rotation == 0)
