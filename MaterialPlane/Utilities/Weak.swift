@@ -8,7 +8,7 @@
 import Foundation
 
 /// Holds a weak reference to a value.
-nonisolated struct Weak<Value: AnyObject> {
+struct Weak<Value: AnyObject> {
     weak var value: Value?
 
     init(_ value: Value) {

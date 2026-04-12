@@ -8,7 +8,7 @@
 import CryptoKit
 import Foundation
 
-nonisolated extension GitHubRelease {
+extension GitHubRelease {
     enum CodingKeys: String, CodingKey {
         case url
         case htmlURL = "html_url"
@@ -44,7 +44,7 @@ nonisolated extension GitHubRelease {
     }
 }
 
-nonisolated extension GitHubAsset {
+extension GitHubAsset {
     enum CodingKeys: String, CodingKey {
         case url
         case browserDownloadURL = "browser_download_url"
@@ -66,7 +66,7 @@ nonisolated extension GitHubAsset {
     }
 }
 
-nonisolated extension GitHubSimpleUser {
+extension GitHubSimpleUser {
     enum CodingKeys: String, CodingKey {
         case name
         case email
@@ -96,7 +96,7 @@ nonisolated extension GitHubSimpleUser {
     }
 }
 
-nonisolated extension GitHubReaction {
+extension GitHubReaction {
     enum CodingKeys: String, CodingKey {
         case url
         case totalCount = "total_count"

@@ -12,7 +12,7 @@ extension Dungeon {
     typealias Key = UUID
 }
 
-nonisolated extension Dungeon.Key {
+extension Dungeon.Key {
     /// SpriteKit node name for the key.
     var nodeName: String {
         uuidString

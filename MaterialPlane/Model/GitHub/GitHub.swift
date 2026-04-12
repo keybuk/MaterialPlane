@@ -8,7 +8,7 @@
 import Foundation
 
 /// Release published on GitHub.
-nonisolated struct GitHubRelease: Codable, Equatable {
+struct GitHubRelease: Codable, Equatable {
     static let apiVersion = "2022-11-28"
 
     var url: URL
@@ -47,7 +47,7 @@ nonisolated struct GitHubRelease: Codable, Equatable {
 /// Data releases to a release.
 ///
 /// Usually a downloadable asset.
-nonisolated struct GitHubAsset: Codable, Equatable {
+struct GitHubAsset: Codable, Equatable {
     enum State: String, Codable, Equatable {
         case open
         case uploaded
@@ -74,7 +74,7 @@ nonisolated struct GitHubAsset: Codable, Equatable {
 }
 
 /// User on GitHub.
-nonisolated struct GitHubSimpleUser: Codable, Equatable {
+struct GitHubSimpleUser: Codable, Equatable {
     var name: String?
     var email: String?
     var login: String
@@ -103,7 +103,7 @@ nonisolated struct GitHubSimpleUser: Codable, Equatable {
 }
 
 /// Reactions to the release.
-nonisolated struct GitHubReaction: Codable, Equatable {
+struct GitHubReaction: Codable, Equatable {
     var url: URL
 
     var totalCount: Int

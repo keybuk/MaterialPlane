@@ -5,7 +5,7 @@
 //  Created by Scott James Remnant on 1/1/26.
 //
 
-nonisolated extension GitHubRelease {
+extension GitHubRelease {
     static let zipContentType = "application/zip"
     static let zipPartContentType = "application/octet-stream"
 

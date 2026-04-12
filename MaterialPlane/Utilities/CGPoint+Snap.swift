@@ -7,7 +7,7 @@
 
 import CoreGraphics
 
-nonisolated extension CGPoint {
+extension CGPoint {
     /// Grid point for snapping.
     enum GridSnapPoint {
         /// Snap to grid squares.

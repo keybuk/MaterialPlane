@@ -11,8 +11,8 @@ import SwiftUI
 ///
 /// `Editor` is a SwiftUI state value that is used to update `DungeonSceneView`, and return updates performed through a
 /// binding in `DungeonView.Coordinator`.
-nonisolated struct Editor {
-    nonisolated enum Tool: Hashable {
+struct Editor {
+    enum Tool: Hashable {
         case select
         case hand
         case effect
@@ -31,7 +31,7 @@ nonisolated struct Editor {
     var effect = Effect.sphere
 }
 
-nonisolated extension Editor: Equatable {}
+extension Editor: Equatable {}
 
 extension FocusedValues {
     @Entry var editor: Binding<Editor>?

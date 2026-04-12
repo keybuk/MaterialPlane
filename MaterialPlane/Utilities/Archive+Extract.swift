@@ -8,7 +8,7 @@
 import Foundation
 import ZIPFoundation
 
-nonisolated extension Archive {
+extension Archive {
     func extract<T: Decodable>(_ entry: ZIPFoundation.Entry, as _: T.Type = T.self) throws -> T {
         var data = Data()
         let checksum = try extract(entry) { data.append($0) }

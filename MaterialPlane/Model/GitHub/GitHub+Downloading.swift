@@ -7,7 +7,7 @@
 
 import Foundation
 
-nonisolated extension GitHubRelease {
+extension GitHubRelease {
     /// Construct URL for GitHub releases API.
     /// - Parameters:
     ///   - owner: Repository owner.
@@ -55,7 +55,7 @@ nonisolated extension GitHubRelease {
     }
 }
 
-nonisolated extension GitHubAsset {
+extension GitHubAsset {
     enum AssetError: Error {
         case digestMismatch
     }

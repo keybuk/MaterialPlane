@@ -7,7 +7,7 @@
 
 import Foundation
 
-nonisolated extension Map: Codable {
+extension Map: Codable {
     enum CodingKeys: String, CodingKey {
         case position
         case rotation

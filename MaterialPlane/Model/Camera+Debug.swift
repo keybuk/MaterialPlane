@@ -6,7 +6,7 @@
 //
 
 #if DEBUG
-nonisolated extension Camera {
+extension Camera {
     enum DebugOptions {
         case sceneCenter
         case cameraCenter
@@ -15,7 +15,7 @@ nonisolated extension Camera {
     }
 }
 
-nonisolated extension Set<Camera.DebugOptions> {
+extension Set<Camera.DebugOptions> {
     subscript(_ option: Camera.DebugOptions) -> Bool {
         get { contains(option) }
         set { if newValue { insert(option) } else { remove(option) } }

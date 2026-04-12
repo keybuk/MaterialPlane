@@ -7,7 +7,7 @@
 
 import Foundation
 
-nonisolated extension SignedNumeric where Self: Comparable {
+extension SignedNumeric where Self: Comparable {
     /// Returns the value of the smallest magnitude, with the sign of the this number.
     /// - Parameters:
     ///   - other: A value to compare against.

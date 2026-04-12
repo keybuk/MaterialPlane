@@ -7,7 +7,7 @@
 
 import CoreGraphics
 
-nonisolated extension CGPoint {
+extension CGPoint {
     /// Creates a point representing a diagonal of equal axes.
     /// - Parameter axis: An axis length.
     /// - Returns: A CGPoint with x and y equal to `axis`.

@@ -8,7 +8,7 @@
 import CryptoKit
 import Foundation
 
-nonisolated extension FileHandle {
+extension FileHandle {
     func sha256Digest() throws -> String {
         var hasher = SHA256()
         while let chunk = try read(upToCount: 64 * 1024), !chunk.isEmpty {
@@ -19,7 +19,7 @@ nonisolated extension FileHandle {
     }
 }
 
-nonisolated extension SHA256.Digest {
+extension SHA256.Digest {
     var digestString: String {
         "sha256:" + Data(self).map { byte in
             String(format: "%02x", byte)

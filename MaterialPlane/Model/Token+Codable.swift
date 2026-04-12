@@ -8,7 +8,7 @@
 import FifthEdition
 import Foundation
 
-nonisolated extension Token: Codable {
+extension Token: Codable {
     enum CodingKeys: String, CodingKey {
         case position
         case size

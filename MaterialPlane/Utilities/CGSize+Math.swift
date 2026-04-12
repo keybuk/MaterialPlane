@@ -7,7 +7,7 @@
 
 import CoreGraphics
 
-nonisolated extension CGSize {
+extension CGSize {
     /// Returns the remainder of this size divided by the given size using truncating division.
     /// - Parameter size: The size to use when dividing this size.
     /// - Returns: The remainder of this size divided by `size` using truncating division.

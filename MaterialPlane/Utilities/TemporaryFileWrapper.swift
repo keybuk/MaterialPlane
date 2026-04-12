@@ -12,7 +12,7 @@ import UniformTypeIdentifiers
 ///
 ///
 /// Temporary file cleaned up after use.
-nonisolated class TemporaryFileWrapper: FileWrapper {
+class TemporaryFileWrapper: FileWrapper {
     /// URL the file wrapper represents.
     let url: URL
 

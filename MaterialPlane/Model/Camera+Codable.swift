@@ -7,7 +7,7 @@
 
 import Foundation
 
-nonisolated extension Camera: Codable {
+extension Camera: Codable {
     enum CodingKeys: String, CodingKey {
         case position
         case scale

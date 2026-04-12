@@ -7,7 +7,7 @@
 
 import CoreGraphics
 
-nonisolated extension CGPoint {
+extension CGPoint {
     /// CGPoint representing the bottom left corner in unit coordinates.
     static let bottomLeft = CGPoint(x: 0, y: 0)
 
@@ -24,7 +24,7 @@ nonisolated extension CGPoint {
     static let topRight = CGPoint(x: 1, y: 1)
 }
 
-nonisolated extension CGRect {
+extension CGRect {
     /// Creates a rect representing bounds of the given size.
     /// - Parameters:
     ///   - origin: Origin point.
