@@ -20,18 +20,15 @@ extension GitHubRelease {
     /// Fetch releases from GitHub API.
     /// - Parameters:
     ///   - url: GitHub releases API URL.
-    ///   - urlSession: `URLSession` to use, defaults to `.shared`.
     /// - Returns: Array of releases from the given API URL.
-    static func releasesFrom(url: URL, session urlSession: URLSession = .shared) async throws -> [GitHubRelease] {
+    static func releasesFrom(url: URL) async throws -> [GitHubRelease] {
         var request = URLRequest(url: url)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue(apiVersion, forHTTPHeaderField: "X-GitHub-Api-Version")
 
-        let (data, response) = try await urlSession.data(for: request)
-        if let httpResponse = response as? HTTPURLResponse,
-           httpResponse.statusCode != 200
-        {
-            throw URLError(.badServerResponse)
+        let (data, response) = try await URLSession.shared.data(for: request)
+        if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode != 200 {
+            return []
         }
 
         let decoder = JSONDecoder()
@@ -44,13 +41,11 @@ extension GitHubRelease {
     /// - Parameters:
     ///   - owner: Repository owner.
     ///   - name: Repository name.
-    ///   - urlSession: `URLSession` to use, defaults to `.shared`.
     /// - Returns: Array of releases for the given repository.
-    static func releasesFor(owner: String, name: String,
-                            urlSession: URLSession = .shared)
+    static func releasesFor(owner: String, name: String)
         async throws -> [GitHubRelease]
     {
         let url = Self.urlFor(owner: owner, name: name)
-        return try await Self.releasesFrom(url: url, session: urlSession)
+        return try await Self.releasesFrom(url: url)
     }
 }
