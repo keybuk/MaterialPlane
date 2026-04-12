@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import Synchronization
 
 /// Session linking Dungeon Master and Player views.
 ///
@@ -33,13 +32,11 @@ final class Session: Identifiable, RawRepresentable {
     /// URL of the Dungeon file.
     var url: URL?
 
-    private nonisolated static let sessions = Mutex<[Session.ID: Weak<Session>]>([:])
+    private static var sessions: [Session.ID: Weak<Session>] = [:]
 
     init(id: ID = UUID()) {
         self.id = id
-        Self.sessions.withLock { sessions in
-            sessions[self.id] = Weak(self)
-        }
+        Self.sessions[self.id] = Weak(self)
     }
 
     convenience init?(rawValue: RawValue) {
@@ -49,18 +46,14 @@ final class Session: Identifiable, RawRepresentable {
         self.init(id: uuid)
     }
 
-    deinit {
-        _ = Self.sessions.withLock { sessions in
-            sessions.removeValue(forKey: self.id)
-        }
+    isolated deinit {
+        Self.sessions.removeValue(forKey: self.id)
     }
 
     /// Returns session with the given identifier.
     /// - Parameter id: Session identifier.
     /// - Returns: Session if active, otherwise `nil`.
     static func with(id: ID) -> Session? {
-        sessions.withLock { sessions in
-            sessions[id]?.value
-        }
+        sessions[id]?.value
     }
 }
