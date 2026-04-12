@@ -47,7 +47,7 @@ public func assertSnapshot<Value>(of value: @autoclosure () throws -> Value,
         // Fixed since can't save on macOS due to sandbox.
         record: .failed,
         // Use a better names directory.
-        snapshotDirectory: snapshotsDirectory.path(),
+        snapshotDirectory: snapshotsDirectory.standardizedFileURL.path(percentEncoded: false),
         timeout: timeout,
         fileID: fileID,
         file: filePath,

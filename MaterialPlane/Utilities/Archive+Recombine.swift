@@ -17,9 +17,9 @@ extension Archive {
         let zipURL = URL(filePath: "/usr/bin/zip")
         let arguments = [
             "--fix",
-            source.path(),
+            source.standardizedFileURL.path(percentEncoded: false),
             "--out",
-            destination.path(),
+            destination.standardizedFileURL.path(percentEncoded: false),
         ]
 
         try await withCheckedThrowingContinuation { continuation in

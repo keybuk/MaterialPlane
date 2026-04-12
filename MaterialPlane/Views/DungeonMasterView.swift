@@ -77,7 +77,7 @@ struct DungeonMasterView: View {
             print("💾 Dungeon Master")
             print("session = \(session.id)")
             print("dungeon ← \(Unmanaged.passUnretained(dungeon).toOpaque())")
-            print("url ← \(documentConfiguration?.fileURL?.standardizedFileURL.path() ?? "—")")
+            print("url ← \(documentConfiguration?.fileURL?.standardizedFileURL.path(percentEncoded: false) ?? "—")")
             session.dungeon = dungeon
             session.url = documentConfiguration?.fileURL
 
@@ -94,7 +94,7 @@ struct DungeonMasterView: View {
         .onChange(of: documentConfiguration?.fileURL) { _, _ in
             // Update the session URL when it changes, e.g. on save.
             print("🕸️ URL changed")
-            print("url ← \(documentConfiguration?.fileURL?.standardizedFileURL.path() ?? "—")")
+            print("url ← \(documentConfiguration?.fileURL?.standardizedFileURL.path(percentEncoded: false) ?? "—")")
             session.url = documentConfiguration?.fileURL
         }
         .onDisappear {
