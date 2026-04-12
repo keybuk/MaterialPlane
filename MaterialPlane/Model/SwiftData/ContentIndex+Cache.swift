@@ -39,14 +39,24 @@ extension ContentIndex {
             for asset in sourceRelease.zipAssets {
                 group.addTask {
                     print("Downloading \(name) \(asset.name)")
-                    try await asset.downloadInto(asset.cacheURL)
+                    let response = try await URLSession.shared.download(from: asset.browserDownloadURL,
+                                                                        into: asset.cacheURL,
+                                                                        digest: asset.digest)
+                    if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode != 200 {
+                        throw URLError(.badServerResponse)
+                    }
                 }
             }
 
             for asset in imageRelease.zipPartAssets {
                 group.addTask {
                     print("Downloading \(name) \(asset.name)")
-                    try await asset.downloadInto(asset.cacheURL)
+                    let response = try await URLSession.shared.download(from: asset.browserDownloadURL,
+                                                                        into: asset.cacheURL,
+                                                                        digest: asset.digest)
+                    if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode != 200 {
+                        throw URLError(.badServerResponse)
+                    }
                 }
             }
 

@@ -9,13 +9,13 @@ import CryptoKit
 import Foundation
 
 extension FileHandle {
-    func sha256Digest() throws -> String {
+    func sha256() throws -> SHA256.Digest {
         var hasher = SHA256()
         while let chunk = try read(upToCount: 64 * 1024), !chunk.isEmpty {
             hasher.update(data: chunk)
         }
 
-        return hasher.finalize().digestString
+        return hasher.finalize()
     }
 }
 

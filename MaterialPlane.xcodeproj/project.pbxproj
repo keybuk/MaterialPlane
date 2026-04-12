@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D204D0282F8C23C300143CE4 /* AsyncAlgorithms in Frameworks */ = {isa = PBXBuildFile; productRef = D204D0272F8C23C300143CE4 /* AsyncAlgorithms */; };
 		D21E052E2F705B6300310779 /* ExpectToEventuallyEqual in Frameworks */ = {isa = PBXBuildFile; productRef = D21E052D2F705B6300310779 /* ExpectToEventuallyEqual */; };
 		D29F088B2EFEB502008CFF52 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = D29F088A2EFEB502008CFF52 /* ZIPFoundation */; };
 		D29F097E2F00E0D5008CFF52 /* FifthEdition in Frameworks */ = {isa = PBXBuildFile; productRef = D29F097D2F00E0D5008CFF52 /* FifthEdition */; };
@@ -68,6 +69,7 @@
 				D29F088B2EFEB502008CFF52 /* ZIPFoundation in Frameworks */,
 				D29F097E2F00E0D5008CFF52 /* FifthEdition in Frameworks */,
 				D2FB17F62F146C8300997467 /* OrderedCollections in Frameworks */,
+				D204D0282F8C23C300143CE4 /* AsyncAlgorithms in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -129,6 +131,7 @@
 				D29F088A2EFEB502008CFF52 /* ZIPFoundation */,
 				D29F097D2F00E0D5008CFF52 /* FifthEdition */,
 				D2FB17F52F146C8300997467 /* OrderedCollections */,
+				D204D0272F8C23C300143CE4 /* AsyncAlgorithms */,
 			);
 			productName = MaterialPlane;
 			productReference = D2510B932EEE7D280082C741 /* Material Plane.app */;
@@ -192,6 +195,7 @@
 				D2FB17F42F146C8300997467 /* XCRemoteSwiftPackageReference "swift-collections" */,
 				D21E052C2F705B6300310779 /* XCRemoteSwiftPackageReference "ExpectToEventuallyEqual" */,
 				D2EAFD562F7482F700B49960 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */,
+				D204D0262F8C23C300143CE4 /* XCRemoteSwiftPackageReference "swift-async-algorithms" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D2510B942EEE7D280082C741 /* Products */;
@@ -524,6 +528,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		D204D0262F8C23C300143CE4 /* XCRemoteSwiftPackageReference "swift-async-algorithms" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-async-algorithms.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.1.3;
+			};
+		};
 		D21E052C2F705B6300310779 /* XCRemoteSwiftPackageReference "ExpectToEventuallyEqual" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/jonreid/ExpectToEventuallyEqual";
@@ -559,6 +571,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		D204D0272F8C23C300143CE4 /* AsyncAlgorithms */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D204D0262F8C23C300143CE4 /* XCRemoteSwiftPackageReference "swift-async-algorithms" */;
+			productName = AsyncAlgorithms;
+		};
 		D21E052D2F705B6300310779 /* ExpectToEventuallyEqual */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = D21E052C2F705B6300310779 /* XCRemoteSwiftPackageReference "ExpectToEventuallyEqual" */;
