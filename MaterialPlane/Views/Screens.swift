@@ -26,10 +26,8 @@ final class Screens {
             object: nil,
             queue: .main,
         ) { [weak self] _ in
-            Task {
-                await MainActor.run {
-                    self?.updateScreens()
-                }
+            Task { @MainActor in
+                self?.updateScreens()
             }
         }
     }

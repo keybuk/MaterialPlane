@@ -68,10 +68,8 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
                 object: window,
                 queue: .main,
             ) { [weak self] _ in
-                Task {
-                    await MainActor.run {
-                        self?.didChangeScreen()
-                    }
+                Task { @MainActor in
+                    self?.didChangeScreen()
                 }
             }
         }
