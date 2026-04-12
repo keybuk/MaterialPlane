@@ -8,7 +8,7 @@
 import Foundation
 import ZIPFoundation
 
-nonisolated extension Archive {
+extension Archive {
     enum RecombineError: Error {
         case fixFailed
     }

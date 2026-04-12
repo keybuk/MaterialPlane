@@ -7,7 +7,7 @@
 
 import AppKit
 
-nonisolated extension NSEdgeInsets: @retroactive Equatable {
+extension NSEdgeInsets: @retroactive Equatable {
     public static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.top == rhs.top
             && lhs.left == rhs.left
@@ -16,7 +16,7 @@ nonisolated extension NSEdgeInsets: @retroactive Equatable {
     }
 }
 
-nonisolated extension NSEdgeInsets {
+extension NSEdgeInsets {
     /// An edge insets structure whose top, left, bottom, and right fields all have a value of 0.
     static let zero = NSEdgeInsetsZero
 

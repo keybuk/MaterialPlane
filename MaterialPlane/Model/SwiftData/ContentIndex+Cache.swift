@@ -10,14 +10,14 @@ import Foundation
 import SwiftData
 import ZIPFoundation
 
-nonisolated extension GitHubAsset {
+extension GitHubAsset {
     var cacheURL: URL {
         URL.cachesDirectory.appending(path: name, directoryHint: .notDirectory)
     }
 }
 
 extension ContentIndex {
-    nonisolated var imagesZipCacheURL: URL? {
+    var imagesZipCacheURL: URL? {
         if let sourceCacheURL = sourceRelease.zipAssets.first?.cacheURL {
             let baseName = sourceCacheURL
                 .deletingPathExtension()

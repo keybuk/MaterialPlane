@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+@MainActor
 @Observable
 final class Screens {
     private(set) var available: [NSScreen] = []

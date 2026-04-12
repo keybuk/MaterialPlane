@@ -8,7 +8,7 @@
 import Foundation
 import OrderedCollections
 
-nonisolated protocol UpdatableDictionary {
+protocol UpdatableDictionary {
     associatedtype Key: Hashable
     associatedtype Value
 
@@ -26,7 +26,7 @@ nonisolated protocol UpdatableDictionary {
         rethrows -> Value?
 }
 
-nonisolated extension UpdatableDictionary {
+extension UpdatableDictionary {
     /// Update a value in place.
     /// - Parameters:
     ///   - key: Key of value to update.
@@ -67,5 +67,5 @@ nonisolated extension UpdatableDictionary {
     }
 }
 
-nonisolated extension Dictionary: UpdatableDictionary {}
-nonisolated extension OrderedDictionary: UpdatableDictionary {}
+extension Dictionary: UpdatableDictionary {}
+extension OrderedDictionary: UpdatableDictionary {}

@@ -7,7 +7,7 @@
 
 import AppKit
 
-nonisolated extension Token {
+extension Token {
     /// Pasteboard item representing this token.
     var pasteboardItem: NSPasteboardItem? {
         get throws {

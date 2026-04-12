@@ -5,7 +5,7 @@
 //  Created by Scott James Remnant on 12/24/25.
 //
 
-nonisolated extension Collection<GitHubRelease> {
+extension Collection<GitHubRelease> {
     /// Latest release.
     ///
     /// Returns the most recently created release that is neither a draft nor pre-release.
@@ -26,7 +26,7 @@ nonisolated extension Collection<GitHubRelease> {
     }
 }
 
-nonisolated extension Collection<GitHubAsset> {
+extension Collection<GitHubAsset> {
     subscript(contentType contentType: String) -> Element? {
         first { asset in
             asset.contentType == contentType && asset.state == .uploaded

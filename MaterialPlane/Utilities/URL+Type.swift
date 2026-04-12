@@ -8,7 +8,7 @@
 import Foundation
 import UniformTypeIdentifiers
 
-nonisolated extension URL {
+extension URL {
     /// Content type of the path at the URL.
     var contentType: UTType? {
         (try? resourceValues(forKeys: [.contentTypeKey]).contentType)

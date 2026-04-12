@@ -9,7 +9,7 @@ import CoreGraphics
 import FifthEdition
 import Foundation
 
-nonisolated struct Token {
+struct Token {
     /// Position of the token center point.
     var position = CGPoint.zero
 
@@ -26,7 +26,7 @@ nonisolated struct Token {
     var fileWrapper: FileWrapper!
 }
 
-nonisolated extension Token {
+extension Token {
     /// Frame that the token fits within.
     var frame: CGRect {
         CGRect(origin: position, bounds: size)
@@ -34,4 +34,4 @@ nonisolated extension Token {
     }
 }
 
-nonisolated extension Token: Equatable {}
+extension Token: Equatable {}

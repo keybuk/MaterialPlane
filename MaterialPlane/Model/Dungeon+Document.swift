@@ -17,7 +17,7 @@ import UniformTypeIdentifiers
 extension Dungeon: @preconcurrency ReferenceFileDocument {
     static let readableContentTypes: [UTType] = [.dungeon]
 
-    nonisolated enum Path: String {
+    enum Path: String {
         case dungeon = "Dungeon.json"
         case maps = "Maps.json"
         case mapsDir = "Maps"
@@ -25,7 +25,7 @@ extension Dungeon: @preconcurrency ReferenceFileDocument {
         case tokensDir = "Tokens"
     }
 
-    nonisolated struct Snapshot {
+    struct Snapshot {
         let dungeonData: Data
         let mapsData: Data
         let mapsFileWrapper: FileWrapper

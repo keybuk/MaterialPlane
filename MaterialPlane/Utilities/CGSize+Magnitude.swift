@@ -7,7 +7,7 @@
 
 import CoreGraphics
 
-nonisolated extension CGSize {
+extension CGSize {
     /// Returns the smaller of the width or height of the size.
     var min: CGFloat {
         Swift.min(width, height)
@@ -32,6 +32,6 @@ nonisolated extension CGSize {
 /// Returns the absolute value of the given size.
 /// - Parameter size: A size.
 /// - Returns: The absolute value of `size`.
-nonisolated func abs(_ size: CGSize) -> CGSize {
+func abs(_ size: CGSize) -> CGSize {
     CGSize(width: abs(size.width), height: abs(size.height))
 }

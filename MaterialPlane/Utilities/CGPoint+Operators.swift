@@ -7,7 +7,7 @@
 
 import CoreGraphics
 
-nonisolated extension CGPoint {
+extension CGPoint {
     static prefix func - (point: Self) -> Self {
         Self(x: -point.x, y: -point.y)
     }

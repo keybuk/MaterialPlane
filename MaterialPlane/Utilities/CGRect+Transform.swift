@@ -7,7 +7,7 @@
 
 import CoreGraphics
 
-nonisolated extension CGRect {
+extension CGRect {
     /// Apply a rotation transform to the rect.
     /// - Parameter angle: Angle of rotation.
     /// - Returns: Rotated rect.

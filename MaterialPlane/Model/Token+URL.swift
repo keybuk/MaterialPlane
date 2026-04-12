@@ -7,7 +7,7 @@
 
 import Foundation
 
-nonisolated extension Token {
+extension Token {
     /// Create a Token from the contents of a URL.
     /// - Parameter url: URL containing the token image.
     ///

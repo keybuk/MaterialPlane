@@ -11,7 +11,7 @@ import Foundation
 ///
 /// Automatically calls `startAccessingSecurityScopedResource()` on `init` and
 /// `stopAccessingSecurityScopedResource()` on `deinit`.
-nonisolated class SecurityScopedFileWrapper: FileWrapper {
+class SecurityScopedFileWrapper: FileWrapper {
     /// URL the file wrapper represents.
     let url: URL
 

@@ -16,6 +16,7 @@ import SwiftUI
 /// restored `DungeonMasterView` remains linked to restored `PlayerView` windows.
 ///
 /// Session conforms to `Observable` so that changes to the ``dungeon`` can be observed by the `PlayerView`.
+@MainActor
 @Observable
 final class Session: Identifiable, RawRepresentable {
     typealias ID = UUID

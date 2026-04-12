@@ -8,7 +8,7 @@
 import Foundation
 import Synchronization
 
-nonisolated extension URL {
+extension URL {
     /// Retrieve the contents of this URL into a saved file asynchronously.
     /// - Parameters:
     ///   - url: The URL to download into.

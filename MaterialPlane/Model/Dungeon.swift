@@ -11,8 +11,9 @@ import FifthEdition
 import Foundation
 import OrderedCollections
 
+@MainActor
 final class Dungeon: ObservableObject {
-    nonisolated enum Role {
+    enum Role {
         case dungeonMaster
         case player
     }

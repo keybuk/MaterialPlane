@@ -32,7 +32,7 @@ extension Dungeon: Codable {
     }
 }
 
-nonisolated extension Dungeon.Cameras: Codable {
+extension Dungeon.Cameras: Codable {
     enum CodingKeys: String, CodingKey {
         case dungeonMaster
         case player

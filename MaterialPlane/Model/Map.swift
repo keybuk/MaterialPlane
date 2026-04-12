@@ -8,7 +8,7 @@
 import CoreGraphics
 import Foundation
 
-nonisolated struct Map {
+struct Map {
     /// Position of the map center point.
     var position = CGPoint.zero
 
@@ -22,4 +22,4 @@ nonisolated struct Map {
     var fileWrapper: FileWrapper!
 }
 
-nonisolated extension Map: Equatable {}
+extension Map: Equatable {}

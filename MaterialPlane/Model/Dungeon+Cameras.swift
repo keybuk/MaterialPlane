@@ -8,7 +8,7 @@
 import Foundation
 
 extension Dungeon {
-    nonisolated struct Cameras {
+    struct Cameras {
         private var cameras: [Role: Camera] = [:]
 
         subscript(_ role: Role) -> Camera {

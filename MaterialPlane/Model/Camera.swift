@@ -13,7 +13,7 @@ import CoreGraphics
 /// Since setting these properties does not directly change the SpriteKit camera, `DungeonView` uses the
 /// ``pendingPosition``, ``pendingScale``, and ``pendingRotation`` properties to determine if the camera needs to be
 /// changed.
-nonisolated struct Camera {
+struct Camera {
     /// Position of the camera in scene coordinates.
     var position = CGPoint.zero {
         didSet {
@@ -68,9 +68,9 @@ nonisolated struct Camera {
     #endif
 }
 
-nonisolated extension Camera: Equatable {}
+extension Camera: Equatable {}
 
-nonisolated extension Camera {
+extension Camera {
     /// Tolerance used for Camera values.
     ///
     /// When we set SKCameraNode.some kind of internal rounding or math takes place, meaning we don't get

@@ -7,7 +7,7 @@
 
 import CoreGraphics
 
-nonisolated extension CGSize {
+extension CGSize {
     /// Creates a size representing a square of the given size.
     /// - Parameter size: A size.
     /// - Returns: A CGSize with width and height equal to `size`.

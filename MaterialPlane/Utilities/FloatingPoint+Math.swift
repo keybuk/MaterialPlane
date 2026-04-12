@@ -7,7 +7,7 @@
 
 import Foundation
 
-nonisolated extension FloatingPoint {
+extension FloatingPoint {
     /// Compare two value for near quality.
     /// - Parameters:
     ///   - other: Value to compare to.
