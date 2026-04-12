@@ -9,7 +9,7 @@ import SwiftUI
 
 struct CameraCommands: Commands {
     @FocusedBinding(\.editor) private var editor
-    @FocusedObject private var dungeon: Dungeon?
+    @FocusedValue(Dungeon.self) private var dungeon
 
     var body: some Commands {
         let camera: Binding<Camera?> = Binding {

@@ -16,12 +16,12 @@ extension Dungeon: Codable {
     }
 
     convenience init(from decoder: any Decoder) throws {
-        self.init()
-
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        gridSize = try container.decode(CGSize.self, forKey: .gridSize)
-        camera = try container.decode(Cameras.self, forKey: .camera)
-        selection = try container.decode(OrderedSet<Key>.self, forKey: .selection)
+        self.init(
+            gridSize: try container.decode(CGSize.self, forKey: .gridSize),
+            camera: try container.decode(Cameras.self, forKey: .camera),
+            selection: try container.decode(OrderedSet<Key>.self, forKey: .selection),
+        )
     }
 
     func encode(to encoder: any Encoder) throws {

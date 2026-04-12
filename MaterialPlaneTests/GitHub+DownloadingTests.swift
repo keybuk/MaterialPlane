@@ -10,7 +10,7 @@ import Synchronization
 import Testing
 @testable import MaterialPlane
 
-final class URLProtocolMock: URLProtocol {
+final class URLProtocolMock: @MainActor URLProtocol {
     static let responses = Mutex<[URL: Data]>([:])
 
     static func urlSession() -> URLSession {

@@ -9,7 +9,7 @@ import SwiftUI
 
 struct PlayerView: View {
     var session: Session
-    @ObservedObject var dungeon: Dungeon
+    var dungeon: Dungeon
 
     @State private var editor = Editor(role: .player, tool: .hand)
 
@@ -25,7 +25,7 @@ struct PlayerView: View {
                 .ignoresSafeArea()
         }
         .toolbarBackground(.hidden, for: .windowToolbar)
-        .focusedSceneObject(dungeon)
+        .focusedSceneValue(dungeon)
         .focusedSceneValue(session)
         .focusedSceneValue(\.editor, $editor)
         .onChange(of: ObjectIdentifier(dungeon), initial: true) { _, _ in
@@ -39,6 +39,6 @@ struct PlayerView: View {
 
 #Preview {
     @Previewable @State var session = Session()
-    @Previewable @StateObject var dungeon = Dungeon()
+    @Previewable @State var dungeon = Dungeon()
     PlayerView(session: session, dungeon: dungeon)
 }

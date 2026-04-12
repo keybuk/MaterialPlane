@@ -11,8 +11,8 @@ import SwiftUI
 @main
 struct MaterialPlaneApp: App {
     var body: some Scene {
-        DocumentGroup(newDocument: { Dungeon() }) { file in
-            DungeonMasterView(dungeon: file.document)
+        DocumentGroup(newDocument: { DungeonDocument() }) { file in
+            DungeonMasterView(dungeon: file.document.dungeon)
         }
         .defaultSize(width: 1200, height: 675)
         .commands {

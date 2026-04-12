@@ -14,7 +14,7 @@ struct DungeonMasterView: View {
     @Environment(\.documentConfiguration) private var documentConfiguration
     @Environment(\.undoManager) private var undoManager
 
-    @ObservedObject var dungeon: Dungeon
+    @Bindable var dungeon: Dungeon
 
     @SceneStorage("DungeonMasterView.session") private var session = Session()
     @State private var editor = Editor(role: .dungeonMaster)
@@ -70,7 +70,7 @@ struct DungeonMasterView: View {
         .mapFileImporter(dungeon: dungeon)
         .tokenFileImporter(dungeon: dungeon, camera: dungeon.camera[.dungeonMaster])
         .importTask()
-        .focusedSceneObject(dungeon)
+        .focusedSceneValue(dungeon)
         .focusedSceneValue(session)
         .focusedSceneValue(\.editor, $editor)
         .onChange(of: ObjectIdentifier(dungeon), initial: true) { _, _ in
@@ -105,6 +105,6 @@ struct DungeonMasterView: View {
 }
 
 #Preview {
-    @Previewable @StateObject var dungeon = Dungeon()
+    @Previewable @State var dungeon = Dungeon()
     DungeonMasterView(dungeon: dungeon)
 }

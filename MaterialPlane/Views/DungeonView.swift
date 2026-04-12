@@ -9,7 +9,7 @@ import SpriteKit
 import SwiftUI
 
 struct DungeonView: NSViewRepresentable {
-    @ObservedObject var dungeon: Dungeon
+    var dungeon: Dungeon
     @Binding var editor: Editor
     let url: URL?
 

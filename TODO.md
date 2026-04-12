@@ -1,13 +1,147 @@
-# Today
-- [ ] Have an idea how to resolve PlayerView
-    - DungeonMasterView registers a Game/Session on creation, removes on close
-    - PlayerView is opened by Game/Session id, looking up in list
-    - It's observable, with a binding to the Dungeon, so it can be changed
-    - and if the DM view is closed, the player view can close itself too
+# v0.4
+- [ ] 0.3 Can't import current 5etools
+- [ ] Add .Debug to bundle identifier
 
-- [ ] isPlayerView
+## Import
+- [x] Asks about import every time you open a new window if you say Later
+    - Probably spawns multiple import tasks then
+- [x] Import progress window (simple)
+- [x] Import books.json
+- [ ] Import tests
 
-- [ ] Move Toolbar into Commands
+- [ ] Switch Process.run to Subprocess?
+    https://github.com/swiftlang/swift-subprocess
+- [ ] AsyncAlgorithms and chunked to do progress reporting instead of delegate - yaaaaas
+
+- [ ] Make importing more parallel if we can
+    - actor is running on main thread?
+                MainActor.preconditionIsolated() // WAT
+            - unless made in nonisolated async/concurrent method
+    - JSON Decode on @concurrent, can return because Sendable
+    - async let JSONDecoder()... / await
+        - kinda works like task
+
+    - Task is always unstructured, Task Group/async let are structured
+    - Task.checkCancellation() throws
+    - group.addTaskUnlessCancelled
+    - @concurrent means background thread?
+        - Also Task.detached
+    - nonisolated?
+    - nonisolated(nonsending) - stay on the same actor but be nonisolated?
+    - Sendable?
+        - @unchecked Sendable - I promise this class is safe
+    - isolation: isolated (any Actor)? = #isolation
+    - MainActor.run might be a bug?
+        - can just await on a @MainActor function
+        - Task { @MainActor in }
+        
+        nonisolated func latestContent(modelContext) async - or just return id
+
+- [ ] Non-error import warnings (missing tokens, etc.)
+    
+- [ ] Create a filter list and use for CreatureIndex
+    - [x] Import cover images
+- [ ] Finish parsing Bestiary
+    - [ ] Would need to support _copy and _versions
+    - [ ] variant
+    - [ ] Legendary Groups
+- [ ] Import version (re-import to get books and stat blocks)
+- [ ] Update Creatures in existing Maps
+
+## Icon
+- [ ] Dragon Head Icons
+    - Red, Green, Blue, White, Black
+    - Bronze, Silver, Gold
+
+# v0.5
+- [ ] Cameras could be @dynamicMemberLookup
+
+## Events/Tools Refactor
+- [x] Editor rather than selectedTool
+- [x] Effect as a tool, then specific effect as secondary variable
+- [ ] Non-sticky tools/default rework
+- [ ] I suspect all `*Tool` code will move to `*Node`
+- [ ] Escape should cancel the current tool
+- [x] Dynamic secondary toolbar
+- [ ] Responder chain?
+    - Seems like Select/Hand will now be part of DungeonSceneView again
+    - Hit test to see node that can handle it
+        - Sticky mouse handling
+        - Also applies to flagsChanged
+    - What handles keyboard? First responder node?
+    - ProjectionNode steals input somehow
+- [ ] Unit test DungeonSceneView event handling
+
+- [ ] Cursors
+- [ ] Edge panning
+
+## Grid Tool
+- [x] Add grid size selector for node
+- [ ] Use in GridNode/Tool
+    - How? Should DungeonSceneView set this on every GridNode, or should GridNode get it from scene.view? or just y'know `static var` doofus
+- [ ] Apply when scaling map
+- [x] Save in maps
+
+- [ ] Hide map grid nodes while gridding
+    - Map grid while gridding should be image-pixels?
+    - Map grid while gridding should snap to image pixels
+
+- [ ] Undo after Grid didn't draw
+    - I think this that the GridNode properties aren't reset
+
+- [ ] GridNode tests
+
+## Selection Node refactor
+- SelectionNode doesn't move correctly when rotated
+- Shift-click through objects under cursor
+
+- SelectionNode + SelectNode and tests
+
+## Drag and Drop
+- Dragging and dropping suddenly works, but image isn't rotated
+- Unconstrained drop
+- Drag and Drop:
+    - Tokens
+    - Maps
+    - Stickers (add)
+    - File Promises
+
+## More
+- Context menu
+    - Move front/back forward/backward
+- Grouping with Set<Key> ?
+- Player Versions
+
+- Inspector linking
+
+- Missing unit tests (some on branch)
+
+- DungeonSceneView Tests would be nice
+
+- Update HACKING and CLAUDE
+- String catalog, use Text(), String(localized: ...)
+- Accessibility in UI
+
+# Animated Maps
+- Grid doesn't appear (size starts as 0)
+- Map doesn't appear until mouse wiggled (??)
+- Map lost when unsaved document is reloaded
+
+# Editing
+- Tokens
+    - Rotate
+    - Resize
+- Areas of Effect
+- Ruler
+- Rooms
+
+# Vision
+- Vision
+- Vision needs shapes/effects
+- Vision needs rooms
+- Rooms/effects need Inspector
+
+# Stat Blocks
 
 # Features
 ## 5eTools Parsing
@@ -19,10 +153,13 @@
         - Maybe we don't want to popup every release anyway.
 - [x] Download releases from GitHub into cache
     - [x] API implementation
-    - [ ] Downloading UI
+    - [x] Downloading UI
 - [ ] Parse 5eTools Schema
+    - [x] Books/Adventures List
     - [ ] Bestiary
         - Mostly done, just not parsing actions/etc. text yet
+        - [ ] Bestiary Fluff (images, text)
+        - [ ] Legendary Groups
     - [ ] Conditions
     - [ ] Items
     - [ ] Spells
@@ -32,10 +169,12 @@
     - [x] Collect tokens from image zip into app directory
 - [ ] Parse 5eTools Data for rendering
     - See `js/parser.js` and `js/render.js`
+    - [ ] Books/Adevntures
     - [ ] Bestiary
     - [ ] Conditions
     - [ ] Items
     - [ ] Spells
+- [ ] Allow import tasks to be cancelled
 - [ ] Homebrew Editor
 - [ ] Additional Data, e.g. minis
     - [ ] Exportable/shareable
@@ -336,6 +475,7 @@
     - [ ] Show all screens/sizes on DM view
     - If shared, rotation might need to be separate?
     - If not shared, use additional roles as enum `.screen(id)`
+- [ ] External screens inhibit screensaver
 
 ### Player Maps
 - [ ] Spoiler reveal button
@@ -499,12 +639,29 @@ Also should work exactly the same for vision and light character options, e.g. P
 
 Also should work for map creation of light/dark sources, or dropping torches
 
+## Campaign
+- [ ] Player tokens
+- [ ] Player levels
+- [ ] Other player stats, e.g. Passive Perception
+- [ ] Persist effects on players to campaign, apply when opening map
+- [ ] Books and Adventures
+    - [ ] Default for filtering
+
 # Later
 ## Touch Screen
 - [ ] Should mostly work, but filter events a lot to the grid to match tokens.
 
 ## Welcome
 - [ ] Tutorial pop-overs (shown first time they would be seen)
+
+## Library
+- [ ] Import maps from 5etools Books/Adventures
+    - Summarized in generated/gendata-maps.json
+- [ ] Use grid in map data
+- [ ] Use area points in map data to create rooms
+
+- [ ] Import other images from 5etools Books/Adventures
+- [ ] Show image on player screen
 
 ## Player App
 - [ ] Other apps/iPads could be a player view
