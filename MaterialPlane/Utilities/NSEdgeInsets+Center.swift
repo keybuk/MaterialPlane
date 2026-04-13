@@ -5,7 +5,7 @@
 //  Created by Scott James Remnant on 1/4/26.
 //
 
-import AppKit
+public import Foundation
 
 extension NSEdgeInsets: @retroactive Equatable {
     public static func == (lhs: Self, rhs: Self) -> Bool {

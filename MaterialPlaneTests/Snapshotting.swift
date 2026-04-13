@@ -10,7 +10,7 @@ import AppKit
 import SpriteKit
 import Testing
 
-public extension Snapshotting where Value == CGImage, Format == NSImage {
+extension Snapshotting where Value == CGImage, Format == NSImage {
     static let image: Snapshotting = Snapshotting<NSImage, NSImage>
         .image
         .pullback { cgImage in
@@ -18,20 +18,20 @@ public extension Snapshotting where Value == CGImage, Format == NSImage {
         }
 }
 
-public extension Snapshotting where Value == SKTexture, Format == NSImage {
+extension Snapshotting where Value == SKTexture, Format == NSImage {
     static let image: Snapshotting = Snapshotting<CGImage, NSImage>
         .image
         .pullback { texture in texture.cgImage() }
 }
 
-public func assertSnapshot<Value>(of value: @autoclosure () throws -> Value,
-                                  as snapshotting: Snapshotting<Value, some Any>,
-                                  timeout: TimeInterval = 5,
-                                  fileID: StaticString = #fileID,
-                                  file filePath: StaticString = #filePath,
-                                  testName: String = #function,
-                                  line: UInt = #line,
-                                  column: UInt = #column)
+func assertSnapshot<Value>(of value: @autoclosure () throws -> Value,
+                           as snapshotting: Snapshotting<Value, some Any>,
+                           timeout: TimeInterval = 5,
+                           fileID: StaticString = #fileID,
+                           file filePath: StaticString = #filePath,
+                           testName: String = #function,
+                           line: UInt = #line,
+                           column: UInt = #column)
 {
     let fileUrl = URL(fileURLWithPath: "\(filePath)", isDirectory: false)
     let snapshotsDirectory = fileUrl

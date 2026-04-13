@@ -16,7 +16,7 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
         return super.scene as! DungeonScene
     }
 
-    var viewDelegate: DungeonSceneViewDelegate?
+    var viewDelegate: (any DungeonSceneViewDelegate)?
 
     /// Default responder for events.
     private var defaultResponder: NSResponder?
