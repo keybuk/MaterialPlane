@@ -19,7 +19,7 @@
         - Maybe we don't want to popup every release anyway.
 - [x] Download releases from GitHub into cache
     - [x] API implementation
-    - [ ] Downloading UI
+    - [x] Downloading UI
 - [ ] Parse 5eTools Schema
     - [ ] Bestiary
         - Mostly done, just not parsing actions/etc. text yet

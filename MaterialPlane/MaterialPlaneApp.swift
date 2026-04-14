@@ -5,11 +5,17 @@
 //  Created by Scott James Remnant on 12/13/25.
 //
 
+import IdentifiedCollections
 import SwiftData
 import SwiftUI
 
 @main
 struct MaterialPlaneApp: App {
+    @Environment(\.dismissWindow) private var dismissWindow
+    @Environment(\.openWindow) private var openWindow
+
+    @State private var activities = Activities()
+
     var body: some Scene {
         DocumentGroup(newDocument: { Dungeon() }) { file in
             DungeonMasterView(dungeon: file.document)
@@ -43,5 +49,30 @@ struct MaterialPlaneApp: App {
         }
         .windowToolbarStyle(.unified(showsTitle: false))
         .commandsRemoved()
+
+        Window("Activity", id: "activity") {
+            ActivitiesView(activities: activities)
+                .windowFullScreenBehavior(.disabled)
+                .windowMinimizeBehavior(.disabled)
+                .windowResizeBehavior(.disabled)
+        }
+        .onChange(of: activities.current.isEmpty) {
+            Task {
+                if !activities.current.isEmpty {
+                    openWindow(id: "activity")
+                } else {
+                    // To prevent unsightly bouncing, don't close immediately in case a new activity is added.
+                    try await Task.sleep(for: .seconds(0.5))
+                    if activities.current.isEmpty {
+                        dismissWindow(id: "activity")
+                    }
+                }
+            }
+        }
+        .defaultPosition(.topLeading)
+        .windowLevel(.floating)
+        .windowManagerRole(.associated)
+        .windowResizability(.contentSize)
+        .restorationBehavior(.disabled)
     }
 }
