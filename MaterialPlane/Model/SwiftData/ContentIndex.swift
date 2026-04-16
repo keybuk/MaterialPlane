@@ -17,7 +17,13 @@ final class ContentIndex {
     var sourceReleaseData: Data
     var imageReleaseData: Data
 
+    /// Whether this content has bee imported.
     var isImported: Bool = false
+
+    /// Whether this content should be imported.
+    ///
+    /// `true` indicates this content should be imported, `false` indicated it should not, and `nil` indicates that the
+    /// decision has not yet been made.
     var shouldImport: Bool?
 
     @Relationship(deleteRule: .cascade)
@@ -25,7 +31,8 @@ final class ContentIndex {
 
     init?(sourceRelease: GitHubRelease, imageRelease: GitHubRelease) {
         guard let name = sourceRelease.name else {
-            preconditionFailure("GitHub Release is missing name")
+            print("GitHubRelease is missing name")
+            return nil
         }
 
         self.name = name
@@ -35,7 +42,8 @@ final class ContentIndex {
             sourceReleaseData = try JSONEncoder().encode(sourceRelease)
             imageReleaseData = try JSONEncoder().encode(imageRelease)
         } catch {
-            preconditionFailure("GitHub Release data \(name) could not be decoded: \(error.localizedDescription)")
+            print("GitHubRelease \(name) could not be encoded: \(error.localizedDescription)")
+            return nil
         }
     }
 }
@@ -47,14 +55,14 @@ extension ContentIndex {
             do {
                 return try JSONDecoder().decode(GitHubRelease.self, from: sourceReleaseData)
             } catch {
-                preconditionFailure("sourceRelease could not be decoded from ContentIndex: \(error)")
+                preconditionFailure("sourceRelease \(name) could not be decoded from ContentIndex: \(error)")
             }
         }
         set {
             do {
                 sourceReleaseData = try JSONEncoder().encode(newValue)
             } catch {
-                preconditionFailure("sourceRelease could not be encoded into ContentIndex: \(error)")
+                preconditionFailure("sourceRelease \(name) could not be encoded into ContentIndex: \(error)")
             }
         }
     }
@@ -65,14 +73,14 @@ extension ContentIndex {
             do {
                 return try JSONDecoder().decode(GitHubRelease.self, from: imageReleaseData)
             } catch {
-                preconditionFailure("imageRelease could not be decoded from ContentIndex: \(error)")
+                preconditionFailure("imageRelease \(name) could not be decoded from ContentIndex: \(error)")
             }
         }
         set {
             do {
                 imageReleaseData = try JSONEncoder().encode(newValue)
             } catch {
-                preconditionFailure("imageRelease could not be encoded into ContentIndex: \(error)")
+                preconditionFailure("imageRelease \(name) could not be encoded into ContentIndex: \(error)")
             }
         }
     }

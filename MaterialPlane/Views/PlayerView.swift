@@ -32,7 +32,7 @@ struct PlayerView: View {
             print("💾 Player")
             print("session = \(session.id)")
             print("dungeon = \(Unmanaged.passUnretained(dungeon).toOpaque())")
-            print("url = \(session.url?.standardizedFileURL.path(percentEncoded: false) ?? "—")")
+            print("url = \(session.url?.filePath ?? "—")")
         }
     }
 }

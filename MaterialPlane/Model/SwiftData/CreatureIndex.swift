@@ -26,7 +26,8 @@ final class CreatureIndex {
               let name = creature.name,
               let source = creature.source
         else {
-            preconditionFailure("Creature is missing UID, name, or source")
+            print("Creature is missing name or source")
+            return nil
         }
 
         self.uid = uid
@@ -36,7 +37,8 @@ final class CreatureIndex {
         do {
             data = try JSONEncoder().encode(creature)
         } catch {
-            preconditionFailure("Creature \(name) (\(source)) could not be encoded: \(error.localizedDescription)")
+            print("Creature \(name) (\(source)) could not be encoded: \(error.localizedDescription)")
+            return nil
         }
     }
 }

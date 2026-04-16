@@ -9,6 +9,7 @@ import AppKit
 @preconcurrency import SnapshotTesting
 import SpriteKit
 import Testing
+@testable import MaterialPlane
 
 extension Snapshotting where Value == CGImage, Format == NSImage {
     static let image: Snapshotting = Snapshotting<NSImage, NSImage>
@@ -47,7 +48,7 @@ func assertSnapshot<Value>(of value: @autoclosure () throws -> Value,
         // Fixed since can't save on macOS due to sandbox.
         record: .failed,
         // Use a better names directory.
-        snapshotDirectory: snapshotsDirectory.standardizedFileURL.path(percentEncoded: false),
+        snapshotDirectory: snapshotsDirectory.filePath,
         timeout: timeout,
         fileID: fileID,
         file: filePath,

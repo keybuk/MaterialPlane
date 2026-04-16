@@ -30,7 +30,7 @@ class DungeonScene: SKScene {
     /// Used against all SwiftUI advice to load video assets, because there's no other way to do it.
     var url: URL? {
         didSet {
-            print("url ← \(url?.standardizedFileURL.path(percentEncoded: false) ?? "—")")
+            print("url ← \(url?.filePath ?? "—")")
         }
     }
 

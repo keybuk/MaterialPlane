@@ -69,7 +69,6 @@ struct DungeonMasterView: View {
         .toolbarBackground(.hidden, for: .automatic)
         .mapFileImporter(dungeon: dungeon)
         .tokenFileImporter(dungeon: dungeon, camera: dungeon.camera[.dungeonMaster])
-        .importTask()
         .focusedSceneObject(dungeon)
         .focusedSceneValue(session)
         .focusedSceneValue(\.editor, $editor)
@@ -77,7 +76,7 @@ struct DungeonMasterView: View {
             print("💾 Dungeon Master")
             print("session = \(session.id)")
             print("dungeon ← \(Unmanaged.passUnretained(dungeon).toOpaque())")
-            print("url ← \(documentConfiguration?.fileURL?.standardizedFileURL.path(percentEncoded: false) ?? "—")")
+            print("url ← \(documentConfiguration?.fileURL?.filePath ?? "—")")
             session.dungeon = dungeon
             session.url = documentConfiguration?.fileURL
 
@@ -94,7 +93,7 @@ struct DungeonMasterView: View {
         .onChange(of: documentConfiguration?.fileURL) { _, _ in
             // Update the session URL when it changes, e.g. on save.
             print("🕸️ URL changed")
-            print("url ← \(documentConfiguration?.fileURL?.standardizedFileURL.path(percentEncoded: false) ?? "—")")
+            print("url ← \(documentConfiguration?.fileURL?.filePath ?? "—")")
             session.url = documentConfiguration?.fileURL
         }
         .onDisappear {

@@ -622,7 +622,7 @@ struct DungeonAddTokenForCreatureTests {
             hasToken: true,
         )
         let tokenURL = try #require(creature.tokenURL)
-        try #require(FileManager.default.fileExists(atPath: tokenURL.standardizedFileURL.path) == false)
+        try #require(FileManager.default.fileExists(atPath: tokenURL.filePath) == false)
 
         try FileManager.default.createDirectory(at: tokenURL.deletingLastPathComponent(),
                                                 withIntermediateDirectories: true)

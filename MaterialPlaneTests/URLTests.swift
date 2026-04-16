@@ -7,6 +7,7 @@
 
 import Foundation
 import Testing
+import UniformTypeIdentifiers
 @testable import MaterialPlane
 
 struct FileHandleDigestTests {
@@ -14,6 +15,38 @@ struct FileHandleDigestTests {
     func sha256() throws {
         #expect(try FileHandle(forReadingFrom: Resource["map-winter-camp-day-23x16", extension: "jpg"])
             .sha256().digestString == "sha256:7451b4b6ec71d0d054a0ef420be103af2fe25c53a1f8c1dd987c807d67a3b4e7")
+    }
+}
+
+struct URLContentTypeTests {
+    @Test
+    func `contentType for file based on data`() throws {
+        #expect(try Resource["map-winter-camp-day-23x16", extension: "jpg"].contentType == UTType.jpeg)
+    }
+
+    @Test
+    func `contentType for file based on filename`() {
+        #expect(URL(filePath: "test.png").contentType == UTType.png)
+    }
+}
+
+struct URLFileTests {
+    @Test
+    func `file path`() throws {
+        let url = try Resource["map-winter-camp-day-23x16", extension: "jpg"]
+        #expect(url.filePath == url.standardizedFileURL.path(percentEncoded: false))
+    }
+
+    @Test
+    func `isDescendant(of:)`() throws {
+        let url = try Resource["map-winter-camp-day-23x16", extension: "jpg"]
+        #expect(url.isDescendant(of: url.deletingLastPathComponent()))
+    }
+
+    @Test
+    func `isDescendant(of:) returns false when not`() throws {
+        let url = try Resource["map-winter-camp-day-23x16", extension: "jpg"]
+        #expect(url.isDescendant(of: URL.desktopDirectory) == false)
     }
 }
 
@@ -36,7 +69,7 @@ struct URLSessionDownloadTests {
         let response = try await URLSession.shared.download(from: sourceURL, into: targetURL)
         #expect(response != nil)
 
-        try #require(targetURL.checkPromisedItemIsReachable() == true)
+        try #require(targetURL.checkResourceIsReachable() == true)
 
         // Verify the digest to make sure it downloaded the file.
         #expect(try FileHandle(forReadingFrom: targetURL).sha256().digestString == Self.exampleZipDigest)
@@ -129,7 +162,7 @@ struct URLSessionDownloadTests {
                                                             digest: Self.exampleZipDigest)
         #expect(response != nil)
 
-        try #require(targetURL.checkPromisedItemIsReachable() == true)
+        try #require(targetURL.checkResourceIsReachable() == true)
 
         // Verify the digest to make sure it downloaded the file.
         #expect(try FileHandle(forReadingFrom: targetURL).sha256().digestString == Self.exampleZipDigest)

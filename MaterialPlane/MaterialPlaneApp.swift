@@ -19,6 +19,7 @@ struct MaterialPlaneApp: App {
     var body: some Scene {
         DocumentGroup(newDocument: { Dungeon() }) { file in
             DungeonMasterView(dungeon: file.document)
+                .importTask(activities: activities)
         }
         .defaultSize(width: 1200, height: 675)
         .commands {

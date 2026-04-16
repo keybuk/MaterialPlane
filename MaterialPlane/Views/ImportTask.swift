@@ -9,106 +9,87 @@ import SwiftData
 import SwiftUI
 
 extension View {
-    func importTask() -> some View {
-        modifier(ImportTask())
+    func importTask(activities: Activities) -> some View {
+        modifier(ImportTask(activities: activities))
     }
 }
 
 struct ImportTask: ViewModifier {
-    @Environment(\.modelContext) private var context
+    @Environment(\.modelContext) private var modelContext
 
-    @State private var latestContent: ContentIndex? = nil
-    @State private var currentContent: ContentIndex? = nil
+    var activities: Activities
 
-    @State private var updateAvailable: Bool = false
+    @State private var importer: Importer?
+    @State private var importChecked = false
+    @State private var importError: (any Error)?
+
+    @State private var currentName: String?
+    @State private var latestName: String?
+    @State private var shouldImport: Bool?
 
     func body(content: Content) -> some View {
+        let showError = Binding {
+            importError != nil
+        } set: { _ in
+            importError = nil
+        }
+
         content
             .task {
+                guard !importChecked else { return }
                 guard ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] != "1" else { return }
 
+                importer = Importer(modelContainer: modelContext.container, activities: activities)
                 do {
-                    currentContent = try context.fetch(ContentIndex.fetchDescriptorForCurrent()).first
-                    do {
-                        latestContent = try await ContentIndex.latestFromGitHub(in: context)
-                    } catch _ as URLError {
-                        // If we can't check the latest release, get the most recent unimported one.
-                        latestContent = try context.fetch(ContentIndex.fetchDescriptorForUnimported()).first
-                    }
+                    (currentName, latestName) = try await importer!.checkForUpdate()
                 } catch {
-                    // TODO: Error reporting
-                    print("Failed: \(error)")
+                    importError = error
                 }
 
-                // Ask about a new latest version.
-                // onChange will automatically fire for a latestContent with shouldImport set to true or false.
-                if let latestContent, latestContent.shouldImport == nil,
-                   currentContent == nil || latestContent.name != currentContent!.name
-                {
-                    updateAvailable = true
-                }
+                importChecked = true
             }
-            .confirmationDialog("Download 5eTools?", isPresented: $updateAvailable) {
+            .confirmationDialog("Download 5eTools?",
+                                isPresented: Binding(get: { latestName != nil }, set: { _ in }))
+            {
                 Button("Yes", role: .confirm) {
-                    latestContent?.shouldImport = true
+                    shouldImport = true
                 }
-
                 Button("No", role: .destructive) {
-                    latestContent?.shouldImport = false
+                    shouldImport = false
                 }
-
                 Button("Ask Again Later", role: .cancel) {
-                    latestContent?.shouldImport = nil
+                    shouldImport = nil
                 }
             } message: {
                 VStack(alignment: .leading) {
-                    if let latestContent {
-                        Text("5eTools \(latestContent.name) is available.")
+                    if let latestName {
+                        Text("5eTools \(latestName) is available.")
                     }
-                    if let currentContent {
-                        Text("You have \(currentContent.name).")
+                    if let currentName {
+                        Text("You have \(currentName).")
                     }
                 }
             }
+            .alert("Import Error",
+                   isPresented: showError,
+                   presenting: importError,
+                   actions: { _ in
+                       Button("OK") {}
+                   }, message: { error in
+                       Text("\(error.localizedDescription)")
+                   })
             .dialogIcon(Image("5eIcon"))
-            .onChange(of: latestContent?.shouldImport, initial: false) {
-                guard let latestContent, !latestContent.isImported else { return }
-
-                if latestContent.shouldImport == true {
-                    print("Import \(latestContent.name)")
-                    Task {
-                        do {
-                            try await latestContent.importContent()
-
-                            // TODO: Progress reporting
-                            print("Cleaning up old content")
-                            for contentIndex in try context.fetch(ContentIndex.fetchDescriptorForAll()) {
-                                guard contentIndex != latestContent else { continue }
-
-                                try contentIndex.removeFromCache()
-                                context.delete(contentIndex)
-                            }
-                        } catch {
-                            // TODO: Error reporting
-                            print("Failed: \(error)")
+            .onChange(of: shouldImport, initial: false) {
+                guard let importer, let shouldImport else { return }
+                Task {
+                    do {
+                        if shouldImport {
+                            try await importer.importContent()
+                        } else {
+                            try await importer.skipRelease()
                         }
-                    }
-                } else if latestContent.shouldImport == false {
-                    print("Will not import \(latestContent.name)")
-                    Task {
-                        do {
-                            // TODO: Progress reporting
-                            print("Cleaning up old content")
-                            for contentIndex in try context.fetch(ContentIndex.fetchDescriptorForUnimported()) {
-                                guard contentIndex != latestContent else { continue }
-
-                                try contentIndex.removeFromCache()
-                                context.delete(contentIndex)
-                            }
-                        } catch {
-                            // TODO: Error reporting
-                            print("Failed: \(error)")
-                        }
+                    } catch {
+                        importError = error
                     }
                 }
             }

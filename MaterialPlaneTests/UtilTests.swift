@@ -10,7 +10,6 @@ import OrderedCollections
 import SpriteKit
 import SwiftUI
 import Testing
-import UniformTypeIdentifiers
 @testable import MaterialPlane
 
 struct DecodableInitTests {
@@ -186,8 +185,7 @@ struct TemporaryFileWrapperTests {
         let fileWrapper = try TemporaryFileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "jpg"])
         #expect(try fileWrapper.url != Resource["map-winter-camp-day-23x16", extension: "jpg"])
         #expect(fileWrapper.url.isFileURL)
-        #expect(fileWrapper.url.standardizedFileURL.path
-            .hasPrefix(URL.temporaryDirectory.standardizedFileURL.path))
+        #expect(fileWrapper.url.isDescendant(of: URL.temporaryDirectory))
         try #require(try fileWrapper.url.checkResourceIsReachable())
     }
 
@@ -195,8 +193,7 @@ struct TemporaryFileWrapperTests {
     func `init(regularFileWithContents:) creates a temporary file`() throws {
         let fileWrapper = try TemporaryFileWrapper(regularFileWithContents: Data())
         #expect(fileWrapper.url.isFileURL)
-        #expect(fileWrapper.url.standardizedFileURL.path
-            .hasPrefix(URL.temporaryDirectory.standardizedFileURL.path))
+        #expect(fileWrapper.url.isDescendant(of: URL.temporaryDirectory))
         try #require(try fileWrapper.url.checkResourceIsReachable())
     }
 
@@ -251,18 +248,6 @@ struct UndoManagerTests {
                 throw TestError.test
             }
         }
-    }
-}
-
-struct URLContentTypeTests {
-    @Test
-    func `contentType for file based on data`() throws {
-        #expect(try Resource["map-winter-camp-day-23x16", extension: "jpg"].contentType == UTType.jpeg)
-    }
-
-    @Test
-    func `contentType for file based on filename`() {
-        #expect(URL(filePath: "test.png").contentType == UTType.png)
     }
 }
 

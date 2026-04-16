@@ -28,13 +28,13 @@ extension URLSession {
     func download(from url: URL,
                   into targetURL: URL,
                   digest: String? = nil,
-                  progress: (Int64, Int64) -> Void = { _, _ in },
-                  validating: () -> Void = {})
+                  progress: sending (Int64, Int64) async -> Void = { _, _ in },
+                  validating: sending () async -> Void = {})
         async throws -> URLResponse?
     {
         // If the target already exists, and the digest matches that in the asset, we can avoid downloading again.
         if let handle = try? FileHandle(forReadingFrom: targetURL) {
-            validating()
+            await validating()
             if let digest, digest.hasPrefix("sha256:"),
                try handle.sha256().digestString == digest
             {
@@ -43,9 +43,7 @@ extension URLSession {
         }
 
         // Download the file, verifying the digest as we go.
-        guard FileManager.default.createFile(atPath: targetURL.standardizedFileURL.path(percentEncoded: false),
-                                             contents: nil)
-        else {
+        guard FileManager.default.createFile(atPath: targetURL.filePath, contents: nil) else {
             throw URLError(.cannotCreateFile)
         }
 
@@ -68,7 +66,7 @@ extension URLSession {
 
             if response.expectedContentLength >= 0 {
                 bytesWritten += Int64(chunk.count)
-                progress(bytesWritten, response.expectedContentLength)
+                await progress(bytesWritten, response.expectedContentLength)
             }
         }
 

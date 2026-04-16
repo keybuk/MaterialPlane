@@ -23,8 +23,7 @@ struct CreatureTokenURLTests {
 
         let tokenURL = creature.tokenURL
         #expect(tokenURL != nil)
-        #expect(try #require(tokenURL?.standardizedFileURL.path)
-            .hasPrefix(URL.applicationSupportDirectory.standardizedFileURL.path))
+        #expect(tokenURL?.isDescendant(of: URL.applicationSupportDirectory) == true)
     }
 
     @Test
@@ -48,7 +47,7 @@ struct CreatureTokenImageTests {
             hasToken: true,
         )
         let tokenURL = try #require(creature.tokenURL)
-        try #require(FileManager.default.fileExists(atPath: tokenURL.standardizedFileURL.path) == false)
+        try #require(FileManager.default.fileExists(atPath: tokenURL.filePath) == false)
 
         try FileManager.default.createDirectory(at: tokenURL.deletingLastPathComponent(),
                                                 withIntermediateDirectories: true)
@@ -67,7 +66,7 @@ struct CreatureTokenImageTests {
             hasToken: true,
         )
         let tokenURL = try #require(creature.tokenURL)
-        try #require(FileManager.default.fileExists(atPath: tokenURL.standardizedFileURL.path) == false)
+        try #require(FileManager.default.fileExists(atPath: tokenURL.filePath) == false)
 
         #expect(creature.tokenImage.size == NSImage(resource: .token).size)
     }
@@ -93,7 +92,7 @@ struct CreatureTokenFileWrapperTests {
             hasToken: true,
         )
         let tokenURL = try #require(creature.tokenURL)
-        try #require(FileManager.default.fileExists(atPath: tokenURL.standardizedFileURL.path) == false)
+        try #require(FileManager.default.fileExists(atPath: tokenURL.filePath) == false)
 
         try FileManager.default.createDirectory(at: tokenURL.deletingLastPathComponent(),
                                                 withIntermediateDirectories: true)
@@ -117,7 +116,7 @@ struct CreatureTokenFileWrapperTests {
             hasToken: true,
         )
         let tokenURL = try #require(creature.tokenURL)
-        try #require(FileManager.default.fileExists(atPath: tokenURL.standardizedFileURL.path) == false)
+        try #require(FileManager.default.fileExists(atPath: tokenURL.filePath) == false)
 
         let fileWrapper = creature.tokenFileWrapper
         #expect(fileWrapper.filename == nil)
