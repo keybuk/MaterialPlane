@@ -1,9 +1,6 @@
 {
   "fill" : {
-    "linear-gradient" : [
-      "extended-gray:1.00000,1.00000",
-      "extended-gray:0.75000,1.00000"
-    ],
+    "automatic-gradient" : "srgb:0.00000,0.00000,0.00000,1.00000",
     "orientation" : {
       "start" : {
         "x" : 0.5,
@@ -19,14 +16,29 @@
     {
       "layers" : [
         {
+          "blend-mode" : "normal",
+          "fill" : "none",
           "glass" : false,
-          "image-name" : "Goblin.png",
-          "name" : "Goblin",
+          "hidden" : true,
+          "image-name" : "Hero-Token.png",
+          "name" : "Hero-Token",
           "position" : {
-            "scale" : 0.55,
+            "scale" : 0.5,
             "translation-in-points" : [
-              -13.0625,
-              -20.34375
+              -12.467499999999973,
+              -0.038749999999936335
+            ]
+          }
+        },
+        {
+          "glass" : false,
+          "image-name" : "Dragon-Token-Style.png",
+          "name" : "Dragon-Token-Style",
+          "position" : {
+            "scale" : 0.5,
+            "translation-in-points" : [
+              -12.467499999999973,
+              -0.038749999999936335
             ]
           }
         }
@@ -43,6 +55,34 @@
     {
       "layers" : [
         {
+          "blend-mode" : "normal",
+          "glass" : false,
+          "hidden" : false,
+          "image-name" : "blank-2024.png",
+          "name" : "blank-2024",
+          "opacity" : 1,
+          "position" : {
+            "scale" : 2,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "hidden" : true,
+          "image-name" : "Hero-Token-2.png",
+          "name" : "Hero-Token-2",
+          "position" : {
+            "scale" : 0.45,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "hidden" : true,
           "image-name" : "Frame.png",
           "name" : "Frame",
           "position" : {
