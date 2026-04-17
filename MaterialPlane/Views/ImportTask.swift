@@ -9,8 +9,8 @@ import SwiftData
 import SwiftUI
 
 extension View {
-    func importTask(activities: Activities) -> some View {
-        modifier(ImportTask(activities: activities))
+    func importTask(activities: Activities, importChecked: Binding<Bool>) -> some View {
+        modifier(ImportTask(activities: activities, importChecked: importChecked))
     }
 }
 
@@ -18,14 +18,15 @@ struct ImportTask: ViewModifier {
     @Environment(\.modelContext) private var modelContext
 
     var activities: Activities
+    @Binding var importChecked: Bool
 
     @State private var importer: Importer?
-    @State private var importChecked = false
     @State private var importError: (any Error)?
 
     @State private var currentName: String?
     @State private var latestName: String?
     @State private var shouldImport: Bool?
+    @State private var updateAvailable = false
 
     func body(content: Content) -> some View {
         let showError = Binding {
@@ -42,15 +43,14 @@ struct ImportTask: ViewModifier {
                 importer = Importer(modelContainer: modelContext.container, activities: activities)
                 do {
                     (currentName, latestName) = try await importer!.checkForUpdate()
+                    updateAvailable = latestName != nil
                 } catch {
                     importError = error
                 }
 
                 importChecked = true
             }
-            .confirmationDialog("Download 5eTools?",
-                                isPresented: Binding(get: { latestName != nil }, set: { _ in }))
-            {
+            .confirmationDialog("Download 5eTools?", isPresented: $updateAvailable) {
                 Button("Yes", role: .confirm) {
                     shouldImport = true
                 }

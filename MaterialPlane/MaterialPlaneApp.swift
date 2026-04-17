@@ -15,11 +15,12 @@ struct MaterialPlaneApp: App {
     @Environment(\.openWindow) private var openWindow
 
     @State private var activities = Activities()
+    @State private var importChecked = false
 
     var body: some Scene {
         DocumentGroup(newDocument: { Dungeon() }) { file in
             DungeonMasterView(dungeon: file.document)
-                .importTask(activities: activities)
+                .importTask(activities: activities, importChecked: $importChecked)
         }
         .defaultSize(width: 1200, height: 675)
         .commands {
