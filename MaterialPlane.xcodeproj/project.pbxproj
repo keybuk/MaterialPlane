@@ -417,7 +417,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.3;
+				MARKETING_VERSION = 0.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.netsplit.MaterialPlaneDebug;
 				PRODUCT_MODULE_NAME = MaterialPlane;
 				PRODUCT_NAME = "Material Plane";
@@ -453,7 +453,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.3;
+				MARKETING_VERSION = 0.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.netsplit.MaterialPlane;
 				PRODUCT_MODULE_NAME = MaterialPlane;
 				PRODUCT_NAME = "Material Plane";

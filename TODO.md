@@ -1,14 +1,3 @@
-# Today
-- [ ] Have an idea how to resolve PlayerView
-    - DungeonMasterView registers a Game/Session on creation, removes on close
-    - PlayerView is opened by Game/Session id, looking up in list
-    - It's observable, with a binding to the Dungeon, so it can be changed
-    - and if the DM view is closed, the player view can close itself too
-
-- [ ] isPlayerView
-
-- [ ] Move Toolbar into Commands
-
 # Features
 ## 5eTools Parsing
 - [x] Check GitHub for release on startup
@@ -21,17 +10,24 @@
     - [x] API implementation
     - [x] Downloading UI
 - [ ] Parse 5eTools Schema
+    - [ ] Books/Adventures List
     - [ ] Bestiary
         - Mostly done, just not parsing actions/etc. text yet
+        - [ ] Bestiary Fluff (images, text)
+        - [ ] Legendary Groups
     - [ ] Conditions
     - [ ] Items
     - [ ] Spells
     - What else is useful?
 - [x] SwiftData model to index data
     - [x] Import from downloaded data atomically
-    - [x] Collect tokens from image zip into app directory
+    - [ ] Don't fail entire import for single creature, or whole book.
+- [ ] Allow import tasks to be cancelled
+- [x] Collect tokens from image zip into app directory
+    - [ ] Don't fail entire import for broken token
 - [ ] Parse 5eTools Data for rendering
     - See `js/parser.js` and `js/render.js`
+    - [ ] Books/Adevntures
     - [ ] Bestiary
     - [ ] Conditions
     - [ ] Items
@@ -336,6 +332,7 @@
     - [ ] Show all screens/sizes on DM view
     - If shared, rotation might need to be separate?
     - If not shared, use additional roles as enum `.screen(id)`
+- [ ] External screens inhibit screensaver
 
 ### Player Maps
 - [ ] Spoiler reveal button
@@ -499,12 +496,32 @@ Also should work exactly the same for vision and light character options, e.g. P
 
 Also should work for map creation of light/dark sources, or dropping torches
 
+## Campaign
+- [ ] Player tokens
+- [ ] Player levels
+- [ ] Other player stats, e.g. Passive Perception
+- [ ] Persist effects on players to campaign, apply when opening map
+- [ ] Books and Adventures
+    - [ ] Default for filtering
+
 # Later
+- [ ] Localization, add string catalog to Xcode project
+    - Not done yet since it'll just create a lot of difficult to merge changes during development.
+
 ## Touch Screen
 - [ ] Should mostly work, but filter events a lot to the grid to match tokens.
 
 ## Welcome
 - [ ] Tutorial pop-overs (shown first time they would be seen)
+
+## Library
+- [ ] Import maps from 5etools Books/Adventures
+    - Summarized in generated/gendata-maps.json
+- [ ] Use grid in map data
+- [ ] Use area points in map data to create rooms
+
+- [ ] Import other images from 5etools Books/Adventures
+- [ ] Show image on player screen
 
 ## Player App
 - [ ] Other apps/iPads could be a player view

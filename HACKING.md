@@ -19,41 +19,37 @@
 
 The goals of the app, in particular the seperate Dungeon Master and Player scene renderings, lend very well towards Model/View separation. At the same time, SwiftUI really isn't suitable for the kind of complex event handling that we need, so the app is a hybrid of SwiftUI and AppKit, and for similar reasons, a hybrid of SwiftData and Codable.
 
-- Dungeon (Swift) is the pure model, and where updates to maps, tokens, etc. are made.
+- `Dungeon` (Swift) is the pure model, and where updates to maps, tokens, etc. are made.
 
-- DungeonScene (SpriteKit) reflects this model, for either the Dungeon Master, or Players. Changes to the model are observed and update the scene.
+- `DungeonScene` (SpriteKit) reflects this model, for either the Dungeon Master, or Players. Changes to the model update the scene on the display interval refresh.
 
-- DungeonSceneView (AppKit) hosts the DungeonScene and acts as the Controller for editing the Dungeon model.
+- `DungeonSceneView` (AppKit) hosts the `DungeonScene` and acts as the controller for editing the `Dungeon` model.
 
-- DungeonView (SwiftUI) hosts DungeonSceneView, and with the help of its Controller, updates the view and scene based on changes to the state, and the Dungeon model itself; while also updating the state based on changes from the view and scene.
+- `DungeonView` (SwiftUI) hosts `DungeonSceneView`.
+
+- `DungeonMasterView` (SwiftUI) hosts `DungeonSceneView` and the rest of the UI.
 
 Example flow:
 
-- DungeonMasterView (SwiftUI) has a toolbar button containing the Grid too, bound to a property of an @Observable object (Editor).
+- `DungeonMasterView` (SwiftUI) has a toolbar button containing the Grid tool, bound to a property of an `@Observable` object (`Editor`).
 
-- DungeonView is instantiated with this observable object, so changes to result in calls to `updateNSView`, and it calls a method on its Controller if this property changes.
+- `DungeonView` is instantiated with this observable object, so changes to it result in calls to `updateNSView`.
 
-- DungeonView.Controller (AppKit) instantiates a GridTool instance (confirming to an NSResponder-ish protocol called Tool) when this tool is selected, and sets it as the DungeonSceneView's tool.
+- `DungeonView` calls `DungeonSceneView.setEditor()` with the updated `Editor`.
 
-- DungeonSceneView receives events, and if not already handled itself, passes them on to GridTool for additional handling along with a reference to the scene.
+- `DungeonSceneView` instantiates a `GridTool` instance (conforming to `NSResponder`) and sets it as the `defaultResponder` for the scene.
 
-- GridTool queries the DungeonScene for nodes, converts coordinates, updates state, as necessary to perform its tasks. It may also actively modify scene properties like the camera, but also the nodes themselves[^1].
+- `DungeonSceneView` receives events, and if not already handled itself, passes them on to `GridTool` for additional handling.
 
-- DungeonScene reports back changes in camera and other state to DungeonView.Controller using its DungeonSceneDelegate[^2] protocol.
+- `DungeonSceneView` pushes back changes to the selected tool (e.g. from events) through its `DungeonSceneViewDelegate` protocol, which is implemented by `DungeonView.Controller`, updating `Editor` via its `Binding`.
 
-- DungeonView.Controller passes these up to SwiftUI via the observable object (Editor).
+- `GridTool` queries the `DungeonScene` for nodes, converts coordinates, updates state, as necessary to perform its tasks. It may also actively modify scene properties like the camera, but also the nodes themselves[^1].
 
-- GridTool performs final updates by committing changes to the Dungeon model.
+- `DungeonScene` reports back changes in camera and other state by updating the `Dungeon` model.
 
-- Since Dungeon is @Observable, and part of the instantiation of DungeonView, changes result in calls to `updateNSView`.
+- `GridTool` performs final updates by committing changes to the `Dungeon` model.
 
-- DungeonView.Controller calls DungeonScene's updateScene method.
-
-- DungeonScene updates all nodes to correctly reflect the model.
-
-[^1]: Ideally we'd never move scene nodes, except by updating the model, and responding to those updates. Unfortunately SwiftUI heavily rate limits view updates to only a few per second... and we want at least 60 fps. So we "preview" the updates while SwiftUI takes its time, updateScene() keeps everything consistent.
-
-[^2]: DungeonSceneView also has a DungeonSceneViewDelegate to report things back to SwiftUI via the Controller, but that so far only exists to work around bugs.
+[^1]: Ideally we'd never move scene nodes, except by updating the model, and responding to those updates. Unfortunately SwiftUI heavily rate limits view updates to only a few per second... and we want at least 60 fps.
 
 ## Model
 

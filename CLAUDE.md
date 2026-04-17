@@ -69,6 +69,9 @@ SwiftFormat is enforced via GitHub Actions. Key rules:
 - Type/function attributes on previous line
 - Prefer Swift Testing over XCTest (`--enable preferSwiftTesting`)
 
+- Never workaround concurrency issues using `nonisolated(unsafe)`.
+- Never workaround concurrency issues by adding `@preconcurrency` or `MainActor.assumeIsolated` since those nearly always just move a compile-time error to a runtime assertion.
+
 ## Dependencies
 
 - **ZIPFoundation**: Archive handling for 5eTools data

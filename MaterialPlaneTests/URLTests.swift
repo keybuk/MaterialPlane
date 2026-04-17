@@ -12,7 +12,7 @@ import UniformTypeIdentifiers
 
 struct FileHandleDigestTests {
     @Test
-    func sha256() throws {
+    func `sha 256`() throws {
         #expect(try FileHandle(forReadingFrom: Resource["map-winter-camp-day-23x16", extension: "jpg"])
             .sha256().digestString == "sha256:7451b4b6ec71d0d054a0ef420be103af2fe25c53a1f8c1dd987c807d67a3b4e7")
     }
