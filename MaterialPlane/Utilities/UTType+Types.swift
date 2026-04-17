@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 extension UTType {
     static let creature = UTType(exportedAs: "5e.tools.creature")
 
-    static let dungeon = UTType(exportedAs: "\(Bundle.main.bundleIdentifier!).Dungeon")
-    static let token = UTType(exportedAs: "\(Bundle.main.bundleIdentifier!).Token")
-    static let tokenImage = UTType(exportedAs: "\(Bundle.main.bundleIdentifier!).Token.Image")
+    static let dungeon = UTType(exportedAs: "com.netsplit.MaterialPlane.Dungeon")
+    static let token = UTType(exportedAs: "com.netsplit.MaterialPlane.Token")
+    static let tokenImage = UTType(exportedAs: "com.netsplit.MaterialPlane.Token.Image")
 }

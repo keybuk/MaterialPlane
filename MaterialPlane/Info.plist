@@ -13,7 +13,7 @@
 			<string>Owner</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>${PRODUCT_BUNDLE_IDENTIFIER}.Dungeon</string>
+				<string>com.netsplit.MaterialPlane.Dungeon</string>
 			</array>
 			<key>LSTypeIsPackage</key>
 			<true/>
@@ -39,7 +39,7 @@
 				<string>Dungeon</string>
 			</dict>
 			<key>UTTypeIdentifier</key>
-			<string>${PRODUCT_BUNDLE_IDENTIFIER}.Dungeon</string>
+			<string>com.netsplit.MaterialPlane.Dungeon</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
@@ -72,7 +72,7 @@
 			<key>UTTypeIcons</key>
 			<dict/>
 			<key>UTTypeIdentifier</key>
-			<string>${PRODUCT_BUNDLE_IDENTIFIER}.Token</string>
+			<string>com.netsplit.MaterialPlane.Token</string>
 			<key>UTTypeTagSpecification</key>
 			<dict/>
 		</dict>
@@ -86,7 +86,7 @@
 			<key>UTTypeIcons</key>
 			<dict/>
 			<key>UTTypeIdentifier</key>
-			<string>${PRODUCT_BUNDLE_IDENTIFIER}.Token.Image</string>
+			<string>com.netsplit.MaterialPlane.Token.Image</string>
 			<key>UTTypeTagSpecification</key>
 			<dict/>
 		</dict>
