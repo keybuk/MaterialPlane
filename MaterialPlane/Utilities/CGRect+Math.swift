@@ -8,6 +8,15 @@
 import CoreGraphics
 
 extension CGRect {
+    /// Snaps the mid-point of the rect to a grid.
+    /// - Parameter gridSize: The size of the grid to snap to.
+    /// - Returns: The nearest point on the grid to this rect's mid-point.
+    func snapTo(_ gridSize: CGSize) -> CGPoint {
+        // Round size up to gridSize, if an odd number of grid squares is needed, offset snapping to the center.
+        let offset = (size / gridSize).rounded(.awayFromZero).truncatingRemainder(dividingBy: 2) * (gridSize / 2)
+        return (mid - offset).rounded(toMultipleOf: gridSize) + offset
+    }
+
     /// Compare two rects for near quality.
     /// - Parameters:
     ///   - other: Rect to compare to.

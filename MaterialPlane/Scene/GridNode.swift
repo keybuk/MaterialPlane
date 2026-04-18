@@ -118,7 +118,7 @@ class GridNode: SKShapeNode, RedrawableNode {
             // camera's rotation.
             position = scene.cameraNode.convert(
                 scene.convert(.zero, from: mapNode ?? scene.cameraNode)
-                    .snapTo(scene.dungeon.gridSize * multiple, onto: .intersection),
+                    .snapTo(scene.dungeon.gridSize * multiple),
                 from: scene,
             )
             gridSize = convert(scene.dungeon.gridSize * multiple, from: scene)

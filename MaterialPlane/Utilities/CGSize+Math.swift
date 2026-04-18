@@ -8,6 +8,27 @@
 import CoreGraphics
 
 extension CGSize {
+    /// Returns this size rounded to an integral value using the specified rounding rule.
+    /// - Parameter rule: The orunding rule to use.
+    /// - Returns: The integral size found by rounding using `rule`.
+    func rounded(_ rule: FloatingPointRoundingRule) -> Self {
+        Self(width: width.rounded(rule),
+             height: height.rounded(rule))
+    }
+
+    /// Returns this size rounded to a nearest multiple of the given size using the specified rounding rule.
+    /// - Parameters:
+    ///   - size: Size to round to.
+    ///   - rule: The rounding rule to use.
+    /// - Returns: The integral size rounded to the nearest multiple of `size` using `rule`.
+    func rounded(toMultipleOf size: Self,
+                 rule: FloatingPointRoundingRule = .toNearestOrAwayFromZero)
+        -> Self
+    {
+        Self(width: width.rounded(toMultipleOf: size.width, rule: rule),
+             height: height.rounded(toMultipleOf: size.height, rule: rule))
+    }
+
     /// Returns the remainder of this size divided by the given size using truncating division.
     /// - Parameter size: The size to use when dividing this size.
     /// - Returns: The remainder of this size divided by `size` using truncating division.

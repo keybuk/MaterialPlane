@@ -396,42 +396,41 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
         // have control of our own scene, so we place a "shadow" on the map where the token will actually land.
         var dragOperation: NSDragOperation = []
         sender.enumerateDraggingItems(for: self, classes: [NSPasteboardItem.self]) { draggingItem, _, _ in
-            if let item = draggingItem.item as? NSPasteboardItem,
-               let data = item.data(forType: .creature)
-            {
-                let creature: Creature
-                do {
-                    creature = try JSONDecoder().decode(Creature.self, from: data)
-                } catch {
-                    print("Decoding Creature from pasteboard failed: \(error.localizedDescription)")
-                    return
-                }
+            guard let item = draggingItem.item as? NSPasteboardItem,
+                  let data = item.data(forType: .creature) else { return }
 
-                let size = self.scene.dungeon.gridSize * CGFloat(creature.gridSquares)
-                let cameraSize = self.scene.convert(size, to: self.scene.cameraNode)
-
-                print("size [scene] = \(size)")
-                print("size [view] = \(cameraSize)")
-
-                // Use camera size so the dragging image reflects the scale factor.
-                print("draggingFrame = \(draggingItem.draggingFrame)")
-                draggingItem.setDraggingFrame(
-                    CGRect(origin: draggingLocation, size: cameraSize),
-                    contents: creature.tokenImage,
-                )
-                print("draggingFrame ← \(draggingItem.draggingFrame)")
-
-                // Make a shadow by using the token as the mask of a crop node.
-                let texture = SKTexture(image: creature.tokenImage)
-                let shadowNode = ShadowNode(texture: texture, size: size)
-                shadowNode.name = self.shadowNodeName
-                shadowNode.position = draggingLocationInScene
-                shadowNode.zPosition = DungeonScene.ZPosition.tokens.rawValue
-                self.scene.addChild(shadowNode)
-
-                // We can accept this drag.
-                dragOperation = .generic
+            let creature: Creature
+            do {
+                creature = try JSONDecoder().decode(Creature.self, from: data)
+            } catch {
+                print("Decoding Creature from pasteboard failed: \(error.localizedDescription)")
+                return
             }
+
+            let size = self.scene.dungeon.gridSize * CGFloat(creature.gridSquares)
+            let cameraSize = self.scene.convert(size, to: self.scene.cameraNode)
+
+            print("size [scene] = \(size)")
+            print("size [view] = \(cameraSize)")
+
+            // Use camera size so the dragging image reflects the scale factor.
+            print("draggingFrame = \(draggingItem.draggingFrame)")
+            draggingItem.setDraggingFrame(
+                CGRect(origin: draggingLocation, size: cameraSize),
+                contents: creature.tokenImage,
+            )
+            print("draggingFrame ← \(draggingItem.draggingFrame)")
+
+            // Make a shadow by using the token as the mask of a crop node.
+            let texture = SKTexture(image: creature.tokenImage)
+            let shadowNode = ShadowNode(texture: texture, size: size)
+            shadowNode.name = self.shadowNodeName
+            shadowNode.position = draggingLocationInScene
+            shadowNode.zPosition = DungeonScene.ZPosition.tokens.rawValue
+            self.scene.addChild(shadowNode)
+
+            // We can accept this drag.
+            dragOperation = .generic
         }
 
         return dragOperation
@@ -445,17 +444,15 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
 
         // As discussed above, thanks to SwiftUI, the image is offset from draggingLocation (the mouse cursor).
         // Since we want the image to drop where it seems to be, we need to get its actual dragging frame.
-        var draggingFrame = CGRect.zero
         sender.enumerateDraggingItems(for: self, classes: [NSPasteboardItem.self]) { draggingItem, _, _ in
-            draggingFrame = draggingItem.draggingFrame
-            print("draggingFrame [view] = \(draggingFrame)")
-        }
+            print("draggingFrame [view] = \(draggingItem.draggingFrame)")
 
-        if let shadowNode = scene.childNode(withName: shadowNodeName) {
-            shadowNode.position = scene
-                .convertPoint(fromView: draggingFrame.mid)
-                .snapTo(scene.dungeon.gridSize)
-            print("position ← \(shadowNode.position)")
+            if let shadowNode = self.scene.childNode(withName: self.shadowNodeName) as? ShadowNode {
+                shadowNode.position = CGRect(origin: self.scene.convertPoint(fromView: draggingItem.draggingFrame.mid),
+                                             bounds: shadowNode.size)
+                    .snapTo(self.scene.dungeon.gridSize)
+                print("position ← \(shadowNode.position)")
+            }
         }
 
         return .generic
@@ -490,13 +487,24 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
         // shadow.
         var dropped = false
         sender.enumerateDraggingItems(for: self, classes: [NSPasteboardItem.self]) { draggingItem, _, _ in
-            let draggingFrame = draggingItem.draggingFrame
-            let dropPosition = self.scene
-                .convertPoint(fromView: draggingFrame.mid)
+            guard let item = draggingItem.item as? NSPasteboardItem,
+                  let data = item.data(forType: .creature) else { return }
+
+            let creature: Creature
+            do {
+                creature = try JSONDecoder().decode(Creature.self, from: data)
+            } catch {
+                print("Decoding Creature from pasteboard failed: \(error.localizedDescription)")
+                return
+            }
+
+            print("draggingFrame [view] = \(draggingItem.draggingFrame)")
+
+            let dropPosition = CGRect(origin: self.scene.convertPoint(fromView: draggingItem.draggingFrame.mid),
+                                      bounds: self.scene.dungeon.gridSize * CGFloat(creature.gridSquares))
                 .snapTo(self.scene.dungeon.gridSize)
             print("dropPosition ← \(dropPosition)")
 
-            print("draggingFrame [view] = \(draggingFrame)")
             draggingItem.setDraggingFrame(
                 CGRect(origin: self.scene.convertPoint(toView: dropPosition),
                        bounds: draggingItem.draggingFrame.size),
@@ -504,20 +512,8 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
             )
             print("draggingFrame [view] ← \(draggingItem.draggingFrame)")
 
-            // Receive the Creature data.
-            guard let data = sender.draggingPasteboard.data(forType: .creature) else {
-                print("Creature not found on pasteboard")
-                return
-            }
-
-            do {
-                let creature = try JSONDecoder().decode(Creature.self, from: data)
-                self.scene.dungeon.addToken(forCreature: creature, at: dropPosition)
-                dropped = true
-            } catch {
-                print("Decoding Creature from pasteboard failed: \(error.localizedDescription)")
-                return
-            }
+            self.scene.dungeon.addToken(forCreature: creature, at: dropPosition)
+            dropped = true
         }
 
         return dropped

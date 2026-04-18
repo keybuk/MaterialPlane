@@ -10,6 +10,79 @@ import Foundation
 import Testing
 @testable import MaterialPlane
 
+struct CGRectGridTests {
+    private static let points = [
+        CGPoint(x: -100, y: -100),
+        CGPoint(x: -85, y: -70),
+        CGPoint(x: -55, y: -60),
+        CGPoint(x: -50, y: -50),
+        CGPoint(x: -20, y: -55),
+        CGPoint(x: 0, y: 0),
+        CGPoint(x: 20, y: 55),
+        CGPoint(x: 55, y: 60),
+        CGPoint(x: 85, y: 70),
+        CGPoint(x: 100, y: 100),
+    ]
+
+    private static let expectedCenters = [
+        CGPoint(x: -125, y: -125),
+        CGPoint(x: -75, y: -75),
+        CGPoint(x: -75, y: -75),
+        CGPoint(x: -75, y: -75),
+        CGPoint(x: -25, y: -75),
+        CGPoint(x: -25, y: -25),
+        CGPoint(x: 25, y: 75),
+        CGPoint(x: 75, y: 75),
+        CGPoint(x: 75, y: 75),
+        CGPoint(x: 125, y: 125),
+    ]
+
+    private static let expectedIntersections = [
+        CGPoint(x: -100, y: -100),
+        CGPoint(x: -100, y: -50),
+        CGPoint(x: -50, y: -50),
+        CGPoint(x: -50, y: -50),
+        CGPoint(x: 0, y: -50),
+        CGPoint(x: 0, y: 0),
+        CGPoint(x: 0, y: 50),
+        CGPoint(x: 50, y: 50),
+        CGPoint(x: 100, y: 50),
+        CGPoint(x: 100, y: 100),
+    ]
+
+    @Test(arguments: zip(points, expectedCenters))
+    func `snapTo(_:) for grid sized rect`(_ point: CGPoint, expectedPoint: CGPoint) {
+        #expect(CGRect(origin: point, bounds: .square(50)).snapTo(.square(50)) == expectedPoint)
+    }
+
+    @Test(arguments: zip(points, expectedIntersections))
+    func `snapTo(_:) for double sized rect`(_ point: CGPoint, expectedPoint: CGPoint) {
+        #expect(CGRect(origin: point, bounds: .square(100)).snapTo(.square(50)) == expectedPoint)
+    }
+
+    @Test(arguments: zip(points, expectedCenters))
+    func `snapTo(_:) rounds up rect`(_ point: CGPoint, expectedPoint: CGPoint) {
+        #expect(CGRect(origin: point, bounds: .square(25)).snapTo(.square(50)) == expectedPoint)
+    }
+
+    @Test(arguments: zip(points, expectedIntersections))
+    func `snapTo(_:) with zero size rect`(_ point: CGPoint, expectedPoint: CGPoint) {
+        #expect(CGRect(origin: point, bounds: .zero).snapTo(.square(50)) == expectedPoint)
+    }
+
+    @Test
+    func `snapTo(_:) with a rectangular grid and grid sized rect`() {
+        #expect(CGRect(origin: CGPoint(x: 55, y: 65), bounds: CGSize(width: 30, height: 40))
+            .snapTo(CGSize(width: 30, height: 40)) == CGPoint(x: 45, y: 60))
+    }
+
+    @Test
+    func `snapTo(_:) with a rectangular grid and double sized rect`() {
+        #expect(CGRect(origin: CGPoint(x: 55, y: 65), bounds: CGSize(width: 60, height: 80))
+            .snapTo(CGSize(width: 30, height: 40)) == CGPoint(x: 60, y: 80))
+    }
+}
+
 struct CGRectTests {
     @Test
     func `CGRect with bounds defaults to center anchor`() {

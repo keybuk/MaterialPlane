@@ -93,6 +93,23 @@ struct CGSizeTests {
     }
 
     @Test
+    func `rounded(_:)`() {
+        #expect(CGSize(width: 22.5, height: 15).rounded(.awayFromZero) == CGSize(width: 23, height: 15))
+    }
+
+    @Test
+    func `rounded(toMultipleOf:)`() {
+        #expect(CGSize(width: 22.5, height: 15)
+            .rounded(toMultipleOf: CGSize.square(5)) == CGSize(width: 25, height: 15))
+    }
+
+    @Test
+    func `rounded(toMultipleOf:rule:)`() {
+        #expect(CGSize(width: 22.5, height: 15)
+            .rounded(toMultipleOf: CGSize.square(5), rule: .towardZero) == CGSize(width: 20, height: 15))
+    }
+
+    @Test
     func `truncatingRemainder(dividingBy:) with CGFloat`() {
         let size = CGSize(width: 22.5, height: 20)
         let divisor: CGFloat = 5

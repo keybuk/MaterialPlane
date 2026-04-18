@@ -132,12 +132,12 @@ class SelectionNode: SKShapeNode, RedrawableNode {
         if event.modifierFlags.contains(.option) {
             movement
         } else if let mouseDownToken {
-            (mouseDownToken.position + movement)
-                .snapTo(scene.dungeon.gridSize, onto: .square)
+            CGRect(origin: mouseDownToken.position + movement, bounds: mouseDownToken.size)
+                .snapTo(scene.dungeon.gridSize)
                 - mouseDownToken.position
         } else {
             (rect.origin + movement)
-                .snapTo(scene.dungeon.gridSize, onto: .intersection)
+                .snapTo(scene.dungeon.gridSize)
                 - rect.origin
         }
     }
@@ -211,7 +211,6 @@ class SelectionNode: SKShapeNode, RedrawableNode {
         let keyModifierFlags = event.keyModifierFlags.subtracting([.capsLock])
 
         // Arrow keys move selection by grid squares.
-        // FIXME: modifiers
         switch keyCode {
         case kVK_LeftArrow where keyModifierFlags.isSubset(of: [.function, .numericPad]):
             scene.dungeon.moveTokens(

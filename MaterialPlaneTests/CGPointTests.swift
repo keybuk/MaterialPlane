@@ -24,20 +24,7 @@ struct CGPointGridTests {
         CGPoint(x: 100, y: 100),
     ]
 
-    private static let squares = [
-        CGPoint(x: -125, y: -125),
-        CGPoint(x: -75, y: -75),
-        CGPoint(x: -75, y: -75),
-        CGPoint(x: -75, y: -75),
-        CGPoint(x: -25, y: -75),
-        CGPoint(x: -25, y: -25),
-        CGPoint(x: 25, y: 75),
-        CGPoint(x: 75, y: 75),
-        CGPoint(x: 75, y: 75),
-        CGPoint(x: 125, y: 125),
-    ]
-
-    private static let intersections = [
+    private static let expectedPoints = [
         CGPoint(x: -100, y: -100),
         CGPoint(x: -100, y: -50),
         CGPoint(x: -50, y: -50),
@@ -50,30 +37,14 @@ struct CGPointGridTests {
         CGPoint(x: 100, y: 100),
     ]
 
-    @Test
-    func `snapTo(:_) defaults to square`() {
-        #expect(CGPoint.zero.snapTo(.square(50)) == CGPoint(x: -25, y: -25))
-    }
-
-    @Test(arguments: zip(points, squares))
-    func `snapTo(_:onto:.square)`(_ point: CGPoint, square: CGPoint) {
-        #expect(point.snapTo(.square(50), onto: .square) == square)
-    }
-
-    @Test(arguments: zip(points, intersections))
-    func `snapTo(_:onto:.intersection)`(_ point: CGPoint, intersection: CGPoint) {
-        #expect(point.snapTo(.square(50), onto: .intersection) == intersection)
+    @Test(arguments: zip(points, expectedPoints))
+    func `snapTo(_:)`(_ point: CGPoint, expectedPoint: CGPoint) {
+        #expect(point.snapTo(.square(50)) == expectedPoint)
     }
 
     @Test
-    func `snapTo(_:onto:.square) with a rectangular grid`() {
-        #expect(CGPoint(x: 55, y: 65).snapTo(CGSize(width: 30, height: 40), onto: .square)
-            == CGPoint(x: 45, y: 60))
-    }
-
-    @Test
-    func `snapTo(_:onto:.intersection) with a rectangular grid`() {
-        #expect(CGPoint(x: 55, y: 65).snapTo(CGSize(width: 30, height: 40), onto: .intersection)
+    func `snapTo(_:) with a rectangular grid`() {
+        #expect(CGPoint(x: 55, y: 65).snapTo(CGSize(width: 30, height: 40))
             == CGPoint(x: 60, y: 80))
     }
 }
@@ -141,6 +112,22 @@ struct CGPointTests {
         var mutated = point
         mutated /= size
         #expect(mutated == point / size)
+    }
+
+    @Test
+    func `rounded(_:)`() {
+        #expect(CGPoint(x: 22.5, y: 15).rounded(.awayFromZero) == CGPoint(x: 23, y: 15))
+    }
+
+    @Test
+    func `rounded(toMultipleOf:)`() {
+        #expect(CGPoint(x: 22.5, y: 15).rounded(toMultipleOf: CGSize.square(5)) == CGPoint(x: 25, y: 15))
+    }
+
+    @Test
+    func `rounded(toMultipleOf:rule:)`() {
+        #expect(CGPoint(x: 22.5, y: 15)
+            .rounded(toMultipleOf: CGSize.square(5), rule: .towardZero) == CGPoint(x: 20, y: 15))
     }
 
     @Test
