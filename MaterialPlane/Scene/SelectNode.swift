@@ -19,11 +19,11 @@ class SelectNode: SKShapeNode, RedrawableNode {
         case subtract
 
         init(modifierFlags: NSEvent.ModifierFlags) {
-            // Reset the selection unless ⌘ or ⌥ are held.
-            self = if modifierFlags.contains(.command) {
-                .add
-            } else if modifierFlags.contains(.option) {
+            // Reset the selection unless ⌘ or ⌘ ⇧ are held.
+            self = if modifierFlags.isSuperset(of: [.command, .shift]) {
                 .subtract
+            } else if modifierFlags.isSuperset(of: [.command]) {
+                .add
             } else {
                 .replace
             }

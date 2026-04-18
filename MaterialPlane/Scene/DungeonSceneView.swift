@@ -448,9 +448,15 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
             print("draggingFrame [view] = \(draggingItem.draggingFrame)")
 
             if let shadowNode = self.scene.childNode(withName: self.shadowNodeName) as? ShadowNode {
-                shadowNode.position = CGRect(origin: self.scene.convertPoint(fromView: draggingItem.draggingFrame.mid),
-                                             bounds: shadowNode.size)
+                if NSEvent.modifierFlags.contains(.option) {
+                    shadowNode.position = self.scene.convertPoint(fromView: draggingItem.draggingFrame.mid)
+                } else {
+                    shadowNode.position = CGRect(
+                        origin: self.scene.convertPoint(fromView: draggingItem.draggingFrame.mid),
+                        bounds: shadowNode.size,
+                    )
                     .snapTo(self.scene.dungeon.gridSize)
+                }
                 print("position ← \(shadowNode.position)")
             }
         }
@@ -500,9 +506,13 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
 
             print("draggingFrame [view] = \(draggingItem.draggingFrame)")
 
-            let dropPosition = CGRect(origin: self.scene.convertPoint(fromView: draggingItem.draggingFrame.mid),
-                                      bounds: self.scene.dungeon.gridSize * CGFloat(creature.gridSquares))
-                .snapTo(self.scene.dungeon.gridSize)
+            let dropPosition = if NSEvent.modifierFlags.contains(.option) {
+                self.scene.convertPoint(fromView: draggingItem.draggingFrame.mid)
+            } else {
+                CGRect(origin: self.scene.convertPoint(fromView: draggingItem.draggingFrame.mid),
+                       bounds: self.scene.dungeon.gridSize * CGFloat(creature.gridSquares))
+                    .snapTo(self.scene.dungeon.gridSize)
+            }
             print("dropPosition ← \(dropPosition)")
 
             draggingItem.setDraggingFrame(
