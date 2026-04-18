@@ -136,18 +136,12 @@ class SelectionNode: SKShapeNode, RedrawableNode {
                 .snapTo(scene.dungeon.gridSize)
                 - mouseDownToken.position
         } else {
-            (rect.origin + movement)
-                .snapTo(scene.dungeon.gridSize)
-                - rect.origin
+            movement.rounded(toMultipleOf: scene.dungeon.gridSize)
         }
     }
 
     private func dragSelection(by dragMovement: CGSize, in scene: DungeonScene, from event: NSEvent) {
         let movement = snapMovement(dragMovement, in: scene, from: event)
-
-        // Move our position, rather than recalculate the selectedFrame, since the relative position of
-        // selected tokens remains unchanged.
-        position = .zero + convert(movement, from: scene)
 
         for key in scene.dungeon.selection {
             guard let token = scene.dungeon.tokens[key],
@@ -163,8 +157,6 @@ class SelectionNode: SKShapeNode, RedrawableNode {
         }
         guard let lastDragMovement else { return }
 
-        position = .zero
-
         scene.dungeon.moveTokens(
             scene.dungeon.selection,
             by: snapMovement(lastDragMovement, in: scene, from: event),
@@ -179,8 +171,6 @@ class SelectionNode: SKShapeNode, RedrawableNode {
             preconditionFailure("mouseCancelled(with:) called while SelectionNode not in scene")
         }
         guard lastDragMovement != nil else { return }
-
-        position = .zero
 
         for key in scene.dungeon.selection {
             guard let token = scene.dungeon.tokens[key],
