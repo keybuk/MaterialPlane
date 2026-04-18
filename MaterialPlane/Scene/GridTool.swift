@@ -70,7 +70,7 @@ class GridTool: NSResponder {
 
         guard let mapNode = gridNode.mapNode,
               let rect = gridNode.rect,
-              rect.size.minMagnitude > 0.1
+              rect.size.minMagnitude > GridNode.minimumGridLength
         else { return }
 
         // Our coordinates are relative to the current anchor point, so we need to convert them to source

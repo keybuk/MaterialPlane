@@ -24,15 +24,13 @@ class GridNode: SKShapeNode, RedrawableNode {
     /// Default `strokeColor` for grids overlaying other nodes.
     static let overlayColor = NSColor(deviceWhite: 0.2, alpha: 0.8)
 
-    /// Minimum length in pixels of a grid side.
+    /// Minimum length in pixels of a grid square.
+    static let minimumGridLength: CGFloat = 0.1
+
+    /// Minimum length in pixels to draw the complete grid.
     ///
     /// Below this threshold we draw a single box rather than the full grid, so as not to overwhelm the scene.
-    static let minimumGridLength: CGFloat = 25
-
-    /// Minimum length in pixels of a single grid box.
-    ///
-    /// Below this threshold, nothing is drawn.
-    static let minimumSingleGridLength: CGFloat = 0.1
+    static let minimumGridDrawLength: CGFloat = 25
 
     /// Node onto which this grid is overlayed.
     ///
@@ -155,14 +153,13 @@ class GridNode: SKShapeNode, RedrawableNode {
         // Draw the grid, adjusting line width based on camera scale.
         // If the grid square would be too small, just draw as a single box, to avoid overwhelming the screen.
         lineWidth = scene.cameraNode.scale.max < 1 ? 2 / scene.cameraNode.scale.max : 2
-        if gridSize.minMagnitude >= GridNode.minimumGridLength {
+        if gridSize.minMagnitude >= GridNode.minimumGridDrawLength {
             path = pathForGrid(size: abs(gridSize), bounds: bounds)
-        } else if gridSize.minMagnitude >= GridNode.minimumSingleGridLength {
+        } else if gridSize.minMagnitude >= GridNode.minimumGridLength {
             path = CGPath(rect: CGRect(origin: .zero, size: gridSize),
                           transform: nil)
         } else {
             path = nil
-            return
         }
 
         if subGridDivider != 0 {
