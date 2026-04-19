@@ -49,7 +49,7 @@ struct ToolsToolbar: ToolbarContent {
 }
 
 #Preview {
-    @Previewable @State var editor = Editor(role: .dungeonMaster)
+    @Previewable @State var editor = Editor()
     NavigationView {}
         .toolbar {
             ToolsToolbar(editor: $editor)

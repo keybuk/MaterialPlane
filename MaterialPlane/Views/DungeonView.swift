@@ -10,8 +10,18 @@ import SwiftUI
 
 struct DungeonView: NSViewRepresentable {
     @ObservedObject var dungeon: Dungeon
-    @Binding var editor: Editor
+    @Binding var editor: Editor?
     let url: URL?
+
+    var role: Dungeon.Role {
+        editor != nil ? .dungeonMaster : .player
+    }
+
+    init(dungeon: Dungeon, editor: Binding<Editor?> = .constant(nil), url: URL?) {
+        self.dungeon = dungeon
+        _editor = editor
+        self.url = url
+    }
 
     func makeCoordinator() -> Coordinator {
         Coordinator(editor: $editor)
@@ -21,7 +31,7 @@ struct DungeonView: NSViewRepresentable {
         let nsView = DungeonSceneView()
         nsView.viewDelegate = context.coordinator
 
-        let scene = DungeonScene(dungeon: dungeon, role: editor.role, url: url)
+        let scene = DungeonScene(dungeon: dungeon, role: role, url: url)
         nsView.presentScene(scene)
 
         #if DEBUG
@@ -40,7 +50,7 @@ struct DungeonView: NSViewRepresentable {
         if nsView.scene.dungeon !== dungeon {
             print("💾 Dungeon changed")
 
-            let scene = DungeonScene(dungeon: dungeon, role: editor.role, url: url)
+            let scene = DungeonScene(dungeon: dungeon, role: role, url: url)
             nsView.presentScene(scene)
         }
         if nsView.scene.url != url {
@@ -50,12 +60,14 @@ struct DungeonView: NSViewRepresentable {
         }
 
         // Update the scene camera from SwiftUI.
-        nsView.scene.setCamera(position: dungeon.camera[editor.role].pendingPosition,
-                               scale: dungeon.camera[editor.role].pendingScale,
-                               zRotation: dungeon.camera[editor.role].pendingRotation)
+        nsView.scene.setCamera(position: dungeon.camera[role].pendingPosition,
+                               scale: dungeon.camera[role].pendingScale,
+                               zRotation: dungeon.camera[role].pendingRotation)
 
         // Update the editor from SwiftUI.
-        nsView.setEditor(editor)
+        if let editor {
+            nsView.setEditor(editor)
+        }
     }
 }
 
@@ -71,18 +83,18 @@ extension DungeonView {
     /// and `updateNSView`, and since it's a class type, can be used as a delegate by `DungeonScene` to update
     /// bindings and observables.
     class Coordinator: DungeonSceneViewDelegate {
-        @Binding var editor: Editor
+        @Binding var editor: Editor?
 
-        init(editor: Binding<Editor>) {
+        init(editor: Binding<Editor?>) {
             _editor = editor
         }
 
         func setEditor(tool: Editor.Tool? = nil, effect: Effect? = nil) {
             if let tool {
-                editor.tool = tool
+                editor?.tool = tool
             }
             if let effect {
-                editor.effect = effect
+                editor?.effect = effect
             }
         }
     }

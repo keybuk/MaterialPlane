@@ -6,6 +6,7 @@
 //
 
 import CoreGraphics
+import SwiftUI
 
 /// Camera position within the Dungeon.
 ///
@@ -148,4 +149,8 @@ extension Camera {
     mutating func rotateRight() {
         pendingRotation = (pendingRotation ?? rotation) + Camera.rotationAngle
     }
+}
+
+extension FocusedValues {
+    @Entry var camera: Binding<Camera>?
 }

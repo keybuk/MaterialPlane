@@ -9,6 +9,7 @@ import OrderedCollections
 import SwiftUI
 
 struct PasteboardCommands: Commands {
+    @FocusedBinding(\.camera) private var camera
     @FocusedBinding(\.editor) private var editor
     @FocusedObject private var dungeon: Dungeon?
 
@@ -26,7 +27,7 @@ struct PasteboardCommands: Commands {
             }
             .keyboardShortcut("A", modifiers: [.option, .command])
             .disabled(
-                editor?.role != .dungeonMaster
+                editor == nil
                     || dungeon?.selection.isEmpty ?? true,
             )
 
@@ -42,24 +43,24 @@ struct PasteboardCommands: Commands {
             }
             .keyboardShortcut("I", modifiers: [.shift, .command])
             .disabled(
-                editor?.role != .dungeonMaster
+                editor == nil
                     || dungeon?.tokens.isEmpty ?? true,
             )
 
             Button {
-                guard let dungeon, let role = editor?.role else { return }
+                guard let dungeon, editor != nil else { return }
                 print("📋 Duplicate")
                 let tokens = dungeon.selection.compactMap { key in
                     dungeon.tokens[key]
                 }
 
-                dungeon.addTokens(tokens, within: dungeon.camera[role].frame, actionName: "Duplicate")
+                dungeon.addTokens(tokens, within: camera?.frame, actionName: "Duplicate")
             } label: {
                 Label("Duplicate", systemImage: "plus.square.on.square")
             }
             .keyboardShortcut("D")
             .disabled(
-                editor?.role != .dungeonMaster
+                editor == nil
                     || dungeon?.selection.isEmpty ?? true,
             )
         }

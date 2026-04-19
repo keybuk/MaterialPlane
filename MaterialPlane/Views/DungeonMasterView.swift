@@ -17,7 +17,7 @@ struct DungeonMasterView: View {
     @ObservedObject var dungeon: Dungeon
 
     @SceneStorage("DungeonMasterView.session") private var session = Session()
-    @State private var editor = Editor(role: .dungeonMaster)
+    @State private var editor = Editor()
     @State private var showInspector: Bool = true
     @State private var showSidebar: NavigationSplitViewVisibility = .all
 
@@ -31,7 +31,7 @@ struct DungeonMasterView: View {
         } detail: {
             GeometryReader { geometry in
                 DungeonView(dungeon: dungeon,
-                            editor: $editor,
+                            editor: Binding($editor),
                             url: documentConfiguration?.fileURL)
                     .contentShape(
                         Rectangle()
@@ -71,6 +71,7 @@ struct DungeonMasterView: View {
         .tokenFileImporter(dungeon: dungeon, camera: dungeon.camera[.dungeonMaster])
         .focusedSceneObject(dungeon)
         .focusedSceneValue(session)
+        .focusedSceneValue(\.camera, $dungeon.camera[.dungeonMaster])
         .focusedSceneValue(\.editor, $editor)
         .onChange(of: ObjectIdentifier(dungeon), initial: true) { _, _ in
             print("💾 Dungeon Master")

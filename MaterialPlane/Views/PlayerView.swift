@@ -11,12 +11,9 @@ struct PlayerView: View {
     var session: Session
     @ObservedObject var dungeon: Dungeon
 
-    @State private var editor = Editor(role: .player, tool: .hand)
-
     var body: some View {
         GeometryReader { geometry in
             DungeonView(dungeon: dungeon,
-                        editor: $editor,
                         url: session.url)
                 .contentShape(
                     Rectangle()
@@ -27,7 +24,7 @@ struct PlayerView: View {
         .toolbarBackground(.hidden, for: .windowToolbar)
         .focusedSceneObject(dungeon)
         .focusedSceneValue(session)
-        .focusedSceneValue(\.editor, $editor)
+        .focusedSceneValue(\.camera, $dungeon.camera[.player])
         .onChange(of: ObjectIdentifier(dungeon), initial: true) { _, _ in
             print("💾 Player")
             print("session = \(session.id)")

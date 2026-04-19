@@ -40,7 +40,7 @@ struct InsertCommands: Commands {
                 Label("Sphere", systemImage: "circle")
             }
             .keyboardShortcut("O", modifiers: [])
-            .disabled(editor?.role != .dungeonMaster)
+            .disabled(editor == nil)
 
             Button {
                 editor?.tool = .effect
@@ -49,7 +49,7 @@ struct InsertCommands: Commands {
                 Label("Emanation", systemImage: "smallcircle.filled.circle")
             }
             .keyboardShortcut("E", modifiers: [])
-            .disabled(editor?.role != .dungeonMaster)
+            .disabled(editor == nil)
 
             Button {
                 editor?.tool = .effect
@@ -58,7 +58,7 @@ struct InsertCommands: Commands {
                 Label("Cylinder", systemImage: "cylinder")
             }
             .keyboardShortcut("Y", modifiers: [])
-            .disabled(editor?.role != .dungeonMaster)
+            .disabled(editor == nil)
 
             Button {
                 editor?.tool = .effect
@@ -67,7 +67,7 @@ struct InsertCommands: Commands {
                 Label("Cube", systemImage: "cube")
             }
             .keyboardShortcut("U", modifiers: [])
-            .disabled(editor?.role != .dungeonMaster)
+            .disabled(editor == nil)
 
             Button {
                 editor?.tool = .effect
@@ -76,7 +76,7 @@ struct InsertCommands: Commands {
                 Label("Line", systemImage: "line.diagonal")
             }
             .keyboardShortcut("L", modifiers: [])
-            .disabled(editor?.role != .dungeonMaster)
+            .disabled(editor == nil)
 
             Button {
                 editor?.tool = .effect
@@ -85,7 +85,7 @@ struct InsertCommands: Commands {
                 Label("Line of Sight", systemImage: "eye")
             }
             .keyboardShortcut("I", modifiers: [])
-            .disabled(editor?.role != .dungeonMaster)
+            .disabled(editor == nil)
 
             Button {
                 editor?.tool = .effect
@@ -94,7 +94,7 @@ struct InsertCommands: Commands {
                 Label("Cone", systemImage: "cone")
             }
             .keyboardShortcut("C", modifiers: [])
-            .disabled(editor?.role != .dungeonMaster)
+            .disabled(editor == nil)
             #endif
         }
     }

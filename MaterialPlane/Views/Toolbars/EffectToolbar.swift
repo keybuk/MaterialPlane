@@ -48,7 +48,7 @@ struct EffectToolbar: ToolbarContent {
 }
 
 #Preview {
-    @Previewable @State var editor = Editor(role: .dungeonMaster)
+    @Previewable @State var editor = Editor()
     NavigationView {}
         .toolbar {
             EffectToolbar(editor: $editor)

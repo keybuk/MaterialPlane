@@ -21,9 +21,6 @@ struct Editor {
         case room
     }
 
-    /// Role for the scene.
-    let role: Dungeon.Role
-
     /// Selected editing tool.
     var tool = Tool.select
 

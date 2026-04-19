@@ -176,35 +176,35 @@ class DungeonSceneView: SKView, NSMenuItemValidation {
         // Workaround that here by capturing things that should come from SwiftUI and send them back so that
         // the source of truth state object gets changed, and then we get informed the right way.
         // Editing.
-        case kVK_Delete where keyModifierFlags.isSubset(of: .command) && scene.role == .dungeonMaster:
+        case kVK_Delete where keyModifierFlags.isSubset(of: .command):
             NSApp.sendAction(#selector(NSText.delete(_:)), to: nil, from: nil)
         // Tools.
-        case kVK_Space where keyModifierFlags.isEmpty && scene.role == .dungeonMaster:
+        case kVK_Space where keyModifierFlags.isEmpty:
             viewDelegate?.setEditor(tool: .select, effect: nil)
-        case kVK_ANSI_V where keyModifierFlags.isEmpty && scene.role == .dungeonMaster:
+        case kVK_ANSI_V where keyModifierFlags.isEmpty:
             viewDelegate?.setEditor(tool: .hand, effect: nil)
-        case kVK_ANSI_F where keyModifierFlags.isEmpty && scene.role == .dungeonMaster:
+        case kVK_ANSI_F where keyModifierFlags.isEmpty:
             viewDelegate?.setEditor(tool: .effect, effect: nil)
-        case kVK_ANSI_M where keyModifierFlags.isEmpty && scene.role == .dungeonMaster:
+        case kVK_ANSI_M where keyModifierFlags.isEmpty:
             viewDelegate?.setEditor(tool: .measure, effect: nil)
-        case kVK_ANSI_G where keyModifierFlags.isEmpty && scene.role == .dungeonMaster:
+        case kVK_ANSI_G where keyModifierFlags.isEmpty:
             viewDelegate?.setEditor(tool: .grid, effect: nil)
-        case kVK_ANSI_R where keyModifierFlags.isEmpty && scene.role == .dungeonMaster:
+        case kVK_ANSI_R where keyModifierFlags.isEmpty:
             viewDelegate?.setEditor(tool: .room, effect: nil)
         // Areas of Effect.
-        case kVK_ANSI_O where keyModifierFlags.isEmpty && scene.role == .dungeonMaster:
+        case kVK_ANSI_O where keyModifierFlags.isEmpty:
             viewDelegate?.setEditor(tool: .effect, effect: .sphere)
-        case kVK_ANSI_E where keyModifierFlags.isEmpty && scene.role == .dungeonMaster:
+        case kVK_ANSI_E where keyModifierFlags.isEmpty:
             viewDelegate?.setEditor(tool: .effect, effect: .emanation)
-        case kVK_ANSI_Y where keyModifierFlags.isEmpty && scene.role == .dungeonMaster:
+        case kVK_ANSI_Y where keyModifierFlags.isEmpty:
             viewDelegate?.setEditor(tool: .effect, effect: .cylinder)
-        case kVK_ANSI_U where keyModifierFlags.isEmpty && scene.role == .dungeonMaster:
+        case kVK_ANSI_U where keyModifierFlags.isEmpty:
             viewDelegate?.setEditor(tool: .effect, effect: .cube)
-        case kVK_ANSI_L where keyModifierFlags.isEmpty && scene.role == .dungeonMaster:
+        case kVK_ANSI_L where keyModifierFlags.isEmpty:
             viewDelegate?.setEditor(tool: .effect, effect: .line)
-        case kVK_ANSI_I where keyModifierFlags.isEmpty && scene.role == .dungeonMaster:
+        case kVK_ANSI_I where keyModifierFlags.isEmpty:
             viewDelegate?.setEditor(tool: .effect, effect: .lineOfSight)
-        case kVK_ANSI_C where keyModifierFlags.isEmpty && scene.role == .dungeonMaster:
+        case kVK_ANSI_C where keyModifierFlags.isEmpty:
             viewDelegate?.setEditor(tool: .effect, effect: .cone)
         // Call the default responder to handle the key.
         default:
