@@ -104,6 +104,11 @@ final class SelectionNode: SKShapeNode, RedrawableNode {
     /// Distance of last mouseDragged event from ``mouseDownLocation`` in scene coordinates.
     private var lastDragMovement: CGSize?
 
+    override var acceptsFirstResponder: Bool {
+        get { true }
+        set {}
+    }
+
     override func mouseDown(with event: NSEvent) {
         guard let scene = scene as? DungeonScene else {
             preconditionFailure("mouseDown(with:) called while SelectionNode not in scene")

@@ -46,10 +46,10 @@ final class DungeonScene: SKScene {
     }
 
     /// The camera node in the scene that determines what part of the scene’s coordinate space is visible in the view.
-    var cameraNode: SKCameraNode {
+    var cameraNode: CameraNode {
         get {
             precondition(super.camera != nil, "DungeonScene is missing camera node")
-            return super.camera!
+            return super.camera as! CameraNode
         }
         set { super.camera = newValue }
     }
@@ -142,8 +142,7 @@ final class DungeonScene: SKScene {
             cameraChangeTime = nil
         }
 
-        // Call the view's update function. It's not the delegate because then it would get called instead.
-        (view as? DungeonSceneView)?.update(timeInterval)
+        cameraNode.update(timeInterval)
     }
 
     /// Update MapNodes from the model Maps.
@@ -308,8 +307,8 @@ final class DungeonScene: SKScene {
 
     /// Adds the camera node to the scene.
     @discardableResult
-    func addCameraNode() -> SKCameraNode {
-        let cameraNode = SKCameraNode()
+    func addCameraNode() -> CameraNode {
+        let cameraNode = CameraNode()
 
         // Set the initial camera position.
         cameraNode.position = dungeon.camera[role].position

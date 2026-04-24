@@ -1,0 +1,86 @@
+//
+//  CameraNode.swift
+//  MaterialPlane
+//
+//  Created by Scott James Remnant on 4/22/26.
+//
+
+import Carbon.HIToolbox.Events
+import SpriteKit
+
+/// A node that determines which parts of the scene are visible within a view.
+///
+/// Extends the default SpriteKit camera node to support event handling.
+final class CameraNode: SKCameraNode {
+    /// Camera panning movement per frame.
+    static let keyboardPanningSpeed: CGFloat = 10
+
+    override var acceptsFirstResponder: Bool {
+        get { true }
+        set {}
+    }
+
+    /// Set of pressed leys that are panning the camera.
+    private var pressedKeys: Set<Int> = []
+
+    override func keyDown(with event: NSEvent) {
+        guard let scene = scene as? DungeonScene else {
+            preconditionFailure("keyDown(with:) called while CameraNode not in scene")
+        }
+
+        let keyCode = Int(event.keyCode)
+        let keyModifierFlags = event.keyModifierFlags.subtracting([.capsLock])
+
+        switch keyCode {
+        // Use WASD to pan the camera.
+        case kVK_ANSI_W where keyModifierFlags.isEmpty: fallthrough
+        case kVK_ANSI_A where keyModifierFlags.isEmpty: fallthrough
+        case kVK_ANSI_S where keyModifierFlags.isEmpty: fallthrough
+        case kVK_ANSI_D where keyModifierFlags.isEmpty:
+            pressedKeys.insert(keyCode)
+        // Home sets the scene camera.
+        case kVK_Home where keyModifierFlags.isSubset(of: .function):
+            scene.setCamera(position: .zero)
+        default:
+            break
+        }
+    }
+
+    override func keyUp(with event: NSEvent) {
+        let keyCode = Int(event.keyCode)
+        pressedKeys.remove(keyCode)
+    }
+
+    override func flagsChanged(with event: NSEvent) {
+        // If modifier keys get pressed, stop WASD panning so we don't get stuck.
+        if !event.keyModifierFlags.isSubset(of: [.capsLock]) {
+            pressedKeys.removeAll()
+        }
+    }
+
+    func update(_: TimeInterval) {
+        guard let scene = scene as? DungeonScene else {
+            preconditionFailure("update(_:) called while CameraNode not in scene")
+        }
+
+        if !pressedKeys.isEmpty {
+            // Use WASD to pan the camera, by calculating the delta of movement and translating from camera coordinates
+            // to scene coordinates to get the new location of the camera.
+            var delta = CGPoint.zero
+            if pressedKeys.contains(kVK_ANSI_W) {
+                delta.y += Self.keyboardPanningSpeed
+            }
+            if pressedKeys.contains(kVK_ANSI_S) {
+                delta.y -= Self.keyboardPanningSpeed
+            }
+            if pressedKeys.contains(kVK_ANSI_A) {
+                delta.x -= Self.keyboardPanningSpeed
+            }
+            if pressedKeys.contains(kVK_ANSI_D) {
+                delta.x += Self.keyboardPanningSpeed
+            }
+
+            scene.setCamera(position: convert(delta, to: scene))
+        }
+    }
+}

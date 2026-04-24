@@ -86,12 +86,4 @@ class SelectTool: NSResponder {
             selectionNode.flagsChanged(with: event)
         }
     }
-
-    override func keyDown(with event: NSEvent) {
-        if let selectNode {
-            selectNode.keyDown(with: event)
-        } else if let selectionNode = scene.cameraNode.childNode(withType: SelectionNode.self) {
-            selectionNode.keyDown(with: event)
-        }
-    }
 }

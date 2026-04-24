@@ -209,7 +209,7 @@ struct MapNodeUpdateTests {
     private func makeScene() -> DungeonScene {
         let scene = DungeonScene(dungeon: Dungeon(), role: .dungeonMaster)
 
-        let cameraNode = SKCameraNode()
+        let cameraNode = CameraNode()
         scene.addChild(cameraNode)
         scene.cameraNode = cameraNode
 

@@ -24,12 +24,6 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
     /// Observer for ``NSWindow.didChangeScreenNotification``
     private var didChangeScreenObserver: Any?
 
-    /// Set of pressed leys that are panning the camera.
-    private var pressedKeys: Set<Int> = []
-
-    /// Camera panning movement per frame.
-    private let keyboardPanningSpeed: CGFloat = 10
-
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
 
@@ -125,28 +119,6 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
         }
     }
 
-    func update(_: TimeInterval) {
-        if !pressedKeys.isEmpty {
-            // Use WASD to pan the camera, by calculating the delta of movement and translating from camera coordinates
-            // to scene coordinates to get the new location of the camera.
-            var delta = CGPoint.zero
-            if pressedKeys.contains(kVK_ANSI_W) {
-                delta.y += keyboardPanningSpeed
-            }
-            if pressedKeys.contains(kVK_ANSI_S) {
-                delta.y -= keyboardPanningSpeed
-            }
-            if pressedKeys.contains(kVK_ANSI_A) {
-                delta.x -= keyboardPanningSpeed
-            }
-            if pressedKeys.contains(kVK_ANSI_D) {
-                delta.x += keyboardPanningSpeed
-            }
-
-            scene.setCamera(position: scene.convert(delta, from: scene.cameraNode))
-        }
-    }
-
     // MARK: Keyboard
 
     override func keyDown(with event: NSEvent) {
@@ -156,18 +128,9 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
         let keyModifierFlags = event.keyModifierFlags.subtracting([.capsLock])
 
         switch keyCode {
-        // Use WASD to pan the camera.
-        case kVK_ANSI_W where keyModifierFlags.isEmpty: fallthrough
-        case kVK_ANSI_A where keyModifierFlags.isEmpty: fallthrough
-        case kVK_ANSI_S where keyModifierFlags.isEmpty: fallthrough
-        case kVK_ANSI_D where keyModifierFlags.isEmpty:
-            pressedKeys.insert(keyCode)
         // Escape cancels any in-progress event activity.
         case kVK_Escape where keyModifierFlags.isSubset(of: [.option, .command]):
             mouseCancelled(with: event)
-        // Home sets the scene camera.
-        case kVK_Home where keyModifierFlags.isSubset(of: .function):
-            scene.setCamera(position: .zero)
 
         // SwiftUI doesn't take part in the AppKit responder chain, but defers to it; so once DungeonSceneView
         // becomes the first responder (so we can receive key events), SwiftUI `.keyboardShortcut` without
@@ -206,31 +169,45 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
             viewDelegate?.setEditor(tool: .effect, effect: .lineOfSight)
         case kVK_ANSI_C where keyModifierFlags.isEmpty:
             viewDelegate?.setEditor(tool: .effect, effect: .cone)
-        // Call the default responder to handle the key.
         default:
-            defaultResponder?.keyDown(with: event)
+            break
         }
+
+        // Delegate to nodes that can handle key events.
+        for node in scene["//*"].filter(\.acceptsFirstResponder) {
+            node.keyDown(with: event)
+        }
+
+        // Delegate to the scene.
+        scene.keyDown(with: event)
     }
 
     override func keyUp(with event: NSEvent) {
         print("⌨️ keyUp \(event.keyCode) \(event.modifierFlags)")
 
-        let keyCode = Int(event.keyCode)
-
-        if pressedKeys.remove(keyCode) == nil {
-            defaultResponder?.keyUp(with: event)
+        // Delegate to nodes that can handle key events.
+        for node in scene["//*"].filter(\.acceptsFirstResponder) {
+            node.keyUp(with: event)
         }
+
+        // Delegate to the scene.
+        scene.keyUp(with: event)
     }
 
     override func flagsChanged(with event: NSEvent) {
         print("⌨️ flagsChanged \(event.modifierFlags)")
 
-        // If modifier keys get pressed, stop WASD panning so we don't get stuck.
-        if event.keyModifierFlags.isSubset(of: [.capsLock]) {
-            pressedKeys.removeAll()
+        defaultResponder?.flagsChanged(with: event)
+
+        // Delegate to nodes that can handle key events.
+        for node in scene["//*"].filter(\.acceptsFirstResponder) {
+            node.flagsChanged(with: event)
         }
 
-        defaultResponder?.flagsChanged(with: event)
+        // Delegate to the scene.
+        if scene != mouseResponder {
+            scene.flagsChanged(with: event)
+        }
     }
 
     // MARK: Mouse
