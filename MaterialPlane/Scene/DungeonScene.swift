@@ -9,7 +9,7 @@ import FifthEdition
 import OrderedCollections
 import SpriteKit
 
-class DungeonScene: SKScene {
+final class DungeonScene: SKScene {
     /// Z positions assigned to nodes.
     enum ZPosition: CGFloat {
         case holoGrid
@@ -44,12 +44,6 @@ class DungeonScene: SKScene {
             print("displaySize ← \(displaySize)")
         }
     }
-
-    /// Whether a camera change has occurred.
-    private var cameraDidChange = false
-
-    /// Time interval last camera change occurred.
-    private var cameraChangeTime: TimeInterval?
 
     /// The camera node in the scene that determines what part of the scene’s coordinate space is visible in the view.
     var cameraNode: SKCameraNode {
@@ -94,6 +88,12 @@ class DungeonScene: SKScene {
     }
 
     // MARK: Update Loop
+
+    /// Whether a camera change has occurred.
+    private var cameraDidChange = false
+
+    /// Time interval last camera change occurred.
+    private var cameraChangeTime: TimeInterval?
 
     override func update(_ timeInterval: TimeInterval) {
         #if DEBUG

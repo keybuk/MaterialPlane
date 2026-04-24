@@ -12,21 +12,12 @@ import SpriteKit
 /// A node that draws a box with editing controls for the selection
 ///
 /// This is a UI element attached to the camera node that draws a box for the scene's selection.
-class SelectionNode: SKShapeNode, RedrawableNode {
+final class SelectionNode: SKShapeNode, RedrawableNode {
     /// Rectangle of selection in scene coordinates.
     var rect = CGRect.zero
 
     /// Width of the selection border around ``rect` in view coordinates.
     let borderWidth: CGFloat = 2
-
-    /// Location of mouseDown event in scene coordinates.
-    private var mouseDownLocation: CGPoint?
-
-    /// Token mouseDown event occurred within.
-    private var mouseDownToken: Token?
-
-    /// Distance of last mouseDragged event from ``mouseDownLocation`` in scene coordinates.
-    private var lastDragMovement: CGSize?
 
     override init() {
         super.init()
@@ -103,6 +94,15 @@ class SelectionNode: SKShapeNode, RedrawableNode {
     // SelectionNode implements responder methods but does not set isUserInteractionEnabled, instead these methods
     // are called by SelectTool when active as the default responder. This allows other tools to operate within the
     // selection area while preserving the selection.
+
+    /// Location of mouseDown event in scene coordinates.
+    private var mouseDownLocation: CGPoint?
+
+    /// Token mouseDown event occurred within.
+    private var mouseDownToken: Token?
+
+    /// Distance of last mouseDragged event from ``mouseDownLocation`` in scene coordinates.
+    private var lastDragMovement: CGSize?
 
     override func mouseDown(with event: NSEvent) {
         guard let scene = scene as? DungeonScene else {

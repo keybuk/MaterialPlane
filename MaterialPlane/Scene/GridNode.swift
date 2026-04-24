@@ -17,7 +17,7 @@ import SpriteKit
 ///
 /// The background grid has no associated node, and instead it's drawn with bounds big enough to fully rotate the camera
 /// within, and its position adjusted based on the camera's own position.
-class GridNode: SKShapeNode, RedrawableNode {
+final class GridNode: SKShapeNode, RedrawableNode {
     /// Default `strokeColor` of the background grid.
     static let holodeckColor: NSColor = .yellow
 
@@ -47,13 +47,7 @@ class GridNode: SKShapeNode, RedrawableNode {
     var rect: CGRect?
 
     /// Node used to draw intermediate grid lines when zoomed out.
-    private let subGrid = SKShapeNode()
-
-    // Values from last render, to avoid redrawing the texture unless necessary.
-    private var renderedBounds: CGRect = .zero
-    private var renderedGridSize: CGSize = .zero
-    private var renderedScale: CGSize = .zero
-    private var renderedStrokeColor: NSColor = .clear
+    private let subGridNode = SKShapeNode()
 
     init(mapNode: MapNode? = nil) {
         self.mapNode = mapNode
@@ -63,11 +57,11 @@ class GridNode: SKShapeNode, RedrawableNode {
         isAntialiased = false
         strokeColor = mapNode != nil ? Self.overlayColor : Self.holodeckColor
 
-        subGrid.name = "subgrid"
-        subGrid.isAntialiased = false
-        subGrid.isHidden = true
-        subGrid.lineWidth = 1
-        addChild(subGrid)
+        subGridNode.name = "subgrid"
+        subGridNode.isAntialiased = false
+        subGridNode.isHidden = true
+        subGridNode.lineWidth = 1
+        addChild(subGridNode)
     }
 
     @available(*, unavailable)
@@ -89,6 +83,12 @@ class GridNode: SKShapeNode, RedrawableNode {
         "<\(String(reflecting: type(of: self)))>"
             + super.description.trimmingPrefix("<SKShapeNode>")
     }
+
+    // Values from last render, to avoid redrawing the texture unless necessary.
+    private var renderedBounds: CGRect = .zero
+    private var renderedGridSize: CGSize = .zero
+    private var renderedScale: CGSize = .zero
+    private var renderedStrokeColor: NSColor = .clear
 
     /// Draw the grid
     ///
@@ -159,9 +159,9 @@ class GridNode: SKShapeNode, RedrawableNode {
         // Draw the grid, adjusting line width based on camera scale.
         // If the grid square would be too small, just draw as a single box, to avoid overwhelming the screen.
         lineWidth = scene.cameraNode.scale.max < 1 ? 2 / scene.cameraNode.scale.max : 2
-        if gridSize.minMagnitude >= GridNode.minimumGridDrawLength {
+        if gridSize.minMagnitude >= Self.minimumGridDrawLength {
             path = pathForGrid(size: abs(gridSize), bounds: bounds)
-        } else if gridSize.minMagnitude >= GridNode.minimumGridLength {
+        } else if gridSize.minMagnitude >= Self.minimumGridLength {
             path = CGPath(rect: CGRect(origin: .zero, size: gridSize),
                           transform: nil)
         } else {
@@ -169,11 +169,11 @@ class GridNode: SKShapeNode, RedrawableNode {
         }
 
         if subGridDivider != 0 {
-            subGrid.isHidden = false
-            subGrid.path = pathForGrid(size: gridSize, bounds: bounds, offset: gridSize / subGridDivider)
-            subGrid.strokeColor = strokeColor.withAlphaComponent(strokeColor.alphaComponent * 0.5)
+            subGridNode.isHidden = false
+            subGridNode.path = pathForGrid(size: gridSize, bounds: bounds, offset: gridSize / subGridDivider)
+            subGridNode.strokeColor = strokeColor.withAlphaComponent(strokeColor.alphaComponent * 0.5)
         } else {
-            subGrid.isHidden = true
+            subGridNode.isHidden = true
         }
 
         renderedBounds = bounds

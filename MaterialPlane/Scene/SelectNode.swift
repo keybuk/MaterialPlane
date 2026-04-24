@@ -11,7 +11,7 @@ import SpriteKit
 /// A node that draws a box while selecting.
 ///
 /// This is a UI element attached to the camera node that draws a box for `rect` in scene coordinates.
-class SelectNode: SKShapeNode, RedrawableNode {
+final class SelectNode: SKShapeNode, RedrawableNode {
     enum Operation {
         case replace
         case toggle
@@ -35,9 +35,6 @@ class SelectNode: SKShapeNode, RedrawableNode {
 
     /// Whether adding to, subtracting from, or replacing the selection.
     private var operation: Operation
-
-    /// True once the mouse has been dragged sufficient distance to draw the box.
-    private var drawingBox = false
 
     init(location: CGPoint, operation: Operation) {
         rect = CGRect(origin: location, size: .zero)
@@ -110,6 +107,9 @@ class SelectNode: SKShapeNode, RedrawableNode {
     // are called by SelectTool when active as the default responder. This is because SelectNode is created by
     // SelectTool.mouseDown() itself, meaning SelectTool remains the mouse responder.
 
+    /// True once the mouse has been dragged sufficient distance to draw the box.
+    private var drawingBox = false
+
     override func mouseDragged(with event: NSEvent) {
         guard let scene = scene as? DungeonScene else {
             preconditionFailure("mouseDragged(with:) called while SelectNode not in scene")
@@ -121,7 +121,6 @@ class SelectNode: SKShapeNode, RedrawableNode {
         }
 
         guard drawingBox else { return }
-        draw()
 
         // Outline any tokens within the box.
         for tokenNode in scene.childNodes(withType: TokenNode.self) {

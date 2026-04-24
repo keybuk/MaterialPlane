@@ -11,7 +11,7 @@ import FifthEdition
 import OrderedCollections
 import SpriteKit
 
-class TokenNode: SKNode {
+final class TokenNode: SKNode {
     let key: Dungeon.Key
     var token: Token?
 
@@ -21,9 +21,6 @@ class TokenNode: SKNode {
     /// Sprite node containing the token outline.
     var outlineNode: SKSpriteNode?
 
-    /// Task generating outline node.
-    var outlineTask: Task<Void, Never>?
-
     init(forKey key: Dungeon.Key, token: Token) {
         self.key = key
 
@@ -31,6 +28,7 @@ class TokenNode: SKNode {
             preconditionFailure("Failed to load image data from token")
         }
         spriteNode = SKSpriteNode(texture: texture, size: token.size)
+        spriteNode.name = "token"
 
         super.init()
 
@@ -56,6 +54,9 @@ class TokenNode: SKNode {
         set { preconditionFailure("yScale is not writable") }
     }
 
+    /// Task generating outline node.
+    private var outlineTask: Task<Void, Never>?
+
     /// Generate ``outlineNode`` in the background.
     /// - Parameter size: Size of texture to create.
     private func generateOutlineNode(size tokenSize: CGSize) {
@@ -77,6 +78,7 @@ class TokenNode: SKNode {
                 color: .clear,
                 size: outlineSize,
             )
+            self.outlineNode!.name = "outline"
             self.outlineNode!.colorBlendFactor = 1
 
             self.addChild(self.outlineNode!)
@@ -93,9 +95,9 @@ class TokenNode: SKNode {
     /// The returned image will have a size at least as large as `cgImage`, extended by `lineWidth` points according to
     /// an intended rendered size of `size`.
     @concurrent
-    static func generateOutline(from cgImage: CGImage,
-                                size: CGSize,
-                                lineWidth: CGFloat)
+    private static func generateOutline(from cgImage: CGImage,
+                                        size: CGSize,
+                                        lineWidth: CGFloat)
         async -> (CGImage, CGSize)?
     {
         let inputImage = CIImage(cgImage: cgImage)

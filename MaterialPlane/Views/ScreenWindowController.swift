@@ -8,7 +8,7 @@
 import AppKit
 import SwiftUI
 
-class ScreenWindowController: NSWindowController {
+final class ScreenWindowController: NSWindowController {
     private(set) var screen: NSScreen!
 
     convenience init(on screen: NSScreen, @ViewBuilder content: () -> some View) {

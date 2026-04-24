@@ -8,14 +8,9 @@
 #if DEBUG
 import SpriteKit
 
-class BoxNode: SKShapeNode, RedrawableNode {
-    var size = CGSize.zero {
-        didSet { draw() }
-    }
-
-    var anchorPoint = CGPoint.center {
-        didSet { draw() }
-    }
+final class BoxNode: SKShapeNode, RedrawableNode {
+    var size = CGSize.zero
+    var anchorPoint = CGPoint.center
 
     init(_ color: NSColor = .white) {
         super.init()

@@ -8,7 +8,7 @@
 #if DEBUG
 import SpriteKit
 
-class DebugNode: SKShapeNode {
+final class DebugNode: SKShapeNode {
     init(_ color: NSColor = .white) {
         super.init()
 

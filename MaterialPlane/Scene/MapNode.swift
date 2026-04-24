@@ -9,7 +9,7 @@ import AVFoundation
 import Foundation
 import SpriteKit
 
-class MapNode: SKNode {
+final class MapNode: SKNode {
     let key: Dungeon.Key
     var map: Map?
 
@@ -35,6 +35,7 @@ class MapNode: SKNode {
             // We have to wait to be able to construct a URL before we can play the item.
             queuePlayer = AVQueuePlayer()
             videoNode = SKVideoNode(avPlayer: queuePlayer!)
+            videoNode!.name = "map"
 
             spriteNode = nil
         } else if contentType.isSubtype(of: .image) {
@@ -42,6 +43,7 @@ class MapNode: SKNode {
                 preconditionFailure("Failed to load image data from map")
             }
             spriteNode = SKSpriteNode(texture: texture)
+            spriteNode!.name = "map"
 
             queuePlayer = nil
             videoNode = nil

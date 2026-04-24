@@ -8,7 +8,7 @@
 import SpriteKit
 
 /// A node that renders a shadow with the shape of a texture.
-class ShadowNode: SKCropNode {
+final class ShadowNode: SKCropNode {
     /// Sprite node containing the token, used as a mask.
     let spriteNode: SKSpriteNode
 
@@ -24,6 +24,7 @@ class ShadowNode: SKCropNode {
     init(texture: SKTexture, color: NSColor = .black.withAlphaComponent(0.5), size: CGSize) {
         spriteNode = SKSpriteNode(texture: texture, size: size)
         backgroundNode = SKSpriteNode(color: color, size: size)
+        backgroundNode.name = "background"
 
         super.init()
 

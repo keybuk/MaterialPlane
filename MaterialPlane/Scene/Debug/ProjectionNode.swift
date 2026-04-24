@@ -8,7 +8,7 @@
 #if DEBUG
 import SpriteKit
 
-class ProjectionNode: SKShapeNode, RedrawableNode {
+final class ProjectionNode: SKShapeNode, RedrawableNode {
     weak var node: SKNode?
 
     init(projecting node: SKNode, color: NSColor = .white) {

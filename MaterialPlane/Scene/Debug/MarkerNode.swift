@@ -8,7 +8,7 @@
 #if DEBUG
 import SpriteKit
 
-class MarkerNode: SKShapeNode {
+final class MarkerNode: SKShapeNode {
     init(_ color: NSColor = .white) {
         super.init()
 

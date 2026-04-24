@@ -10,7 +10,7 @@ import FifthEdition
 import OrderedCollections
 import SpriteKit
 
-class DungeonSceneView: SKView, NSMenuItemValidation {
+final class DungeonSceneView: SKView, NSMenuItemValidation {
     override var scene: DungeonScene {
         precondition(super.scene != nil, "DungeonSceneView.scene is not set")
         return super.scene as! DungeonScene
