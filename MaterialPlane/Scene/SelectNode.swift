@@ -73,6 +73,11 @@ class SelectNode: SKShapeNode, RedrawableNode {
         set { preconditionFailure("yScale is not writable") }
     }
 
+    override var description: String {
+        "<\(String(reflecting: type(of: self)))>"
+            + super.description.trimmingPrefix("<SKShapeNode>")
+    }
+
     /// Bounds from last render, to avoid redrawing the texture unless necessary.
     private var renderedBounds: CGRect = .zero
 

@@ -30,5 +30,10 @@ class DebugNode: SKShapeNode {
     required init?(coder _: NSCoder) {
         preconditionFailure("init(coder:) has not been implemented")
     }
+
+    override var description: String {
+        "<\(String(reflecting: type(of: self)))>"
+            + super.description.trimmingPrefix("<SKShapeNode>")
+    }
 }
 #endif

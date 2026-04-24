@@ -31,6 +31,11 @@ class BoxNode: SKShapeNode, RedrawableNode {
         preconditionFailure("init(coder:) has not been implemented")
     }
 
+    override var description: String {
+        "<\(String(reflecting: type(of: self)))>"
+            + super.description.trimmingPrefix("<SKShapeNode>")
+    }
+
     func draw() {
         let bounds = CGRect(bounds: size, anchorPoint: anchorPoint)
 

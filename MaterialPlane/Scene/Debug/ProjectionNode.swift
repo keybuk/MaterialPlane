@@ -29,6 +29,11 @@ class ProjectionNode: SKShapeNode, RedrawableNode {
         preconditionFailure("init(coder:) has not been implemented")
     }
 
+    override var description: String {
+        "<\(String(reflecting: type(of: self)))>"
+            + super.description.trimmingPrefix("<SKShapeNode>")
+    }
+
     func draw() {
         guard let node else {
             removeFromParent()

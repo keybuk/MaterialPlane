@@ -48,6 +48,11 @@ class ShadowNode: SKCropNode {
         set { preconditionFailure("yScale is not writable") }
     }
 
+    override var description: String {
+        "<\(String(reflecting: type(of: self)))>"
+            + super.description.trimmingPrefix("<SKCropNode>")
+    }
+
     /// The dimensions of the shadow, in points.
     var size: CGSize {
         get { spriteNode.size }

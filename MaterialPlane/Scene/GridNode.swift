@@ -63,6 +63,7 @@ class GridNode: SKShapeNode, RedrawableNode {
         isAntialiased = false
         strokeColor = mapNode != nil ? Self.overlayColor : Self.holodeckColor
 
+        subGrid.name = "subgrid"
         subGrid.isAntialiased = false
         subGrid.isHidden = true
         subGrid.lineWidth = 1
@@ -82,6 +83,11 @@ class GridNode: SKShapeNode, RedrawableNode {
     override var yScale: CGFloat {
         get { 1 }
         set { preconditionFailure("yScale is not writable") }
+    }
+
+    override var description: String {
+        "<\(String(reflecting: type(of: self)))>"
+            + super.description.trimmingPrefix("<SKShapeNode>")
     }
 
     /// Draw the grid
