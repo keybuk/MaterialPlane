@@ -125,10 +125,9 @@ final class SelectNode: SKShapeNode, RedrawableNode {
         // Outline any tokens within the box.
         for tokenNode in scene.childNodes(withType: TokenNode.self) {
             if rect.contains(tokenNode.position) {
-                tokenNode.outlineNode?.color = strokeColor
-                tokenNode.outlineNode?.isHidden = false
+                tokenNode.outlineColor = strokeColor
             } else {
-                tokenNode.outlineNode?.isHidden = true
+                tokenNode.outlineColor = .clear
             }
         }
     }
@@ -146,7 +145,7 @@ final class SelectNode: SKShapeNode, RedrawableNode {
         if drawingBox {
             // When drawing a box, select all the tokens within it.
             for tokenNode in scene.childNodes(withType: TokenNode.self) {
-                tokenNode.outlineNode?.isHidden = true
+                tokenNode.outlineColor = .clear
 
                 guard rect.contains(tokenNode.position) else { continue }
 
@@ -190,7 +189,7 @@ final class SelectNode: SKShapeNode, RedrawableNode {
         }
 
         for tokenNode in scene.childNodes(withType: TokenNode.self) {
-            tokenNode.outlineNode?.isHidden = true
+            tokenNode.outlineColor = .clear
         }
     }
 }

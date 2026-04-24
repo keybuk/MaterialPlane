@@ -21,6 +21,13 @@ final class TokenNode: SKNode {
     /// Sprite node containing the token outline.
     var outlineNode: SKSpriteNode?
 
+    /// Color of outline node.
+    var outlineColor = NSColor.clear {
+        didSet {
+            outlineNode?.color = outlineColor
+        }
+    }
+
     init(forKey key: Dungeon.Key, token: Token) {
         self.key = key
 
@@ -75,7 +82,7 @@ final class TokenNode: SKNode {
 
             self.outlineNode = SKSpriteNode(
                 texture: SKTexture(cgImage: outlineImage),
-                color: .clear,
+                color: outlineColor,
                 size: outlineSize,
             )
             self.outlineNode!.name = "outline"

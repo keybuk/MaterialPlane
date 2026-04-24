@@ -143,6 +143,44 @@ struct TokenNodeFrameTests {
 }
 
 @MainActor
+struct TokenNodeOutlineColorTests {
+    @Test
+    func `outlineColor sets color of OutlineNode`() async throws {
+        let token = try Token(
+            size: .square(50),
+            fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+        )
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        try await expectToEventuallyEqual(actual: {
+            tokenNode.outlineNode != nil
+        }, expected: true, timeout: 10)
+
+        tokenNode.outlineColor = .red
+
+        #expect(tokenNode.outlineNode?.color.usingColorSpace(.deviceRGB)
+            == .red.usingColorSpace(.deviceRGB))
+    }
+
+    @Test
+    func `outlineColor sets color of in flight OutlineNode`() async throws {
+        let token = try Token(
+            size: .square(50),
+            fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+        )
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+
+        tokenNode.outlineColor = .red
+
+        try await expectToEventuallyEqual(actual: {
+            tokenNode.outlineNode != nil
+        }, expected: true, timeout: 10)
+
+        #expect(tokenNode.outlineNode?.color.usingColorSpace(.deviceRGB)
+            == .red.usingColorSpace(.deviceRGB))
+    }
+}
+
+@MainActor
 struct TokenNodeSizeTests {
     @Test
     func `size returns expected size`() throws {
