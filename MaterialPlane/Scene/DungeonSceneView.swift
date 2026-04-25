@@ -129,7 +129,7 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
 
         switch keyCode {
         // Escape cancels any in-progress event activity.
-        case kVK_Escape where keyModifierFlags.isSubset(of: [.option, .command]):
+        case kVK_Escape where keyModifierFlags.isSubset(of: [.shift, .option, .command]):
             mouseCancelled(with: event)
 
         // SwiftUI doesn't take part in the AppKit responder chain, but defers to it; so once DungeonSceneView
@@ -199,8 +199,12 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
 
         defaultResponder?.flagsChanged(with: event)
 
+        // Delegate to the responder that received `mouseDown(with:)`.
+        mouseResponder?.flagsChanged(with: event)
+
         // Delegate to nodes that can handle key events.
         for node in scene["//*"].filter(\.acceptsFirstResponder) {
+            guard node != mouseResponder else { continue }
             node.flagsChanged(with: event)
         }
 
@@ -212,28 +216,51 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
 
     // MARK: Mouse
 
+    /// Responder for mouse events.
+    var mouseResponder: NSResponder?
+
     override func mouseDown(with event: NSEvent) {
         print("🖱️ mouseDown \(event.locationInWindow)")
 
         defaultResponder?.mouseDown(with: event)
+
+        // Find the top-most node that handles events, SKScene.nodes(at:) already filters out those that are invisible,
+        // or fallback to the scene as the default responder.
+        let mouseDownLocation = event.location(in: scene)
+        mouseResponder = scene.nodes(at: mouseDownLocation)
+            .first { $0.isUserInteractionEnabled }
+            ?? scene
+
+        mouseResponder?.mouseDown(with: event)
     }
 
     override func mouseDragged(with event: NSEvent) {
         print("🖱️ mouseDragged \(event.locationInWindow)")
 
         defaultResponder?.mouseDragged(with: event)
+
+        // Delegate to the responder that received `mouseDown(with:)`.
+        mouseResponder?.mouseDragged(with: event)
     }
 
     override func mouseUp(with event: NSEvent) {
         print("🖱️ mouseUp \(event.locationInWindow)")
 
         defaultResponder?.mouseUp(with: event)
+
+        // Delegate to the responder that received `mouseDown(with:)` then clear.
+        mouseResponder?.mouseUp(with: event)
+        mouseResponder = nil
     }
 
     override func mouseCancelled(with event: NSEvent) {
         print("🖱️ mouseCancelled \(event.locationInWindow)")
 
         defaultResponder?.mouseCancelled(with: event)
+
+        // Delegate to the responder that received `mouseDown(with:)` then clear.
+        mouseResponder?.mouseCancelled(with: event)
+        mouseResponder = nil
     }
 
     // MARK: Trackpad
