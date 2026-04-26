@@ -20,6 +20,47 @@ final class CameraNode: SKCameraNode {
         set {}
     }
 
+    override var isUserInteractionEnabled: Bool {
+        get { (scene as? DungeonScene)?.role != .dungeonMaster }
+        set {}
+    }
+
+    // MARK: Mouse
+
+    /// Location of last mouse event in camera coordinates.
+    private var lastMouseLocation: CGPoint?
+
+    override func mouseDown(with event: NSEvent) {
+        lastMouseLocation = event.location(in: self)
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard let scene = scene as? DungeonScene else {
+            preconditionFailure("mouseDragged(with:) called while CameraNode not in scene")
+        }
+        guard let lastMouseLocation else { return }
+
+        // The delta of movement since the last event in camera coordinates, converted to scene coordinates, gives
+        // the correct new location for the camera. Scene coordinates cannot be used directly since they would be
+        // chasing the moving camera.
+        let currentMouseLocation = event.location(in: self)
+        let delta = lastMouseLocation - currentMouseLocation
+
+        scene.setCamera(position: convert(.zero + delta, to: scene))
+
+        self.lastMouseLocation = currentMouseLocation
+    }
+
+    override func mouseUp(with _: NSEvent) {
+        lastMouseLocation = nil
+    }
+
+    override func mouseCancelled(with _: NSEvent) {
+        lastMouseLocation = nil
+    }
+
+    // MARK: Keyboard
+
     /// Set of pressed leys that are panning the camera.
     private var pressedKeys: Set<Int> = []
 

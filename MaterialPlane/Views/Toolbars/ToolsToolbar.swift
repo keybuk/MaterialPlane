@@ -19,10 +19,6 @@ struct ToolsToolbar: ToolbarContent {
                     .tag(Editor.Tool.select)
                     .help("Select Tokens")
 
-                Label("Hand", systemImage: "hand.raised.fill")
-                    .tag(Editor.Tool.hand)
-                    .help("Pan The Map")
-
                 #if DEBUG
                 Label("Effect", systemImage: "circle.badge.plus")
                     .tag(Editor.Tool.effect)

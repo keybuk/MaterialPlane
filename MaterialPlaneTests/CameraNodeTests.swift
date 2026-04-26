@@ -145,3 +145,99 @@ struct CameraNodeKeyEventTests {
         #expect(scene.cameraNode.position == expectedPoint)
     }
 }
+
+@MainActor
+struct CameraNodeMouseEventTests {
+    @Test
+    func `isUserInteractionEnabled returns false when dungeon master`() {
+        let dungeon = Dungeon()
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.presentScene(scene)
+
+        #expect(scene.cameraNode.isUserInteractionEnabled == false)
+    }
+
+    @Test
+    func `isUserInteractionEnabled returns true when not dungeon master`() {
+        let dungeon = Dungeon()
+        let scene = DungeonScene(dungeon: dungeon, role: .player)
+        let view = DungeonSceneView()
+        view.presentScene(scene)
+
+        #expect(scene.cameraNode.isUserInteractionEnabled == true)
+    }
+
+    @Test
+    func `isUserInteractionEnabled returns true when not in scene`() {
+        let cameraNode = CameraNode()
+        #expect(cameraNode.isUserInteractionEnabled == true)
+    }
+
+    @Test
+    func `Camera moves by dragging mouse`() throws {
+        let dungeon = Dungeon()
+        let scene = DungeonScene(dungeon: dungeon, role: .player)
+        let view = DungeonSceneView()
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        // Start in the center of the view.
+        try window.mouseDownEvent(at: .zero, relativeTo: .camera)
+        #expect(scene.cameraNode.position == .zero)
+
+        // Drag the mouse 10 camera pixels, expect the camera position to move the scene equivalent in the opposite
+        // direction.
+        try window.mouseDraggedEvent(at: .zero + .square(10), relativeTo: .camera)
+        #expect(scene.cameraNode.position.isAlmostEqual(to: .zero - scene.convert(.square(10), from: scene.cameraNode),
+                                                        tolerance: Camera.tolerance))
+
+        // Drag the mouse 5 more camera pixels, the camera position movement should reflect the difference from the
+        // previous event.
+        try window.mouseDraggedEvent(at: .zero + .square(15), relativeTo: .camera)
+        #expect(scene.cameraNode.position.isAlmostEqual(to: .zero - scene.convert(.square(15), from: scene.cameraNode),
+                                                        tolerance: Camera.tolerance))
+
+        // Release the mouse, position should stay the same.
+        try window.mouseDraggedEvent(at: .zero + .square(15), relativeTo: .camera)
+        #expect(scene.cameraNode.position.isAlmostEqual(to: .zero - scene.convert(.square(15), from: scene.cameraNode),
+                                                        tolerance: Camera.tolerance))
+    }
+
+    @Test
+    func `mouseCancelled(with:) cancels further camera movement`() throws {
+        let dungeon = Dungeon()
+        let scene = DungeonScene(dungeon: dungeon, role: .player)
+        let view = DungeonSceneView()
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        // Start in the center of the view.
+        try window.mouseDownEvent(at: .zero, relativeTo: .camera)
+        #expect(scene.cameraNode.position == .zero)
+
+        // Move the camera.
+        try window.mouseDraggedEvent(at: .zero + .square(10), relativeTo: .camera)
+        #expect(scene.cameraNode.position.isAlmostEqual(to: .zero - scene.convert(.square(10), from: scene.cameraNode),
+                                                        tolerance: Camera.tolerance))
+
+        // Send the mouseCancelled event, the camera should stop moving.
+        try window.mouseCancelledEvent(at: .zero + .square(10), relativeTo: .camera)
+        #expect(scene.cameraNode.position.isAlmostEqual(to: .zero - scene.convert(.square(10), from: scene.cameraNode),
+                                                        tolerance: Camera.tolerance))
+
+        // Drag the mouse 5 more camera pixels, since the event was cancelled, the camera should not move.
+        try window.mouseDraggedEvent(at: .zero + .square(15), relativeTo: .camera)
+        #expect(scene.cameraNode.position.isAlmostEqual(to: .zero - scene.convert(.square(10), from: scene.cameraNode),
+                                                        tolerance: Camera.tolerance))
+
+        // Should not move by mouse up either.
+        try window.mouseUpEvent(at: .zero + .square(15), relativeTo: .camera)
+        #expect(scene.cameraNode.position.isAlmostEqual(to: .zero - scene.convert(.square(10), from: scene.cameraNode),
+                                                        tolerance: Camera.tolerance))
+    }
+}

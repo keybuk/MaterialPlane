@@ -18,12 +18,6 @@ struct ToolsCommands: Commands {
             .keyboardShortcut(" ", modifiers: [])
             .disabled(editor == nil)
 
-            Toggle(isOn: binding(tool: .hand)) {
-                Label("Hand", systemImage: "hand.raised.fill")
-            }
-            .keyboardShortcut("V", modifiers: [])
-            .disabled(editor == nil)
-
             #if DEBUG
             Toggle(isOn: binding(tool: .effect)) {
                 Label("Effect", systemImage: "circle.badge.plus")

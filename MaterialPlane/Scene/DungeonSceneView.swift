@@ -102,7 +102,6 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
     func setEditor(_ editor: Editor) {
         let currentTool: Editor.Tool? = switch defaultResponder {
         case is SelectTool: .select
-        case is HandTool: .hand
         case is GridTool: .grid
         default: nil
         }
@@ -113,7 +112,6 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
 
         defaultResponder = switch editor.tool {
         case .select: SelectTool(scene: scene)
-        case .hand: HandTool(scene: scene)
         case .grid: GridTool(scene: scene)
         default: nil
         }
@@ -144,8 +142,6 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
         // Tools.
         case kVK_Space where keyModifierFlags.isEmpty:
             viewDelegate?.setEditor(tool: .select, effect: nil)
-        case kVK_ANSI_V where keyModifierFlags.isEmpty:
-            viewDelegate?.setEditor(tool: .hand, effect: nil)
         case kVK_ANSI_F where keyModifierFlags.isEmpty:
             viewDelegate?.setEditor(tool: .effect, effect: nil)
         case kVK_ANSI_M where keyModifierFlags.isEmpty:

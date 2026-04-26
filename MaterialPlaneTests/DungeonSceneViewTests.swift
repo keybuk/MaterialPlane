@@ -182,7 +182,6 @@ struct DungeonSceneViewKeyEventTests {
 struct DungeonSceneViewKeyDownTests {
     static let toolShortcuts: [(Int, String, Editor.Tool?)] = [
         (kVK_Space, " ", .select),
-        (kVK_ANSI_V, "V", .hand),
         (kVK_ANSI_F, "F", .effect),
         (kVK_ANSI_M, "M", .measure),
         (kVK_ANSI_G, "G", .grid),

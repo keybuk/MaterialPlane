@@ -14,7 +14,6 @@ import SwiftUI
 struct Editor {
     enum Tool: Hashable {
         case select
-        case hand
         case effect
         case measure
         case grid
