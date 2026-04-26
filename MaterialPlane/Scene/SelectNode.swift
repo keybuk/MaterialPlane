@@ -12,15 +12,22 @@ import SpriteKit
 ///
 /// This is a UI element attached to the camera node that draws a box for `rect` in scene coordinates.
 final class SelectNode: SKShapeNode, RedrawableNode {
+    /// Selection operation.
     enum Operation {
+        /// Replace the selection with the selected elements.
         case replace
-        case toggle
+
+        /// Add the selected elements to the selection.
         case add
+
+        /// Remove the selected elements from the selection.
         case subtract
 
+        /// Operation from keyboard flags.
+        /// - Parameter modifierFlags: Flags that represent key states from an event object.
         init(modifierFlags: NSEvent.ModifierFlags) {
-            // Reset the selection unless ⌘ or ⌘ ⇧ are held.
-            self = if modifierFlags.isSuperset(of: [.command, .shift]) {
+            // Reset the selection, unless ⌘ is held to add to the selection, or ⇧ ⌘ held to subtract.
+            self = if modifierFlags.isSuperset(of: [.shift, .command]) {
                 .subtract
             } else if modifierFlags.isSuperset(of: [.command]) {
                 .add
@@ -31,15 +38,17 @@ final class SelectNode: SKShapeNode, RedrawableNode {
     }
 
     /// Rectangle of selection box in scene coordinates.
-    private var rect = CGRect.zero
+    var rect = CGRect.zero
 
-    /// Whether adding to, subtracting from, or replacing the selection.
-    private var operation: Operation
+    /// Nodes within the selection box.
+    private var nodes: Set<TokenNode> = []
 
-    init(location: CGPoint, operation: Operation) {
-        rect = CGRect(origin: location, size: .zero)
-        self.operation = operation
+    /// Keys of tokens within the selection box.
+    var keys: OrderedSet<Dungeon.Key> {
+        OrderedSet(nodes.map(\.key))
+    }
 
+    override init() {
         super.init()
 
         isAntialiased = false
@@ -103,12 +112,21 @@ final class SelectNode: SKShapeNode, RedrawableNode {
 
     // MARK: - Responder
 
-    // SelectNode implements responder methods but does not set isUserInteractionEnabled, instead these methods
-    // are called by SelectTool when active as the default responder. This is because SelectNode is created by
-    // SelectTool.mouseDown() itself, meaning SelectTool remains the mouse responder.
-
     /// True once the mouse has been dragged sufficient distance to draw the box.
-    private var drawingBox = false
+    private var mouseHasMoved = false
+
+    override var isUserInteractionEnabled: Bool {
+        get { true }
+        set {}
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        guard let scene = scene as? DungeonScene else {
+            preconditionFailure("mouseDown(with:) called while SelectNode not in scene")
+        }
+
+        rect.origin = event.location(in: scene)
+    }
 
     override func mouseDragged(with event: NSEvent) {
         guard let scene = scene as? DungeonScene else {
@@ -116,79 +134,41 @@ final class SelectNode: SKShapeNode, RedrawableNode {
         }
 
         rect.size = event.location(in: scene) - rect.origin
-        if rect.size.maxMagnitude >= 1 {
-            drawingBox = true
-        }
+        mouseHasMoved = mouseHasMoved || rect.size.maxMagnitude >= 1
+        guard mouseHasMoved else { return }
 
-        guard drawingBox else { return }
+        let oldNodes = nodes
+        nodes = Set(scene.childNodes(withType: TokenNode.self)
+            .filter { rect.contains($0.position) })
 
-        // Outline any tokens within the box.
-        for tokenNode in scene.childNodes(withType: TokenNode.self) {
-            if rect.contains(tokenNode.position) {
-                tokenNode.outlineColor = strokeColor
-            } else {
-                tokenNode.outlineColor = .clear
-            }
+        for tokenNode in nodes.symmetricDifference(oldNodes) {
+            tokenNode.outlineColor = nodes.contains(tokenNode) ? strokeColor : .clear
         }
     }
 
-    override func mouseUp(with _: NSEvent) {
+    override func mouseUp(with event: NSEvent) {
         guard let scene = scene as? DungeonScene else {
             preconditionFailure("mouseUp(with:) called while SelectNode not in scene")
         }
+        defer { mouseCancelled(with: event) }
 
-        var selection = scene.dungeon.selection
-        if operation == .replace {
-            selection.removeAll()
+        if !mouseHasMoved, let tokenNode = scene.node(at: rect.origin, withType: TokenNode.self) {
+            // If the mouse didn't move far enough, select the node where clicked.
+            nodes.insert(tokenNode)
         }
 
-        if drawingBox {
-            // When drawing a box, select all the tokens within it.
-            for tokenNode in scene.childNodes(withType: TokenNode.self) {
-                tokenNode.outlineColor = .clear
-
-                guard rect.contains(tokenNode.position) else { continue }
-
-                switch operation {
-                case .subtract:
-                    selection.remove(tokenNode.key)
-                case .add:
-                    selection.append(tokenNode.key)
-                case .replace: fallthrough
-                case .toggle:
-                    if selection.contains(tokenNode.key) {
-                        selection.remove(tokenNode.key)
-                    } else {
-                        selection.append(tokenNode.key)
-                    }
-                }
-            }
-        } else if let tokenNode = scene.node(at: rect.origin, withType: TokenNode.self) {
-            // If the mouse didn't move far enough to draw a box, select the token where clicked.
-            switch operation {
-            case .subtract:
-                selection.remove(tokenNode.key)
-            case .add:
-                selection.append(tokenNode.key)
-            case .replace: fallthrough
-            case .toggle:
-                if selection.contains(tokenNode.key) {
-                    selection.remove(tokenNode.key)
-                } else {
-                    selection.append(tokenNode.key)
-                }
-            }
+        // Update the selection.
+        let operation = Operation(modifierFlags: event.keyModifierFlags)
+        let selection = switch operation {
+        case .replace: keys
+        case .add: scene.dungeon.selection.union(keys)
+        case .subtract: scene.dungeon.selection.subtracting(keys)
         }
-
         scene.dungeon.select(selection)
     }
 
     override func mouseCancelled(with _: NSEvent) {
-        guard let scene = scene as? DungeonScene else {
-            preconditionFailure("mouseCancelled(with:) called while SelectNode not in scene")
-        }
-
-        for tokenNode in scene.childNodes(withType: TokenNode.self) {
+        for tokenNode in nodes {
             tokenNode.outlineColor = .clear
         }
     }

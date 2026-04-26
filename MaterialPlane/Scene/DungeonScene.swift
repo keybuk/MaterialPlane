@@ -5,6 +5,7 @@
 //  Created by Scott James Remnant on 12/16/25.
 //
 
+import Carbon.HIToolbox.Events
 import FifthEdition
 import OrderedCollections
 import SpriteKit
@@ -444,5 +445,140 @@ final class DungeonScene: SKScene {
         selectionNode?.rect = selectedFrame ?? .zero
 
         return selectionNode
+    }
+
+    // MARK: - Responder
+
+    /// Location of mouseDown event.
+    private var mouseDownLocation: CGPoint?
+
+    /// Key of token mouseDown event occurred within.
+    private var mouseDownKey: Dungeon.Key?
+
+    /// Distance of last mouseDragged event from ``mouseDownLocation`` in scene coordinates.
+    private var lastDragMovement: CGSize?
+
+    override func mouseDown(with event: NSEvent) {
+        mouseDownLocation = event.location(in: self)
+        mouseDownKey = node(at: mouseDownLocation!, withType: TokenNode.self)?.key
+
+        let operation = SelectNode.Operation(modifierFlags: event.keyModifierFlags)
+        let selectionNode = node(at: mouseDownLocation!, withType: SelectionNode.self)
+
+        if operation != .replace || (selectionNode == nil && mouseDownKey == nil)
+            || cameraNode.childNode(withType: SelectNode.self) != nil
+        {
+            // Begin a selection box anytime ⌘ or ⌘ ⇧ are held down, or when the mouse down event occurs outside of
+            // the existing selection box and not on something selectable.
+            cameraNode.updateNode(default: SelectNode())
+                .mouseDown(with: event)
+        } else if selectionNode == nil, let mouseDownKey {
+            // When the mouse down event occurs on something selectable outside the existing selection box, replace
+            // the selection with it, and continue handling events with the new selection.
+            dungeon.select([mouseDownKey])
+        }
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        if let selectNode = cameraNode.childNode(withType: SelectNode.self) {
+            selectNode.mouseDragged(with: event)
+        } else if let mouseDownLocation {
+            // Delay considering a token dragged until it's moved at least a single point, otherwise a slightly
+            // enthusiastic tap can snap a token to the grid unintentionally.
+            let dragMovement = event.location(in: self) - mouseDownLocation
+            guard lastDragMovement != nil || dragMovement.maxMagnitude >= 1 else { return }
+
+            // Save the mouse movement before constraining so we can toggle back and forth with ⌥ without
+            // having to wiggle the mouse.
+            lastDragMovement = dragMovement
+
+            dragSelection(by: dragMovement, for: event)
+        }
+    }
+
+    private func snapMovement(_ movement: CGSize, for event: NSEvent) -> CGSize {
+        // Snap dragging to the grid, unless ⌥ is being held.
+        // What we snap to the grid depends on the mouse down location, if on a token we snap that token to the grid
+        // with everything else making the same relative movement, otherwise we snap the movement itself to multiples
+        // of the grid size.
+        if event.modifierFlags.contains(.option) {
+            movement
+        } else if let mouseDownKey, let mouseDownToken = dungeon.tokens[mouseDownKey] {
+            CGRect(origin: mouseDownToken.position + movement, bounds: mouseDownToken.size)
+                .snapTo(dungeon.gridSize)
+                - mouseDownToken.position
+        } else {
+            movement.rounded(toMultipleOf: dungeon.gridSize)
+        }
+    }
+
+    private func dragSelection(by dragMovement: CGSize, for event: NSEvent) {
+        let movement = snapMovement(dragMovement, for: event)
+
+        for key in dungeon.selection {
+            guard let token = dungeon.tokens[key],
+                  let tokenNode = childNode(withName: key.nodeName) else { continue }
+
+            tokenNode.position = token.position + movement
+        }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        if let selectNode = cameraNode.childNode(withType: SelectNode.self) {
+            selectNode.mouseUp(with: event)
+            selectNode.removeFromParent()
+        } else if let lastDragMovement {
+            dungeon.moveTokens(dungeon.selection,
+                               by: snapMovement(lastDragMovement, for: event))
+        }
+
+        mouseDownLocation = nil
+        mouseDownKey = nil
+        lastDragMovement = nil
+    }
+
+    override func mouseCancelled(with event: NSEvent) {
+        if let selectNode = cameraNode.childNode(withType: SelectNode.self) {
+            selectNode.mouseCancelled(with: event)
+            selectNode.removeFromParent()
+        } else if lastDragMovement != nil {
+            for key in dungeon.selection {
+                guard let token = dungeon.tokens[key],
+                      let tokenNode = childNode(withName: key.nodeName) as? TokenNode else { continue }
+
+                tokenNode.position = token.position
+            }
+        }
+
+        mouseDownLocation = nil
+        mouseDownKey = nil
+        lastDragMovement = nil
+    }
+
+    override func flagsChanged(with event: NSEvent) {
+        guard let lastDragMovement else { return }
+        dragSelection(by: lastDragMovement, for: event)
+    }
+
+    override func keyDown(with event: NSEvent) {
+        let keyCode = Int(event.keyCode)
+        let keyModifierFlags = event.keyModifierFlags.subtracting([.capsLock])
+
+        // Arrow keys move selection by grid squares.
+        switch keyCode {
+        case kVK_LeftArrow where keyModifierFlags.isSubset(of: [.function, .numericPad]):
+            dungeon.moveTokens(dungeon.selection,
+                               by: CGSize(width: -dungeon.gridSize.width, height: 0))
+        case kVK_RightArrow where keyModifierFlags.isSubset(of: [.function, .numericPad]):
+            dungeon.moveTokens(dungeon.selection,
+                               by: CGSize(width: dungeon.gridSize.width, height: 0))
+        case kVK_UpArrow where keyModifierFlags.isSubset(of: [.function, .numericPad]):
+            dungeon.moveTokens(dungeon.selection,
+                               by: CGSize(width: 0, height: dungeon.gridSize.height))
+        case kVK_DownArrow where keyModifierFlags.isSubset(of: [.function, .numericPad]):
+            dungeon.moveTokens(dungeon.selection,
+                               by: CGSize(width: 0, height: -dungeon.gridSize.height))
+        default: break
+        }
     }
 }

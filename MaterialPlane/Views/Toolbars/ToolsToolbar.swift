@@ -16,7 +16,7 @@ struct ToolsToolbar: ToolbarContent {
         ToolbarItemGroup(placement: .principal) {
             Picker("Tools", selection: $editor.tool) {
                 Label("Select", systemImage: "pointer.arrow")
-                    .tag(Editor.Tool.select)
+                    .tag(nil as Editor.Tool?)
                     .help("Select Tokens")
 
                 #if DEBUG

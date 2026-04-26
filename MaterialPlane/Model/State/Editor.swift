@@ -13,7 +13,6 @@ import SwiftUI
 /// binding in `DungeonView.Coordinator`.
 struct Editor {
     enum Tool: Hashable {
-        case select
         case effect
         case measure
         case grid
@@ -21,7 +20,7 @@ struct Editor {
     }
 
     /// Selected editing tool.
-    var tool = Tool.select
+    var tool: Tool?
 
     /// Selected area of effect.
     var effect = Effect.sphere

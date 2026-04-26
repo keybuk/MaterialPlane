@@ -101,17 +101,15 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
     /// - Parameter editor: Editor settings.
     func setEditor(_ editor: Editor) {
         let currentTool: Editor.Tool? = switch defaultResponder {
-        case is SelectTool: .select
         case is GridTool: .grid
         default: nil
         }
         guard editor.tool != currentTool else { return }
-        print("🔨 \(editor.tool)")
+        print("🔨 \(editor.tool.flatMap { String(describing: $0).capitalized } ?? "Select")")
 
         defaultResponder?.mouseCancelled(with: NSEvent())
 
         defaultResponder = switch editor.tool {
-        case .select: SelectTool(scene: scene)
         case .grid: GridTool(scene: scene)
         default: nil
         }
@@ -141,7 +139,7 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
             NSApp.sendAction(#selector(NSText.delete(_:)), to: nil, from: nil)
         // Tools.
         case kVK_Space where keyModifierFlags.isEmpty:
-            viewDelegate?.setEditor(tool: .select, effect: nil)
+            viewDelegate?.setEditor(tool: nil, effect: nil)
         case kVK_ANSI_F where keyModifierFlags.isEmpty:
             viewDelegate?.setEditor(tool: .effect, effect: nil)
         case kVK_ANSI_M where keyModifierFlags.isEmpty:

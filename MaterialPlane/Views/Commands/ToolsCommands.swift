@@ -12,7 +12,7 @@ struct ToolsCommands: Commands {
 
     var body: some Commands {
         CommandMenu("Tools") {
-            Toggle(isOn: binding(tool: .select)) {
+            Toggle(isOn: binding(tool: nil)) {
                 Label("Select", systemImage: "pointer.arrow")
             }
             .keyboardShortcut(" ", modifiers: [])
@@ -48,13 +48,11 @@ struct ToolsCommands: Commands {
         }
     }
 
-    private func binding(tool: Editor.Tool) -> Binding<Bool> {
+    private func binding(tool: Editor.Tool?) -> Binding<Bool> {
         Binding {
             editor?.tool == tool
-        } set: { newValue in
-            if newValue {
-                editor?.tool = tool
-            }
+        } set: { _ in
+            editor?.tool = tool
         }
     }
 }

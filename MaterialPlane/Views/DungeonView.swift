@@ -90,9 +90,7 @@ extension DungeonView {
         }
 
         func setEditor(tool: Editor.Tool? = nil, effect: Effect? = nil) {
-            if let tool {
-                editor?.tool = tool
-            }
+            editor?.tool = tool
             if let effect {
                 editor?.effect = effect
             }
