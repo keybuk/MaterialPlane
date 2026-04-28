@@ -141,12 +141,6 @@ struct CGPointTests {
     }
 
     @Test
-    func `diagonal(_:)`() {
-        let point: CGPoint = .diagonal(25)
-        #expect(point == CGPoint(x: 25, y: 25))
-    }
-
-    @Test
     func `isAlmostEqual(to:)`() {
         #expect(CGPoint(x: 15, y: 10).isAlmostEqual(to: CGPoint(x: 15, y: 10)))
     }

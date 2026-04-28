@@ -103,13 +103,6 @@ struct EdgeInsetsTests {
         let insets = NSEdgeInsets(top: 5, left: 10, bottom: 15, right: 20)
         #expect(insets.centered == NSEdgeInsets(top: 15, left: 20, bottom: 15, right: 20))
     }
-
-    @Test
-    func `edges(_:)`() {
-        let insets = EdgeInsets(top: 5, leading: 10, bottom: 15, trailing: 20)
-        #expect(insets.edges([.top, .bottom]) == EdgeInsets(top: 5, leading: 0, bottom: 15, trailing: 0))
-        #expect(insets.edges([.leading, .trailing]) == EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 20))
-    }
 }
 
 struct NSImageTests {

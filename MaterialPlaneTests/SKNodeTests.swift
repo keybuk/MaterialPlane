@@ -619,6 +619,7 @@ struct SKNodeChildrenTests {
         #expect(first === shape)
     }
 
+    @available(*, deprecated)
     @Test
     func `nodes(at:withType:) returns the nodes of that type at the given position`() {
         let node = SKNode()
@@ -643,6 +644,7 @@ struct SKNodeChildrenTests {
         #expect(node.nodes(at: CGPoint(x: 10, y: 10), withType: SKSpriteNode.self) == [sprite3, sprite1])
     }
 
+    @available(*, deprecated)
     @Test
     func `nodes(at:withType:) returns empty array when none exist`() {
         let node = SKNode()

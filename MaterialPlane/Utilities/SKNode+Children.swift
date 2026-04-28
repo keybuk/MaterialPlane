@@ -70,6 +70,7 @@ extension SKNode {
     ///   - point: A point in the node’s coordinate system.
     ///   - _: _ A node type.
     /// - Returns: An array of all `type` objects in the subtree that intersect `point`.
+    @available(*, deprecated)
     func nodes<T>(at point: CGPoint, withType _: T.Type) -> [T] {
         nodes(at: point)
             .compactMap { $0 as? T }
