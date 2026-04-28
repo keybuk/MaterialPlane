@@ -120,7 +120,7 @@ final class DungeonScene: SKScene {
         }
 
         // Redraw camera-attached nodes.
-        for node in cameraNode.childNodes(withType: RedrawableNode.self) {
+        for case let node as any RedrawableNode in cameraNode.children {
             node.draw()
         }
 
@@ -421,9 +421,8 @@ final class DungeonScene: SKScene {
     /// - Returns: Grid node that overlays the given node, or `nil` if none exists.
     func gridNode(for mapNode: MapNode? = nil) -> GridNode? {
         cameraNode
-            .childNodes(withType: GridNode.self)
-            .filter { $0.mapNode == mapNode }
-            .first
+            .children
+            .first { $0 is GridNode && ($0 as! GridNode).mapNode == mapNode } as? GridNode
     }
 
     // MARK: Selection

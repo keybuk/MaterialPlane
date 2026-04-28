@@ -61,9 +61,8 @@ extension SKNode {
     /// Returns the first child of the receiving node that has the given type.
     /// - Parameter type: A node type.
     /// - Returns: The first child matching `type` or `nil`.
-    func childNode<T>(withType type: T.Type) -> T? {
-        childNodes(withType: type)
-            .first
+    func childNode<T>(withType _: T.Type) -> T? {
+        children.first { $0 is T } as? T
     }
 
     /// Returns an array of all visible descendants of the given type that intersect a point.
@@ -81,8 +80,8 @@ extension SKNode {
     ///   - point: A point in the node’s coordinate system.
     ///   - type: A node type.
     /// - Returns: The first `type` object in the subtree that intersect `point` or `nil` if none exists.
-    func node<T>(at point: CGPoint, withType type: T.Type) -> T? {
-        nodes(at: point, withType: type)
-            .first
+    func node<T>(at point: CGPoint, withType _: T.Type) -> T? {
+        nodes(at: point)
+            .first { $0 is T } as? T
     }
 }
