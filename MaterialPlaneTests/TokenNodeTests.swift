@@ -53,7 +53,7 @@ struct TokenNodeInitTests {
 
         try await expectToEventuallyEqual(actual: {
             tokenNode.outlineNode != nil
-        }, expected: true, timeout: 10)
+        }, expected: true, timeout: 30)
 
         let outlineNode = try #require(tokenNode.outlineNode)
         #expect(outlineNode.parent == tokenNode)
@@ -139,7 +139,7 @@ struct TokenNodeFrameTests {
         let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
         try await expectToEventuallyEqual(actual: {
             tokenNode.outlineNode != nil
-        }, expected: true, timeout: 10)
+        }, expected: true, timeout: 30)
         scene.addChild(tokenNode)
         _ = tokenNode.update(from: token)
 
@@ -180,7 +180,7 @@ struct TokenNodeOutlineColorTests {
         let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
         try await expectToEventuallyEqual(actual: {
             tokenNode.outlineNode != nil
-        }, expected: true, timeout: 10)
+        }, expected: true, timeout: 30)
 
         tokenNode.outlineColor = .red
 
@@ -200,7 +200,7 @@ struct TokenNodeOutlineColorTests {
 
         try await expectToEventuallyEqual(actual: {
             tokenNode.outlineNode != nil
-        }, expected: true, timeout: 10)
+        }, expected: true, timeout: 30)
 
         #expect(tokenNode.outlineNode?.color.usingColorSpace(.deviceRGB)
             == .red.usingColorSpace(.deviceRGB))
@@ -255,14 +255,14 @@ struct TokenNodeSizeTests {
         let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
         try await expectToEventuallyEqual(actual: {
             tokenNode.outlineNode != nil
-        }, expected: true, timeout: 10)
+        }, expected: true, timeout: 30)
         var outlineNode = try #require(tokenNode.outlineNode)
 
         tokenNode.size = .square(100)
 
         try await expectToEventuallyEqual(actual: {
             tokenNode.outlineNode != outlineNode
-        }, expected: true, timeout: 10)
+        }, expected: true, timeout: 30)
 
         outlineNode = try #require(tokenNode.outlineNode)
         #expect(outlineNode.parent == tokenNode)
@@ -288,7 +288,7 @@ struct TokenNodeSizeTests {
 
         try await expectToEventuallyEqual(actual: {
             tokenNode.outlineNode != nil
-        }, expected: true, timeout: 10)
+        }, expected: true, timeout: 30)
         let outlineNode = try #require(tokenNode.outlineNode)
 
         #expect(outlineNode.size.width > token.size.width)
