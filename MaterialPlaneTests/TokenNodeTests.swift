@@ -6,7 +6,7 @@
 //
 
 import ExpectToEventuallyEqual
-import Foundation
+import OrderedCollections
 import SnapshotTesting
 import SpriteKit
 import Testing
@@ -81,6 +81,33 @@ struct TokenNodeBoundsTests {
         let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
 
         #expect(tokenNode.bounds == CGRect(bounds: token.size))
+    }
+}
+
+@MainActor
+struct TokenNodeDrawTests {
+    static let backingScaleFactors = [2, 1]
+
+    @Test(arguments: await backingScaleFactors)
+    func `TokenNode is drawn correctly`(backingScaleFactor: Int) throws {
+        let dungeon = Dungeon()
+
+        let keys = try dungeon.addTokens([
+            Token(size: .square(50),
+                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+        ])
+
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow(backingScaleFactor: CGFloat(backingScaleFactor))
+        window.presentView(view)
+
+        let tokenNode = try #require(scene.childNode(withName: keys[0].nodeName) as? TokenNode)
+        try assertSnapshot(of: #require(view.texture(from: tokenNode)),
+                           as: .image,
+                           named: "\(backingScaleFactor)x")
     }
 }
 

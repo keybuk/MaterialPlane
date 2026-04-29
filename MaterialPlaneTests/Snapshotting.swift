@@ -27,6 +27,8 @@ extension Snapshotting where Value == SKTexture, Format == NSImage {
 
 func assertSnapshot<Value>(of value: @autoclosure () throws -> Value,
                            as snapshotting: Snapshotting<Value, some Any>,
+                           named name: String? = nil,
+                           record: SnapshotTestingConfiguration.Record? = .failed,
                            timeout: TimeInterval = 5,
                            fileID: StaticString = #fileID,
                            file filePath: StaticString = #filePath,
@@ -44,9 +46,10 @@ func assertSnapshot<Value>(of value: @autoclosure () throws -> Value,
         of: value(),
         as: snapshotting,
         // Fixed so that iterations use the same snapshot.
-        named: "1",
-        // Fixed since can't save on macOS due to sandbox.
-        record: .failed,
+        named: name ?? "1",
+        // Defaults to `.failed` so we get attachments for test case failures, since we can't save on macOS anyway
+        // due to the sandbox.
+        record: record,
         // Use a better names directory.
         snapshotDirectory: snapshotsDirectory.filePath,
         timeout: timeout,

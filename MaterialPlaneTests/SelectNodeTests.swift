@@ -6,9 +6,46 @@
 //
 
 import OrderedCollections
+import SnapshotTesting
 import SpriteKit
 import Testing
 @testable import MaterialPlane
+
+@MainActor
+struct SelectNodeDrawTests {
+    static let backingScaleFactors = [2, 1]
+
+    @Test(arguments: await backingScaleFactors)
+    func `draw() renders select box`(backingScaleFactor: Int) throws {
+        let dungeon = Dungeon()
+
+        _ = try dungeon.addTokens([
+            Token(position: CGPoint(x: 25, y: 25),
+                  size: .square(50),
+                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+            Token(position: CGPoint(x: 125, y: -25),
+                  size: .square(50),
+                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+        ])
+
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow(backingScaleFactor: CGFloat(backingScaleFactor))
+        window.presentView(view)
+
+        // Create a SelectNode covering the area of the scene containing the tokens.
+        let selectNode = scene.cameraNode.updateNode(default: SelectNode())
+        selectNode.rect = CGRect(origin: CGPoint(x: -25, y: -50),
+                                 size: CGSize(width: 200, height: 100))
+        selectNode.draw()
+
+        try assertSnapshot(of: #require(view.texture(from: selectNode)),
+                           as: .image,
+                           named: "\(backingScaleFactor)x")
+    }
+}
 
 @MainActor
 struct SelectNodeMouseEventTests {

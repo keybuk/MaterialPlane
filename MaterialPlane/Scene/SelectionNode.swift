@@ -11,11 +11,11 @@ import SpriteKit
 ///
 /// This is a UI element attached to the camera node that draws a box for the scene's selection.
 final class SelectionNode: SKShapeNode, RedrawableNode {
+    /// Width of the selection border around ``rect`` in view coordinates.
+    static let borderWidth: CGFloat = 2
+
     /// Rectangle of selection in scene coordinates.
     var rect = CGRect.zero
-
-    /// Width of the selection border around ``rect` in view coordinates.
-    let borderWidth: CGFloat = 2
 
     override init() {
         super.init()
@@ -24,8 +24,6 @@ final class SelectionNode: SKShapeNode, RedrawableNode {
 
         lineCap = .square
         lineJoin = .miter
-        lineWidth = 0.5
-        miterLimit = 0.5
 
         strokeColor = .black
         fillColor = .white
@@ -67,21 +65,33 @@ final class SelectionNode: SKShapeNode, RedrawableNode {
                             size: convert(rect.size, from: scene))
         guard bounds != renderedBounds else { return }
 
-        // To make sure the white box stands out on all backgrounds, draw it as a filled rectangle
-        // with a 0.5 pt (1 true px) black stroke around it.
+        // The size in points of a true 1px line varies according to the window's backingScaleFactor.
+        let backingScaleFactor = scene.view?.window?.backingScaleFactor ?? 2
+        lineWidth = 1.0 / backingScaleFactor
+        miterLimit = lineWidth
+
+        // To make sure the white box stands out on all backgrounds, draw it as a filled rectangle with a single pixel
+        // stroke. Since the default stroked line centers on the border, so we need to offset it by half the line width
+        // to stroke entirely outside the selection box and within the outer border.
+        let offset = lineWidth / 2
+
         let path = CGMutablePath()
-        path.move(to: CGPoint(x: bounds.minX + lineWidth, y: bounds.minY + lineWidth))
-        path.addLine(to: CGPoint(x: bounds.maxX, y: bounds.minY + lineWidth))
-        path.addLine(to: CGPoint(x: bounds.maxX, y: bounds.maxY))
-        path.addLine(to: CGPoint(x: bounds.minX + lineWidth, y: bounds.maxY))
-        path.addLine(to: CGPoint(x: bounds.minX + lineWidth, y: bounds.minY + lineWidth))
+        path.move(to: CGPoint(x: bounds.minX - offset, y: bounds.minY - offset))
+        path.addLine(to: CGPoint(x: bounds.maxX + offset, y: bounds.minY - offset))
+        path.addLine(to: CGPoint(x: bounds.maxX + offset, y: bounds.maxY + offset))
+        path.addLine(to: CGPoint(x: bounds.minX - offset, y: bounds.maxY + offset))
+        path.addLine(to: CGPoint(x: bounds.minX - offset, y: bounds.minY - offset))
 
-        path.move(to: CGPoint(x: bounds.minX - borderWidth, y: bounds.minY - borderWidth))
-        path.addLine(to: CGPoint(x: bounds.maxX + borderWidth + lineWidth, y: bounds.minY - borderWidth))
-        path.addLine(to: CGPoint(x: bounds.maxX + borderWidth + lineWidth, y: bounds.maxY + borderWidth + lineWidth))
-        path.addLine(to: CGPoint(x: bounds.minX - borderWidth, y: bounds.maxY + borderWidth + lineWidth))
-        path.addLine(to: CGPoint(x: bounds.minX - borderWidth, y: bounds.minY - borderWidth))
-
+        path.move(to: CGPoint(x: bounds.minX - Self.borderWidth - offset,
+                              y: bounds.minY - Self.borderWidth - offset))
+        path.addLine(to: CGPoint(x: bounds.maxX + Self.borderWidth + offset,
+                                 y: bounds.minY - Self.borderWidth - offset))
+        path.addLine(to: CGPoint(x: bounds.maxX + Self.borderWidth + offset,
+                                 y: bounds.maxY + Self.borderWidth + offset))
+        path.addLine(to: CGPoint(x: bounds.minX - Self.borderWidth - offset,
+                                 y: bounds.maxY + Self.borderWidth + offset))
+        path.addLine(to: CGPoint(x: bounds.minX - Self.borderWidth - offset,
+                                 y: bounds.minY - Self.borderWidth - offset))
         self.path = path
 
         renderedBounds = bounds
