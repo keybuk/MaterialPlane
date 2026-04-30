@@ -432,6 +432,31 @@ struct DungeonSceneViewMouseEventTests {
     }
 
     @Test
+    func `mouseUp(with:) clears the active tool`() throws {
+        let dungeon = Dungeon()
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let delegate = TestDelegate()
+        view.viewDelegate = delegate
+
+        let node = TestNode()
+        node.position = CGPoint(x: 100, y: 100)
+        scene.addChild(node)
+
+        delegate.tool = .grid
+
+        try window.mouseDownEvent(at: CGPoint(x: 100, y: 100))
+        try window.mouseUpEvent(at: CGPoint(x: 100, y: 100))
+
+        #expect(delegate.tool == nil)
+    }
+
+    @Test
     func `mouseUp(with:) discards event if mouseDown(with:) missed the node`() throws {
         let dungeon = Dungeon()
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -506,6 +531,55 @@ struct DungeonSceneViewMouseEventTests {
         event = try window.mouseDraggedEvent(at: CGPoint(x: 110, y: 110))
 
         #expect(node.events.count == 2)
+    }
+
+    @Test
+    func `mouseCancelled(with:) retains the active tool`() throws {
+        let dungeon = Dungeon()
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let delegate = TestDelegate()
+        view.viewDelegate = delegate
+
+        let node = TestNode()
+        node.position = CGPoint(x: 100, y: 100)
+        scene.addChild(node)
+
+        delegate.tool = .grid
+
+        try window.mouseDownEvent(at: CGPoint(x: 100, y: 100))
+        try window.mouseCancelledEvent(at: CGPoint(x: 100, y: 100))
+
+        #expect(delegate.tool == .grid)
+    }
+
+    @Test
+    func `mouseCancelled(with:) clears the active tool outside of a mouse event`() throws {
+        let dungeon = Dungeon()
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let delegate = TestDelegate()
+        view.viewDelegate = delegate
+
+        let node = TestNode()
+        node.position = CGPoint(x: 100, y: 100)
+        scene.addChild(node)
+
+        delegate.tool = .grid
+
+        try window.mouseCancelledEvent()
+
+        #expect(delegate.tool == nil)
     }
 
     @Test

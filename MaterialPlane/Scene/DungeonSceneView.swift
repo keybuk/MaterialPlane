@@ -216,6 +216,11 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
     override func mouseUp(with event: NSEvent) {
         print("🖱️ mouseUp \(event.locationInWindow)")
 
+        // Clear the tool that was in effect.
+        if mouseResponder != nil {
+            viewDelegate?.setEditor(tool: nil, effect: nil)
+        }
+
         // Delegate to the responder that received `mouseDown(with:)` then clear.
         mouseResponder?.mouseUp(with: event)
         mouseResponder = nil
@@ -223,6 +228,11 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
 
     override func mouseCancelled(with event: NSEvent) {
         print("🖱️ mouseCancelled \(event.locationInWindow)")
+
+        // When Escape is pressed outside of a mouse event, clear any tool in effect.
+        if mouseResponder == nil {
+            viewDelegate?.setEditor(tool: nil, effect: nil)
+        }
 
         // Delegate to the responder that received `mouseDown(with:)` then clear.
         mouseResponder?.mouseCancelled(with: event)
