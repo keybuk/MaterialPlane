@@ -128,7 +128,7 @@ struct DungeonAddMapFromURLTests {
     @Test
     func `addMap(fromSecurityScopedResource:) adds map`() throws {
         let dungeon = Dungeon()
-        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "jpg"])
+        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "webp"])
         let key = try dungeon.addMap(fromSecurityScopedResource: url)
         #expect(!dungeon.maps.isEmpty)
         #expect(dungeon.maps[key] != nil)
@@ -141,7 +141,7 @@ struct DungeonAddMapFromURLTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "jpg"])
+        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "webp"])
         try dungeon.addMap(fromSecurityScopedResource: url)
         #expect(undoManager.canUndo)
         #expect(undoManager.undoActionName == "Import Map")
@@ -153,7 +153,7 @@ struct DungeonAddMapFromURLTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "jpg"])
+        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "webp"])
         try dungeon.addMap(fromSecurityScopedResource: url)
         undoManager.undo()
         #expect(dungeon.maps.isEmpty)
@@ -165,7 +165,7 @@ struct DungeonAddMapFromURLTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "jpg"])
+        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "webp"])
         try dungeon.addMap(fromSecurityScopedResource: url)
         undoManager.undo()
         #expect(undoManager.canRedo)
@@ -178,7 +178,7 @@ struct DungeonAddMapFromURLTests {
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
-        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "jpg"])
+        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "webp"])
         let key = try dungeon.addMap(fromSecurityScopedResource: url)
         undoManager.undo()
         undoManager.redo()

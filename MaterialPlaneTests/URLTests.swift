@@ -13,15 +13,15 @@ import UniformTypeIdentifiers
 struct FileHandleDigestTests {
     @Test
     func `sha 256`() throws {
-        #expect(try FileHandle(forReadingFrom: Resource["map-winter-camp-day-23x16", extension: "jpg"])
-            .sha256().digestString == "sha256:7451b4b6ec71d0d054a0ef420be103af2fe25c53a1f8c1dd987c807d67a3b4e7")
+        #expect(try FileHandle(forReadingFrom: Resource["map-winter-camp-day-23x16", extension: "webp"])
+            .sha256().digestString == "sha256:ed25f2600233282036bd5ae5e698257dbfed00176a127cf3f6244386584f7d94")
     }
 }
 
 struct URLContentTypeTests {
     @Test
     func `contentType for file based on data`() throws {
-        #expect(try Resource["map-winter-camp-day-23x16", extension: "jpg"].contentType == UTType.jpeg)
+        #expect(try Resource["map-winter-camp-day-23x16", extension: "webp"].contentType == UTType.webP)
     }
 
     @Test
@@ -33,19 +33,19 @@ struct URLContentTypeTests {
 struct URLFileTests {
     @Test
     func `file path`() throws {
-        let url = try Resource["map-winter-camp-day-23x16", extension: "jpg"]
+        let url = try Resource["map-winter-camp-day-23x16", extension: "webp"]
         #expect(url.filePath == url.standardizedFileURL.path(percentEncoded: false))
     }
 
     @Test
     func `isDescendant(of:)`() throws {
-        let url = try Resource["map-winter-camp-day-23x16", extension: "jpg"]
+        let url = try Resource["map-winter-camp-day-23x16", extension: "webp"]
         #expect(url.isDescendant(of: url.deletingLastPathComponent()))
     }
 
     @Test
     func `isDescendant(of:) returns false when not`() throws {
-        let url = try Resource["map-winter-camp-day-23x16", extension: "jpg"]
+        let url = try Resource["map-winter-camp-day-23x16", extension: "webp"]
         #expect(url.isDescendant(of: URL.desktopDirectory) == false)
     }
 }

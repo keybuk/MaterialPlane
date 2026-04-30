@@ -153,7 +153,8 @@ final class DungeonScene: SKScene {
         var mapsDidChange = false
         for (key, map) in dungeon.maps {
             let mapNode = updateNode(withName: key.nodeName, default: MapNode(forKey: key, map: map)) { mapNode in
-                addGridNode(for: mapNode)
+                let gridNode = GridNode(mapNode: mapNode)
+                cameraNode.addChild(gridNode)
             }
             mapsDidChange = mapNode.update(from: map) || mapsDidChange
 
@@ -320,7 +321,8 @@ final class DungeonScene: SKScene {
         self.cameraNode = cameraNode
 
         if role == .dungeonMaster {
-            addGridNode()
+            let gridNode = GridNode()
+            cameraNode.addChild(gridNode)
         }
 
         return cameraNode
@@ -395,26 +397,6 @@ final class DungeonScene: SKScene {
     }
 
     // MARK: Grids
-
-    /// Adds a grid node overlaying the given node.
-    /// - Parameter mapNode: Node to overlay the grid onto.
-    ///
-    /// The grid node is added as a child node of the camera, but reflects the bounds of the given map node.
-    /// When `node` is `nil`, the grid represents the infinite background scrolling grid.
-    @discardableResult
-    func addGridNode(for mapNode: MapNode? = nil) -> GridNode? {
-        let gridNode = GridNode(mapNode: mapNode)
-        if mapNode != nil {
-            gridNode.strokeColor = GridNode.overlayColor
-            gridNode.zPosition = ZPosition.mapGrids.rawValue
-        } else {
-            gridNode.strokeColor = GridNode.holodeckColor
-            gridNode.zPosition = ZPosition.holoGrid.rawValue
-        }
-        cameraNode.addChild(gridNode)
-
-        return gridNode
-    }
 
     /// Returns the grid node overlaying the given node,
     /// - Parameter mapNode: Node the grid node is overlaying.

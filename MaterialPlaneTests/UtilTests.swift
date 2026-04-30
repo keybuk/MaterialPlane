@@ -154,7 +154,7 @@ struct OrderedDictionaryTests {
 struct SecurityScopedFileWrapperTests {
     @Test
     func `init(url:) allows accessing a security scoped URL`() throws {
-        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "jpg"])
+        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "webp"])
         let fileWrapper = try SecurityScopedFileWrapper(url: url)
         #expect(fileWrapper.url == url)
         try #require(try fileWrapper.url.checkResourceIsReachable())
@@ -165,7 +165,7 @@ struct SecurityScopedFileWrapperTests {
 struct SKTextureFileWrapperTests {
     @Test
     func `init(fileWrapper:) works and maintains original image size`() throws {
-        let fileWrapper = try FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "jpg"])
+        let fileWrapper = try FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])
         let texture = SKTexture(fileWrapper: fileWrapper)
         #expect(texture != nil)
         #expect(texture?.size() == CGSize(width: 3220, height: 2240))
@@ -175,8 +175,8 @@ struct SKTextureFileWrapperTests {
 struct TemporaryFileWrapperTests {
     @Test
     func `init(url:) makes a temporary copy of the URL`() throws {
-        let fileWrapper = try TemporaryFileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "jpg"])
-        #expect(try fileWrapper.url != Resource["map-winter-camp-day-23x16", extension: "jpg"])
+        let fileWrapper = try TemporaryFileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])
+        #expect(try fileWrapper.url != Resource["map-winter-camp-day-23x16", extension: "webp"])
         #expect(fileWrapper.url.isFileURL)
         #expect(fileWrapper.url.isDescendant(of: URL.temporaryDirectory))
         try #require(try fileWrapper.url.checkResourceIsReachable())
@@ -192,7 +192,7 @@ struct TemporaryFileWrapperTests {
 
     @Test
     func `deinit() removes temporary file`() throws {
-        let temporaryURL = try TemporaryFileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "jpg"]).url
+        let temporaryURL = try TemporaryFileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]).url
         #expect(throws: NSError.self) {
             try temporaryURL.checkResourceIsReachable()
         }

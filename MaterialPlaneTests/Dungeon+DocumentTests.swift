@@ -38,7 +38,7 @@ struct DungeonDocumentInitTests {
         let maps: OrderedDictionary<Dungeon.Key, Map> = try [
             Dungeon.Key(): Map(
                 position: CGPoint(x: 100, y: 200),
-                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "jpg"]),
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
             ),
         ]
 
@@ -199,7 +199,7 @@ struct DungeonDocumentInitTests {
         let dungeon = Dungeon()
         let maps: OrderedDictionary<Dungeon.Key, Map> = try [
             Dungeon.Key(): Map(
-                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "jpg"]),
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
             ),
         ]
         let tokens: OrderedDictionary<Dungeon.Key, Token> = [:]
@@ -256,7 +256,7 @@ struct DungeonDocumentSnapshotTests {
         dungeon.maps = try [
             Dungeon.Key(): Map(
                 position: CGPoint(x: 100, y: 200),
-                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "jpg"]),
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
             ),
         ]
         dungeon.tokens = try [
@@ -325,7 +325,7 @@ struct DungeonDocumentFileWrapperTests {
         dungeon.maps = try [
             Dungeon.Key(): Map(
                 position: CGPoint(x: 100, y: 200),
-                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "jpg"]),
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
             ),
         ]
         dungeon.tokens = try [
@@ -374,7 +374,7 @@ struct DungeonDocumentFileWrapperTests {
         dungeon.maps = try [
             Dungeon.Key(): Map(
                 position: CGPoint(x: 100, y: 200),
-                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "jpg"]),
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
             ),
         ]
         dungeon.tokens = try [

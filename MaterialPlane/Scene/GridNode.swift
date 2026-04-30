@@ -18,12 +18,6 @@ import SpriteKit
 /// The background grid has no associated node, and instead it's drawn with bounds big enough to fully rotate the camera
 /// within, and its position adjusted based on the camera's own position.
 final class GridNode: SKShapeNode, RedrawableNode {
-    /// Default `strokeColor` of the background grid.
-    static let holodeckColor: NSColor = .yellow
-
-    /// Default `strokeColor` for grids overlaying other nodes.
-    static let overlayColor = NSColor(deviceWhite: 0.2, alpha: 0.8)
-
     /// Minimum length in pixels of a grid square.
     static let minimumGridLength: CGFloat = 0.1
 
@@ -36,14 +30,14 @@ final class GridNode: SKShapeNode, RedrawableNode {
     ///
     /// When set, the grid's position and bounds tracks the given node, when unset the grid's position reflects the
     /// camera's position.
-    var mapNode: MapNode?
+    let mapNode: MapNode?
 
     /// Grid rectangle being explicitly drawn by the user.
     ///
     /// When this is set, the grid is not positioned or sized according to the camera, rather this rectangle is used as
     /// the explicit first square of the grid.
     ///
-    /// Ignored if `node` is `nil`.
+    /// Ignored if ``mapNode``  is `nil`.
     var rect: CGRect?
 
     /// Node used to draw intermediate grid lines when zoomed out.
@@ -55,12 +49,20 @@ final class GridNode: SKShapeNode, RedrawableNode {
         super.init()
 
         isAntialiased = false
-        strokeColor = mapNode != nil ? Self.overlayColor : Self.holodeckColor
+        if mapNode != nil {
+            strokeColor = .overlayGrid
+            zPosition = DungeonScene.ZPosition.mapGrids.rawValue
+        } else {
+            strokeColor = .holodeckGrid
+            zPosition = DungeonScene.ZPosition.holoGrid.rawValue
+        }
 
         subGridNode.name = "subgrid"
         subGridNode.isAntialiased = false
         subGridNode.isHidden = true
         subGridNode.lineWidth = 1
+        subGridNode.strokeColor = strokeColor
+        subGridNode.alpha = 0.5
         addChild(subGridNode)
     }
 
@@ -88,7 +90,6 @@ final class GridNode: SKShapeNode, RedrawableNode {
     private var renderedBounds: CGRect = .zero
     private var renderedGridSize: CGSize = .zero
     private var renderedScale: CGSize = .zero
-    private var renderedStrokeColor: NSColor = .clear
 
     /// Draw the grid
     ///
@@ -105,21 +106,23 @@ final class GridNode: SKShapeNode, RedrawableNode {
         let gridSize: CGSize
         let subGridDivider: CGFloat
         if let mapNode, let rect {
-            // When drawing, convert the origin to camera coordinates for a correct screen location.
-            // Convert the size to our coordinates to ignore the camera's rotation.
+            // When drawing, convert the origin from map coordinates to camera to give our correct positition.
+            // Convert the size from map coordinates to our coordinates since we're drawing it.
             position = scene.cameraNode.convert(rect.origin, from: mapNode)
             gridSize = convert(rect.size, from: mapNode)
 
             subGridDivider = 0
         } else {
-            // When zooming out, snap to the grid logarithmically.
+            // When zooming out, snap to the grid logarithmically. First we determine if we're zooming out by
+            // rounding up the scale and ensuring it's at least 1 (camera scale is less than 1 when zoomed in).
+            // Then we find the log2 of that, giving the number of times we could subdivide the grid successfully,
+            // round it up, and calculate the exponent to give us the multiple of grid squares that represents.
             let scale = max(1, ceil(scene.cameraNode.scale.max))
             let multiple = exp2(ceil(log2(scale)))
 
-            // Position the grid by snapping the anchor position of the node (or camera) to the grid; translating this
-            // grid position in scene coordinates back to the camera gives us the correct screen location.
-            // Convert the scene reference grid size into our coordinates, including any multiple, to ignore the
-            // camera's rotation.
+            // Position the grid by snapping the zero (anchor) point of the node (or camera itself) to the grid;
+            // translating this position in scene coordinates back to the camera gives our correct position.
+            // Convert the scene grid size into our coordinates, including any multiple, since we're drawing it.
             position = scene.cameraNode.convert(
                 scene.convert(.zero, from: mapNode ?? scene.cameraNode)
                     .snapTo(scene.dungeon.gridSize * multiple),
@@ -141,11 +144,10 @@ final class GridNode: SKShapeNode, RedrawableNode {
             CGRect(bounds: .square(scene.size.max * 2.squareRoot()))
         }
 
-        // Only redraw the texture on bounds or scale change; or the color.
+        // Only redraw the texture on bounds or scale change.
         guard bounds != renderedBounds
             || gridSize != renderedGridSize
             || scene.cameraNode.scale != renderedScale
-            || strokeColor != renderedStrokeColor
         else {
             return
         }
@@ -171,7 +173,6 @@ final class GridNode: SKShapeNode, RedrawableNode {
         if subGridDivider != 0 {
             subGridNode.isHidden = false
             subGridNode.path = pathForGrid(size: gridSize, bounds: bounds, offset: gridSize / subGridDivider)
-            subGridNode.strokeColor = strokeColor.withAlphaComponent(strokeColor.alphaComponent * 0.5)
         } else {
             subGridNode.isHidden = true
         }
@@ -179,7 +180,6 @@ final class GridNode: SKShapeNode, RedrawableNode {
         renderedBounds = bounds
         renderedGridSize = gridSize
         renderedScale = scene.cameraNode.scale
-        renderedStrokeColor = strokeColor
     }
 
     /// Path for drawing a grid.
