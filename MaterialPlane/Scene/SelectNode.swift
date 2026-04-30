@@ -59,7 +59,7 @@ final class SelectNode: SKShapeNode, RedrawableNode {
         miterLimit = 2
 
         strokeColor = .selection
-        fillColor = strokeColor.withAlphaComponent(0.4)
+        fillColor = strokeColor.withAlphaComponent(strokeColor.alphaComponent * 0.5)
 
         zPosition = DungeonScene.ZPosition.ui.rawValue
     }
