@@ -65,9 +65,7 @@ struct DungeonView: NSViewRepresentable {
                                zRotation: dungeon.camera[role].pendingRotation)
 
         // Update the editor from SwiftUI.
-        if let editor {
-            nsView.setEditor(editor)
-        }
+        nsView.editor = editor
     }
 }
 

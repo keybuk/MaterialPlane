@@ -18,9 +18,6 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
 
     var viewDelegate: (any DungeonSceneViewDelegate)?
 
-    /// Default responder for events.
-    private var defaultResponder: NSResponder?
-
     /// Observer for ``NSWindow.didChangeScreenNotification``
     private var didChangeScreenObserver: Any?
 
@@ -38,14 +35,9 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
     }
 
     override func presentScene(_ scene: SKScene?) {
-        let changingScene = super.scene != nil
-        if changingScene {
-            defaultResponder = nil
-        }
-
         super.presentScene(scene)
 
-        if changingScene {
+        if scene != nil {
             didChangeScreen()
         }
     }
@@ -93,26 +85,16 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
 
     // MARK: - Event Handling
 
-    override var acceptsFirstResponder: Bool {
-        true
+    var editor: Editor? {
+        didSet {
+            if editor?.tool != oldValue?.tool {
+                print("🔨 \(editor?.tool.flatMap { String(describing: $0).capitalized } ?? "Select")")
+            }
+        }
     }
 
-    /// Set the view editing settings.
-    /// - Parameter editor: Editor settings.
-    func setEditor(_ editor: Editor) {
-        let currentTool: Editor.Tool? = switch defaultResponder {
-        case is GridTool: .grid
-        default: nil
-        }
-        guard editor.tool != currentTool else { return }
-        print("🔨 \(editor.tool.flatMap { String(describing: $0).capitalized } ?? "Select")")
-
-        defaultResponder?.mouseCancelled(with: NSEvent())
-
-        defaultResponder = switch editor.tool {
-        case .grid: GridTool(scene: scene)
-        default: nil
-        }
+    override var acceptsFirstResponder: Bool {
+        true
     }
 
     // MARK: Keyboard
@@ -191,8 +173,6 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
     override func flagsChanged(with event: NSEvent) {
         print("⌨️ flagsChanged \(event.modifierFlags)")
 
-        defaultResponder?.flagsChanged(with: event)
-
         // Delegate to the responder that received `mouseDown(with:)`.
         mouseResponder?.flagsChanged(with: event)
 
@@ -211,12 +191,10 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
     // MARK: Mouse
 
     /// Responder for mouse events.
-    var mouseResponder: NSResponder?
+    private var mouseResponder: NSResponder?
 
     override func mouseDown(with event: NSEvent) {
         print("🖱️ mouseDown \(event.locationInWindow)")
-
-        defaultResponder?.mouseDown(with: event)
 
         // Find the top-most node that handles events, SKScene.nodes(at:) already filters out those that are invisible,
         // or fallback to the scene as the default responder.
@@ -231,16 +209,12 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
     override func mouseDragged(with event: NSEvent) {
         print("🖱️ mouseDragged \(event.locationInWindow)")
 
-        defaultResponder?.mouseDragged(with: event)
-
         // Delegate to the responder that received `mouseDown(with:)`.
         mouseResponder?.mouseDragged(with: event)
     }
 
     override func mouseUp(with event: NSEvent) {
         print("🖱️ mouseUp \(event.locationInWindow)")
-
-        defaultResponder?.mouseUp(with: event)
 
         // Delegate to the responder that received `mouseDown(with:)` then clear.
         mouseResponder?.mouseUp(with: event)
@@ -249,8 +223,6 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
 
     override func mouseCancelled(with event: NSEvent) {
         print("🖱️ mouseCancelled \(event.locationInWindow)")
-
-        defaultResponder?.mouseCancelled(with: event)
 
         // Delegate to the responder that received `mouseDown(with:)` then clear.
         mouseResponder?.mouseCancelled(with: event)
