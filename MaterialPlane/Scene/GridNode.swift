@@ -215,4 +215,75 @@ final class GridNode: SKShapeNode, RedrawableNode {
 
         return path
     }
+
+    // MARK: - Responder
+
+    /// Distance of last event in target node coordinates.
+    private var lastMouseMovement: CGSize?
+
+    override var isUserInteractionEnabled: Bool {
+        // FIXME: Shouldn't reach into DungeonSceneView like this.
+        get { mapNode != nil && (scene?.view as? DungeonSceneView)?.editor?.tool == .grid }
+        set {}
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        guard let mapNode else { return }
+
+        // Record the location in map node coordinates, since that's what we'll be drawing on.
+        rect = CGRect(origin: event.location(in: mapNode), size: .zero)
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard let mapNode, let rect else { return }
+
+        // The total delta of movement since the original event, in map node coordinates, gives us the
+        // desired grid size.
+        let currentMouseLocation = event.location(in: mapNode)
+        let mouseMovement = currentMouseLocation - rect.origin
+
+        // Save the mouse movement before constraining so we can toggle back and forth with ⌥ without
+        // having to wiggle the mouse.
+        lastMouseMovement = mouseMovement
+
+        setSize(mouseMovement, from: event)
+    }
+
+    private func setSize(_ size: CGSize, from event: NSEvent) {
+        // Constrain to a square, maintaining direction, unless ⌥ is being held.
+        if event.modifierFlags.contains(.option) {
+            rect?.size = size
+        } else {
+            rect?.size = size.constrainedToSquare
+        }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        guard let scene = scene as? DungeonScene else {
+            preconditionFailure("mouseUp(with:) called while GridNode not in scene")
+        }
+        defer { mouseCancelled(with: event) }
+
+        guard let mapNode,
+              let rect,
+              rect.size.minMagnitude > Self.minimumGridLength
+        else { return }
+
+        // Our coordinates are relative to the current anchor point, so we need to convert them to source
+        // coordinates first.
+        let offset = (mapNode.anchorPoint - .center) * mapNode.bounds.size
+
+        scene.dungeon.setMap(mapNode.key, grid: CGRect(origin: rect.origin + offset, size: rect.size))
+    }
+
+    override func mouseCancelled(with _: NSEvent) {
+        rect = nil
+        lastMouseMovement = nil
+    }
+
+    override func flagsChanged(with event: NSEvent) {
+        guard let lastMouseMovement else { return }
+
+        setSize(lastMouseMovement, from: event)
+    }
 }

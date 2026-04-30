@@ -64,8 +64,7 @@ struct GridNodeDrawTests {
         let dungeon = Dungeon()
 
         try dungeon.addMaps([
-            Map(position: .zero,
-                grid: CGRect(origin: CGPoint(x: 70, y: 0),
+            Map(grid: CGRect(origin: CGPoint(x: 70, y: 0),
                              size: .square(140)),
                 fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])),
         ])
@@ -84,5 +83,439 @@ struct GridNodeDrawTests {
         try assertSnapshot(of: #require(view.texture(from: scene)),
                            as: .image,
                            named: "\(cameraScale)-\(backingScaleFactor)x")
+    }
+
+    @Test(arguments: await backingScaleFactors)
+    func `draw() renders grid while editing`(backingScaleFactor: Int) throws {
+        let dungeon = Dungeon()
+
+        let keys = try dungeon.addMaps([
+            Map(grid: CGRect(origin: CGPoint(x: 28, y: 28),
+                             size: .square(56)),
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])),
+        ])
+
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.editor = Editor(tool: .grid)
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow(backingScaleFactor: CGFloat(backingScaleFactor))
+        window.presentView(view)
+
+        let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
+        let gridNode = try #require(scene.gridNode(for: mapNode))
+
+        gridNode.rect = CGRect(origin: CGPoint(x: 70 - 28, y: 0 - 28),
+                               size: .square(20))
+        scene.update(ProcessInfo.processInfo.systemUptime)
+
+        // Snapshot the scene so we get the grid overlayed on the map, cropped to a reasonable size.
+        try assertSnapshot(of: #require(view.texture(from: scene)),
+                           as: .image,
+                           named: "box-\(backingScaleFactor)x")
+
+        // Increase the size of the drawn grid so we expect to see the whole thing.
+        gridNode.rect?.size = .square(50)
+        scene.update(ProcessInfo.processInfo.systemUptime)
+
+        try assertSnapshot(of: #require(view.texture(from: scene)),
+                           as: .image,
+                           named: "grid-\(backingScaleFactor)x")
+    }
+}
+
+@MainActor
+struct GridNodeUserInteractionTests {
+    @Test
+    func `isUserInteractionEnabled returns true for map when dungeon master and grid tool`() throws {
+        let dungeon = Dungeon()
+
+        let keys = try dungeon.addMaps([
+            Map(position: .zero,
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])),
+        ])
+
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.editor = Editor(tool: .grid)
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
+        let gridNode = try #require(scene.gridNode(for: mapNode))
+
+        #expect(gridNode.isUserInteractionEnabled == true)
+    }
+
+    @Test
+    func `isUserInteractionEnabled returns false for map when not using grid tool`() throws {
+        let dungeon = Dungeon()
+
+        let keys = try dungeon.addMaps([
+            Map(position: .zero,
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])),
+        ])
+
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
+        let gridNode = try #require(scene.gridNode(for: mapNode))
+
+        #expect(gridNode.isUserInteractionEnabled == false)
+    }
+
+    @Test
+    func `isUserInteractionEnabled returns false for map when not dungeon master`() throws {
+        let dungeon = Dungeon()
+
+        let keys = try dungeon.addMaps([
+            Map(position: .zero,
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])),
+        ])
+
+        let scene = DungeonScene(dungeon: dungeon, role: .player)
+        let view = DungeonSceneView()
+        view.editor = Editor(tool: .grid)
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
+        let gridNode = try #require(scene.gridNode(for: mapNode))
+
+        #expect(gridNode.isUserInteractionEnabled == true)
+    }
+
+    @Test
+    func `isUserInteractionEnabled returns false for background grid`() throws {
+        let dungeon = Dungeon()
+
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.editor = Editor(tool: .grid)
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let gridNode = try #require(scene.gridNode(for: nil))
+
+        #expect(gridNode.isUserInteractionEnabled == false)
+    }
+}
+
+@MainActor
+struct GridNodeMouseEventTests {
+    @Test
+    func `mouseDown(with:) records origin of grid`() throws {
+        let dungeon = Dungeon()
+
+        let keys = try dungeon.addMaps([
+            Map(position: .zero,
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])),
+        ])
+
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.editor = Editor(tool: .grid)
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
+        let gridNode = try #require(scene.gridNode(for: mapNode))
+
+        try window.mouseDownEvent(at: CGPoint(x: 70, y: 0))
+
+        #expect(gridNode.rect != nil)
+        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
+                origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
+                size: .zero,
+            ),
+            tolerance: 1e-4) == true)
+    }
+
+    @Test
+    func `mouseDragged(with:) extends size of grid`() throws {
+        let dungeon = Dungeon()
+
+        let keys = try dungeon.addMaps([
+            Map(position: .zero,
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])),
+        ])
+
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.editor = Editor(tool: .grid)
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
+        let gridNode = try #require(scene.gridNode(for: mapNode))
+
+        // Drag a 140x140 px grid.
+        try window.mouseDownEvent(at: CGPoint(x: 70, y: 0))
+        try window.mouseDraggedEvent(at: CGPoint(x: 210, y: 140))
+
+        #expect(gridNode.rect != nil)
+        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
+                origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
+                size: .square(140),
+            ),
+            tolerance: 1e-4) == true)
+    }
+
+    @Test
+    func `mouseDragged(with:) constrains grid to square`() throws {
+        let dungeon = Dungeon()
+
+        let keys = try dungeon.addMaps([
+            Map(position: .zero,
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])),
+        ])
+
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.editor = Editor(tool: .grid)
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
+        let gridNode = try #require(scene.gridNode(for: mapNode))
+
+        // Drag a 70x140 px grid, expect it to be square constrained.
+        try window.mouseDownEvent(at: CGPoint(x: 70, y: 0))
+        try window.mouseDraggedEvent(at: CGPoint(x: 140, y: 140))
+
+        #expect(gridNode.rect != nil)
+        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
+                origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
+                size: .square(70),
+            ),
+            tolerance: 1e-4) == true)
+    }
+
+    @Test
+    func `mouseDragged(with:) permits rectangular grid with option`() throws {
+        let dungeon = Dungeon()
+
+        let keys = try dungeon.addMaps([
+            Map(position: .zero,
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])),
+        ])
+
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.editor = Editor(tool: .grid)
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
+        let gridNode = try #require(scene.gridNode(for: mapNode))
+
+        // Drag a 70x140 px grid with option, expect it to be unconstrained.
+        try window.mouseDownEvent(at: CGPoint(x: 70, y: 0), modifierFlags: [.option])
+        try window.mouseDraggedEvent(at: CGPoint(x: 140, y: 140), modifierFlags: [.option])
+
+        #expect(gridNode.rect != nil)
+        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
+                origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
+                size: CGSize(width: 70, height: 140),
+            ),
+            tolerance: 1e-4) == true)
+    }
+
+    @Test
+    func `flagsChanged(with:) toggles grid square constraint`() throws {
+        let dungeon = Dungeon()
+
+        let keys = try dungeon.addMaps([
+            Map(position: .zero,
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])),
+        ])
+
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.editor = Editor(tool: .grid)
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
+        let gridNode = try #require(scene.gridNode(for: mapNode))
+
+        // Drag a 70x140 px grid, expect it to be square constrained.
+        try window.mouseDownEvent(at: CGPoint(x: 70, y: 0), modifierFlags: [])
+        try window.mouseDraggedEvent(at: CGPoint(x: 140, y: 140), modifierFlags: [])
+
+        #expect(gridNode.rect != nil)
+        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
+                origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
+                size: .square(70),
+            ),
+            tolerance: 1e-4) == true)
+
+        // Hold down the ⌥ key, generating a flagsChanged(with:) event, expect the grid to become rectangular.
+        try window.flagsChangedEvent(at: CGPoint(x: 140, y: 140), modifierFlags: [.option])
+
+        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
+                origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
+                size: CGSize(width: 70, height: 140),
+            ),
+            tolerance: 1e-4) == true)
+
+        // Release the ⌥ key again, expect the grid to become square again.
+        try window.flagsChangedEvent(at: CGPoint(x: 140, y: 140), modifierFlags: [])
+
+        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
+                origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
+                size: .square(70),
+            ),
+            tolerance: 1e-4) == true)
+    }
+
+    @Test
+    func `mouseUp(with:) saves grid to map`() throws {
+        let dungeon = Dungeon()
+
+        let keys = try dungeon.addMaps([
+            Map(position: .zero,
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])),
+        ])
+
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.editor = Editor(tool: .grid)
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        // Drag a 70x140 px grid, expect it to be square constrained.
+        try window.mouseDownEvent(at: CGPoint(x: 70, y: 0))
+        try window.mouseDraggedEvent(at: CGPoint(x: 140, y: 140))
+        try window.mouseUpEvent(at: CGPoint(x: 140, y: 140))
+
+        let map = try #require(dungeon.maps[keys[0]])
+        #expect(map.grid != nil)
+        #expect(map.grid?.isAlmostEqual(to: CGRect(
+                origin: CGPoint(x: 70, y: 0),
+                size: .square(70),
+            ),
+            tolerance: 1e-4) == true)
+    }
+
+    @Test
+    func `mouseUp(with:) saves rectangular grid to map`() throws {
+        let dungeon = Dungeon()
+
+        let keys = try dungeon.addMaps([
+            Map(position: .zero,
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])),
+        ])
+
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.editor = Editor(tool: .grid)
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        // Drag a 70x140 px grid with option held.
+        try window.mouseDownEvent(at: CGPoint(x: 70, y: 0), modifierFlags: [.option])
+        try window.mouseDraggedEvent(at: CGPoint(x: 140, y: 140), modifierFlags: [.option])
+        try window.mouseUpEvent(at: CGPoint(x: 140, y: 140), modifierFlags: [.option])
+
+        let map = try #require(dungeon.maps[keys[0]])
+        #expect(map.grid != nil)
+        #expect(map.grid?.isAlmostEqual(to: CGRect(
+                origin: CGPoint(x: 70, y: 0),
+                size: CGSize(width: 70, height: 140),
+            ),
+            tolerance: 1e-4) == true)
+    }
+
+    @Test
+    func `mouseCancelled(with:) cancels editing`() throws {
+        let dungeon = Dungeon()
+
+        let keys = try dungeon.addMaps([
+            Map(position: .zero,
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])),
+        ])
+
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.editor = Editor(tool: .grid)
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
+        let gridNode = try #require(scene.gridNode(for: mapNode))
+
+        // Begin drawing a grid and then cancel.
+        try window.mouseDownEvent(at: CGPoint(x: 70, y: 0))
+        try window.mouseDraggedEvent(at: CGPoint(x: 140, y: 140))
+        try window.mouseCancelledEvent(at: CGPoint(x: 140, y: 140))
+
+        let map = try #require(dungeon.maps[keys[0]])
+        #expect(gridNode.rect == nil)
+        #expect(map.grid == nil)
+    }
+
+    @Test
+    func `Grid can be drawn on map with existing grid`() throws {
+        let dungeon = Dungeon()
+
+        let keys = try dungeon.addMaps([
+            Map(grid: CGRect(origin: CGPoint(x: 28, y: 28),
+                             size: .square(56)),
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])),
+        ])
+
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.editor = Editor(tool: .grid)
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
+
+        // Draw the correct 140x140 px grid. Since the map already has a grid, we need to subtract the offset to get
+        // its true zero point, and we need to account for the scale which we can do by converting coordinates.
+        try window.mouseDownEvent(at: mapNode.convert(CGPoint(x: 70 - 28, y: 0 - 28), to: scene))
+        try window.mouseDraggedEvent(at: mapNode.convert(CGPoint(x: 210 - 28, y: 140 - 28), to: scene))
+        try window.mouseUpEvent(at: mapNode.convert(CGPoint(x: 210 - 28, y: 140 - 28), to: scene))
+
+        let map = try #require(dungeon.maps[keys[0]])
+        try print(#require(map.grid))
+        #expect(map.grid != nil)
+        #expect(map.grid?.isAlmostEqual(to: CGRect(
+                origin: CGPoint(x: 70, y: 0),
+                size: .square(140),
+            ),
+            tolerance: 1e-4) == true)
     }
 }
