@@ -46,7 +46,7 @@
 - [ ] D&D Beyond sign-in (hopefully we can use auth cookies for API requests)
 - [ ] 5eTools update check
 
-### Document Management
+## Document Management
 - [x] New dungeon file
 - [x] Open dungeon file
 - [x] Open recent dungeon file from menu
@@ -102,11 +102,6 @@
 - [ ] Edit grid position/size numerically
 - [ ] Base map height
 
-### Pan Tool
-- [x] Hand icon
-- [x] Click and drag with mouse
-- [ ] Cursor should be a hand while panning
-
 ### Grid Tool
 - [x] Grid icon
 - [x] Click and drag a square over the map
@@ -131,9 +126,8 @@
     - Can we detect transparency too?
 - [ ] Drag and drop map from Safari/Mail/etc. as FilePromise
 - [x] Drag from sidebar to drop on grid
-    - [ ] BUG: Drop location doesn't look right when view is rotated
 - [x] Added token is selected
-- [ ] ⌥ drop unconstrained
+- [x] ⌥ drop unconstrained
 - [x] Escape to cancel drop
 - [ ] Camera edge-panning while dragging
 - [x] Size is automatic, and grid-specified
@@ -149,10 +143,10 @@
 - [x] Pointer icon
 - [x] Click to select under cursor
 - [x] ⌘ click to add under cursor
-- [x] ⌃ click to remove under cursor
+- [x] ⌘ ⇧ click to remove under cursor
 - [x] Drag to box select
 - [x] ⌘ drag to add more box
-- [x] ⌃ drag to box remove by box
+- [x] ⌘ ⇧ drag to box remove by box
 - [x] Drag to directly move
     - Selects under pointer if nothing selected
     - If something selected, drag has to be on selected token
@@ -179,7 +173,7 @@
     - [x] Save as an undo action
     - [ ] Show total movement in feet
         - [ ] Exact or diagonal ruling
-- [ ] ~~Tokens move on player view during drag~~
+- [ ] Tokens move on player view during drag
 - [x] Grid movement using arrow keys
     - [ ] Treat all movement of an object as a single action
     - [ ] Show total movement
@@ -212,6 +206,7 @@
 - [ ] History can be rendered as breadcrumbs for any token (where it’s been)
 
 ### Area of Effect Tool
+- [ ] Effects appear on player view during creation
 - [ ] Cone: drag from origin point to distance
 - [ ] Cube: drag from point to distance
 - [ ] Cylinder: drag from center point to radius
@@ -259,6 +254,7 @@
 
 ### Measure Tool
 - [x] Ruler icon
+- [ ] Rulers appear on player view during creation
 - [ ] Works just like area of effect, draws a line, and shows the distance
 - [ ] Is an object on the map, selectable and deletable
 - [ ] Base height above the map, defaults to room height, adjustable
@@ -305,6 +301,10 @@
 - [x] Player view has same Camera controls and shortcuts
 - [x] Closing DM view closes player view
 
+### Event Handling
+- [x] Click and drag with mouse
+- [ ] Cursor should be a hand while panning
+
 ### Player Camera
 - [ ] Tool to move the player camera
 - [ ] Draw as different kind of box on screen, above everything else
@@ -319,19 +319,25 @@
 
 ### External Screens
 - [x] Detect physical size of window's screen and adjust display size
-- [ ] Override physical size of screen (even if not attached)
-    - [ ] Save screens as they're detected or used
+    - [ ] Override physical size of attached screen
 - [x] Detect available external screens
-    - [x] Menu items to connect to screens
-    - [ ] Suggest connecting to screen (find right balance here)
-    - [ ] Automatically connect to previously used screen
-- [ ] Prompt/button/menu to show current dungeon on screen
-    - Switch between dungeons by changing Session
-- [ ] Closing DM view clears the screen
-- [ ] Player screens share camera or have separate?
-    - [ ] Show all screens/sizes on DM view
-    - If shared, rotation might need to be separate?
-    - If not shared, use additional roles as enum `.screen(id)`
+    - [x] Window menu shows available screens
+    - [ ] Current screen is checked, selecting another changes the player screen
+    - [ ] Unchecking current screen removes it
+- [ ] Remember screens we've used, in order of last used
+- [ ] Preferred screen
+    - Currently connected
+    - Most recently used of available
+    - Best of available
+    - [ ] Suggest connecting to preferred screen?
+    - [ ] Automatically connect to previously used screen?
+
+- [ ] Show material plane logo on external screen when connected with no session
+- [ ] ⌘ P (View → Show on Player Screen) shows current dungeon on preferred screen
+    - "Show on SAMSUNG" when not connected
+- [ ] ⇧ ⌘ P (View → Remove from Player Screen) clears the player screen
+- [ ] Closing DM view clears the player screen
+
 - [ ] External screens inhibit screensaver
 
 ### Player Maps

@@ -13,13 +13,13 @@
 
 - Use SwiftData for persistence of external data such as the 5etools import, and Campaign tracking since that's mostly just data linking. But store complex schema as encoded Data, with indexable/queryable keys copied into the Model.
 
-- Dungeons are Documents saved to the filesystem or iCloud, and are self-contained. You can mail one to a friend and they'll have everything, except it won't sync to the campaign (but would if you loaded it again).
+- Dungeons are documents saved to the filesystem or iCloud, and are self-contained. You can mail one to a friend and they'll have everything, except it won't sync to the campaign (but would if you loaded it again).
 
 ## Model/View Patterns
 
 The goals of the app, in particular the seperate Dungeon Master and Player scene renderings, lend very well towards Model/View separation. At the same time, SwiftUI really isn't suitable for the kind of complex event handling that we need, so the app is a hybrid of SwiftUI and AppKit, and for similar reasons, a hybrid of SwiftData and Codable.
 
-- `Dungeon` (Swift) is the pure model, and where updates to maps, tokens, etc. are made.
+- `Dungeon` (Swift) is the model, and where updates to maps, tokens, etc. are made.
 
 - `DungeonScene` (SpriteKit) reflects this model, for either the Dungeon Master, or Players. Changes to the model update the scene on the display interval refresh.
 
@@ -27,13 +27,13 @@ The goals of the app, in particular the seperate Dungeon Master and Player scene
 
 - `DungeonView` (SwiftUI) hosts `DungeonSceneView`.
 
-- `DungeonMasterView` (SwiftUI) hosts `DungeonSceneView` and the rest of the UI.
+- `DungeonMasterView` (SwiftUI) hosts `DungeonSceneView` and the rest of the UI. Changes to the model are observed and update the views.
 
 Example flow:
 
-- `DungeonMasterView` (SwiftUI) has a toolbar button containing the Grid tool, bound to a property of an `@Observable` object (`Editor`).
+- `DungeonMasterView` (SwiftUI) has a toolbar button containing the Grid tool, bound to a property of an `Editor` state.
 
-- `DungeonView` is instantiated with this observable object, so changes to it result in calls to `updateNSView`.
+- `DungeonView` is instantiated with a binding to `Editor`, so changes to it result in calls to `updateNSView`.
 
 - `DungeonView` calls `DungeonSceneView.setEditor()` with the updated `Editor`.
 
@@ -50,6 +50,25 @@ Example flow:
 - `GridTool` performs final updates by committing changes to the `Dungeon` model.
 
 [^1]: Ideally we'd never move scene nodes, except by updating the model, and responding to those updates. Unfortunately SwiftUI heavily rate limits view updates to only a few per second... and we want at least 60 fps.
+
+## Project Layout
+
+- **MaterialPlane/**: The application
+  - `Model/`: The `Dungeon` data model and related components.
+     - `GitHub/`: GitHub API model and support for downloading assets into the caches directory.
+     - `State/`: Model types for SwiftUI state.
+     - `SwiftData/`: SwiftData model types that import and cache `FithEdition` data.
+  - `Scene/`: SpriteKit `DungeonScene` and related components.
+  - `Utilities/`: Extensions to library types and utility components.
+  - `Views/`: SwiftUI views.
+     - `Commands/`: SwiftUI menu commands.
+     - `Toolbars/`: SwiftuI toolbars.
+
+- **MaterialPlaneTests/**: Unit tests.
+   - `Resources/`: Test resources.
+   - `Snapshots/`: Snapshots for test result comparisons.
+
+- **FifthEdition/**: Swift package for 5eTools data parsing.
 
 ## Model
 
