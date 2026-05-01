@@ -15,15 +15,15 @@ protocol UpdatableDictionary {
     subscript(_: Key) -> Value? { get set }
 
     @discardableResult
-    mutating func updateValue(forKey key: Key,
-                              with body: (inout Value) throws -> Void)
-        rethrows -> Value?
+    mutating func updateValue<E>(forKey key: Key,
+                                 with body: (inout Value) throws(E) -> Void)
+        throws(E) -> Value?
 
     @discardableResult
-    mutating func updateValue(forKey key: Key,
-                              default defaultValue: @autoclosure () -> Value,
-                              with body: (inout Value) throws -> Void)
-        rethrows -> Value?
+    mutating func updateValue<E>(forKey key: Key,
+                                 default defaultValue: @autoclosure () -> Value,
+                                 with body: (inout Value) throws(E) -> Void)
+        throws(E) -> Value?
 }
 
 extension UpdatableDictionary {
@@ -33,9 +33,9 @@ extension UpdatableDictionary {
     ///   - body: A function that performs an in-place mutation on the dictionary value.
     /// - Returns: The replaced value or `nil` if it does not exist.
     @discardableResult
-    mutating func updateValue(forKey key: Key,
-                              with body: (inout Value) throws -> Void)
-        rethrows -> Value?
+    mutating func updateValue<E>(forKey key: Key,
+                                 with body: (inout Value) throws(E) -> Void)
+        throws(E) -> Value?
     {
         if let value = self[key] {
             var newValue = value
@@ -54,10 +54,10 @@ extension UpdatableDictionary {
     ///   - body: A function that performs an in-place mutation on the dictionary value.
     /// - Returns: The replaced value or `nil` if it does not exist.
     @discardableResult
-    mutating func updateValue(forKey key: Key,
-                              default defaultValue: @autoclosure () -> Value,
-                              with body: (inout Value) throws -> Void)
-        rethrows -> Value?
+    mutating func updateValue<E>(forKey key: Key,
+                                 default defaultValue: @autoclosure () -> Value,
+                                 with body: (inout Value) throws(E) -> Void)
+        throws(E) -> Value?
     {
         let value = self[key]
         var newValue = value ?? defaultValue()

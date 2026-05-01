@@ -24,9 +24,9 @@ extension Dungeon {
         ///
         /// The camera is updated in a task on the main actor to avoid view update conflicts.
         @discardableResult
-        mutating func update(_ role: Role,
-                             with body: (inout Camera) throws -> Void)
-            rethrows -> Camera?
+        mutating func update<E>(_ role: Role,
+                                with body: (inout Camera) throws(E) -> Void)
+            throws(E) -> Camera?
         {
             try cameras.updateValue(forKey: role, default: Camera(), with: body)
         }

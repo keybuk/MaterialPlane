@@ -11,7 +11,7 @@ extension UndoManager {
     /// Perform actions with undo registraction disabled.
     /// - Parameter action: Actions to perform.
     /// - Returns: Return value from `action`.
-    func withoutUndoRegistration<T>(_ action: () throws -> T) rethrows -> T {
+    func withoutUndoRegistration<T, E>(_ action: () throws(E) -> T) throws(E) -> T {
         disableUndoRegistration()
         defer { enableUndoRegistration() }
 
