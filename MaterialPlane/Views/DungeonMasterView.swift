@@ -22,11 +22,27 @@ struct DungeonMasterView: View {
     @State private var showSidebar: NavigationSplitViewVisibility = .all
 
     @State private var creatureSearchText: String = ""
+    @State private var creatureSearchClassic = false
 
     var body: some View {
         NavigationSplitView(columnVisibility: $showSidebar) {
-            CreatureList(searchText: creatureSearchText)
+            CreatureList(searchText: creatureSearchText, searchClassic: creatureSearchClassic)
                 .searchable(text: $creatureSearchText, placement: .sidebar)
+                .toolbar {
+                    ToolbarItem(placement: .primaryAction) {
+                        Menu {
+                            Picker("Edition", selection: $creatureSearchClassic) {
+                                Text("5e")
+                                    .tag(true)
+                                Text("5.5e")
+                                    .tag(false)
+                            }
+                            .pickerStyle(.inline)
+                        } label: {
+                            Label("Filter", systemImage: "line.3.horizontal.decrease")
+                        }
+                    }
+                }
                 .navigationSplitViewColumnWidth(ideal: 250)
         } detail: {
             GeometryReader { geometry in
