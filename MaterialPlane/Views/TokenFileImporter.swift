@@ -27,7 +27,8 @@ struct TokenFileImporter: ViewModifier {
                             // FIXME: Don't crash here
                             do {
                                 try dungeon.addToken(fromSecurityScopedResource: url,
-                                                     at: camera.position.snapTo(dungeon.gridSize))
+                                                     at: CGRect(origin: camera.position, bounds: dungeon.gridSize)
+                                                         .snapTo(dungeon.gridSize))
                             } catch {
                                 fatalError("Error: \(error.localizedDescription)")
                             }
