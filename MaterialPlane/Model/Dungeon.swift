@@ -32,6 +32,8 @@ final class Dungeon: ObservableObject {
     @Published var maps: OrderedDictionary<Key, Map> = [:]
     @Published var tokens: OrderedDictionary<Key, Token> = [:]
 
+    @Published var templates: OrderedDictionary<Key, Measure> = [:]
+
     @Published var selection: OrderedSet<Key> = []
 
     /// Object that the dungeon uses to support undo/redo actions.

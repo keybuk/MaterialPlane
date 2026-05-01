@@ -17,6 +17,7 @@ final class DungeonScene: SKScene {
         case maps
         case mapGrids
         case tokens
+        case templates
         #if DEBUG
         case debug
         #endif

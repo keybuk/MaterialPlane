@@ -201,7 +201,17 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
         let mouseDownLocation = event.location(in: scene)
         mouseResponder = scene.nodes(at: mouseDownLocation)
             .first { $0.isUserInteractionEnabled }
-            ?? scene
+
+        if mouseResponder == nil, editor?.tool == .measure {
+            let node = MeasureNode(forKey: Dungeon.Key(), measure: Measure())
+            scene.addChild(node)
+
+            mouseResponder = node
+        }
+
+        if mouseResponder == nil {
+            mouseResponder = scene
+        }
 
         mouseResponder?.mouseDown(with: event)
     }
