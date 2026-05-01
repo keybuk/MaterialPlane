@@ -96,7 +96,9 @@ final class GridNode: SKShapeNode, RedrawableNode {
     /// Calculates the grid's position, bounds, and drawn grid size and only redraws the texture if those have changed
     /// since the last call.
     func draw() {
-        guard let scene = scene as? DungeonScene else {
+        guard let scene = scene as? DungeonScene,
+              let view = scene.view as? DungeonSceneView
+        else {
             preconditionFailure("draw() called while GridNode not in scene")
         }
 
@@ -109,9 +111,9 @@ final class GridNode: SKShapeNode, RedrawableNode {
             // When drawing, convert the origin from map coordinates to camera to give our correct positition.
             // Convert the size from map coordinates to our coordinates since we're drawing it.
             position = scene.cameraNode.convert(rect.origin, from: mapNode)
-            gridSize = convert(rect.size, from: mapNode)
+            gridSize = convert(rect.size / (view.editor?.gridMultiple ?? 1), from: mapNode)
 
-            subGridDivider = 0
+            subGridDivider = (view.editor?.gridMultiple ?? 1) > 1 ? 2 : 0
         } else {
             // When zooming out, snap to the grid logarithmically. First we determine if we're zooming out by
             // rounding up the scale and ensuring it's at least 1 (camera scale is less than 1 when zoomed in).
@@ -170,7 +172,7 @@ final class GridNode: SKShapeNode, RedrawableNode {
             path = nil
         }
 
-        if subGridDivider != 0 {
+        if subGridDivider != 0, gridSize.minMagnitude >= Self.minimumGridDrawLength {
             subGridNode.isHidden = false
             subGridNode.path = pathForGrid(size: gridSize, bounds: bounds, offset: gridSize / subGridDivider)
         } else {

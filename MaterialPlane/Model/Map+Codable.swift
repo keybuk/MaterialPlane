@@ -12,6 +12,7 @@ extension Map: Codable {
         case position
         case rotation
         case grid
+        case gridSize
         case map
     }
 
@@ -20,6 +21,7 @@ extension Map: Codable {
         position = try container.decode(CGPoint.self, forKey: .position)
         rotation = try container.decode(CGFloat.self, forKey: .rotation)
         grid = try container.decodeIfPresent(CGRect.self, forKey: .grid)
+        gridSize = try container.decodeIfPresent(CGSize.self, forKey: .gridSize)
 
         if let map = try container.decodeIfPresent(String.self, forKey: .map) {
             fileWrapper = FileWrapper(regularFileWithContents: Data())
@@ -32,6 +34,7 @@ extension Map: Codable {
         try container.encode(position, forKey: .position)
         try container.encode(rotation, forKey: .rotation)
         try container.encodeIfPresent(grid, forKey: .grid)
+        try container.encodeIfPresent(gridSize, forKey: .gridSize)
         try container.encodeIfPresent(fileWrapper.filename, forKey: .map)
     }
 }

@@ -80,6 +80,9 @@ struct DungeonMasterView: View {
             if editor.tool == .effect {
                 EffectToolbar(editor: $editor)
             }
+            if editor.tool == .grid {
+                GridToolbar(editor: $editor)
+            }
             #endif
         }
         .toolbarBackground(.hidden, for: .automatic)

@@ -24,6 +24,9 @@ struct Editor {
 
     /// Selected area of effect.
     var effect = Effect.sphere
+
+    /// Multiple of `Dungeon.gridSize` to use when drawing map grids.
+    var gridMultiple: CGFloat = 1
 }
 
 extension Editor: Equatable {}

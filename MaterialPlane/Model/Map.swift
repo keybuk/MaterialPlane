@@ -18,6 +18,9 @@ struct Map {
     /// Reference grid square on the map.
     var grid: CGRect?
 
+    /// Size of reference grid.
+    var gridSize: CGSize?
+
     /// File wrapper for the map image or video.
     var fileWrapper: FileWrapper!
 }

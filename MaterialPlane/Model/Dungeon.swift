@@ -18,9 +18,12 @@ final class Dungeon: ObservableObject {
         case player
     }
 
+    /// Size of the grid in feet.
+    static let physicalGridSize: CGFloat = 5
+
     /// Size of the grid.
     ///
-    /// Each grid square represents a 5 ft square.
+    /// Each grid square represents a ``physicalGridSize`` square.
     @Published var gridSize = CGSize.square(50)
 
     /// Camera position, scale, and rotation for each role.
