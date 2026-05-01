@@ -69,6 +69,11 @@ final class Screens {
         windowController.showWindow(self)
     }
 
+    func showOnScreen(_ screen: NSScreen, @ViewBuilder content: () -> some View) {
+        guard let windowController = windowControllers.first(where: { $0.screen == screen }) else { return }
+        windowController.show(content: content)
+    }
+
     func closeScreen(_ screen: NSScreen) {
         guard let index = windowControllers.firstIndex(where: { $0.screen == screen }) else { return }
         windowControllers

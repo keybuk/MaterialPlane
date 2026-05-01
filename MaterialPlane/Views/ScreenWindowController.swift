@@ -33,4 +33,8 @@ final class ScreenWindowController: NSWindowController {
         self.init(window: window)
         self.screen = screen
     }
+
+    func show(@ViewBuilder content: () -> some View) {
+        window?.contentView = NSHostingView(rootView: content().ignoresSafeArea())
+    }
 }
