@@ -158,7 +158,7 @@ final class SelectNode: SKShapeNode, RedrawableNode {
         }
 
         // Update the selection.
-        let operation = Operation(modifierFlags: event.keyModifierFlags)
+        let operation = Operation(modifierFlags: event.modifierFlags)
         let selection = switch operation {
         case .replace: keys
         case .add: scene.dungeon.selection.union(keys)

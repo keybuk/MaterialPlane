@@ -444,7 +444,7 @@ final class DungeonScene: SKScene {
         mouseDownLocation = event.location(in: self)
         mouseDownKey = node(at: mouseDownLocation!, withType: TokenNode.self)?.key
 
-        let operation = SelectNode.Operation(modifierFlags: event.keyModifierFlags)
+        let operation = SelectNode.Operation(modifierFlags: event.modifierFlags)
         let selectionNode = node(at: mouseDownLocation!, withType: SelectionNode.self)
 
         if operation != .replace || (selectionNode == nil && mouseDownKey == nil)
