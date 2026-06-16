@@ -13,7 +13,7 @@ import SpriteKit
 final class DungeonScene: SKScene {
     /// Z positions assigned to nodes.
     enum ZPosition: CGFloat {
-        case holoGrid
+        case grid
         case maps
         case mapGrids
         case tokens
@@ -73,6 +73,7 @@ final class DungeonScene: SKScene {
     // MARK: Lifecycle
 
     override func sceneDidLoad() {
+        backgroundColor = .sceneBackground
         addCameraNode()
     }
 

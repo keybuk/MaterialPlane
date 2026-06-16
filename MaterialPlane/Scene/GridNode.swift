@@ -50,11 +50,11 @@ final class GridNode: SKShapeNode, RedrawableNode {
 
         isAntialiased = false
         if mapNode != nil {
-            strokeColor = .overlayGrid
+            strokeColor = .mapGrid
             zPosition = DungeonScene.ZPosition.mapGrids.rawValue
         } else {
-            strokeColor = .holodeckGrid
-            zPosition = DungeonScene.ZPosition.holoGrid.rawValue
+            strokeColor = .sceneGrid
+            zPosition = DungeonScene.ZPosition.grid.rawValue
         }
 
         subGridNode.name = "subgrid"

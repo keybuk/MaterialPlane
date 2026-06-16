@@ -17,7 +17,7 @@ struct GridNodeInitTests {
     func `init() without mapNode uses holodeck color`() {
         let gridNode = GridNode()
         #expect(gridNode.mapNode == nil)
-        #expect(gridNode.strokeColor.usingColorSpace(.deviceRGB) == .holodeckGrid.usingColorSpace(.deviceRGB))
+        #expect(gridNode.strokeColor.usingColorSpace(.deviceRGB) == .sceneGrid.usingColorSpace(.deviceRGB))
     }
 
     @Test
@@ -29,38 +29,39 @@ struct GridNodeInitTests {
         let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
         let gridNode = GridNode(mapNode: mapNode)
         #expect(gridNode.mapNode == mapNode)
-        #expect(gridNode.strokeColor.usingColorSpace(.deviceRGB) == .overlayGrid.usingColorSpace(.deviceRGB))
+        #expect(gridNode.strokeColor.usingColorSpace(.deviceRGB) == .mapGrid.usingColorSpace(.deviceRGB))
     }
 }
 
 @MainActor
 struct GridNodeDrawTests {
-    static let backingScaleFactors = [2, 1]
-    static let cameraScales: [CGFloat] = [0.5, 1.0, 1.5, 2.0]
+    static let appearances: [NSAppearance.Name] = [.aqua, .darkAqua]
+    static let backingScaleFactors: [CGFloat] = [2, 1]
 
-    @Test(arguments: await cameraScales, await backingScaleFactors)
-    func `draw() renders holodeck grid`(cameraScale: CGFloat, backingScaleFactor: Int) throws {
+    @Test(arguments: await appearances, await backingScaleFactors)
+    func `draw() renders grid`(appearance: NSAppearance.Name, backingScaleFactor: CGFloat) throws {
         let dungeon = Dungeon()
 
-        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        var scene: DungeonScene!
+        NSAppearance(named: appearance)!.performAsCurrentDrawingAppearance {
+            scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        }
+
         let view = DungeonSceneView()
         view.presentScene(scene)
 
-        let window = TestDungeonSceneWindow(backingScaleFactor: CGFloat(backingScaleFactor))
+        let window = TestDungeonSceneWindow(backingScaleFactor: backingScaleFactor)
         window.presentView(view)
 
         let gridNode = try #require(scene.gridNode(for: nil))
 
-        scene.setCamera(scale: .square(cameraScale))
-        scene.update(ProcessInfo.processInfo.systemUptime)
-
         try assertSnapshot(of: #require(view.texture(from: gridNode)),
                            as: .image,
-                           named: "\(cameraScale)-\(backingScaleFactor)x")
+                           named: "\(appearance.rawValue)-\(backingScaleFactor)x")
     }
 
-    @Test(arguments: await cameraScales, await backingScaleFactors)
-    func `draw() renders overlay grid`(cameraScale: CGFloat, backingScaleFactor: Int) throws {
+    @Test(arguments: await backingScaleFactors)
+    func `draw() renders map grid`(backingScaleFactor: CGFloat) throws {
         let dungeon = Dungeon()
 
         try dungeon.addMaps([
@@ -76,17 +77,14 @@ struct GridNodeDrawTests {
         let window = TestDungeonSceneWindow(backingScaleFactor: CGFloat(backingScaleFactor))
         window.presentView(view)
 
-        scene.setCamera(scale: .square(cameraScale))
-        scene.update(ProcessInfo.processInfo.systemUptime)
-
         // Snapshot the scene so we get the grid overlayed on the map, cropped to a reasonable size.
         try assertSnapshot(of: #require(view.texture(from: scene)),
                            as: .image,
-                           named: "\(cameraScale)-\(backingScaleFactor)x")
+                           named: "\(backingScaleFactor)x")
     }
 
     @Test(arguments: await backingScaleFactors)
-    func `draw() renders grid while editing`(backingScaleFactor: Int) throws {
+    func `draw() renders map grid while editing`(backingScaleFactor: CGFloat) throws {
         let dungeon = Dungeon()
 
         let keys = try dungeon.addMaps([
