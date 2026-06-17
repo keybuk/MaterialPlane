@@ -76,5 +76,4 @@ SwiftFormat is enforced via GitHub Actions. Key rules:
 
 - **ZIPFoundation**: Archive handling for 5eTools data
 - **OrderedCollections**: Ordered dictionary types
-- **EnumOptionSet**: Enum-based option sets
 - **MemberwiseInit**: Macro for memberwise initializers

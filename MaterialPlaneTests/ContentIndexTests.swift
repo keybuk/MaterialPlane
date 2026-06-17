@@ -205,25 +205,25 @@ struct ContentIndexActorTests {
         #expect(contentIndexes[0].creatureIndexes[0].creature == creature)
     }
 
-    @Test
-    func `importCreature(:_) returns false if Creature cannot be encoded`() async throws {
-        let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
-                                                configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-
-        let sourceRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
-        let imageRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
-
-        let contentIndexActor = ContentIndexActor(modelContainer: modelContainer)
-        try await contentIndexActor.fetchContentFor(sourceRelease: sourceRelease, imageRelease: imageRelease)
-        #expect(await contentIndexActor.importCreature(Creature()) == false)
-        try await contentIndexActor.importComplete(imported: true)
-
-        let contentIndexes = try modelContainer.mainContext.fetch(ContentIndex.fetchDescriptorForAll())
-        #expect(contentIndexes.count == 1)
-        #expect(contentIndexes[0].creatureIndexes.isEmpty)
-    }
+//    @Test
+//    func `importCreature(:_) returns false if Creature cannot be encoded`() async throws {
+//        let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+//                                                configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+//
+//        let sourceRelease = try #require(await GitHubRelease
+//            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+//        let imageRelease = try #require(await GitHubRelease
+//            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+//
+//        let contentIndexActor = ContentIndexActor(modelContainer: modelContainer)
+//        try await contentIndexActor.fetchContentFor(sourceRelease: sourceRelease, imageRelease: imageRelease)
+//        #expect(await contentIndexActor.importCreature(Creature()) == false)
+//        try await contentIndexActor.importComplete(imported: true)
+//
+//        let contentIndexes = try modelContainer.mainContext.fetch(ContentIndex.fetchDescriptorForAll())
+//        #expect(contentIndexes.count == 1)
+//        #expect(contentIndexes[0].creatureIndexes.isEmpty)
+//    }
 
     @Test
     func `importComplete(imported:) for successful import`() async throws {

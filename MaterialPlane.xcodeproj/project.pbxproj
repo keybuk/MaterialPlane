@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		D204D0282F8C23C300143CE4 /* AsyncAlgorithms in Frameworks */ = {isa = PBXBuildFile; productRef = D204D0272F8C23C300143CE4 /* AsyncAlgorithms */; };
 		D204DE442F8D8B4300143CE4 /* Subprocess in Frameworks */ = {isa = PBXBuildFile; productRef = D204DE432F8D8B4300143CE4 /* Subprocess */; };
+		D2073F612FD2572D006A7270 /* Algorithms in Frameworks */ = {isa = PBXBuildFile; productRef = D2073F602FD2572D006A7270 /* Algorithms */; };
 		D21E052E2F705B6300310779 /* ExpectToEventuallyEqual in Frameworks */ = {isa = PBXBuildFile; productRef = D21E052D2F705B6300310779 /* ExpectToEventuallyEqual */; };
 		D291D3612F834B68005C1A93 /* IdentifiedCollections in Frameworks */ = {isa = PBXBuildFile; productRef = D291D3602F834B68005C1A93 /* IdentifiedCollections */; };
 		D29F088B2EFEB502008CFF52 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = D29F088A2EFEB502008CFF52 /* ZIPFoundation */; };
@@ -69,6 +70,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D29F088B2EFEB502008CFF52 /* ZIPFoundation in Frameworks */,
+				D2073F612FD2572D006A7270 /* Algorithms in Frameworks */,
 				D291D3612F834B68005C1A93 /* IdentifiedCollections in Frameworks */,
 				D29F097E2F00E0D5008CFF52 /* FifthEdition in Frameworks */,
 				D2FB17F62F146C8300997467 /* OrderedCollections in Frameworks */,
@@ -138,6 +140,7 @@
 				D204D0272F8C23C300143CE4 /* AsyncAlgorithms */,
 				D291D3602F834B68005C1A93 /* IdentifiedCollections */,
 				D204DE432F8D8B4300143CE4 /* Subprocess */,
+				D2073F602FD2572D006A7270 /* Algorithms */,
 			);
 			productName = MaterialPlane;
 			productReference = D2510B932EEE7D280082C741 /* Material Plane.app */;
@@ -204,6 +207,7 @@
 				D204D0262F8C23C300143CE4 /* XCRemoteSwiftPackageReference "swift-async-algorithms" */,
 				D291D35F2F834B68005C1A93 /* XCRemoteSwiftPackageReference "swift-identified-collections" */,
 				D204DE422F8D8B4300143CE4 /* XCRemoteSwiftPackageReference "swift-subprocess" */,
+				D2073F5F2FD2572D006A7270 /* XCRemoteSwiftPackageReference "swift-algorithms" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D2510B942EEE7D280082C741 /* Products */;
@@ -554,6 +558,14 @@
 				minimumVersion = 0.4.0;
 			};
 		};
+		D2073F5F2FD2572D006A7270 /* XCRemoteSwiftPackageReference "swift-algorithms" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-algorithms.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.2.1;
+			};
+		};
 		D21E052C2F705B6300310779 /* XCRemoteSwiftPackageReference "ExpectToEventuallyEqual" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/jonreid/ExpectToEventuallyEqual";
@@ -606,6 +618,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = D204DE422F8D8B4300143CE4 /* XCRemoteSwiftPackageReference "swift-subprocess" */;
 			productName = Subprocess;
+		};
+		D2073F602FD2572D006A7270 /* Algorithms */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D2073F5F2FD2572D006A7270 /* XCRemoteSwiftPackageReference "swift-algorithms" */;
+			productName = Algorithms;
 		};
 		D21E052D2F705B6300310779 /* ExpectToEventuallyEqual */ = {
 			isa = XCSwiftPackageProductDependency;

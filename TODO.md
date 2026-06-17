@@ -1,4 +1,14 @@
 # Features
+## Welcome
+- [ ] Most recently played campaigns
+- [ ] Create new campaign
+- [ ] Create new dungeon
+    - [ ] Name the dungeon
+    - [ ] Select campaign (or none)
+- [ ] Most recently opened dungeons in welcome list
+- [ ] D&D Beyond sign-in (hopefully we can use auth cookies for API requests)
+- [ ] 5eTools update check
+
 ## 5eTools Parsing
 - [x] Check GitHub for release on startup
     - [x] API implementation
@@ -35,16 +45,6 @@
 - [ ] Homebrew Editor
 - [ ] Additional Data, e.g. minis
     - [ ] Exportable/shareable
-
-## Welcome
-- [ ] Most recently played campaigns
-- [ ] Create new campaign
-- [ ] Create new dungeon
-    - [ ] Name the dungeon
-    - [ ] Select campaign (or none)
-- [ ] Most recently opened dungeons in welcome list
-- [ ] D&D Beyond sign-in (hopefully we can use auth cookies for API requests)
-- [ ] 5eTools update check
 
 ## Document Management
 - [x] New dungeon file

@@ -151,10 +151,10 @@ final actor Importer {
                                                systemImage: "figure.martial.arts.circle")
         defer { activities.deferredRemove(activity) }
 
-        guard let bestiaryIndexEntry = archive[Bestiary.indexEntryPath] else {
-            throw Error.missingZipEntry(Bestiary.indexEntryPath)
+        guard let bestiaryIndexEntry = archive[Bestiary.jsonIndexPath] else {
+            throw Error.missingZipEntry(Bestiary.jsonIndexPath)
         }
-        let bestiaryIndex = try archive.extract(bestiaryIndexEntry, as: IndexFile.self)
+        let bestiaryIndex = try archive.extract(bestiaryIndexEntry, as: Index.self)
 
         activity.progress = 0
         activity.total = Double(bestiaryIndex.entries.count)
@@ -162,9 +162,9 @@ final actor Importer {
 
         var creatures: [Creature] = []
         for (_, bestiaryPath) in bestiaryIndex.entries {
-            let bestiaryEntryPath = "\(Bestiary.entryBasePath)/\(bestiaryPath)"
+            let bestiaryEntryPath = "\(Bestiary.jsonBasePath)/\(bestiaryPath)"
             guard let bestiaryEntry = archive[bestiaryEntryPath] else {
-                throw Error.missingZipEntry(Bestiary.indexEntryPath)
+                throw Error.missingZipEntry(bestiaryEntryPath)
             }
 
             // TODO: Don't fail entire import for a single creature, or even whole book.

@@ -5,6 +5,7 @@
 //  Created by Scott James Remnant on 12/30/25.
 //
 
+import FifthEdition
 import SwiftData
 import SwiftUI
 
@@ -234,6 +235,13 @@ struct CreatureList: View {
         List {
             ForEach(creatureIndexes) { creatureIndex in
                 CreatureRow(creature: creatureIndex.creature)
+                    .draggable(creatureIndex.creature) {
+                        Image(nsImage: creatureIndex.creature.tokenImage)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 50 * CGFloat(creatureIndex.creature.gridSquares),
+                                   height: 50 * CGFloat(creatureIndex.creature.gridSquares))
+                    }
             }
         }
     }
