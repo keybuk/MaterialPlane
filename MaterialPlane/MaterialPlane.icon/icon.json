@@ -26,7 +26,14 @@
             }
           ],
           "image-name" : "Dragon Head.png",
-          "name" : "Dragon Head"
+          "name" : "Dragon Head",
+          "position" : {
+            "scale" : 0.8,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
         },
         {
           "blend-mode" : "normal",
@@ -46,7 +53,14 @@
           "glass" : true,
           "image-name" : "Dragon Neck.png",
           "name" : "Dragon Neck",
-          "opacity" : 0.9
+          "opacity" : 0.9,
+          "position" : {
+            "scale" : 0.8,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
         }
       ],
       "lighting" : "individual",
@@ -92,7 +106,7 @@
             }
           ],
           "position" : {
-            "scale" : 0.91,
+            "scale" : 0.88,
             "translation-in-points" : [
               0,
               0
