@@ -51,22 +51,22 @@ struct CGRectGridTests {
     ]
 
     @Test(arguments: zip(points, expectedCenters))
-    func `snapTo(_:) for grid sized rect`(_ point: CGPoint, expectedPoint: CGPoint) {
+    func `snapTo(_:) for grid sized rect`(point: CGPoint, expectedPoint: CGPoint) {
         #expect(CGRect(origin: point, bounds: .square(50)).snapTo(.square(50)) == expectedPoint)
     }
 
     @Test(arguments: zip(points, expectedIntersections))
-    func `snapTo(_:) for double sized rect`(_ point: CGPoint, expectedPoint: CGPoint) {
+    func `snapTo(_:) for double sized rect`(point: CGPoint, expectedPoint: CGPoint) {
         #expect(CGRect(origin: point, bounds: .square(100)).snapTo(.square(50)) == expectedPoint)
     }
 
     @Test(arguments: zip(points, expectedCenters))
-    func `snapTo(_:) rounds up rect`(_ point: CGPoint, expectedPoint: CGPoint) {
+    func `snapTo(_:) rounds up rect`(point: CGPoint, expectedPoint: CGPoint) {
         #expect(CGRect(origin: point, bounds: .square(25)).snapTo(.square(50)) == expectedPoint)
     }
 
     @Test(arguments: zip(points, expectedIntersections))
-    func `snapTo(_:) with zero size rect`(_ point: CGPoint, expectedPoint: CGPoint) {
+    func `snapTo(_:) with zero size rect`(point: CGPoint, expectedPoint: CGPoint) {
         #expect(CGRect(origin: point, bounds: .zero).snapTo(.square(50)) == expectedPoint)
     }
 

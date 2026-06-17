@@ -38,7 +38,7 @@ struct CGPointGridTests {
     ]
 
     @Test(arguments: zip(points, expectedPoints))
-    func `snapTo(_:)`(_ point: CGPoint, expectedPoint: CGPoint) {
+    func `snapTo(_:)`(point: CGPoint, expectedPoint: CGPoint) {
         #expect(point.snapTo(.square(50)) == expectedPoint)
     }
 
