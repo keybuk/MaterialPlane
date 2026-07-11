@@ -5,6 +5,7 @@
 //  Created by Scott James Remnant on 12/21/25.
 //
 
+import Carbon.HIToolbox.Events
 import SpriteKit
 
 /// Rendered grid for playing on.
@@ -221,6 +222,19 @@ final class GridNode: SKShapeNode, RedrawableNode {
     /// Distance of last event in target node coordinates.
     private var lastMouseMovement: CGSize?
 
+    /// Number of grid cells the drawn box spans in each dimension.
+    ///
+    /// The user can drag a box across several whole cells rather than a single one; dividing the box by this count
+    /// recovers the size of one cell. Sampling across multiple cells divides any pointing error by the count instead
+    /// of extrapolating it across the whole map, which is essential to accurately match a map's pre-existing grid
+    /// whose true cell size is often fractional.
+    private var cellCount = 1
+
+    override var acceptsFirstResponder: Bool {
+        get { true }
+        set {}
+    }
+
     override var isUserInteractionEnabled: Bool {
         // FIXME: Shouldn't reach into DungeonSceneView like this.
         get { mapNode != nil && (scene?.view as? DungeonSceneView)?.editor?.tool == .grid }
@@ -232,6 +246,9 @@ final class GridNode: SKShapeNode, RedrawableNode {
 
         // Record the location in map node coordinates, since that's what we'll be drawing on.
         rect = CGRect(origin: event.location(in: mapNode), size: .zero)
+
+        // Each drag starts by assuming the box is a single cell.
+        cellCount = 1
     }
 
     override func mouseDragged(with event: NSEvent) {
@@ -250,12 +267,13 @@ final class GridNode: SKShapeNode, RedrawableNode {
     }
 
     private func setSize(_ size: CGSize, from event: NSEvent) {
-        // Constrain to a square, maintaining direction, unless ⌥ is being held.
-        if event.modifierFlags.contains(.option) {
-            rect?.size = size
-        } else {
-            rect?.size = size.constrainedToSquare
-        }
+        // Keep the free aspect ratio the user drew so both edges can be aligned to the map's grid independently for
+        // precision. Holding ⌥ locks to a square, squared up to the furthest-dragged axis so the result never rounds
+        // down to the shorter, typically undershot, edge.
+        let box = event.modifierFlags.contains(.option) ? size.expandedToSquare : size
+
+        // The drawn box can span several cells; divide by the count to give the size of a single cell.
+        rect?.size = box / CGFloat(cellCount)
     }
 
     override func mouseUp(with event: NSEvent) {
@@ -283,6 +301,26 @@ final class GridNode: SKShapeNode, RedrawableNode {
 
     override func flagsChanged(with event: NSEvent) {
         guard let lastMouseMovement else { return }
+
+        setSize(lastMouseMovement, from: event)
+    }
+
+    override func keyDown(with event: NSEvent) {
+        // Only adjust the cell count while a box is being drawn, so this key event is ignored by every other grid.
+        guard let lastMouseMovement else { return }
+
+        switch Int(event.keyCode) {
+        case kVK_UpArrow:
+            cellCount += 1
+        case kVK_DownArrow:
+            cellCount = max(1, cellCount - 1)
+        default:
+            // Number keys 1–9 set the number of cells the box spans directly.
+            guard let digit = event.charactersIgnoringModifiers.flatMap(Int.init),
+                  (1 ... 9).contains(digit)
+            else { return }
+            cellCount = digit
+        }
 
         setSize(lastMouseMovement, from: event)
     }

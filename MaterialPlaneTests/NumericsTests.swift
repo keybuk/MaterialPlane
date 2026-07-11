@@ -72,6 +72,48 @@ struct LowestMagnitudeTests {
     }
 }
 
+struct HighestMagnitudeTests {
+    @Test
+    func `extendedTo(_:) returns self if greater in magnitude`() {
+        #expect(15.extendedTo(5) == 15)
+    }
+
+    @Test
+    func `extendedTo(_:) returns parameter if greater in magnitude`() {
+        #expect(15.extendedTo(20) == 20)
+    }
+
+    @Test
+    func `extendedTo(_:) returns negative self if greater in magnitude`() {
+        #expect(-15.extendedTo(-5) == -15)
+    }
+
+    @Test
+    func `extendedTo(_:) returns negative parameter if greater in magnitude`() {
+        #expect(-15.extendedTo(-20) == -20)
+    }
+
+    @Test
+    func `extendedTo(_:) returns parameter magnitude, retaining positive sign`() {
+        #expect(15.extendedTo(-20) == 20)
+    }
+
+    @Test
+    func `extendedTo(_:) returns parameter magnitude, retaining negative sign`() {
+        #expect(-15.extendedTo(20) == -20)
+    }
+
+    @Test
+    func `extendedTo(_:) returns self magnitude, retaining positive sign`() {
+        #expect(15.extendedTo(-5) == 15)
+    }
+
+    @Test
+    func `extendedTo(_:) returns self magnitude, retaining negative sign`() {
+        #expect(-15.extendedTo(5) == -15)
+    }
+}
+
 struct RoundedToMultipleOfTests {
     @Test
     func `rounded(toMultipleOf:) nearest lower multiple`() {

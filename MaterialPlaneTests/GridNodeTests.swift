@@ -5,6 +5,7 @@
 //  Created by Scott James Remnant on 4/28/26.
 //
 
+import Carbon.HIToolbox.Events
 import OrderedCollections
 import SnapshotTesting
 import SpriteKit
@@ -276,7 +277,7 @@ struct GridNodeMouseEventTests {
     }
 
     @Test
-    func `mouseDragged(with:) constrains grid to square`() throws {
+    func `mouseDragged(with:) keeps the free aspect ratio by default`() throws {
         let dungeon = Dungeon()
 
         let keys = try dungeon.addMaps([
@@ -295,20 +296,20 @@ struct GridNodeMouseEventTests {
         let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
         let gridNode = try #require(scene.gridNode(for: mapNode))
 
-        // Drag a 70x140 px grid, expect it to be square constrained.
+        // Drag a 70x140 px box; without a modifier the free aspect ratio is kept as-is.
         try window.mouseDownEvent(at: CGPoint(x: 70, y: 0))
         try window.mouseDraggedEvent(at: CGPoint(x: 140, y: 140))
 
         #expect(gridNode.rect != nil)
         #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
                 origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
-                size: .square(70),
+                size: CGSize(width: 70, height: 140),
             ),
             tolerance: 1e-4) == true)
     }
 
     @Test
-    func `mouseDragged(with:) permits rectangular grid with option`() throws {
+    func `mouseDragged(with:) squares to the furthest axis with option`() throws {
         let dungeon = Dungeon()
 
         let keys = try dungeon.addMaps([
@@ -327,14 +328,14 @@ struct GridNodeMouseEventTests {
         let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
         let gridNode = try #require(scene.gridNode(for: mapNode))
 
-        // Drag a 70x140 px grid with option, expect it to be unconstrained.
+        // Drag a 70x140 px box with option, expect it squared up to the furthest-dragged (140 px) axis.
         try window.mouseDownEvent(at: CGPoint(x: 70, y: 0), modifierFlags: [.option])
         try window.mouseDraggedEvent(at: CGPoint(x: 140, y: 140), modifierFlags: [.option])
 
         #expect(gridNode.rect != nil)
         #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
                 origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
-                size: CGSize(width: 70, height: 140),
+                size: .square(140),
             ),
             tolerance: 1e-4) == true)
     }
@@ -359,32 +360,32 @@ struct GridNodeMouseEventTests {
         let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
         let gridNode = try #require(scene.gridNode(for: mapNode))
 
-        // Drag a 70x140 px grid, expect it to be square constrained.
+        // Drag a 70x140 px box; without a modifier the free aspect ratio is kept.
         try window.mouseDownEvent(at: CGPoint(x: 70, y: 0), modifierFlags: [])
         try window.mouseDraggedEvent(at: CGPoint(x: 140, y: 140), modifierFlags: [])
 
         #expect(gridNode.rect != nil)
         #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
                 origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
-                size: .square(70),
-            ),
-            tolerance: 1e-4) == true)
-
-        // Hold down the ⌥ key, generating a flagsChanged(with:) event, expect the grid to become rectangular.
-        try window.flagsChangedEvent(at: CGPoint(x: 140, y: 140), modifierFlags: [.option])
-
-        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
-                origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
                 size: CGSize(width: 70, height: 140),
             ),
             tolerance: 1e-4) == true)
 
-        // Release the ⌥ key again, expect the grid to become square again.
+        // Hold down the ⌥ key, generating a flagsChanged(with:) event, expect the grid to square to the furthest axis.
+        try window.flagsChangedEvent(at: CGPoint(x: 140, y: 140), modifierFlags: [.option])
+
+        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
+                origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
+                size: .square(140),
+            ),
+            tolerance: 1e-4) == true)
+
+        // Release the ⌥ key again, expect the grid to return to the free aspect ratio.
         try window.flagsChangedEvent(at: CGPoint(x: 140, y: 140), modifierFlags: [])
 
         #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
                 origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
-                size: .square(70),
+                size: CGSize(width: 70, height: 140),
             ),
             tolerance: 1e-4) == true)
     }
@@ -406,7 +407,7 @@ struct GridNodeMouseEventTests {
         let window = TestDungeonSceneWindow()
         window.presentView(view)
 
-        // Drag a 70x140 px grid, expect it to be square constrained.
+        // Drag a 70x140 px box; without a modifier its free aspect ratio is saved.
         try window.mouseDownEvent(at: CGPoint(x: 70, y: 0))
         try window.mouseDraggedEvent(at: CGPoint(x: 140, y: 140))
         try window.mouseUpEvent(at: CGPoint(x: 140, y: 140))
@@ -415,13 +416,13 @@ struct GridNodeMouseEventTests {
         #expect(map.grid != nil)
         #expect(map.grid?.isAlmostEqual(to: CGRect(
                 origin: CGPoint(x: 70, y: 0),
-                size: .square(70),
+                size: CGSize(width: 70, height: 140),
             ),
             tolerance: 1e-4) == true)
     }
 
     @Test
-    func `mouseUp(with:) saves rectangular grid to map`() throws {
+    func `mouseUp(with:) saves a squared grid with option`() throws {
         let dungeon = Dungeon()
 
         let keys = try dungeon.addMaps([
@@ -437,7 +438,7 @@ struct GridNodeMouseEventTests {
         let window = TestDungeonSceneWindow()
         window.presentView(view)
 
-        // Drag a 70x140 px grid with option held.
+        // Drag a 70x140 px box with option held; expect it squared to the furthest axis and saved.
         try window.mouseDownEvent(at: CGPoint(x: 70, y: 0), modifierFlags: [.option])
         try window.mouseDraggedEvent(at: CGPoint(x: 140, y: 140), modifierFlags: [.option])
         try window.mouseUpEvent(at: CGPoint(x: 140, y: 140), modifierFlags: [.option])
@@ -446,7 +447,7 @@ struct GridNodeMouseEventTests {
         #expect(map.grid != nil)
         #expect(map.grid?.isAlmostEqual(to: CGRect(
                 origin: CGPoint(x: 70, y: 0),
-                size: CGSize(width: 70, height: 140),
+                size: .square(140),
             ),
             tolerance: 1e-4) == true)
     }
@@ -513,6 +514,123 @@ struct GridNodeMouseEventTests {
         #expect(map.grid?.isAlmostEqual(to: CGRect(
                 origin: CGPoint(x: 70, y: 0),
                 size: .square(140),
+            ),
+            tolerance: 1e-4) == true)
+    }
+
+    /// Boilerplate to set up a scene with a single grid-less map and the grid tool active.
+    private func makeGridDrawingScene() throws
+        -> (window: TestDungeonSceneWindow, scene: DungeonScene, mapNode: MapNode, gridNode: GridNode, key: Dungeon.Key)
+    {
+        let dungeon = Dungeon()
+
+        let keys = try dungeon.addMaps([
+            Map(position: .zero,
+                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])),
+        ])
+
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.editor = Editor(tool: .grid)
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
+        let gridNode = try #require(scene.gridNode(for: mapNode))
+
+        return (window, scene, mapNode, gridNode, keys[0])
+    }
+
+    @Test
+    func `keyDown(with:) number key divides the drawn box into that many cells`() throws {
+        let (window, scene, mapNode, gridNode, _) = try makeGridDrawingScene()
+
+        // Drag a 360x360 px box spanning three cells, then declare the count.
+        try window.mouseDownEvent(at: CGPoint(x: 70, y: 0))
+        try window.mouseDraggedEvent(at: CGPoint(x: 430, y: 360))
+        try window.keyDownEvent(characters: "3")
+
+        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
+                origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
+                size: .square(120),
+            ),
+            tolerance: 1e-4) == true)
+    }
+
+    @Test
+    func `keyDown(with:) up arrow increases the cell count`() throws {
+        let (window, scene, mapNode, gridNode, _) = try makeGridDrawingScene()
+
+        // Drag a 360x360 px box, then step the count up to three.
+        try window.mouseDownEvent(at: CGPoint(x: 70, y: 0))
+        try window.mouseDraggedEvent(at: CGPoint(x: 430, y: 360))
+        try window.keyDownEvent(keyCode: kVK_UpArrow)
+        try window.keyDownEvent(keyCode: kVK_UpArrow)
+
+        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
+                origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
+                size: .square(120),
+            ),
+            tolerance: 1e-4) == true)
+    }
+
+    @Test
+    func `keyDown(with:) down arrow decreases the cell count and clamps at one`() throws {
+        let (window, scene, mapNode, gridNode, _) = try makeGridDrawingScene()
+
+        // Drag a 360x360 px box, declare three cells, then step all the way back down past one.
+        try window.mouseDownEvent(at: CGPoint(x: 70, y: 0))
+        try window.mouseDraggedEvent(at: CGPoint(x: 430, y: 360))
+        try window.keyDownEvent(characters: "3")
+        try window.keyDownEvent(keyCode: kVK_DownArrow)
+        try window.keyDownEvent(keyCode: kVK_DownArrow)
+        try window.keyDownEvent(keyCode: kVK_DownArrow)
+
+        // Count cannot drop below one, so the whole box is a single cell again.
+        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
+                origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
+                size: .square(360),
+            ),
+            tolerance: 1e-4) == true)
+    }
+
+    @Test
+    func `mouseUp(with:) saves the per-cell size when the box spans multiple cells`() throws {
+        let (window, scene, _, _, key) = try makeGridDrawingScene()
+
+        // Drag a 360x360 px box spanning three cells and commit it.
+        try window.mouseDownEvent(at: CGPoint(x: 70, y: 0))
+        try window.mouseDraggedEvent(at: CGPoint(x: 430, y: 360))
+        try window.keyDownEvent(characters: "3")
+        try window.mouseUpEvent(at: CGPoint(x: 430, y: 360))
+
+        let map = try #require(scene.dungeon.maps[key])
+        #expect(map.grid?.isAlmostEqual(to: CGRect(
+                origin: CGPoint(x: 70, y: 0),
+                size: .square(120),
+            ),
+            tolerance: 1e-4) == true)
+    }
+
+    @Test
+    func `cell count resets for each new drag`() throws {
+        let (window, scene, mapNode, gridNode, _) = try makeGridDrawingScene()
+
+        // Draw a three-cell grid and commit it.
+        try window.mouseDownEvent(at: CGPoint(x: 70, y: 0))
+        try window.mouseDraggedEvent(at: CGPoint(x: 430, y: 360))
+        try window.keyDownEvent(characters: "3")
+        try window.mouseUpEvent(at: CGPoint(x: 430, y: 360))
+
+        // A fresh drag of the same box should be a single cell again, not divided by the previous count.
+        try window.mouseDownEvent(at: CGPoint(x: 70, y: 0))
+        try window.mouseDraggedEvent(at: CGPoint(x: 430, y: 360))
+
+        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
+                origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
+                size: .square(360),
             ),
             tolerance: 1e-4) == true)
     }

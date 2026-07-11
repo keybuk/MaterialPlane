@@ -15,9 +15,15 @@ extension CGSize {
         Self(width: size, height: size)
     }
 
-    /// Returns this size constrained to a square aspect ratio.
+    /// Returns this size constrained to a square aspect ratio, using the axis of smallest magnitude.
     var constrainedToSquare: Self {
         Self(width: width.limitedTo(height),
              height: height.limitedTo(width))
+    }
+
+    /// Returns this size expanded to a square aspect ratio, using the axis of largest magnitude.
+    var expandedToSquare: Self {
+        Self(width: width.extendedTo(height),
+             height: height.extendedTo(width))
     }
 }

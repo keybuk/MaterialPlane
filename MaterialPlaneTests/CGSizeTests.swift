@@ -158,6 +158,14 @@ struct CGSizeTests {
     }
 
     @Test
+    func `expandedToSquare retains direction`() {
+        #expect(CGSize(width: 22.5, height: 20).expandedToSquare == CGSize(width: 22.5, height: 22.5))
+        #expect(CGSize(width: 22.5, height: -20).expandedToSquare == CGSize(width: 22.5, height: -22.5))
+        #expect(CGSize(width: -22.5, height: 20).expandedToSquare == CGSize(width: -22.5, height: 22.5))
+        #expect(CGSize(width: -22.5, height: -20).expandedToSquare == CGSize(width: -22.5, height: -22.5))
+    }
+
+    @Test
     func `abs(_:) with CGSize`() {
         let size = CGSize(width: -22.5, height: -20)
         #expect(abs(size) == CGSize(width: abs(size.width), height: abs(size.height)))
