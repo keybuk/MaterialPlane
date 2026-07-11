@@ -57,8 +57,8 @@ struct DungeonMasterView: View {
             }
         }
         .inspector(isPresented: $showInspector) {
-            DungeonInspector()
-                .inspectorColumnWidth(250)
+            DungeonInspector(dungeon: dungeon)
+                .inspectorColumnWidth(min: 250, ideal: 250, max: 400)
                 .toolbar {
                     Button {
                         showInspector.toggle()
@@ -82,7 +82,7 @@ struct DungeonMasterView: View {
             }
             #endif
         }
-        .toolbarBackground(.hidden, for: .automatic)
+        .toolbarBackground(.ultraThinMaterial, for: .automatic)
         .mapFileImporter(dungeon: dungeon)
         .tokenFileImporter(dungeon: dungeon, camera: dungeon.camera[.dungeonMaster])
         .focusedSceneObject(dungeon)
