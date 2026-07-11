@@ -76,5 +76,18 @@ struct MaterialPlaneApp: App {
         .windowManagerRole(.associated)
         .windowResizability(.contentSize)
         .restorationBehavior(.disabled)
+
+        Window("Library", id: "library") {
+            LibraryView()
+        }
+
+        Window("Index", id: "index") {
+            IndexView()
+        }
+        .defaultLaunchBehavior(.presented)
+        .modelContainer(for: [
+            ContentIndex.self,
+            CreatureIndex.self,
+        ])
     }
 }

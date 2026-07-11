@@ -11,8 +11,6 @@ import SwiftData
 
 @Model
 final class CreatureIndex {
-    var uid: String
-
     var name: String
     var source: String
 
@@ -22,7 +20,13 @@ final class CreatureIndex {
     var contentIndex: ContentIndex?
 
     init?(_ creature: Creature) {
-        uid = creature.uid
+        guard !creature.name.isEmpty,
+              !creature.source.isEmpty
+        else {
+            print("Creature is missing name or source")
+            return nil
+        }
+
         name = creature.name
         source = creature.source
 

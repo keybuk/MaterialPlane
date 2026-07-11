@@ -63,8 +63,8 @@ func assertSnapshot<Value>(of value: @autoclosure () throws -> Value,
     Issue.record(
         Comment(rawValue: message),
         sourceLocation: SourceLocation(
-            fileID: fileID.description,
-            filePath: filePath.description,
+            fileID: String(describing: fileID),
+            filePath: String(describing: filePath),
             line: Int(line),
             column: Int(column),
         ),

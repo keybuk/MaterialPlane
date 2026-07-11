@@ -51,8 +51,8 @@ struct DungeonMasterView: View {
                 .ignoresSafeArea()
         }
         .inspector(isPresented: $showInspector) {
-            DungeonInspector()
-                .inspectorColumnWidth(250)
+            DungeonInspector(dungeon: dungeon)
+                .inspectorColumnWidth(min: 250, ideal: 250, max: 400)
                 .toolbar {
                     Button {
                         showInspector.toggle()
