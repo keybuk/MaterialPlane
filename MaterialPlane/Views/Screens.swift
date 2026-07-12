@@ -60,7 +60,7 @@ final class Screens {
     }
 
     func isOpen(_ screen: NSScreen) -> Bool {
-        windowControllers.firstIndex(where: { $0.screen == screen }) != nil
+        windowControllers.contains(where: { $0.screen == screen })
     }
 
     func openScreen(_ screen: NSScreen, @ViewBuilder content: () -> some View) {

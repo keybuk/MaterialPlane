@@ -18,7 +18,13 @@ extension Camera {
 extension Set<Camera.DebugOptions> {
     subscript(_ option: Camera.DebugOptions) -> Bool {
         get { contains(option) }
-        set { if newValue { insert(option) } else { remove(option) } }
+        set {
+            if newValue {
+                insert(option)
+            } else {
+                remove(option)
+            }
+        }
     }
 }
 #endif

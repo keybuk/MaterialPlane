@@ -102,7 +102,8 @@ struct ImporterTests {
     struct ImporterCheckForUpdateTests {
         @Test
         func `checkForUpdate() with nothing imported`() async throws {
-            let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+            let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                    CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
             let importer = await Importer(modelContainer: modelContainer,
                                           activities: Activities(),
@@ -117,7 +118,8 @@ struct ImporterTests {
 
         @Test
         func `checkForUpdate() with older import`() async throws {
-            let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+            let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                    CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
             let importer = await Importer(modelContainer: modelContainer,
                                           activities: Activities(),
@@ -149,7 +151,8 @@ struct ImporterTests {
 
         @Test
         func `checkForUpdate() with existing import`() async throws {
-            let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+            let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                    CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
             let importer = await Importer(modelContainer: modelContainer,
                                           activities: Activities(),
@@ -187,7 +190,8 @@ struct ImporterTests {
 
         @Test
         func `checkForUpdate() with deferred import`() async throws {
-            let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+            let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                    CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
             let importer = await Importer(modelContainer: modelContainer,
                                           activities: Activities(),
@@ -223,7 +227,8 @@ struct ImporterTests {
 
         @Test
         func `checkForUpdate() with declined import`() async throws {
-            let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+            let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                    CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
             let importer = await Importer(modelContainer: modelContainer,
                                           activities: Activities(),
@@ -260,7 +265,8 @@ struct ImporterTests {
 
         @Test
         func `checkForUpdate() with failed import`() async throws {
-            let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+            let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                    CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
             let importer = await Importer(modelContainer: modelContainer,
                                           activities: Activities(),
@@ -298,7 +304,8 @@ struct ImporterTests {
 
         @Test
         func `checkForUpdate() with error`() async throws {
-            let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+            let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                    CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
             let importer = await Importer(modelContainer: modelContainer,
                                           activities: Activities(),
@@ -330,7 +337,8 @@ struct ImporterTests {
 
         @Test
         func `checkForUpdate() with mismatched source and image release names`() async throws {
-            let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+            let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                    CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
             let importer = await Importer(modelContainer: modelContainer,
                                           activities: Activities(),
@@ -367,7 +375,8 @@ struct ImporterTests {
     struct ImporterSkipImportTests {
         @Test
         func `skipImport()`() async throws {
-            let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+            let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                    CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
             let importer = Importer(modelContainer: modelContainer,
                                     activities: Activities(),
@@ -445,7 +454,8 @@ struct ImporterTests {
 
         @Test
         func `importContent()`() async throws {
-            let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+            let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                    CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
             let importer = Importer(modelContainer: modelContainer,
                                     activities: Activities(),

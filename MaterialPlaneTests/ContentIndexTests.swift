@@ -15,7 +15,8 @@ import Testing
 struct ContentIndexActorTests {
     @Test
     func `fetchCurrentContent() with current content`() async throws {
-        let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+        let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                CreatureIndex.self,
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
@@ -37,7 +38,8 @@ struct ContentIndexActorTests {
 
     @Test
     func `fetchCurrentContent() with only unimported content`() async throws {
-        let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+        let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                CreatureIndex.self,
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
@@ -57,7 +59,8 @@ struct ContentIndexActorTests {
 
     @Test
     func `fetchCurrentContent() with no content`() async throws {
-        let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+        let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                CreatureIndex.self,
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let contentIndexActor = ContentIndexActor(modelContainer: modelContainer)
         try await contentIndexActor.fetchCurrentContent()
@@ -66,7 +69,8 @@ struct ContentIndexActorTests {
 
     @Test
     func `fetchLatestUnimportedContent) with unimported content`() async throws {
-        let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+        let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                CreatureIndex.self,
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
@@ -87,7 +91,8 @@ struct ContentIndexActorTests {
 
     @Test
     func `fetchLatestUnimportedContent() with only imported content`() async throws {
-        let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+        let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                CreatureIndex.self,
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
@@ -108,7 +113,8 @@ struct ContentIndexActorTests {
 
     @Test
     func `fetchLatestUnimportedContent() with no content`() async throws {
-        let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+        let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                CreatureIndex.self,
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let contentIndexActor = ContentIndexActor(modelContainer: modelContainer)
         try await contentIndexActor.fetchLatestUnimportedContent()
@@ -117,7 +123,8 @@ struct ContentIndexActorTests {
 
     @Test
     func `fetchContentFor(sourceRelease:imageRelease:) returns new content`() async throws {
-        let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+        let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                CreatureIndex.self,
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
@@ -134,7 +141,8 @@ struct ContentIndexActorTests {
 
     @Test
     func `fetchContentFor(sourceRelease:imageRelease:) returns existing content`() async throws {
-        let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+        let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                CreatureIndex.self,
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
@@ -157,7 +165,8 @@ struct ContentIndexActorTests {
 
     @Test
     func `fetchContentFor(sourceRelease:imageRelease:) returns imported content`() async throws {
-        let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+        let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                CreatureIndex.self,
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
@@ -181,7 +190,8 @@ struct ContentIndexActorTests {
 
     @Test
     func `importCreature(:_)`() async throws {
-        let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+        let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                CreatureIndex.self,
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
@@ -207,7 +217,8 @@ struct ContentIndexActorTests {
 
     @Test
     func `importCreature(:_) returns false if Creature cannot be encoded`() async throws {
-        let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+        let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                CreatureIndex.self,
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
@@ -227,7 +238,8 @@ struct ContentIndexActorTests {
 
     @Test
     func `importComplete(imported:) for successful import`() async throws {
-        let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+        let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                CreatureIndex.self,
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
@@ -255,7 +267,8 @@ struct ContentIndexActorTests {
 
     @Test
     func `importComplete(imported:) for declined import`() async throws {
-        let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+        let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                CreatureIndex.self,
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
@@ -284,7 +297,8 @@ struct ContentIndexActorTests {
 
     @Test
     func `removeOldContent(all:) for all old content`() async throws {
-        let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+        let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                CreatureIndex.self,
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         var sourceRelease = try #require(await GitHubRelease
@@ -343,7 +357,8 @@ struct ContentIndexActorTests {
 
     @Test
     func `removeOldContent(all:) for only unimported content`() async throws {
-        let modelContainer = try ModelContainer(for: ContentIndex.self, CreatureIndex.self,
+        let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                CreatureIndex.self,
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         var sourceRelease = try #require(await GitHubRelease

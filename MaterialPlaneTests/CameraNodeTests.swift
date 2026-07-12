@@ -79,7 +79,9 @@ struct CameraNodeKeyEventTests {
     }
 
     @Test(arguments: await movementShortcuts)
-    func `keyDown(with:) ignores camera movement shortcuts with modifiers`(keyCode: Int, keys: String, dx _: CGFloat,
+    func `keyDown(with:) ignores camera movement shortcuts with modifiers`(keyCode: Int,
+                                                                           keys: String,
+                                                                           dx _: CGFloat,
                                                                            dy _: CGFloat)
         throws
     {
@@ -103,7 +105,9 @@ struct CameraNodeKeyEventTests {
     }
 
     @Test(arguments: await movementShortcuts)
-    func `flagsChanged(with:) cancels camera movement when modifiers added`(keyCode: Int, keys: String, dx: CGFloat,
+    func `flagsChanged(with:) cancels camera movement when modifiers added`(keyCode: Int,
+                                                                            keys: String,
+                                                                            dx: CGFloat,
                                                                             dy: CGFloat)
         throws
     {

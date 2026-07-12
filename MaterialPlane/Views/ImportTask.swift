@@ -75,7 +75,8 @@ struct ImportTask: ViewModifier {
                    presenting: importError,
                    actions: { _ in
                        Button("OK") {}
-                   }, message: { error in
+                   },
+                   message: { error in
                        Text("\(error.localizedDescription)")
                    })
             .dialogIcon(Image("5eIcon"))

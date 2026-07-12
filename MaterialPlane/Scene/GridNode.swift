@@ -153,7 +153,9 @@ final class GridNode: SKShapeNode, RedrawableNode {
         }
 
         print("🔳 draw")
-        if let rect { print("rect ← \(rect)") }
+        if let rect {
+            print("rect ← \(rect)")
+        }
         print("position ← \(position)")
         print("gridSize ← \(gridSize)")
         print("bounds ← \(bounds)")
