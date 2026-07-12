@@ -16,22 +16,20 @@ struct ScreenCommands: Commands {
             let screens = Screens.shared
 
             ForEach(screens.available, id: \.self) { screen in
-                Toggle(isOn: Binding(
-                    get: { screens.isOpen(screen) },
-                    set: { isActive in
-                        if isActive {
-                            screens.openScreen(screen) {
-                                if let session, let dungeon {
-                                    PlayerView(session: session, dungeon: dungeon)
-                                } else {
-                                    Spacer()
-                                }
-                            }
-                        } else {
-                            screens.closeScreen(screen)
-                        }
-                    },
-                )) {
+                Toggle(isOn: Binding(get: { screens.isOpen(screen) },
+                                     set: { isActive in
+                                         if isActive {
+                                             screens.openScreen(screen) {
+                                                 if let session, let dungeon {
+                                                     PlayerView(session: session, dungeon: dungeon)
+                                                 } else {
+                                                     Spacer()
+                                                 }
+                                             }
+                                         } else {
+                                             screens.closeScreen(screen)
+                                         }
+                                     })) {
                     Label("Player Screen on \(screen.localizedName)", systemImage: "dot.scope.display")
                 }
             }

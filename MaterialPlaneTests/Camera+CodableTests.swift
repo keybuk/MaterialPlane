@@ -65,11 +65,9 @@ struct CameraCodableTests {
 
     @Test
     func `encode(to:) decodes as expected`() throws {
-        let camera = Camera(
-            position: CGPoint(x: 100, y: 150),
-            scale: .square(3),
-            rotation: .pi / 4,
-        )
+        let camera = Camera(position: CGPoint(x: 100, y: 150),
+                            scale: .square(3),
+                            rotation: .pi / 4)
 
         let value = try JSONDecoder().decode(Camera.self, from: JSONEncoder().encode(camera))
 
@@ -80,11 +78,9 @@ struct CameraCodableTests {
 
     @Test
     func `encode(to:) does not encode transient properties`() throws {
-        var camera = Camera(
-            position: CGPoint(x: 100, y: 150),
-            scale: .square(1),
-            rotation: .pi / 4,
-        )
+        var camera = Camera(position: CGPoint(x: 100, y: 150),
+                            scale: .square(1),
+                            rotation: .pi / 4)
 
         camera.size = CGSize(width: 640, height: 480)
         camera.pendingScale = .square(2)
@@ -95,9 +91,9 @@ struct CameraCodableTests {
         camera.selectedPosition = CGPoint(x: 200, y: 200)
         camera.actualSizeScale = .square(2)
 
-        let jsonSerialization = try #require(
-            JSONSerialization.jsonObject(with: JSONEncoder().encode(camera)) as? [String: Any],
-        )
+        let jsonSerialization = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(camera)) as? [
+            String: Any
+        ])
 
         #expect(jsonSerialization["size"] == nil)
         #expect(jsonSerialization["pendingPosition"] == nil)

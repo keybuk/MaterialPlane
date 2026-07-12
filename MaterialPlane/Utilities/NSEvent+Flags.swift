@@ -9,9 +9,7 @@ import AppKit
 
 extension NSEvent {
     var keyModifierFlags: NSEvent.ModifierFlags {
-        NSEvent.ModifierFlags(
-            rawValue: modifierFlags.rawValue
-                & NSEvent.ModifierFlags.deviceIndependentFlagsMask.rawValue,
-        )
+        NSEvent.ModifierFlags(rawValue: modifierFlags.rawValue
+            & NSEvent.ModifierFlags.deviceIndependentFlagsMask.rawValue)
     }
 }

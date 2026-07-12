@@ -25,11 +25,9 @@ extension NSEdgeInsets {
     /// `top` and `bottom` are both set to the larger of the two fields, as are `left` and `right` giving
     /// an edge insets balanced on all sides that would be centered within the view.
     var centered: Self {
-        Self(
-            top: max(top, bottom),
-            left: max(left, right),
-            bottom: max(top, bottom),
-            right: max(left, right),
-        )
+        Self(top: max(top, bottom),
+             left: max(left, right),
+             bottom: max(top, bottom),
+             right: max(left, right))
     }
 }

@@ -55,12 +55,10 @@ struct URLSessionDownloadTests {
 
     @Test
     func `download(from:into:)`() async throws {
-        let targetDirectory = try FileManager.default.url(
-            for: .itemReplacementDirectory,
-            in: .userDomainMask,
-            appropriateFor: FileManager.default.temporaryDirectory,
-            create: true,
-        )
+        let targetDirectory = try FileManager.default.url(for: .itemReplacementDirectory,
+                                                          in: .userDomainMask,
+                                                          appropriateFor: FileManager.default.temporaryDirectory,
+                                                          create: true)
         defer { try? FileManager.default.removeItem(at: targetDirectory) }
 
         let sourceURL = try Resource["example", extension: "zip"]
@@ -77,12 +75,10 @@ struct URLSessionDownloadTests {
 
     @Test
     func `download(from:into:) overwrites existing file`() async throws {
-        let targetDirectory = try FileManager.default.url(
-            for: .itemReplacementDirectory,
-            in: .userDomainMask,
-            appropriateFor: FileManager.default.temporaryDirectory,
-            create: true,
-        )
+        let targetDirectory = try FileManager.default.url(for: .itemReplacementDirectory,
+                                                          in: .userDomainMask,
+                                                          appropriateFor: FileManager.default.temporaryDirectory,
+                                                          create: true)
         defer { try? FileManager.default.removeItem(at: targetDirectory) }
 
         // Place a copy of the wrong resource at the target URL.
@@ -100,12 +96,10 @@ struct URLSessionDownloadTests {
 
     @Test
     func `download(from:into:) throws error if download fails`() async throws {
-        let targetDirectory = try FileManager.default.url(
-            for: .itemReplacementDirectory,
-            in: .userDomainMask,
-            appropriateFor: FileManager.default.temporaryDirectory,
-            create: true,
-        )
+        let targetDirectory = try FileManager.default.url(for: .itemReplacementDirectory,
+                                                          in: .userDomainMask,
+                                                          appropriateFor: FileManager.default.temporaryDirectory,
+                                                          create: true)
         defer { try? FileManager.default.removeItem(at: targetDirectory) }
 
         // Download from a URL that doesn't exist.
@@ -121,12 +115,10 @@ struct URLSessionDownloadTests {
 
     @Test
     func `download(from:into:) reports progress`() async throws {
-        let targetDirectory = try FileManager.default.url(
-            for: .itemReplacementDirectory,
-            in: .userDomainMask,
-            appropriateFor: FileManager.default.temporaryDirectory,
-            create: true,
-        )
+        let targetDirectory = try FileManager.default.url(for: .itemReplacementDirectory,
+                                                          in: .userDomainMask,
+                                                          appropriateFor: FileManager.default.temporaryDirectory,
+                                                          create: true)
         defer { try? FileManager.default.removeItem(at: targetDirectory) }
 
         let sourceURL = try Resource["example", extension: "zip"]
@@ -146,12 +138,10 @@ struct URLSessionDownloadTests {
 
     @Test
     func `download(from:into:digest:)`() async throws {
-        let targetDirectory = try FileManager.default.url(
-            for: .itemReplacementDirectory,
-            in: .userDomainMask,
-            appropriateFor: FileManager.default.temporaryDirectory,
-            create: true,
-        )
+        let targetDirectory = try FileManager.default.url(for: .itemReplacementDirectory,
+                                                          in: .userDomainMask,
+                                                          appropriateFor: FileManager.default.temporaryDirectory,
+                                                          create: true)
         defer { try? FileManager.default.removeItem(at: targetDirectory) }
 
         let sourceURL = try Resource["example", extension: "zip"]
@@ -170,12 +160,10 @@ struct URLSessionDownloadTests {
 
     @Test
     func `download(from:into:digest:) skips downloading if the file already exists`() async throws {
-        let targetDirectory = try FileManager.default.url(
-            for: .itemReplacementDirectory,
-            in: .userDomainMask,
-            appropriateFor: FileManager.default.temporaryDirectory,
-            create: true,
-        )
+        let targetDirectory = try FileManager.default.url(for: .itemReplacementDirectory,
+                                                          in: .userDomainMask,
+                                                          appropriateFor: FileManager.default.temporaryDirectory,
+                                                          create: true)
         defer { try? FileManager.default.removeItem(at: targetDirectory) }
 
         // Place a copy of the resource with the correct digest at the target URL, and then give the wrong resource so
@@ -197,12 +185,10 @@ struct URLSessionDownloadTests {
 
     @Test
     func `download(from:into:digest:) re-downloads if the file exists with wrong digest`() async throws {
-        let targetDirectory = try FileManager.default.url(
-            for: .itemReplacementDirectory,
-            in: .userDomainMask,
-            appropriateFor: FileManager.default.temporaryDirectory,
-            create: true,
-        )
+        let targetDirectory = try FileManager.default.url(for: .itemReplacementDirectory,
+                                                          in: .userDomainMask,
+                                                          appropriateFor: FileManager.default.temporaryDirectory,
+                                                          create: true)
         defer { try? FileManager.default.removeItem(at: targetDirectory) }
 
         // Place a copy of the wrong resource at the target URL.
@@ -222,12 +208,10 @@ struct URLSessionDownloadTests {
 
     @Test
     func `download(from:into:digest:) reports validation and progress`() async throws {
-        let targetDirectory = try FileManager.default.url(
-            for: .itemReplacementDirectory,
-            in: .userDomainMask,
-            appropriateFor: FileManager.default.temporaryDirectory,
-            create: true,
-        )
+        let targetDirectory = try FileManager.default.url(for: .itemReplacementDirectory,
+                                                          in: .userDomainMask,
+                                                          appropriateFor: FileManager.default.temporaryDirectory,
+                                                          create: true)
         defer { try? FileManager.default.removeItem(at: targetDirectory) }
 
         // Place a copy of the wrong resource at the target URL.
@@ -260,12 +244,10 @@ struct URLSessionDownloadTests {
 
     @Test
     func `download(from:into:digest:) throws error if download has wrong digest`() async throws {
-        let targetDirectory = try FileManager.default.url(
-            for: .itemReplacementDirectory,
-            in: .userDomainMask,
-            appropriateFor: FileManager.default.temporaryDirectory,
-            create: true,
-        )
+        let targetDirectory = try FileManager.default.url(for: .itemReplacementDirectory,
+                                                          in: .userDomainMask,
+                                                          appropriateFor: FileManager.default.temporaryDirectory,
+                                                          create: true)
         defer { try? FileManager.default.removeItem(at: targetDirectory) }
 
         // Use the wrong resource when downloading.

@@ -133,10 +133,8 @@ struct CameraIsFittedTests {
 
     @Test
     func `isFitted getter uses pending values when set`() {
-        var camera = Camera(
-            position: CGPoint(x: 100, y: 200),
-            scale: .square(2),
-        )
+        var camera = Camera(position: CGPoint(x: 100, y: 200),
+                            scale: .square(2))
         camera.fittedScale = .square(3)
         camera.fittedPosition = CGPoint(x: 50, y: 100)
         camera.pendingScale = camera.fittedScale
@@ -203,10 +201,8 @@ struct CameraIsSelectedTests {
 
     @Test
     func `isSelected getter uses pending values when set`() {
-        var camera = Camera(
-            position: CGPoint(x: 100, y: 200),
-            scale: .square(2),
-        )
+        var camera = Camera(position: CGPoint(x: 100, y: 200),
+                            scale: .square(2))
         camera.selectedScale = .square(4)
         camera.selectedPosition = CGPoint(x: 300, y: 600)
         camera.pendingScale = camera.selectedScale
@@ -218,9 +214,7 @@ struct CameraIsSelectedTests {
 struct CameraFrameTests {
     @Test
     func `frame returns size centered at origin`() {
-        var camera = Camera(
-            position: CGPoint(x: 200, y: 150),
-        )
+        var camera = Camera(position: CGPoint(x: 200, y: 150))
         camera.size = CGSize(width: 300, height: 200)
         #expect(camera.frame == CGRect(origin: CGPoint(x: 50, y: 50),
                                        size: camera.size))
@@ -229,10 +223,8 @@ struct CameraFrameTests {
     @Test
     func `frame includes rotation`() {
         let angledSide: CGFloat = 200 * 2.squareRoot()
-        var camera = Camera(
-            position: CGPoint(x: 200, y: 150),
-            rotation: .pi / 4,
-        )
+        var camera = Camera(position: CGPoint(x: 200, y: 150),
+                            rotation: .pi / 4)
         camera.size = .square(200)
         #expect(camera.frame
             .isAlmostEqual(to: CGRect(origin: CGPoint(x: 200 - angledSide / 2, y: 150 - angledSide / 2),

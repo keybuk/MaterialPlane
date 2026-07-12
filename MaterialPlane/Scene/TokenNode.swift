@@ -70,21 +70,17 @@ final class TokenNode: SKNode {
         outlineTask?.cancel()
         outlineTask = Task {
             guard let tokenImage = spriteNode.texture?.cgImage(),
-                  let (outlineImage, outlineSize) = await Self.generateOutline(
-                      from: tokenImage,
-                      size: tokenSize,
-                      lineWidth: 2,
-                  ),
+                  let (outlineImage, outlineSize) = await Self.generateOutline(from: tokenImage,
+                                                                               size: tokenSize,
+                                                                               lineWidth: 2),
                   !Task.isCancelled
             else { return }
 
             self.outlineNode?.removeFromParent()
 
-            self.outlineNode = SKSpriteNode(
-                texture: SKTexture(cgImage: outlineImage),
-                color: outlineColor,
-                size: outlineSize,
-            )
+            self.outlineNode = SKSpriteNode(texture: SKTexture(cgImage: outlineImage),
+                                            color: outlineColor,
+                                            size: outlineSize)
             self.outlineNode!.name = "outline"
             self.outlineNode!.colorBlendFactor = 1
 

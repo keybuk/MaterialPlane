@@ -49,10 +49,8 @@ struct DungeonMasterView: View {
                 DungeonView(dungeon: dungeon,
                             editor: Binding($editor),
                             url: documentConfiguration?.fileURL)
-                    .contentShape(
-                        Rectangle()
-                            .offset(x: 0, y: geometry.safeAreaInsets.top),
-                    )
+                    .contentShape(Rectangle()
+                        .offset(x: 0, y: geometry.safeAreaInsets.top))
                     .ignoresSafeArea()
             }
         }

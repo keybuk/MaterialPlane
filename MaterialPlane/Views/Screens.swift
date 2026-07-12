@@ -22,15 +22,15 @@ final class Screens {
     private init() {
         updateScreens()
 
-        didChangeScreenParametersObserver = NotificationCenter.default.addObserver(
-            forName: NSApplication.didChangeScreenParametersNotification,
-            object: nil,
-            queue: .main,
-        ) { [weak self] _ in
-            Task { @MainActor in
-                self?.updateScreens()
+        didChangeScreenParametersObserver = NotificationCenter.default
+            .addObserver(forName: NSApplication.didChangeScreenParametersNotification,
+                         object: nil,
+                         queue: .main)
+            { [weak self] _ in
+                Task { @MainActor in
+                    self?.updateScreens()
+                }
             }
-        }
     }
 
     @MainActor

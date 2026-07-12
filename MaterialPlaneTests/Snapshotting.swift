@@ -42,31 +42,26 @@ func assertSnapshot<Value>(of value: @autoclosure () throws -> Value,
         .appendingPathComponent("Snapshots")
         .appendingPathComponent(fileUrl.deletingPathExtension().lastPathComponent)
 
-    let failure = try verifySnapshot(
-        of: value(),
-        as: snapshotting,
-        // Fixed so that iterations use the same snapshot.
-        named: name ?? "1",
-        // Defaults to `.failed` so we get attachments for test case failures, since we can't save on macOS anyway
-        // due to the sandbox.
-        record: record,
-        // Use a better names directory.
-        snapshotDirectory: snapshotsDirectory.filePath,
-        timeout: timeout,
-        fileID: fileID,
-        file: filePath,
-        testName: testName,
-        line: line,
-        column: column,
-    )
+    let failure = try verifySnapshot(of: value(),
+                                     as: snapshotting,
+                                     // Fixed so that iterations use the same snapshot.
+                                     named: name ?? "1",
+                                     // Defaults to `.failed` so we get attachments for test case failures, since we
+                                     // can't save on macOS anyway
+                                     // due to the sandbox.
+                                     record: record,
+                                     // Use a better names directory.
+                                     snapshotDirectory: snapshotsDirectory.filePath,
+                                     timeout: timeout,
+                                     fileID: fileID,
+                                     file: filePath,
+                                     testName: testName,
+                                     line: line,
+                                     column: column)
     guard let message = failure else { return }
-    Issue.record(
-        Comment(rawValue: message),
-        sourceLocation: SourceLocation(
-            fileID: fileID.description,
-            filePath: filePath.description,
-            line: Int(line),
-            column: Int(column),
-        ),
-    )
+    Issue.record(Comment(rawValue: message),
+                 sourceLocation: SourceLocation(fileID: fileID.description,
+                                                filePath: filePath.description,
+                                                line: Int(line),
+                                                column: Int(column)))
 }

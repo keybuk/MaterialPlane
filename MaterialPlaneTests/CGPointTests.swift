@@ -134,10 +134,10 @@ struct CGPointTests {
     func `truncatingRemainder(dividingBy:) with CGSize`() {
         let point = CGPoint(x: 22.5, y: 15)
         let size = CGSize(width: 5, height: 10)
-        #expect(point.truncatingRemainder(dividingBy: size) == CGSize(
-            width: point.x.truncatingRemainder(dividingBy: size.width),
-            height: point.y.truncatingRemainder(dividingBy: size.height),
-        ))
+        #expect(point
+            .truncatingRemainder(dividingBy: size) == CGSize(width: point.x.truncatingRemainder(dividingBy: size.width),
+                                                             height: point.y
+                                                                 .truncatingRemainder(dividingBy: size.height)))
     }
 
     @Test

@@ -49,15 +49,15 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
         }
 
         if let window {
-            didChangeScreenObserver = NotificationCenter.default.addObserver(
-                forName: NSWindow.didChangeScreenNotification,
-                object: window,
-                queue: .main,
-            ) { [weak self] _ in
-                Task { @MainActor in
-                    self?.didChangeScreen()
+            didChangeScreenObserver = NotificationCenter.default
+                .addObserver(forName: NSWindow.didChangeScreenNotification,
+                             object: window,
+                             queue: .main)
+                { [weak self] _ in
+                    Task { @MainActor in
+                        self?.didChangeScreen()
+                    }
                 }
-            }
         }
 
         didChangeScreen()
@@ -71,14 +71,14 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
         let physicalSizeMetric = CGDisplayScreenSize(displayId)
         guard physicalSizeMetric != .zero else { return }
 
-        let physicalSizeImperial = CGSize(
-            width: Measurement(value: physicalSizeMetric.width, unit: UnitLength.millimeters)
+        let physicalSizeImperial = CGSize(width: Measurement(value: physicalSizeMetric.width,
+                                                             unit: UnitLength.millimeters)
                 .converted(to: .inches)
                 .value,
-            height: Measurement(value: physicalSizeMetric.height, unit: UnitLength.millimeters)
+            height: Measurement(value: physicalSizeMetric.height,
+                                unit: UnitLength.millimeters)
                 .converted(to: .inches)
-                .value,
-        )
+                .value)
 
         scene.displaySize = screen.frame.size / physicalSizeImperial
     }
@@ -246,10 +246,8 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
 
         // Translate scrolling deltas (which move towards the bottom right) to the correct macOS feel for panning by
         // inverting the X delta, to get the new location for the camera.
-        let delta = CGPoint(
-            x: -event.scrollingDeltaX,
-            y: event.scrollingDeltaY,
-        )
+        let delta = CGPoint(x: -event.scrollingDeltaX,
+                            y: event.scrollingDeltaY)
 
         scene.setCamera(position: scene.convert(delta, from: scene.cameraNode))
     }
@@ -291,11 +289,9 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
     private func writeSelectionToPasteboard() throws {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
-        try pasteboard.writeObjects(
-            scene.dungeon.selection.compactMap { key in
-                try scene.dungeon.tokens[key]?.pasteboardItem
-            },
-        )
+        try pasteboard.writeObjects(scene.dungeon.selection.compactMap { key in
+            try scene.dungeon.tokens[key]?.pasteboardItem
+        })
     }
 
     @IBAction
@@ -395,10 +391,8 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
 
             // Use camera size so the dragging image reflects the scale factor.
             print("draggingFrame = \(draggingItem.draggingFrame)")
-            draggingItem.setDraggingFrame(
-                CGRect(origin: draggingLocation, size: cameraSize),
-                contents: creature.tokenImage,
-            )
+            draggingItem.setDraggingFrame(CGRect(origin: draggingLocation, size: cameraSize),
+                                          contents: creature.tokenImage)
             print("draggingFrame ← \(draggingItem.draggingFrame)")
 
             // Make a shadow by using the token as the mask of a crop node.
@@ -431,11 +425,10 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
                 if NSEvent.modifierFlags.contains(.option) {
                     shadowNode.position = self.scene.convertPoint(fromView: draggingItem.draggingFrame.mid)
                 } else {
-                    shadowNode.position = CGRect(
-                        origin: self.scene.convertPoint(fromView: draggingItem.draggingFrame.mid),
-                        bounds: shadowNode.size,
-                    )
-                    .snapTo(self.scene.dungeon.gridSize)
+                    shadowNode
+                        .position = CGRect(origin: self.scene.convertPoint(fromView: draggingItem.draggingFrame.mid),
+                                           bounds: shadowNode.size)
+                        .snapTo(self.scene.dungeon.gridSize)
                 }
                 print("position ← \(shadowNode.position)")
             }
@@ -495,11 +488,9 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
             }
             print("dropPosition ← \(dropPosition)")
 
-            draggingItem.setDraggingFrame(
-                CGRect(origin: self.scene.convertPoint(toView: dropPosition),
-                       bounds: draggingItem.draggingFrame.size),
-                contents: draggingItem.imageComponents?.first?.contents,
-            )
+            draggingItem.setDraggingFrame(CGRect(origin: self.scene.convertPoint(toView: dropPosition),
+                                                 bounds: draggingItem.draggingFrame.size),
+                                          contents: draggingItem.imageComponents?.first?.contents)
             print("draggingFrame [view] ← \(draggingItem.draggingFrame)")
 
             self.scene.dungeon.addToken(forCreature: creature, at: dropPosition)

@@ -25,10 +25,8 @@ class TemporaryFileWrapper: FileWrapper {
     ///
     /// The temporary file is removed when this instance is deallocated.
     override init(url: URL, options: FileWrapper.ReadingOptions = []) throws {
-        self.url = URL.temporaryDirectory.appending(
-            path: "\(UUID().uuidString).\(url.pathExtension)",
-            directoryHint: .notDirectory,
-        )
+        self.url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).\(url.pathExtension)",
+                                                    directoryHint: .notDirectory)
 
         try FileManager.default.copyItem(at: url, to: self.url)
         try super.init(url: url, options: options)
@@ -37,10 +35,8 @@ class TemporaryFileWrapper: FileWrapper {
     }
 
     init(regularFileWithContents contents: Data, options: Data.WritingOptions = []) throws {
-        url = URL.temporaryDirectory.appending(
-            path: UUID().uuidString,
-            directoryHint: .notDirectory,
-        )
+        url = URL.temporaryDirectory.appending(path: UUID().uuidString,
+                                               directoryHint: .notDirectory)
 
         try contents.write(to: url, options: options)
         try super.init(url: url)

@@ -26,26 +26,20 @@ struct PasteboardCommands: Commands {
                 Label("Deselect All", systemImage: "text.page.slash")
             }
             .keyboardShortcut("A", modifiers: [.option, .command])
-            .disabled(
-                editor == nil
-                    || dungeon?.selection.isEmpty ?? true,
-            )
+            .disabled(editor == nil
+                || dungeon?.selection.isEmpty ?? true)
 
             Button {
                 guard let dungeon, editor != nil else { return }
                 print("📋 Invert Selection")
-                dungeon.select(
-                    dungeon.tokens.keys
-                        .subtracting(dungeon.selection),
-                )
+                dungeon.select(dungeon.tokens.keys
+                    .subtracting(dungeon.selection))
             } label: {
                 Label("Invert Selection", systemImage: "rectangle.trailinghalf.filled")
             }
             .keyboardShortcut("I", modifiers: [.shift, .command])
-            .disabled(
-                editor == nil
-                    || dungeon?.tokens.isEmpty ?? true,
-            )
+            .disabled(editor == nil
+                || dungeon?.tokens.isEmpty ?? true)
 
             Button {
                 guard let dungeon, editor != nil else { return }
@@ -59,10 +53,8 @@ struct PasteboardCommands: Commands {
                 Label("Duplicate", systemImage: "plus.square.on.square")
             }
             .keyboardShortcut("D")
-            .disabled(
-                editor == nil
-                    || dungeon?.selection.isEmpty ?? true,
-            )
+            .disabled(editor == nil
+                || dungeon?.selection.isEmpty ?? true)
         }
     }
 }

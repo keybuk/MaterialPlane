@@ -64,10 +64,12 @@ struct CGSizeTests {
     func `truncatingRemainder(dividingBy:) with CGSize`() {
         let size = CGSize(width: 22.5, height: 15)
         let divisor = CGSize(width: 5, height: 10)
-        #expect(size.truncatingRemainder(dividingBy: divisor) == CGSize(
-            width: size.width.truncatingRemainder(dividingBy: divisor.width),
-            height: size.height.truncatingRemainder(dividingBy: divisor.height),
-        ))
+        #expect(size
+            .truncatingRemainder(dividingBy: divisor) ==
+            CGSize(width: size.width.truncatingRemainder(dividingBy: divisor.width),
+                   height: size.height
+                       .truncatingRemainder(dividingBy: divisor
+                           .height)))
     }
 
     @Test
@@ -113,10 +115,11 @@ struct CGSizeTests {
     func `truncatingRemainder(dividingBy:) with CGFloat`() {
         let size = CGSize(width: 22.5, height: 20)
         let divisor: CGFloat = 5
-        #expect(size.truncatingRemainder(dividingBy: divisor) == CGSize(
-            width: size.width.truncatingRemainder(dividingBy: divisor),
-            height: size.height.truncatingRemainder(dividingBy: divisor),
-        ))
+        #expect(size
+            .truncatingRemainder(dividingBy: divisor) ==
+            CGSize(width: size.width.truncatingRemainder(dividingBy: divisor),
+                   height: size.height
+                       .truncatingRemainder(dividingBy: divisor)))
     }
 
     @Test

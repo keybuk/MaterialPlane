@@ -15,10 +15,8 @@ struct PlayerView: View {
         GeometryReader { geometry in
             DungeonView(dungeon: dungeon,
                         url: session.url)
-                .contentShape(
-                    Rectangle()
-                        .offset(x: 0, y: geometry.safeAreaInsets.top),
-                )
+                .contentShape(Rectangle()
+                    .offset(x: 0, y: geometry.safeAreaInsets.top))
                 .ignoresSafeArea()
         }
         .toolbarBackground(.hidden, for: .windowToolbar)

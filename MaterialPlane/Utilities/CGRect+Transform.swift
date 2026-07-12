@@ -12,12 +12,10 @@ extension CGRect {
     /// - Parameter angle: Angle of rotation.
     /// - Returns: Rotated rect.
     func rotated(by angle: CGFloat) -> Self {
-        applying(
-            CGAffineTransform
-                .identity
-                .translatedBy(x: midX, y: midY)
-                .rotated(by: angle)
-                .translatedBy(x: -midX, y: -midY),
-        )
+        applying(CGAffineTransform
+            .identity
+            .translatedBy(x: midX, y: midY)
+            .rotated(by: angle)
+            .translatedBy(x: -midX, y: -midY))
     }
 }

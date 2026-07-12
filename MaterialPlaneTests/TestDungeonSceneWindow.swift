@@ -60,18 +60,16 @@ class TestDungeonSceneWindow: NSWindow {
                       modifierFlags: NSEvent.ModifierFlags = [])
         throws -> NSEvent
     {
-        let event = try #require(NSEvent.keyEvent(
-            with: .keyDown,
-            location: locationFrom(point: point, relativeTo: relativeTo),
-            modifierFlags: modifierFlags,
-            timestamp: ProcessInfo.processInfo.systemUptime,
-            windowNumber: windowNumber,
-            context: nil,
-            characters: characters,
-            charactersIgnoringModifiers: characters,
-            isARepeat: false,
-            keyCode: UInt16(keyCode),
-        ))
+        let event = try #require(NSEvent.keyEvent(with: .keyDown,
+                                                  location: locationFrom(point: point, relativeTo: relativeTo),
+                                                  modifierFlags: modifierFlags,
+                                                  timestamp: ProcessInfo.processInfo.systemUptime,
+                                                  windowNumber: windowNumber,
+                                                  context: nil,
+                                                  characters: characters,
+                                                  charactersIgnoringModifiers: characters,
+                                                  isARepeat: false,
+                                                  keyCode: UInt16(keyCode)))
         contentView?.keyDown(with: event)
         return event
     }
@@ -84,18 +82,16 @@ class TestDungeonSceneWindow: NSWindow {
                     modifierFlags: NSEvent.ModifierFlags = [])
         throws -> NSEvent
     {
-        let event = try #require(NSEvent.keyEvent(
-            with: .keyUp,
-            location: locationFrom(point: point, relativeTo: relativeTo),
-            modifierFlags: modifierFlags,
-            timestamp: ProcessInfo.processInfo.systemUptime,
-            windowNumber: windowNumber,
-            context: nil,
-            characters: characters,
-            charactersIgnoringModifiers: characters,
-            isARepeat: false,
-            keyCode: UInt16(keyCode),
-        ))
+        let event = try #require(NSEvent.keyEvent(with: .keyUp,
+                                                  location: locationFrom(point: point, relativeTo: relativeTo),
+                                                  modifierFlags: modifierFlags,
+                                                  timestamp: ProcessInfo.processInfo.systemUptime,
+                                                  windowNumber: windowNumber,
+                                                  context: nil,
+                                                  characters: characters,
+                                                  charactersIgnoringModifiers: characters,
+                                                  isARepeat: false,
+                                                  keyCode: UInt16(keyCode)))
         contentView?.keyUp(with: event)
         return event
     }
@@ -108,18 +104,16 @@ class TestDungeonSceneWindow: NSWindow {
                            modifierFlags: NSEvent.ModifierFlags = [])
         throws -> NSEvent
     {
-        let event = try #require(NSEvent.keyEvent(
-            with: .flagsChanged,
-            location: locationFrom(point: point, relativeTo: relativeTo),
-            modifierFlags: modifierFlags,
-            timestamp: ProcessInfo.processInfo.systemUptime,
-            windowNumber: windowNumber,
-            context: nil,
-            characters: characters,
-            charactersIgnoringModifiers: characters,
-            isARepeat: false,
-            keyCode: UInt16(keyCode),
-        ))
+        let event = try #require(NSEvent.keyEvent(with: .flagsChanged,
+                                                  location: locationFrom(point: point, relativeTo: relativeTo),
+                                                  modifierFlags: modifierFlags,
+                                                  timestamp: ProcessInfo.processInfo.systemUptime,
+                                                  windowNumber: windowNumber,
+                                                  context: nil,
+                                                  characters: characters,
+                                                  charactersIgnoringModifiers: characters,
+                                                  isARepeat: false,
+                                                  keyCode: UInt16(keyCode)))
         contentView?.flagsChanged(with: event)
         return event
     }
@@ -130,17 +124,15 @@ class TestDungeonSceneWindow: NSWindow {
                         modifierFlags: NSEvent.ModifierFlags = [])
         throws -> NSEvent
     {
-        let event = try #require(NSEvent.mouseEvent(
-            with: .leftMouseDown,
-            location: locationFrom(point: point, relativeTo: relativeTo),
-            modifierFlags: modifierFlags,
-            timestamp: ProcessInfo.processInfo.systemUptime,
-            windowNumber: windowNumber,
-            context: nil,
-            eventNumber: eventNumber,
-            clickCount: 0,
-            pressure: 0,
-        ))
+        let event = try #require(NSEvent.mouseEvent(with: .leftMouseDown,
+                                                    location: locationFrom(point: point, relativeTo: relativeTo),
+                                                    modifierFlags: modifierFlags,
+                                                    timestamp: ProcessInfo.processInfo.systemUptime,
+                                                    windowNumber: windowNumber,
+                                                    context: nil,
+                                                    eventNumber: eventNumber,
+                                                    clickCount: 0,
+                                                    pressure: 0))
         contentView?.mouseDown(with: event)
         return event
     }
@@ -151,17 +143,15 @@ class TestDungeonSceneWindow: NSWindow {
                            modifierFlags: NSEvent.ModifierFlags = [])
         throws -> NSEvent
     {
-        let event = try #require(NSEvent.mouseEvent(
-            with: .leftMouseDragged,
-            location: locationFrom(point: point, relativeTo: relativeTo),
-            modifierFlags: modifierFlags,
-            timestamp: ProcessInfo.processInfo.systemUptime,
-            windowNumber: windowNumber,
-            context: nil,
-            eventNumber: eventNumber,
-            clickCount: 0,
-            pressure: 0,
-        ))
+        let event = try #require(NSEvent.mouseEvent(with: .leftMouseDragged,
+                                                    location: locationFrom(point: point, relativeTo: relativeTo),
+                                                    modifierFlags: modifierFlags,
+                                                    timestamp: ProcessInfo.processInfo.systemUptime,
+                                                    windowNumber: windowNumber,
+                                                    context: nil,
+                                                    eventNumber: eventNumber,
+                                                    clickCount: 0,
+                                                    pressure: 0))
         contentView?.mouseDragged(with: event)
         return event
     }
@@ -173,17 +163,15 @@ class TestDungeonSceneWindow: NSWindow {
                       clickCount: Int = 1)
         throws -> NSEvent
     {
-        let event = try #require(NSEvent.mouseEvent(
-            with: .leftMouseUp,
-            location: locationFrom(point: point, relativeTo: relativeTo),
-            modifierFlags: modifierFlags,
-            timestamp: ProcessInfo.processInfo.systemUptime,
-            windowNumber: windowNumber,
-            context: nil,
-            eventNumber: eventNumber,
-            clickCount: clickCount,
-            pressure: 0,
-        ))
+        let event = try #require(NSEvent.mouseEvent(with: .leftMouseUp,
+                                                    location: locationFrom(point: point, relativeTo: relativeTo),
+                                                    modifierFlags: modifierFlags,
+                                                    timestamp: ProcessInfo.processInfo.systemUptime,
+                                                    windowNumber: windowNumber,
+                                                    context: nil,
+                                                    eventNumber: eventNumber,
+                                                    clickCount: clickCount,
+                                                    pressure: 0))
         contentView?.mouseUp(with: event)
         return event
     }
@@ -194,17 +182,15 @@ class TestDungeonSceneWindow: NSWindow {
                              modifierFlags: NSEvent.ModifierFlags = [])
         throws -> NSEvent
     {
-        let event = try #require(NSEvent.mouseEvent(
-            with: .mouseCancelled,
-            location: locationFrom(point: point, relativeTo: relativeTo),
-            modifierFlags: modifierFlags,
-            timestamp: ProcessInfo.processInfo.systemUptime,
-            windowNumber: windowNumber,
-            context: nil,
-            eventNumber: eventNumber,
-            clickCount: 0,
-            pressure: 0,
-        ))
+        let event = try #require(NSEvent.mouseEvent(with: .mouseCancelled,
+                                                    location: locationFrom(point: point, relativeTo: relativeTo),
+                                                    modifierFlags: modifierFlags,
+                                                    timestamp: ProcessInfo.processInfo.systemUptime,
+                                                    windowNumber: windowNumber,
+                                                    context: nil,
+                                                    eventNumber: eventNumber,
+                                                    clickCount: 0,
+                                                    pressure: 0))
         contentView?.mouseCancelled(with: event)
         return event
     }

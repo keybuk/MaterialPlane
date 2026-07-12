@@ -274,11 +274,9 @@ struct CreatureSizeStringTests {
 struct CreatureTokenURLTests {
     @Test
     func `tokenURL is set for a Creature with a tokenPath`() throws {
-        let creature = Creature(
-            name: "Goblin Warrior",
-            source: "TEST",
-            hasToken: true,
-        )
+        let creature = Creature(name: "Goblin Warrior",
+                                source: "TEST",
+                                hasToken: true)
         try #require(creature.tokenPath != nil)
 
         let tokenURL = creature.tokenURL
@@ -288,10 +286,8 @@ struct CreatureTokenURLTests {
 
     @Test
     func `tokenURL is nil for a Creature without a tokenPath`() {
-        let creature = Creature(
-            name: "Goblin Archer",
-            source: "TEST",
-        )
+        let creature = Creature(name: "Goblin Archer",
+                                source: "TEST")
         #expect(creature.tokenPath == nil)
         #expect(creature.tokenURL == nil)
     }
@@ -301,11 +297,9 @@ struct CreatureTokenImageTests {
     @Test
     func `tokenImage returns image at tokenPath`() throws {
         // Tests run in parallel, so use a unique source here otherwise the token existing changes other tests.
-        let creature = Creature(
-            name: "Goblin Warrior",
-            source: UUID().uuidString,
-            hasToken: true,
-        )
+        let creature = Creature(name: "Goblin Warrior",
+                                source: UUID().uuidString,
+                                hasToken: true)
         let tokenURL = try #require(creature.tokenURL)
         try #require(FileManager.default.fileExists(atPath: tokenURL.filePath) == false)
 
@@ -320,11 +314,9 @@ struct CreatureTokenImageTests {
 
     @Test
     func `tokenImage returns default image if file is missing`() throws {
-        let creature = Creature(
-            name: "Goblin Warrior",
-            source: "TEST",
-            hasToken: true,
-        )
+        let creature = Creature(name: "Goblin Warrior",
+                                source: "TEST",
+                                hasToken: true)
         let tokenURL = try #require(creature.tokenURL)
         try #require(FileManager.default.fileExists(atPath: tokenURL.filePath) == false)
 
@@ -333,10 +325,8 @@ struct CreatureTokenImageTests {
 
     @Test
     func `tokenImage returns default image if no tokenPath`() {
-        let creature = Creature(
-            name: "Goblin Warrior",
-            source: "TEST",
-        )
+        let creature = Creature(name: "Goblin Warrior",
+                                source: "TEST")
         #expect(creature.tokenURL == nil)
         #expect(creature.tokenImage.size == NSImage(resource: .token).size)
     }
@@ -346,11 +336,9 @@ struct CreatureTokenFileWrapperTests {
     @Test
     func `tokenFileWrapper returns wrapper for image at tokenPath`() throws {
         // Tests run in parallel, so use a unique source here otherwise the token existing changes other tests.
-        let creature = Creature(
-            name: "Goblin Warrior",
-            source: UUID().uuidString,
-            hasToken: true,
-        )
+        let creature = Creature(name: "Goblin Warrior",
+                                source: UUID().uuidString,
+                                hasToken: true)
         let tokenURL = try #require(creature.tokenURL)
         try #require(FileManager.default.fileExists(atPath: tokenURL.filePath) == false)
 
@@ -370,11 +358,9 @@ struct CreatureTokenFileWrapperTests {
 
     @Test
     func `tokenFileWrapper returns wrapper for default image if file is missing`() throws {
-        let creature = Creature(
-            name: "Goblin Warrior",
-            source: "TEST",
-            hasToken: true,
-        )
+        let creature = Creature(name: "Goblin Warrior",
+                                source: "TEST",
+                                hasToken: true)
         let tokenURL = try #require(creature.tokenURL)
         try #require(FileManager.default.fileExists(atPath: tokenURL.filePath) == false)
 
@@ -386,10 +372,8 @@ struct CreatureTokenFileWrapperTests {
 
     @Test
     func `tokenFileWrapper returns wrapper for default image if no tokenPath`() {
-        let creature = Creature(
-            name: "Goblin Warrior",
-            source: "TEST",
-        )
+        let creature = Creature(name: "Goblin Warrior",
+                                source: "TEST")
         #expect(creature.tokenURL == nil)
 
         let fileWrapper = creature.tokenFileWrapper

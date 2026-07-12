@@ -30,16 +30,12 @@ struct DungeonDocumentInitTests {
     func `init(fileWrapper:) parses valid document`() throws {
         let dungeon = Dungeon()
         dungeon.gridSize = .square(75)
-        dungeon.camera[.dungeonMaster] = Camera(
-            position: CGPoint(x: 10, y: 20),
-            scale: .square(2),
-        )
+        dungeon.camera[.dungeonMaster] = Camera(position: CGPoint(x: 10, y: 20),
+                                                scale: .square(2))
 
         let maps: OrderedDictionary<Dungeon.Key, Map> = try [
-            Dungeon.Key(): Map(
-                position: CGPoint(x: 100, y: 200),
-                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
-            ),
+            Dungeon.Key(): Map(position: CGPoint(x: 100, y: 200),
+                               fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])),
         ]
 
         let mapsFileWrappers = FileWrapper(directoryWithFileWrappers: [:])
@@ -48,11 +44,9 @@ struct DungeonDocumentInitTests {
         }
 
         let tokens: OrderedDictionary<Dungeon.Key, Token> = try [
-            Dungeon.Key(): Token(
-                position: CGPoint(x: 50, y: 50),
-                size: CGSize(width: 100, height: 100),
-                fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
-            ),
+            Dungeon.Key(): Token(position: CGPoint(x: 50, y: 50),
+                                 size: CGSize(width: 100, height: 100),
+                                 fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
         ]
 
         let tokensFileWrappers = FileWrapper(directoryWithFileWrappers: [:])
@@ -198,9 +192,7 @@ struct DungeonDocumentInitTests {
     func `init(fileWrapper:) throws when Map file wrapper missing`() throws {
         let dungeon = Dungeon()
         let maps: OrderedDictionary<Dungeon.Key, Map> = try [
-            Dungeon.Key(): Map(
-                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
-            ),
+            Dungeon.Key(): Map(fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])),
         ]
         let tokens: OrderedDictionary<Dungeon.Key, Token> = [:]
 
@@ -223,9 +215,7 @@ struct DungeonDocumentInitTests {
         let dungeon = Dungeon()
         let maps: OrderedDictionary<Dungeon.Key, Map> = [:]
         let tokens: OrderedDictionary<Dungeon.Key, Token> = try [
-            Dungeon.Key(): Token(
-                fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
-            ),
+            Dungeon.Key(): Token(fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
         ]
 
         let fileWrapper = try FileWrapper(directoryWithFileWrappers: [
@@ -249,22 +239,16 @@ struct DungeonDocumentSnapshotTests {
     func `snapshot(contentType:) encodes Dungeon and collates FileWrappers`() throws {
         let dungeon = Dungeon()
         dungeon.gridSize = .square(75)
-        dungeon.camera[.dungeonMaster] = Camera(
-            position: CGPoint(x: 10, y: 20),
-            scale: .square(2),
-        )
+        dungeon.camera[.dungeonMaster] = Camera(position: CGPoint(x: 10, y: 20),
+                                                scale: .square(2))
         dungeon.maps = try [
-            Dungeon.Key(): Map(
-                position: CGPoint(x: 100, y: 200),
-                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
-            ),
+            Dungeon.Key(): Map(position: CGPoint(x: 100, y: 200),
+                               fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])),
         ]
         dungeon.tokens = try [
-            Dungeon.Key(): Token(
-                position: CGPoint(x: 50, y: 50),
-                size: CGSize(width: 100, height: 100),
-                fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
-            ),
+            Dungeon.Key(): Token(position: CGPoint(x: 50, y: 50),
+                                 size: CGSize(width: 100, height: 100),
+                                 fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
         ]
         dungeon.selection = dungeon.tokens.keys
 
@@ -291,10 +275,8 @@ struct DungeonDocumentSnapshotTests {
             #expect(snapshot.mapsFileWrapper.fileWrappers?[filename] === map.fileWrapper)
         }
 
-        let decodedTokens = try JSONDecoder().decode(
-            OrderedDictionary<Dungeon.Key, Token>.self,
-            from: snapshot.tokensData,
-        )
+        let decodedTokens = try JSONDecoder().decode(OrderedDictionary<Dungeon.Key, Token>.self,
+                                                     from: snapshot.tokensData)
         #expect(decodedTokens.keys == dungeon.tokens.keys)
 
         #expect(snapshot.tokensFileWrapper.isDirectory)
@@ -318,22 +300,16 @@ struct DungeonDocumentFileWrapperTests {
     func `fileWrapper(snapshot:existingFile:) returns directory with expected keys and types`() throws {
         let dungeon = Dungeon()
         dungeon.gridSize = .square(75)
-        dungeon.camera[.dungeonMaster] = Camera(
-            position: CGPoint(x: 10, y: 20),
-            scale: .square(2),
-        )
+        dungeon.camera[.dungeonMaster] = Camera(position: CGPoint(x: 10, y: 20),
+                                                scale: .square(2))
         dungeon.maps = try [
-            Dungeon.Key(): Map(
-                position: CGPoint(x: 100, y: 200),
-                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
-            ),
+            Dungeon.Key(): Map(position: CGPoint(x: 100, y: 200),
+                               fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])),
         ]
         dungeon.tokens = try [
-            Dungeon.Key(): Token(
-                position: CGPoint(x: 50, y: 50),
-                size: CGSize(width: 100, height: 100),
-                fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
-            ),
+            Dungeon.Key(): Token(position: CGPoint(x: 50, y: 50),
+                                 size: CGSize(width: 100, height: 100),
+                                 fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
         ]
         dungeon.selection = dungeon.tokens.keys
 
@@ -367,22 +343,16 @@ struct DungeonDocumentFileWrapperTests {
     func `fileWrapper(snapshot:existingFile:) can be parsed by init(fileWrapper:)`() throws {
         let dungeon = Dungeon()
         dungeon.gridSize = .square(75)
-        dungeon.camera[.dungeonMaster] = Camera(
-            position: CGPoint(x: 10, y: 20),
-            scale: .square(2),
-        )
+        dungeon.camera[.dungeonMaster] = Camera(position: CGPoint(x: 10, y: 20),
+                                                scale: .square(2))
         dungeon.maps = try [
-            Dungeon.Key(): Map(
-                position: CGPoint(x: 100, y: 200),
-                fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
-            ),
+            Dungeon.Key(): Map(position: CGPoint(x: 100, y: 200),
+                               fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])),
         ]
         dungeon.tokens = try [
-            Dungeon.Key(): Token(
-                position: CGPoint(x: 50, y: 50),
-                size: CGSize(width: 100, height: 100),
-                fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
-            ),
+            Dungeon.Key(): Token(position: CGPoint(x: 50, y: 50),
+                                 size: CGSize(width: 100, height: 100),
+                                 fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
         ]
         dungeon.selection = dungeon.tokens.keys
 

@@ -13,8 +13,6 @@ extension Token {
     ///
     /// `url` is expected to be security scoped from outside the sandbox.
     init(fromSecurityScopedResource url: URL) throws {
-        try self.init(
-            fileWrapper: SecurityScopedFileWrapper(url: url),
-        )
+        try self.init(fileWrapper: SecurityScopedFileWrapper(url: url))
     }
 }

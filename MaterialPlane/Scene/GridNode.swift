@@ -123,11 +123,9 @@ final class GridNode: SKShapeNode, RedrawableNode {
             // Position the grid by snapping the zero (anchor) point of the node (or camera itself) to the grid;
             // translating this position in scene coordinates back to the camera gives our correct position.
             // Convert the scene grid size into our coordinates, including any multiple, since we're drawing it.
-            position = scene.cameraNode.convert(
-                scene.convert(.zero, from: mapNode ?? scene.cameraNode)
-                    .snapTo(scene.dungeon.gridSize * multiple),
-                from: scene,
-            )
+            position = scene.cameraNode.convert(scene.convert(.zero, from: mapNode ?? scene.cameraNode)
+                .snapTo(scene.dungeon.gridSize * multiple),
+                from: scene)
             gridSize = convert(scene.dungeon.gridSize * multiple, from: scene)
 
             subGridDivider = multiple > 1 ? 2 : 0

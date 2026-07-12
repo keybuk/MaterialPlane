@@ -109,13 +109,11 @@ extension Dungeon: @preconcurrency ReferenceFileDocument {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
 
-        return try Snapshot(
-            dungeonData: encoder.encode(self),
-            mapsData: encoder.encode(maps),
-            mapsFileWrapper: mapsFileWrapper,
-            tokensData: encoder.encode(tokens),
-            tokensFileWrapper: tokensFileWrapper,
-        )
+        return try Snapshot(dungeonData: encoder.encode(self),
+                            mapsData: encoder.encode(maps),
+                            mapsFileWrapper: mapsFileWrapper,
+                            tokensData: encoder.encode(tokens),
+                            tokensFileWrapper: tokensFileWrapper)
     }
 
     func fileWrapper(snapshot: Snapshot, configuration: WriteConfiguration) throws -> FileWrapper {

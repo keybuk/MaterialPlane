@@ -49,22 +49,16 @@ struct ActivityProgress: View {
 
 #Preview {
     @Previewable @State var activities = [
-        Activity(
-            title: "Checking for New Achievements",
-            systemImage: "trophy",
-        ),
-        Activity(
-            title: "Opening Loot Boxes",
-            systemImage: "gift",
-            progress: 2,
-            total: 5,
-            caption: "Platinum Asshole Box",
-        ),
-        Activity(
-            title: "Fighting Monsters",
-            systemImage: "figure.archery.circle",
-            caption: "Rolling for Initiative",
-        ),
+        Activity(title: "Checking for New Achievements",
+                 systemImage: "trophy"),
+        Activity(title: "Opening Loot Boxes",
+                 systemImage: "gift",
+                 progress: 2,
+                 total: 5,
+                 caption: "Platinum Asshole Box"),
+        Activity(title: "Fighting Monsters",
+                 systemImage: "figure.archery.circle",
+                 caption: "Rolling for Initiative"),
     ]
 
     ForEach(activities) { activity in

@@ -14,10 +14,8 @@ struct GitHubAssetTests {
     func `cache URL`() async throws {
         let release = try #require(await GitHubRelease.releasesFrom(url: Resource["5etools-src", extension: "json"])
             .first)
-        #expect(release.assets[0].cacheURL == URL.cachesDirectory.appending(
-            path: release.assets[0].name,
-            directoryHint: .notDirectory,
-        ))
+        #expect(release.assets[0].cacheURL == URL.cachesDirectory.appending(path: release.assets[0].name,
+                                                                            directoryHint: .notDirectory))
     }
 
     @Test
@@ -27,10 +25,8 @@ struct GitHubAssetTests {
         let baseName = release.zipAssets[0].cacheURL
             .deletingPathExtension()
             .lastPathComponent
-        #expect(release.recombinedURL == URL.cachesDirectory.appending(
-            path: "\(baseName)-fixed.zip",
-            directoryHint: .notDirectory,
-        ))
+        #expect(release.recombinedURL == URL.cachesDirectory.appending(path: "\(baseName)-fixed.zip",
+                                                                       directoryHint: .notDirectory))
     }
 
     @Test

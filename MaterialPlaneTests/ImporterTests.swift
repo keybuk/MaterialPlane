@@ -30,15 +30,11 @@ private final class MockURLProtocol: URLProtocol {
         let sourceURL = GitHubRelease.urlFor(owner: Importer.repositoryOwner, name: Importer.sourceRepository)
         switch source {
         case .resource:
-            MockURLProtocol.responses![sourceURL] = try (
-                UTType.json,
-                Data(contentsOf: Resource["5etools-src", extension: "json"]),
-            )
+            MockURLProtocol.responses![sourceURL] = try (UTType.json,
+                                                         Data(contentsOf: Resource["5etools-src", extension: "json"]))
         case let .release(release):
-            MockURLProtocol.responses![sourceURL] = try (
-                UTType.json,
-                encoder.encode([release]),
-            )
+            MockURLProtocol.responses![sourceURL] = try (UTType.json,
+                                                         encoder.encode([release]))
         case .error:
             break
         }
@@ -46,15 +42,11 @@ private final class MockURLProtocol: URLProtocol {
         let imageURL = GitHubRelease.urlFor(owner: Importer.repositoryOwner, name: Importer.imagesRepository)
         switch image {
         case .resource:
-            MockURLProtocol.responses![imageURL] = try (
-                UTType.json,
-                Data(contentsOf: Resource["5etools-img", extension: "json"]),
-            )
+            MockURLProtocol.responses![imageURL] = try (UTType.json,
+                                                        Data(contentsOf: Resource["5etools-img", extension: "json"]))
         case let .release(release):
-            MockURLProtocol.responses![imageURL] = try (
-                UTType.json,
-                encoder.encode([release]),
-            )
+            MockURLProtocol.responses![imageURL] = try (UTType.json,
+                                                        encoder.encode([release]))
         case .error:
             break
         }

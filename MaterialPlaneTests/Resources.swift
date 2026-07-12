@@ -20,9 +20,7 @@ enum Resource {
     }
 
     static func securityScopedBookmark(for url: URL) throws -> URL {
-        let bookmarkData = try url.bookmarkData(
-            options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess],
-        )
+        let bookmarkData = try url.bookmarkData(options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess])
 
         var isStale = false
         return try URL(resolvingBookmarkData: bookmarkData,

@@ -199,10 +199,8 @@ struct ContentIndexActorTests {
         let imageRelease = try #require(await GitHubRelease
             .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
 
-        let creature = Creature(
-            name: "Goblin Warrior",
-            source: "TEST",
-        )
+        let creature = Creature(name: "Goblin Warrior",
+                                source: "TEST")
 
         let contentIndexActor = ContentIndexActor(modelContainer: modelContainer)
         try await contentIndexActor.fetchContentFor(sourceRelease: sourceRelease, imageRelease: imageRelease)

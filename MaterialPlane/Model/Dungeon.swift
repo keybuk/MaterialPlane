@@ -280,12 +280,10 @@ final class Dungeon: ObservableObject {
 
         if !removedTokens.isEmpty {
             undoManager?.registerUndo(withTarget: self) { dungeon in
-                dungeon.addTokens(
-                    removedTokens,
-                    forKeys: keys,
-                    selecting: oldSelection,
-                    actionName: actionName,
-                )
+                dungeon.addTokens(removedTokens,
+                                  forKeys: keys,
+                                  selecting: oldSelection,
+                                  actionName: actionName)
             }
             undoManager?.setActionName(actionName)
         }

@@ -12,9 +12,7 @@ extension Token {
     /// Create a Token from a Creature.
     /// - Parameter creature: Creature to create token from.
     init(forCreature creature: Creature) {
-        self.init(
-            creature: creature,
-            fileWrapper: creature.tokenFileWrapper,
-        )
+        self.init(creature: creature,
+                  fileWrapper: creature.tokenFileWrapper)
     }
 }

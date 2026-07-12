@@ -36,10 +36,8 @@ struct TokenFrameTests {
 struct TokenForCreatureTests {
     @Test
     func `init(forCreature:) sets creature`() {
-        let creature = Creature(
-            name: "Goblin Warrior",
-            source: "TEST",
-        )
+        let creature = Creature(name: "Goblin Warrior",
+                                source: "TEST")
         let token = Token(forCreature: creature)
         #expect(token.creature == creature)
     }
@@ -47,11 +45,9 @@ struct TokenForCreatureTests {
     @Test
     func `init(forCreature:) uses creature token image`() throws {
         // Tests run in parallel, so use a unique source here otherwise the token existing changes other tests.
-        let creature = Creature(
-            name: "Goblin Warrior",
-            source: UUID().uuidString,
-            hasToken: true,
-        )
+        let creature = Creature(name: "Goblin Warrior",
+                                source: UUID().uuidString,
+                                hasToken: true)
         let tokenURL = try #require(creature.tokenURL)
         try #require(FileManager.default.fileExists(atPath: tokenURL.filePath) == false)
 
@@ -72,10 +68,8 @@ struct TokenForCreatureTests {
 
     @Test
     func `init(forCreature:) creates wrapper default image if no tokenPath`() {
-        let creature = Creature(
-            name: "Goblin Warrior",
-            source: "TEST",
-        )
+        let creature = Creature(name: "Goblin Warrior",
+                                source: "TEST")
         #expect(creature.tokenURL == nil)
 
         let token = Token(forCreature: creature)
@@ -126,10 +120,8 @@ struct TokenPasteboardTests {
 
     @Test
     func `pasteboardItem works with Creature`() throws {
-        let creature = Creature(
-            name: "Goblin Warrior",
-            source: "TEST",
-        )
+        let creature = Creature(name: "Goblin Warrior",
+                                source: "TEST")
         var token = Token(forCreature: creature)
         token.position = CGPoint(x: 100, y: 150)
 
@@ -145,11 +137,9 @@ struct TokenPasteboardTests {
 
     @Test
     func `pasteboardItem works with unsaved FileWrapper`() throws {
-        let token = Token(
-            position: CGPoint(x: 100, y: 150),
-            size: .square(50),
-            fileWrapper: FileWrapper(regularFileWithContents: Data()),
-        )
+        let token = Token(position: CGPoint(x: 100, y: 150),
+                          size: .square(50),
+                          fileWrapper: FileWrapper(regularFileWithContents: Data()))
         token.fileWrapper.preferredFilename = "Token.png"
         #expect(token.fileWrapper.filename == nil)
 

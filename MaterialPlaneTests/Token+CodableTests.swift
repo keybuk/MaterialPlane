@@ -60,12 +60,10 @@ struct TokenCodableTests {
         let fileWrapper = FileWrapper(regularFileWithContents: Data())
         fileWrapper.filename = "token.png"
 
-        let token = Token(
-            position: CGPoint(x: 5, y: 15),
-            size: CGSize(width: 50, height: 50),
-            rotation: .pi / 6,
-            fileWrapper: fileWrapper,
-        )
+        let token = Token(position: CGPoint(x: 5, y: 15),
+                          size: CGSize(width: 50, height: 50),
+                          rotation: .pi / 6,
+                          fileWrapper: fileWrapper)
 
         let data = try JSONEncoder().encode(token)
         let jsonSerialization = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
@@ -84,12 +82,10 @@ struct TokenCodableTests {
 
     @Test
     func `encode(to:) with unsaved FileWrapper`() throws {
-        let token = Token(
-            position: CGPoint(x: 5, y: 15),
-            size: CGSize(width: 50, height: 50),
-            rotation: .pi / 6,
-            fileWrapper: FileWrapper(regularFileWithContents: Data()),
-        )
+        let token = Token(position: CGPoint(x: 5, y: 15),
+                          size: CGSize(width: 50, height: 50),
+                          rotation: .pi / 6,
+                          fileWrapper: FileWrapper(regularFileWithContents: Data()))
 
         let data = try JSONEncoder().encode(token)
         let jsonSerialization = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
@@ -105,14 +101,10 @@ struct TokenCodableTests {
         let fileWrapper = FileWrapper(regularFileWithContents: Data())
         fileWrapper.filename = "Goblin Warrior.webp"
 
-        let token = Token(
-            size: .square(50),
-            creature: Creature(
-                name: "Goblin Warrior",
-                source: "TEST",
-            ),
-            fileWrapper: fileWrapper,
-        )
+        let token = Token(size: .square(50),
+                          creature: Creature(name: "Goblin Warrior",
+                                             source: "TEST"),
+                          fileWrapper: fileWrapper)
 
         let data = try JSONEncoder().encode(token)
         let jsonSerialization = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])

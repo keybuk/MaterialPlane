@@ -22,10 +22,8 @@ struct GridNodeInitTests {
 
     @Test
     func `init(mapNode:) uses overlay color`() throws {
-        let map = try Map(
-            position: .zero,
-            fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
-        )
+        let map = try Map(position: .zero,
+                          fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]))
         let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
         let gridNode = GridNode(mapNode: mapNode)
         #expect(gridNode.mapNode == mapNode)
@@ -236,11 +234,9 @@ struct GridNodeMouseEventTests {
         try window.mouseDownEvent(at: CGPoint(x: 70, y: 0))
 
         #expect(gridNode.rect != nil)
-        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
-                origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
-                size: .zero,
-            ),
-            tolerance: 1e-4) == true)
+        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
+                                                        size: .zero),
+                                             tolerance: 1e-4) == true)
     }
 
     @Test
@@ -268,11 +264,9 @@ struct GridNodeMouseEventTests {
         try window.mouseDraggedEvent(at: CGPoint(x: 210, y: 140))
 
         #expect(gridNode.rect != nil)
-        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
-                origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
-                size: .square(140),
-            ),
-            tolerance: 1e-4) == true)
+        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
+                                                        size: .square(140)),
+                                             tolerance: 1e-4) == true)
     }
 
     @Test
@@ -300,11 +294,9 @@ struct GridNodeMouseEventTests {
         try window.mouseDraggedEvent(at: CGPoint(x: 140, y: 140))
 
         #expect(gridNode.rect != nil)
-        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
-                origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
-                size: .square(70),
-            ),
-            tolerance: 1e-4) == true)
+        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
+                                                        size: .square(70)),
+                                             tolerance: 1e-4) == true)
     }
 
     @Test
@@ -332,11 +324,9 @@ struct GridNodeMouseEventTests {
         try window.mouseDraggedEvent(at: CGPoint(x: 140, y: 140), modifierFlags: [.option])
 
         #expect(gridNode.rect != nil)
-        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
-                origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
-                size: CGSize(width: 70, height: 140),
-            ),
-            tolerance: 1e-4) == true)
+        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
+                                                        size: CGSize(width: 70, height: 140)),
+                                             tolerance: 1e-4) == true)
     }
 
     @Test
@@ -364,29 +354,23 @@ struct GridNodeMouseEventTests {
         try window.mouseDraggedEvent(at: CGPoint(x: 140, y: 140), modifierFlags: [])
 
         #expect(gridNode.rect != nil)
-        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
-                origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
-                size: .square(70),
-            ),
-            tolerance: 1e-4) == true)
+        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
+                                                        size: .square(70)),
+                                             tolerance: 1e-4) == true)
 
         // Hold down the ⌥ key, generating a flagsChanged(with:) event, expect the grid to become rectangular.
         try window.flagsChangedEvent(at: CGPoint(x: 140, y: 140), modifierFlags: [.option])
 
-        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
-                origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
-                size: CGSize(width: 70, height: 140),
-            ),
-            tolerance: 1e-4) == true)
+        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
+                                                        size: CGSize(width: 70, height: 140)),
+                                             tolerance: 1e-4) == true)
 
         // Release the ⌥ key again, expect the grid to become square again.
         try window.flagsChangedEvent(at: CGPoint(x: 140, y: 140), modifierFlags: [])
 
-        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(
-                origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
-                size: .square(70),
-            ),
-            tolerance: 1e-4) == true)
+        #expect(gridNode.rect?.isAlmostEqual(to: CGRect(origin: mapNode.convert(CGPoint(x: 70, y: 0), from: scene),
+                                                        size: .square(70)),
+                                             tolerance: 1e-4) == true)
     }
 
     @Test
@@ -413,11 +397,9 @@ struct GridNodeMouseEventTests {
 
         let map = try #require(dungeon.maps[keys[0]])
         #expect(map.grid != nil)
-        #expect(map.grid?.isAlmostEqual(to: CGRect(
-                origin: CGPoint(x: 70, y: 0),
-                size: .square(70),
-            ),
-            tolerance: 1e-4) == true)
+        #expect(map.grid?.isAlmostEqual(to: CGRect(origin: CGPoint(x: 70, y: 0),
+                                                   size: .square(70)),
+                                        tolerance: 1e-4) == true)
     }
 
     @Test
@@ -444,11 +426,9 @@ struct GridNodeMouseEventTests {
 
         let map = try #require(dungeon.maps[keys[0]])
         #expect(map.grid != nil)
-        #expect(map.grid?.isAlmostEqual(to: CGRect(
-                origin: CGPoint(x: 70, y: 0),
-                size: CGSize(width: 70, height: 140),
-            ),
-            tolerance: 1e-4) == true)
+        #expect(map.grid?.isAlmostEqual(to: CGRect(origin: CGPoint(x: 70, y: 0),
+                                                   size: CGSize(width: 70, height: 140)),
+                                        tolerance: 1e-4) == true)
     }
 
     @Test
@@ -510,10 +490,8 @@ struct GridNodeMouseEventTests {
         let map = try #require(dungeon.maps[keys[0]])
         try print(#require(map.grid))
         #expect(map.grid != nil)
-        #expect(map.grid?.isAlmostEqual(to: CGRect(
-                origin: CGPoint(x: 70, y: 0),
-                size: .square(140),
-            ),
-            tolerance: 1e-4) == true)
+        #expect(map.grid?.isAlmostEqual(to: CGRect(origin: CGPoint(x: 70, y: 0),
+                                                   size: .square(140)),
+                                        tolerance: 1e-4) == true)
     }
 }

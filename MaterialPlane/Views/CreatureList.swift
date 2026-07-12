@@ -225,10 +225,8 @@ struct CreatureList: View {
                 && (searchClassic ? classicSourcesPredicate.evaluate($0) : modernSourcesPredicate.evaluate($0))
         }
 
-        _creatureIndexes = Query(
-            filter: predicate,
-            sort: [SortDescriptor(\.name)],
-        )
+        _creatureIndexes = Query(filter: predicate,
+                                 sort: [SortDescriptor(\.name)])
     }
 
     var body: some View {

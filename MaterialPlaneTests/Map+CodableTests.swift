@@ -54,13 +54,11 @@ struct MapCodableTests {
         let fileWrapper = FileWrapper(regularFileWithContents: Data())
         fileWrapper.filename = "map.jpg"
 
-        let map = Map(
-            position: CGPoint(x: 5, y: 15),
-            rotation: .pi / 6,
-            grid: CGRect(origin: CGPoint(x: 100, y: 150),
-                         size: .square(75)),
-            fileWrapper: fileWrapper,
-        )
+        let map = Map(position: CGPoint(x: 5, y: 15),
+                      rotation: .pi / 6,
+                      grid: CGRect(origin: CGPoint(x: 100, y: 150),
+                                   size: .square(75)),
+                      fileWrapper: fileWrapper)
 
         let data = try JSONEncoder().encode(map)
         let jsonSerialization = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
@@ -81,10 +79,8 @@ struct MapCodableTests {
         let fileWrapper = FileWrapper(regularFileWithContents: Data())
         fileWrapper.filename = "map.jpg"
 
-        let map = Map(
-            position: CGPoint(x: 5, y: 15),
-            fileWrapper: fileWrapper,
-        )
+        let map = Map(position: CGPoint(x: 5, y: 15),
+                      fileWrapper: fileWrapper)
 
         let data = try JSONEncoder().encode(map)
         let jsonSerialization = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
@@ -97,10 +93,8 @@ struct MapCodableTests {
 
     @Test
     func `encode(to:) with unsaved FileWrapper`() throws {
-        let map = Map(
-            position: CGPoint(x: 5, y: 15),
-            fileWrapper: FileWrapper(regularFileWithContents: Data()),
-        )
+        let map = Map(position: CGPoint(x: 5, y: 15),
+                      fileWrapper: FileWrapper(regularFileWithContents: Data()))
 
         let data = try JSONEncoder().encode(map)
         let jsonSerialization = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])

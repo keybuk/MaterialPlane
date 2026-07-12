@@ -54,13 +54,12 @@ extension GitHubRelease {
         try await withThrowingTaskGroup { group in
             for asset in zipPartAssets {
                 group.addTask {
-                    var activity = await activities.append(
-                        title: String(localized: "Downloading \(asset.name)"),
-                        systemImage: asset.contentType == GitHubRelease.zipContentType
-                            ? "square.and.arrow.down"
-                            : "square.and.arrow.down.on.square",
-                        total: 1.0,
-                    )
+                    var activity = await activities.append(title: String(localized: "Downloading \(asset.name)"),
+                                                           systemImage: asset.contentType == GitHubRelease
+                                                               .zipContentType
+                                                               ? "square.and.arrow.down"
+                                                               : "square.and.arrow.down.on.square",
+                                                           total: 1.0)
                     defer { activities.deferredRemove(activity) }
 
                     let response = try await urlSession.download(from: asset.browserDownloadURL,
@@ -68,12 +67,10 @@ extension GitHubRelease {
                                                                  digest: asset.digest)
                     { @MainActor bytesWritten, bytesExpected in
                         activity.progress = Double(bytesWritten) / Double(bytesExpected)
-                        activity.caption = String(
-                            localized: """
-                            \(bytesWritten, format: .byteCount(style: .file)) \
-                            of \(bytesExpected, format: .byteCount(style: .file))
-                            """,
-                        )
+                        activity.caption = String(localized: """
+                        \(bytesWritten, format: .byteCount(style: .file)) \
+                        of \(bytesExpected, format: .byteCount(style: .file))
+                        """)
                         activities.update(activity)
                     } validating: { @MainActor in
                         activity.progress = nil
@@ -101,10 +98,9 @@ extension GitHubRelease {
         guard !FileManager.default.fileExists(atPath: recombinedURL.filePath)
         else { return recombinedURL }
 
-        let activity = await activities.append(
-            title: String(localized: "Recombining \(recombinedURL.lastPathComponent)"),
-            systemImage: "square.stack",
-        )
+        let activity = await activities
+            .append(title: String(localized: "Recombining \(recombinedURL.lastPathComponent)"),
+                    systemImage: "square.stack")
         defer { activities.deferredRemove(activity) }
 
         let outcome = try await run(.name("zip"),

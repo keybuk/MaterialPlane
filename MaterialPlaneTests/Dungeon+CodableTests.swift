@@ -42,16 +42,12 @@ struct DungeonCodableTests {
 
         #expect(value.gridSize == .square(100))
         #expect(value.selection == keys)
-        #expect(value.camera[.dungeonMaster] == Camera(
-            position: CGPoint(x: 50, y: 100),
-            scale: .square(2),
-            rotation: .pi / 2,
-        ))
-        #expect(value.camera[.player] == Camera(
-            position: CGPoint(x: 150, y: 200),
-            scale: .square(3),
-            rotation: .pi / 3,
-        ))
+        #expect(value.camera[.dungeonMaster] == Camera(position: CGPoint(x: 50, y: 100),
+                                                       scale: .square(2),
+                                                       rotation: .pi / 2))
+        #expect(value.camera[.player] == Camera(position: CGPoint(x: 150, y: 200),
+                                                scale: .square(3),
+                                                rotation: .pi / 3))
 
         #expect(value.maps.isEmpty)
         #expect(value.tokens.isEmpty)
@@ -61,16 +57,12 @@ struct DungeonCodableTests {
     func `encode(to:) decodes as expected`() throws {
         let dungeon = Dungeon()
         dungeon.gridSize = .square(75)
-        dungeon.camera[.dungeonMaster] = Camera(
-            position: CGPoint(x: 50, y: 100),
-            scale: .square(2),
-            rotation: .pi / 2,
-        )
-        dungeon.camera[.player] = Camera(
-            position: CGPoint(x: 150, y: 200),
-            scale: .square(3),
-            rotation: .pi / 3,
-        )
+        dungeon.camera[.dungeonMaster] = Camera(position: CGPoint(x: 50, y: 100),
+                                                scale: .square(2),
+                                                rotation: .pi / 2)
+        dungeon.camera[.player] = Camera(position: CGPoint(x: 150, y: 200),
+                                         scale: .square(3),
+                                         rotation: .pi / 3)
         dungeon.selection = [UUID(), UUID()]
 
         let data = try JSONEncoder().encode(dungeon)

@@ -43,12 +43,10 @@ extension Box {
     ///
     /// Applies both the ``zRotation`` and translation to ``anchor``.
     var frame: CGRect {
-        bounds.applying(
-            CGAffineTransform
-                .identity
-                .translatedBy(x: anchor.x, y: anchor.y)
-                .rotated(by: zRotation),
-        )
+        bounds.applying(CGAffineTransform
+            .identity
+            .translatedBy(x: anchor.x, y: anchor.y)
+            .rotated(by: zRotation))
     }
 }
 
