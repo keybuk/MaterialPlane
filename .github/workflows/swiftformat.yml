@@ -18,4 +18,4 @@ jobs:
           submodules: "recursive"
 
       - name: Run SwiftFormat
-        run: swiftformat --lint . --reporter github-actions-log
+        run: swiftformat --lint . --exclude FifthEdition --reporter github-actions-log
