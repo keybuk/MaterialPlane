@@ -115,7 +115,7 @@ extension GitHubRelease {
                                         recombinedURL.filePath,
                                     ],
                                     output: .discarded,
-                                    error: .standardError)
+                                    error: .currentStandardError)
 
         guard outcome.terminationStatus == .exited(0) else {
             throw CocoaError(.fileWriteUnknown)
