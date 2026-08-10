@@ -32,9 +32,15 @@ struct URLContentTypeTests {
 
 struct URLFileTests {
     @Test
-    func `file path`() throws {
+    func `filePath returns standardized path`() throws {
         let url = try Resource["map-winter-camp-day-23x16", extension: "webp"]
         #expect(url.filePath == url.standardizedFileURL.path(percentEncoded: false))
+    }
+
+    @Test
+    func `fileName returns filename part`() throws {
+        let url = try Resource["map-winter-camp-day-23x16", extension: "webp"]
+        #expect(url.fileName == "map-winter-camp-day-23x16")
     }
 
     @Test

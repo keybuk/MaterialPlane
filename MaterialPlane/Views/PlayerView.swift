@@ -21,6 +21,9 @@ struct PlayerView: View {
                 )
                 .ignoresSafeArea()
         }
+        .navigationTitle(
+            Text("\(session.url?.fileName ?? "Untitled") (Player View)"),
+        )
         .toolbarBackground(.hidden, for: .windowToolbar)
         .focusedSceneObject(dungeon)
         .focusedSceneValue(session)

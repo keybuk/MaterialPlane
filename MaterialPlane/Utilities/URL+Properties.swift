@@ -20,6 +20,11 @@ extension URL {
         standardizedFileURL.path(percentEncoded: false)
     }
 
+    /// Returns the filename of the url.
+    var fileName: String {
+        standardizedFileURL.deletingPathExtension().lastPathComponent
+    }
+
     /// Returns whether a file URL is within a parent directory.
     /// - Parameter parent: Parent URL to test.
     /// - Returns: `true` if this URL is within `parent`.
