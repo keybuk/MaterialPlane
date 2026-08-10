@@ -61,8 +61,11 @@ final class CameraNode: SKCameraNode {
 
     // MARK: Keyboard
 
-    /// Set of pressed leys that are panning the camera.
+    /// Set of pressed keys that are panning the camera.
     private var pressedKeys: Set<Int> = []
+
+    /// Set of pressed modifier flags that are panning the camera.
+    private var pressedModifierFlags = NSEvent.ModifierFlags()
 
     override func keyDown(with event: NSEvent) {
         guard let scene = scene as? DungeonScene else {
@@ -70,20 +73,19 @@ final class CameraNode: SKCameraNode {
         }
 
         let keyCode = Int(event.keyCode)
-        let keyModifierFlags = event.keyModifierFlags.subtracting([.capsLock])
+        pressedModifierFlags = event.keyModifierFlags.subtracting([.capsLock])
 
         switch keyCode {
         // Use WASD to pan the camera.
-        case kVK_ANSI_W where keyModifierFlags.isEmpty: fallthrough
-        case kVK_ANSI_A where keyModifierFlags.isEmpty: fallthrough
-        case kVK_ANSI_S where keyModifierFlags.isEmpty: fallthrough
-        case kVK_ANSI_D where keyModifierFlags.isEmpty:
+        case kVK_ANSI_W where pressedModifierFlags.isSubset(of: .control): fallthrough
+        case kVK_ANSI_A where pressedModifierFlags.isSubset(of: .control): fallthrough
+        case kVK_ANSI_S where pressedModifierFlags.isSubset(of: .control): fallthrough
+        case kVK_ANSI_D where pressedModifierFlags.isSubset(of: .control):
             pressedKeys.insert(keyCode)
         // Home sets the scene camera.
-        case kVK_Home where keyModifierFlags.isSubset(of: .function):
+        case kVK_Home where pressedModifierFlags.isSubset(of: .function):
             scene.setCamera(position: .zero)
-        default:
-            break
+        default: break
         }
     }
 
@@ -93,8 +95,8 @@ final class CameraNode: SKCameraNode {
     }
 
     override func flagsChanged(with event: NSEvent) {
-        // If modifier keys get pressed, stop WASD panning so we don't get stuck.
-        if !event.keyModifierFlags.isSubset(of: [.capsLock]) {
+        // If modifier keys get changed, stop WASD panning so we don't get stuck.
+        if !event.keyModifierFlags.subtracting([.capsLock]).symmetricDifference(pressedModifierFlags).isEmpty {
             pressedKeys.removeAll()
         }
     }
@@ -121,7 +123,11 @@ final class CameraNode: SKCameraNode {
                 delta.x += Self.keyboardPanningSpeed
             }
 
-            scene.setCamera(position: convert(delta, to: scene))
+            if pressedModifierFlags.contains(.control) {
+                scene.dungeon.camera[.player].moveBy(CGSize(width: delta.x, height: delta.y))
+            } else {
+                scene.setCamera(position: convert(delta, to: scene))
+            }
         }
     }
 }

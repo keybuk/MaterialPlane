@@ -22,4 +22,6 @@ Keyboard shortcuts are documented alongside the relevant menu item. Additional s
 
  * `W`, `A`, `S`, and `D` moves the camera.
 
+ * `⌃` `W`, `⌃` `A`, `⌃` `S`, and `⌃` `D` moves the player view camera, view menu zoom controls also have `⌃` variants.
+
  * `Home` recenters the camera in the scene.

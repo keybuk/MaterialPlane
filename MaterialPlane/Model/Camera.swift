@@ -130,6 +130,11 @@ extension Camera {
         }
     }
 
+    /// Move the camera by the given delta.
+    mutating func moveBy(_ delta: CGSize) {
+        pendingPosition = (pendingPosition ?? position) + delta
+    }
+
     /// Increase the scaling factor by the default ratio.
     mutating func zoomIn() {
         pendingScale = (pendingScale ?? scale) * Camera.zoomScaleFactor

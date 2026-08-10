@@ -267,6 +267,15 @@ struct CameraPendingTests {
     }
 }
 
+struct CameraPositionTests {
+    @Test
+    func `moveBy(_:) sets pendingPosition to position plus delta`() {
+        var camera = Camera(position: CGPoint(x: 300, y: 300))
+        camera.moveBy(CGSize(width: 50, height: -50))
+        #expect(camera.pendingPosition == camera.position + CGSize(width: 50, height: -50))
+    }
+}
+
 struct CameraRotationTests {
     @Test
     func `rotateLeft sets pendingRotation to rotation minus rotation angle`() {
