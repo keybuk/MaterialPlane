@@ -18,18 +18,14 @@ struct CameraCommands: Commands {
             Button {
                 camera?.rotateLeft()
             } label: {
-                HStack {
-                    Label("Rotate Left", systemImage: "rotate.left")
-                }
+                Label("Rotate Left", systemImage: "rotate.left")
             }
             .disabled(camera == nil)
 
             Button {
                 camera?.rotateRight()
             } label: {
-                HStack {
-                    Label("Rotate Right", systemImage: "rotate.right")
-                }
+                Label("Rotate Right", systemImage: "rotate.right")
             }
             .disabled(camera == nil)
 
