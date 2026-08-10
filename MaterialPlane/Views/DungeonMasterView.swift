@@ -45,16 +45,10 @@ struct DungeonMasterView: View {
                 }
                 .navigationSplitViewColumnWidth(ideal: 250)
         } detail: {
-            GeometryReader { geometry in
-                DungeonView(dungeon: dungeon,
-                            editor: Binding($editor),
-                            url: documentConfiguration?.fileURL)
-                    .contentShape(
-                        Rectangle()
-                            .offset(x: 0, y: geometry.safeAreaInsets.top),
-                    )
-                    .ignoresSafeArea()
-            }
+            DungeonView(dungeon: dungeon,
+                        editor: Binding($editor),
+                        url: documentConfiguration?.fileURL)
+                .ignoresSafeArea()
         }
         .inspector(isPresented: $showInspector) {
             DungeonInspector()
@@ -82,7 +76,6 @@ struct DungeonMasterView: View {
             }
             #endif
         }
-        .toolbarBackground(.hidden, for: .automatic)
         .mapFileImporter(dungeon: dungeon)
         .tokenFileImporter(dungeon: dungeon, camera: dungeon.camera[.dungeonMaster])
         .focusedSceneObject(dungeon)
