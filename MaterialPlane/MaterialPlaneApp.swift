@@ -64,7 +64,7 @@ struct MaterialPlaneApp: App {
                     openWindow(id: "activity")
                 } else {
                     // To prevent unsightly bouncing, don't close immediately in case a new activity is added.
-                    try await Task.sleep(for: .seconds(0.5))
+                    try? await Task.sleep(for: .seconds(0.5))
                     if activities.current.isEmpty {
                         dismissWindow(id: "activity")
                     }
