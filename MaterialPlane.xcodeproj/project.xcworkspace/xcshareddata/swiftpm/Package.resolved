@@ -1,15 +1,6 @@
 {
-  "originHash" : "fc09d3f6e5b8c82ebf98970e27281cd639c061bc74f6c61d9de47bbaeeb07e8c",
+  "originHash" : "1608d044eba24c6fd2d521fa2ba2b7e0d46a100d0b55057bbed34fee898d31f0",
   "pins" : [
-    {
-      "identity" : "enumoptionset",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/DnV1eX/EnumOptionSet.git",
-      "state" : {
-        "revision" : "a73de491dfa50068feff8b29aff1d3ec291d7c51",
-        "version" : "2.1.0"
-      }
-    },
     {
       "identity" : "expecttoeventuallyequal",
       "kind" : "remoteSourceControl",
@@ -26,6 +17,24 @@
       "state" : {
         "revision" : "4adadc24add9b67b397eef708f7aa69764865f9f",
         "version" : "1.1.0"
+      }
+    },
+    {
+      "identity" : "swift-algorithms",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-algorithms",
+      "state" : {
+        "revision" : "87e50f483c54e6efd60e885f7f5aa946cee68023",
+        "version" : "1.2.1"
+      }
+    },
+    {
+      "identity" : "swift-argument-parser",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-argument-parser",
+      "state" : {
+        "revision" : "6a52f3251125d74daf04fcbd5e6f08a75d074382",
+        "version" : "1.8.2"
       }
     },
     {
@@ -89,6 +98,15 @@
       "state" : {
         "revision" : "d0fb82bb6638051524214fb54524bfcd876735a1",
         "version" : "0.6.0"
+      }
+    },
+    {
+      "identity" : "swift-numerics",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-numerics.git",
+      "state" : {
+        "revision" : "0c0290ff6b24942dadb83a929ffaaa1481df04a2",
+        "version" : "1.1.1"
       }
     },
     {

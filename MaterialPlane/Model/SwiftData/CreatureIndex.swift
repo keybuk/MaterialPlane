@@ -11,8 +11,6 @@ import SwiftData
 
 @Model
 final class CreatureIndex {
-    var uid: String
-
     var name: String
     var source: String
 
@@ -22,22 +20,20 @@ final class CreatureIndex {
     var contentIndex: ContentIndex?
 
     init?(_ creature: Creature) {
-        guard let uid = creature.uid,
-              let name = creature.name,
-              let source = creature.source
+        guard !creature.name.isEmpty,
+              !creature.source.isEmpty
         else {
             print("Creature is missing name or source")
             return nil
         }
 
-        self.uid = uid
-        self.name = name
-        self.source = source
+        name = creature.name
+        source = creature.source
 
         do {
             data = try JSONEncoder().encode(creature)
         } catch {
-            print("Creature \(name) (\(source)) could not be encoded: \(error.localizedDescription)")
+            print("Creature \(creature.name) (\(creature.source)) could not be encoded: \(error.localizedDescription)")
             return nil
         }
     }
