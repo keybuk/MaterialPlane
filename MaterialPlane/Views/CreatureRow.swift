@@ -19,19 +19,17 @@ struct CreatureRow: View {
                 .frame(width: 50, height: 50)
 
             VStack(alignment: .leading) {
-                Text("\(creature.name ?? "Creature")")
+                Text("\(creature.name)")
                     .font(.headline)
 
-                if creature.size?.count == 1,
-                   let size = creature.size?.first,
-                   case let .type(type) = creature.type?.type
-                {
-                    Text("\(size.rawValue.capitalized) \(type.rawValue.capitalized)")
-                }
+                Text("\(creature.size) \(creature.type)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
 
-                if let challengeRating = creature.challengeRating?.cr {
-                    Text("CR: \(challengeRating)")
+                if let challengeRating = creature.challengeRating {
+                    Text("CR \(challengeRating)")
                         .font(.caption)
+                        .foregroundStyle(.tertiary)
                 }
             }
         }
@@ -46,5 +44,12 @@ struct CreatureRow: View {
 }
 
 #Preview {
-    CreatureRow(creature: Creature(name: "Blink Dog", source: "XMM"))
+    let creature = Creature(name: "Adult Red Dragon",
+                            source: "MM",
+                            size: [.huge],
+                            type: [.dragon],
+                            challenge: 17)
+
+    CreatureRow(creature: creature)
+        .padding()
 }

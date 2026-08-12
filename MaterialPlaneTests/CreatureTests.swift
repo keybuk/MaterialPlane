@@ -149,3 +149,23 @@ struct CreatureTokenFileWrapperTests {
         #expect(fileWrapper.regularFileContents != nil)
     }
 }
+
+struct SizeGridSquaresTests {
+    static let expectedValues = [
+        (Size.fine, 1),
+        (Size.diminutive, 1),
+        (Size.tiny, 1),
+        (Size.small, 1),
+        (Size.medium, 1),
+        (Size.large, 2),
+        (Size.huge, 3),
+        (Size.gargantuan, 4),
+        (Size.colossal, 4),
+        (Size.varies, 1),
+    ]
+
+    @Test(arguments: expectedValues)
+    func `gridSquares has expected value`(size: Size, expectedValue: Int) {
+        #expect(size.gridSquares == expectedValue)
+    }
+}
