@@ -21,7 +21,7 @@ struct ImportTask: ViewModifier {
     @Binding var importChecked: Bool
 
     @State private var importer: Importer?
-    @State private var importError: (any Error)?
+    @State private var importError: any Error?
 
     @State private var currentName: String?
     @State private var latestName: String?

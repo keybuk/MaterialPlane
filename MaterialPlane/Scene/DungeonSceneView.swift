@@ -16,7 +16,7 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
         return super.scene as! DungeonScene
     }
 
-    var viewDelegate: (any DungeonSceneViewDelegate)?
+    var viewDelegate: any DungeonSceneViewDelegate?
 
     /// Observer for ``NSWindow.didChangeScreenNotification``
     private var didChangeScreenObserver: Any?
@@ -444,7 +444,7 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
         return .generic
     }
 
-    override func draggingExited(_: (any NSDraggingInfo)?) {
+    override func draggingExited(_: any NSDraggingInfo?) {
         guard scene.role == .dungeonMaster else { return }
         print("🫳🏻 draggingExited")
 
@@ -509,7 +509,7 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
         return dropped
     }
 
-    override func concludeDragOperation(_: (any NSDraggingInfo)?) {
+    override func concludeDragOperation(_: any NSDraggingInfo?) {
         guard scene.role == .dungeonMaster else { return }
         print("🫳🏻 concludeDragOperation")
 
