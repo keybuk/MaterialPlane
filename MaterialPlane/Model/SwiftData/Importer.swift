@@ -136,7 +136,7 @@ final actor Importer {
 
         let activity = await activities.append(title: String(localized: "Cleaning up"),
                                                systemImage: "document.on.trash")
-        defer { activities.deferredRemove(activity) }
+        defer { await activities.remove(activity) }
 
         try await contentIndexActor.removeOldContent(all: true)
         sourceRelease.removeFromCache()
@@ -149,7 +149,7 @@ final actor Importer {
     private func importCreatures(from archive: Archive) async throws -> [Creature] {
         var activity = await activities.append(title: String(localized: "Importing Monsters"),
                                                systemImage: "figure.martial.arts.circle")
-        defer { activities.deferredRemove(activity) }
+        defer { await activities.remove(activity) }
 
         guard let bestiaryIndexEntry = archive[Bestiary.jsonIndexPath] else {
             throw Error.missingZipEntry(Bestiary.jsonIndexPath)
@@ -191,7 +191,7 @@ final actor Importer {
         var activity = await activities.append(title: String(localized: "Extracting Images"),
                                                systemImage: "photo.circle",
                                                total: Double(images.count))
-        defer { activities.deferredRemove(activity) }
+        defer { await activities.remove(activity) }
 
         for entry in archive {
             guard entry.path.hasPrefix("img/") else { continue }

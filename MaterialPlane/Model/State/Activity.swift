@@ -59,12 +59,6 @@ final class Activities {
     func remove(_ activity: Activity) {
         current.remove(activity)
     }
-
-    nonisolated func deferredRemove(_ activity: Activity) {
-        Task { @MainActor in
-            current.remove(activity)
-        }
-    }
 }
 
 extension Activities: ExpressibleByArrayLiteral {

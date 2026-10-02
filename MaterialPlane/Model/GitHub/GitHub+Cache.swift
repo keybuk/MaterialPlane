@@ -61,7 +61,7 @@ extension GitHubRelease {
                             : "square.and.arrow.down.on.square",
                         total: 1.0,
                     )
-                    defer { activities.deferredRemove(activity) }
+                    defer { await activities.remove(activity) }
 
                     let response = try await urlSession.download(from: asset.browserDownloadURL,
                                                                  into: asset.cacheURL,
@@ -105,7 +105,7 @@ extension GitHubRelease {
             title: String(localized: "Recombining \(recombinedURL.lastPathComponent)"),
             systemImage: "square.stack",
         )
-        defer { activities.deferredRemove(activity) }
+        defer { await activities.remove(activity) }
 
         let outcome = try await run(.name("zip"),
                                     arguments: [

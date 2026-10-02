@@ -57,17 +57,4 @@ struct ActivityTests {
 
         #expect(await activities.current.isEmpty)
     }
-
-    @Test
-    func `deferredRemove(_:) can be used in synchronous defer`() async {
-        let activities = await Activities()
-        while true {
-            let activity = await activities.append(title: "Test", systemImage: "star.fill")
-            defer { activities.deferredRemove(activity) }
-
-            break
-        }
-
-        #expect(await activities.current.isEmpty)
-    }
 }
