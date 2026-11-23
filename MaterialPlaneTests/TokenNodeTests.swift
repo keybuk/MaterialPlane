@@ -62,8 +62,8 @@ struct TokenNodeInitTests {
         #expect(outlineNode.size.width > token.size.width)
         #expect(outlineNode.size.height > token.size.height)
 
-        #expect(try #require(tokenNode.children.firstIndex(of: outlineNode)) > tokenNode.children
-            .firstIndex(of: tokenNode.spriteNode)!)
+        #expect(try #require(tokenNode.children.firstIndex(of: outlineNode)) > #require(tokenNode.children
+                .firstIndex(of: tokenNode.spriteNode)))
 
         try assertSnapshot(of: #require(tokenNode.outlineNode?.texture), as: .image)
     }
@@ -271,8 +271,8 @@ struct TokenNodeSizeTests {
         #expect(outlineNode.size.width > token.size.width)
         #expect(outlineNode.size.height > token.size.height)
 
-        #expect(try #require(tokenNode.children.firstIndex(of: outlineNode)) > tokenNode.children
-            .firstIndex(of: tokenNode.spriteNode)!)
+        #expect(try #require(tokenNode.children.firstIndex(of: outlineNode)) > #require(tokenNode.children
+                .firstIndex(of: tokenNode.spriteNode)))
 
         try assertSnapshot(of: #require(tokenNode.outlineNode?.texture), as: .image)
     }

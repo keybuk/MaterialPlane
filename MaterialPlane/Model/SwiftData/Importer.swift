@@ -75,16 +75,16 @@ final actor Importer {
     private func latestReleaseFromGitHub() async throws -> (GitHubRelease, GitHubRelease)? {
         // Check for the latest release, and that it has a matching images release.
         if let sourceRelease = try await GitHubRelease.releasesFor(
-            owner: Importer.repositoryOwner,
-            name: Importer.sourceRepository,
-            urlSession: urlSession,
-        ).latest,
-            let releaseName = sourceRelease.name,
-            let imageRelease = try await GitHubRelease.releasesFor(
-                owner: Importer.repositoryOwner,
-                name: Importer.imagesRepository,
-                urlSession: urlSession,
-            )[name: releaseName]
+               owner: Importer.repositoryOwner,
+               name: Importer.sourceRepository,
+               urlSession: urlSession,
+           ).latest,
+           let releaseName = sourceRelease.name,
+           let imageRelease = try await GitHubRelease.releasesFor(
+               owner: Importer.repositoryOwner,
+               name: Importer.imagesRepository,
+               urlSession: urlSession,
+           )[name: releaseName]
         {
             (sourceRelease, imageRelease)
         } else {

@@ -209,9 +209,9 @@ struct GitHubReleaseCacheTests {
 
 struct GitHubReleasesTests {
     @Test
-    func `urlFor(owner:name:)`() {
+    func `urlFor(owner:name:)`() throws {
         let url = GitHubRelease.urlFor(owner: "octocat", name: "Hello-World")
-        #expect(url == URL(string: "https://api.github.com/repos/octocat/Hello-World/releases")!)
+        #expect(try url == #require(URL(string: "https://api.github.com/repos/octocat/Hello-World/releases")))
     }
 
     @Test

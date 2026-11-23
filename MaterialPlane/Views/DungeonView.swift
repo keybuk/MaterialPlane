@@ -14,7 +14,11 @@ struct DungeonView: NSViewRepresentable {
     let url: URL?
 
     var role: Dungeon.Role {
-        editor != nil ? .dungeonMaster : .player
+        if editor != nil {
+            .dungeonMaster
+        } else {
+            .player
+        }
     }
 
     init(dungeon: Dungeon, editor: Binding<Editor?> = .constant(nil), url: URL?) {

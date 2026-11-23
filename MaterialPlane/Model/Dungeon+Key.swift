@@ -16,7 +16,7 @@ extension Dungeon.Key {
     /// SpriteKit node name for the key.
     var nodeName: String {
         uuidString
-            .replacingOccurrences(of: "-", with: "")
+            .replacing("-", with: "")
             .lowercased()
     }
 }
