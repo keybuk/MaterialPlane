@@ -53,11 +53,16 @@
       "version": {
         "up-to-next-minor-version": "1.0.0",
       },
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/keybuk/FifthEdition.git",
+      "version": {
+        "up-to-next-minor-version": "0.0.1",
+      },
     },
   ],
   "files": [
     { "path": "CLAUDE.md" },
-    { "path": "FifthEdition" },
     { "path": "README.md" },
     { "path": "HACKING.md" },
     { "path": "TODO.md" },
@@ -99,6 +104,10 @@
       ],
       "package-product-members": [
         {
+          "product-name": "FifthEdition",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "FifthEdition",
           "product-name": "FifthEdition",
           "build-phase": { "build-phase": "frameworks" },
         }, {

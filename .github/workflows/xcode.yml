@@ -12,8 +12,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
-        with:
-          submodules: "recursive"
 
       - name: Install the Apple Development certificate
         uses: apple-actions/import-codesign-certs@v6
