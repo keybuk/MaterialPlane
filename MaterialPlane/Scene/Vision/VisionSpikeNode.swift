@@ -10,21 +10,24 @@ import SpriteKit
 
 /// Spike of wall-occluded vision, lighting, and fog of war using polar shadow maps.
 ///
-/// While in the scene, this node applies ``VisionShader`` to each image map, treats the first few tokens as
-/// viewers, and draws a hard-coded set of walls. Everything the model would eventually provide is hard-coded here:
+/// While in the scene, this node applies `VisionShader` to each image map, treats the first few tokens as viewers,
+/// and draws a hard-coded set of walls. Everything the model would eventually provide is hard-coded here:
 /// - walls and the lit room, see ``walls(gridSize:)`` and ``room(gridSize:)``,
 /// - the first token carries a torch (20 ft. bright, 20 ft. more dim), the others have 60 ft. darkvision.
 ///
-/// Unverified assumptions, all easy to see if wrong:
-/// - `v_tex_coord` (0, 0) is the bottom-left of the sprite, and row 0 of texture data is the bottom row. If the
-///   vision or the fog comes out mirrored vertically, one of these is wrong.
-/// - ``SKMutableTexture`` contents are sampled raw, with no color management.
+/// Both the vision and the fog of war are computed on the GPU. The only data sent each frame is the shadow maps, a
+/// few kilobytes per viewer. The fog of war is accumulated by rendering the previous fog plus what is currently seen
+/// into a new texture with `SKView.texture(from:)`, whenever a viewer or map moves.
+///
+/// Assumptions about SpriteKit that the rendering relies on, verified by `VisionSpikeNodeTests`:
+/// - `v_tex_coord` (0, 0) is the bottom-left of the sprite, and row 0 of texture data is the bottom row.
+/// - `SKMutableTexture` contents are sampled raw, with no color management.
+/// - `SKView.texture(from:)` renders a node that isn't in the scene, and doesn't flip it.
 final class VisionSpikeNode: SKNode {
-    /// Fog of war texels per grid square, in each direction.
-    static let fogTexelsPerSquare: CGFloat = 4
-
-    /// Largest fog of war texture dimension.
-    static let maxFogDimension = 1024
+    /// Largest fog of war texture dimension, in pixels.
+    ///
+    /// Accumulating a 4096×2816 fog texture was measured at under 3 ms; four times as many pixels took 15 ms.
+    static let maxFogDimension: CGFloat = 4096
 
     /// Geometry of a map in the scene, and of its fog texture.
     private struct MapGeometry: Equatable {
@@ -37,27 +40,13 @@ final class VisionSpikeNode: SKNode {
         /// Scene vector along the map's left edge.
         var axisV: CGVector
 
-        var fogWidth: Int
-        var fogHeight: Int
-
-        /// Returns the scene position of a texture coordinate.
-        func point(u: CGFloat, v: CGFloat) -> CGPoint {
-            CGPoint(x: origin.x + u * axisU.dx + v * axisV.dx,
-                    y: origin.y + u * axisU.dy + v * axisV.dy)
-        }
+        /// Size of the fog texture, in points of the view it is rendered by.
+        var fogSize: CGSize
     }
 
-    /// Shader, uniforms, and fog of war for a single map.
+    /// Uniforms shared by the shaders in `VisionShader`.
     @MainActor
-    private final class MapState {
-        var geometry: MapGeometry
-
-        let shader: SKShader
-        let fogTexture: SKMutableTexture
-
-        /// RGBA8 fog pixels; 255 where revealed.
-        private var fogPixels: [UInt8]
-
+    private final class Uniforms {
         private let origin = SKUniform(name: "u_origin", vectorFloat2: .zero)
         private let axisU = SKUniform(name: "u_axis_u", vectorFloat2: .zero)
         private let axisV = SKUniform(name: "u_axis_v", vectorFloat2: .zero)
@@ -66,43 +55,30 @@ final class VisionSpikeNode: SKNode {
         private let roomLevel = SKUniform(name: "u_room_level", float: 0)
         private let maxDistance = SKUniform(name: "u_max_distance", float: 0)
         private let bias = SKUniform(name: "u_bias", float: 0)
+        private let pixel = SKUniform(name: "u_pixel", float: 1)
+        private let depth: SKUniform
         private let viewers: [SKUniform]
         private let lights: [SKUniform]
 
-        init(geometry: MapGeometry, mapTextureSize: CGSize, depthTexture: SKTexture) {
-            self.geometry = geometry
-
-            fogPixels = Array(repeating: 0, count: geometry.fogWidth * geometry.fogHeight * 4)
-            fogTexture = SKMutableTexture(size: CGSize(width: geometry.fogWidth, height: geometry.fogHeight))
-            fogTexture.filteringMode = .linear
-
+        init(depthTexture: SKTexture) {
+            depth = SKUniform(name: "u_depth", texture: depthTexture)
             viewers = (0..<VisionShader.maxViewers).map {
                 SKUniform(name: VisionShader.viewerUniform($0), vectorFloat4: .zero)
             }
             lights = (0..<VisionShader.maxViewers).map {
                 SKUniform(name: VisionShader.lightUniform($0), vectorFloat2: .zero)
             }
-
-            let texel = SKUniform(name: "u_texel",
-                                  vectorFloat2: SIMD2(Float(1 / mapTextureSize.width),
-                                                      Float(1 / mapTextureSize.height)))
-
-            var uniforms: [SKUniform] = [
-                origin, axisU, axisV, texel, ambient, room, roomLevel, maxDistance, bias,
-                SKUniform(name: "u_depth", texture: depthTexture),
-                SKUniform(name: "u_fog", texture: fogTexture),
-            ]
-            uniforms += viewers
-            uniforms += lights
-            shader = SKShader(source: VisionShader.source, uniforms: uniforms)
-
-            // Texture contents are undefined until first written.
-            fogTexture.replaceContents(with: fogPixels)
         }
 
-        /// Updates the shader uniforms.
-        func update(geometry: MapGeometry, vision: Vision, maxDistance: CGFloat) {
-            self.geometry = geometry
+        /// All of the uniforms.
+        var all: [SKUniform] {
+            [origin, axisU, axisV, ambient, room, roomLevel, maxDistance, bias, pixel, depth] + viewers + lights
+        }
+
+        /// Updates the uniforms.
+        /// - Parameter pixel: Distance in the scene across which edges are antialiased.
+        func update(geometry: MapGeometry, vision: Vision, maxDistance: CGFloat, pixel: CGFloat) {
+            self.pixel.floatValue = Float(pixel)
 
             origin.vectorFloat2Value = SIMD2(Float(geometry.origin.x), Float(geometry.origin.y))
             axisU.vectorFloat2Value = SIMD2(Float(geometry.axisU.dx), Float(geometry.axisU.dy))
@@ -128,37 +104,81 @@ final class VisionSpikeNode: SKNode {
                 }
             }
         }
+    }
 
-        /// Reveals the fog of war wherever the viewers can currently see.
-        ///
-        /// Already-revealed texels are skipped, so this gets cheaper as the map is explored. A real implementation
-        /// would also limit itself to the bounds of what the moved viewer can see.
-        func accumulateFog(_ vision: Vision) {
-            var didChange = false
+    /// Shaders and fog of war for a single map.
+    @MainActor
+    private final class MapState {
+        var geometry: MapGeometry
 
-            for y in 0..<geometry.fogHeight {
-                for x in 0..<geometry.fogWidth {
-                    let index = (y * geometry.fogWidth + x) * 4
-                    guard fogPixels[index] == 0 else { continue }
+        /// Shader that renders the map.
+        let shader: SKShader
 
-                    let point = geometry.point(u: (CGFloat(x) + 0.5) / CGFloat(geometry.fogWidth),
-                                               v: (CGFloat(y) + 0.5) / CGFloat(geometry.fogHeight))
-                    guard vision.level(at: point) > .darkness else { continue }
+        private let mapUniforms: Uniforms
+        private let fogUniforms: Uniforms
 
-                    for channel in 0..<4 {
-                        fogPixels[index + channel] = 255
-                    }
-                    didChange = true
-                }
-            }
+        /// Uniform of the map shader holding the fog of war.
+        private let fog: SKUniform
 
-            if didChange {
-                fogTexture.replaceContents(with: fogPixels)
-            }
+        /// Root of the nodes rendered to accumulate the fog of war; never added to the scene.
+        private let fogNode = SKNode()
+
+        /// Sprite drawing the fog of war as it was before accumulating.
+        private let previousFogNode: SKSpriteNode
+
+        init(geometry: MapGeometry, mapTextureSize: CGSize, depthTexture: SKTexture) {
+            self.geometry = geometry
+
+            mapUniforms = Uniforms(depthTexture: depthTexture)
+            fogUniforms = Uniforms(depthTexture: depthTexture)
+
+            // Until fog is first accumulated, nothing is revealed.
+            fog = SKUniform(name: "u_fog", texture: SKTexture(data: Data([0, 0, 0, 255]), size: .square(1)))
+
+            var uniforms = mapUniforms.all
+            uniforms.append(fog)
+            uniforms.append(SKUniform(name: "u_texel",
+                                      vectorFloat2: SIMD2(Float(1 / mapTextureSize.width),
+                                                          Float(1 / mapTextureSize.height))))
+            shader = SKShader(source: VisionShader.mapSource, uniforms: uniforms)
+
+            // The fog is accumulated by drawing what is currently seen, in white, additively over the previous fog.
+            previousFogNode = SKSpriteNode(color: .black, size: geometry.fogSize)
+            fogNode.addChild(previousFogNode)
+
+            // A point is at least half a fog texel in each direction, whatever scale the view renders at.
+            var seenUniforms = fogUniforms.all
+            seenUniforms.append(SKUniform(name: "u_fog_texel",
+                                          vectorFloat2: SIMD2(Float(1 / geometry.fogSize.width),
+                                                              Float(1 / geometry.fogSize.height))))
+            let seenNode = SKSpriteNode(color: .white, size: geometry.fogSize)
+            seenNode.blendMode = .add
+            seenNode.shader = SKShader(source: VisionShader.fogSource, uniforms: seenUniforms)
+            fogNode.addChild(seenNode)
+        }
+
+        /// Updates the shader uniforms.
+        /// - Parameter pixel: Size of a screen pixel in the scene.
+        func update(geometry: MapGeometry, vision: Vision, maxDistance: CGFloat, pixel: CGFloat) {
+            self.geometry = geometry
+            mapUniforms.update(geometry: geometry, vision: vision, maxDistance: maxDistance, pixel: pixel)
+
+            // The fog of war isn't antialiased: it is thresholded, and kept inside the vision by other means.
+            fogUniforms.update(geometry: geometry, vision: vision, maxDistance: maxDistance, pixel: 0.001)
+        }
+
+        /// Adds what the viewers can currently see to the fog of war.
+        /// - Parameter view: View used to render the fog of war.
+        func accumulateFog(in view: SKView) {
+            guard let texture = view.texture(from: fogNode) else { return }
+            texture.filteringMode = .linear
+
+            previousFogNode.texture = texture
+            fog.textureValue = texture
         }
     }
 
-    /// Texture of shadow maps, one viewer per row; see `VisionShader.depthRows`.
+    /// Texture of packed shadow maps, one viewer after another; see `VisionShader.depthRow(forViewer:row:)`.
     private let depthTexture: SKMutableTexture
 
     /// Shape node drawing the walls.
@@ -171,7 +191,7 @@ final class VisionSpikeNode: SKNode {
     override init() {
         depthTexture = SKMutableTexture(size: CGSize(width: ShadowMap.defaultResolution,
                                                      height: VisionShader.depthRows))
-        // Depths are packed across two channels, so they must never be interpolated.
+        // Values are packed across three channels, so they must never be interpolated.
         depthTexture.filteringMode = .nearest
 
         super.init()
@@ -255,26 +275,28 @@ final class VisionSpikeNode: SKNode {
                             room: Self.room(gridSize: gridSize),
                             viewers: viewers,
                             walls: walls,
-                            bias: 0.15 * gridSize,
+                            // Walls are lines, so vision stops exactly at them. A map whose walls are drawn with
+                            // thickness would want a bias, or better a wall thickness, to reveal the wall artwork.
+                            bias: 0,
                             maxDistance: maxDistance)
             uploadShadowMaps()
         }
         guard let vision else { return }
+
+        // Edges are antialiased across one screen pixel, the size of which in the scene depends on the camera.
+        let pixel = scene.cameraNode.xScale / (scene.view?.window?.backingScaleFactor ?? 1)
 
         for mapNode in scene.childNodes(withType: MapNode.self) {
             // Video maps would need wrapping in an SKEffectNode to take a shader; not handled by the spike.
             guard let spriteNode = mapNode.spriteNode,
                   let mapTexture = spriteNode.texture else { continue }
 
-            let geometry = geometry(of: mapNode, in: scene, gridSize: gridSize)
+            let geometry = geometry(of: mapNode, in: scene, mapTextureSize: mapTexture.size())
 
-            // The fog is discarded if the map changes size; a real implementation would resample it.
+            // The fog is discarded if its texture changes size; a real implementation would resample it.
             let state: MapState
             var geometryDidChange = true
-            if let existingState = mapStates[mapNode.key],
-               existingState.geometry.fogWidth == geometry.fogWidth,
-               existingState.geometry.fogHeight == geometry.fogHeight
-            {
+            if let existingState = mapStates[mapNode.key], existingState.geometry.fogSize == geometry.fogSize {
                 state = existingState
                 geometryDidChange = existingState.geometry != geometry
             } else {
@@ -282,13 +304,13 @@ final class VisionSpikeNode: SKNode {
                 mapStates[mapNode.key] = state
             }
 
-            state.update(geometry: geometry, vision: vision, maxDistance: maxDistance)
+            state.update(geometry: geometry, vision: vision, maxDistance: maxDistance, pixel: pixel)
             if spriteNode.shader !== state.shader {
                 spriteNode.shader = state.shader
             }
 
-            if viewersDidChange || geometryDidChange {
-                state.accumulateFog(vision)
+            if viewersDidChange || geometryDidChange, let view = scene.view {
+                state.accumulateFog(in: view)
             }
         }
     }
@@ -301,41 +323,36 @@ final class VisionSpikeNode: SKNode {
     }
 
     /// Returns the geometry of a map in scene coordinates.
-    private func geometry(of mapNode: MapNode, in scene: DungeonScene, gridSize: CGFloat) -> MapGeometry {
+    private func geometry(of mapNode: MapNode, in scene: DungeonScene, mapTextureSize: CGSize) -> MapGeometry {
         let bounds = mapNode.bounds
         let origin = scene.convert(CGPoint(x: bounds.minX, y: bounds.minY), from: mapNode)
         let right = scene.convert(CGPoint(x: bounds.maxX, y: bounds.minY), from: mapNode)
         let top = scene.convert(CGPoint(x: bounds.minX, y: bounds.maxY), from: mapNode)
 
-        let axisU = CGVector(dx: right.x - origin.x, dy: right.y - origin.y)
-        let axisV = CGVector(dx: top.x - origin.x, dy: top.y - origin.y)
-
-        func fogDimension(along axis: CGVector) -> Int {
-            let texels = (hypot(axis.dx, axis.dy) / gridSize * Self.fogTexelsPerSquare).rounded(.up)
-            return min(max(Int(texels), 1), Self.maxFogDimension)
-        }
+        // The fog has a texel for each pixel of the map, up to the largest size that's quick to accumulate. The
+        // view renders textures at the scale of its window, so the size in points is smaller by that factor.
+        let pixelScale = min(1, Self.maxFogDimension / max(mapTextureSize.width, mapTextureSize.height, 1))
+        let viewScale = scene.view?.window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1
+        let fogSize = CGSize(width: max(1, (mapTextureSize.width * pixelScale / viewScale).rounded(.up)),
+                             height: max(1, (mapTextureSize.height * pixelScale / viewScale).rounded(.up)))
 
         return MapGeometry(origin: origin,
-                           axisU: axisU,
-                           axisV: axisV,
-                           fogWidth: fogDimension(along: axisU),
-                           fogHeight: fogDimension(along: axisV))
+                           axisU: CGVector(dx: right.x - origin.x, dy: right.y - origin.y),
+                           axisV: CGVector(dx: top.x - origin.x, dy: top.y - origin.y),
+                           fogSize: fogSize)
     }
 
     /// Uploads the shadow map of each viewer to the depth texture.
     private func uploadShadowMaps() {
         guard let vision else { return }
 
-        let rowLength = ShadowMap.defaultResolution * 4
-        var pixels = [UInt8](repeating: 0, count: rowLength * VisionShader.depthRows)
-
-        for (index, shadowMap) in vision.shadowMaps.enumerated() {
-            let packedPixels = shadowMap.packedPixels
-            // Each viewer is written to a row and its mirror image, see `VisionShader.depthRows`.
-            for row in [index, VisionShader.depthRows - 1 - index] {
-                pixels.replaceSubrange(row * rowLength..<(row + 1) * rowLength, with: packedPixels)
-            }
+        // Each viewer's packed shadow map follows the last, see `VisionShader.depthRow(forViewer:row:)`.
+        var pixels: [UInt8] = []
+        pixels.reserveCapacity(ShadowMap.defaultResolution * VisionShader.depthRows * 4)
+        for shadowMap in vision.shadowMaps {
+            pixels += shadowMap.packedPixels()
         }
+        pixels += [UInt8](repeating: 0, count: ShadowMap.defaultResolution * VisionShader.depthRows * 4 - pixels.count)
 
         depthTexture.replaceContents(with: pixels)
     }
@@ -360,7 +377,7 @@ extension SKMutableTexture {
     /// Returns a block that copies pixel data into a texture.
     ///
     /// The block is formed in a nonisolated context since nothing promises SpriteKit calls it on the main actor.
-    private nonisolated static func copier(of pixels: [UInt8]) -> (UnsafeMutableRawPointer?, Int) -> Void {
+    private nonisolated static func copier(of pixels: [UInt8]) -> @Sendable (UnsafeMutableRawPointer?, Int) -> Void {
         { pointer, length in
             guard let pointer else { return }
             pixels.withUnsafeBytes { buffer in
