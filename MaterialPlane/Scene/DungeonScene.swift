@@ -115,6 +115,18 @@ final class DungeonScene: SKScene {
         _ = updateMaps(contentFrame: &contentFrame)
         let tokensDidChange = updateTokens(contentFrame: &contentFrame, selectedFrame: &selectedFrame)
 
+        #if DEBUG
+        // Vision spike: runs after the token nodes are updated so it sees their live (dragged) positions.
+        if let visionSpikeNode = debugNode("VisionSpike",
+                                           visible: dungeon.camera[role].debugOptions[.visionSpike],
+                                           node: VisionSpikeNode())
+        {
+            visionSpikeNode.update()
+        } else {
+            VisionSpikeNode.removeShaders(from: self)
+        }
+        #endif
+
         // Update the scene camera properties, and if they changed, the selection node.
         let framesDidChange = updateFrames(contentFrame: contentFrame, selectedFrame: selectedFrame)
         if framesDidChange || tokensDidChange {

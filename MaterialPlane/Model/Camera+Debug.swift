@@ -12,6 +12,7 @@ extension Camera {
         case cameraCenter
         case mapBounds
         case tokenBounds
+        case visionSpike
     }
 }
 

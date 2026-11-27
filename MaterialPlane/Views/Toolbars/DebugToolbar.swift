@@ -29,6 +29,12 @@ struct DebugToolbar: ToolbarContent {
                 Toggle(isOn: $camera.debugOptions[.tokenBounds]) {
                     Text("Show Token Bounds")
                 }
+
+                Divider()
+
+                Toggle(isOn: $camera.debugOptions[.visionSpike]) {
+                    Text("Vision Spike")
+                }
             } label: {
                 Label("Debug", systemImage: "ladybug")
             }

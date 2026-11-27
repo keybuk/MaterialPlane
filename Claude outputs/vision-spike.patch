@@ -1,0 +1,1029 @@
+diff --git a/MaterialPlane/Model/Camera+Debug.swift b/MaterialPlane/Model/Camera+Debug.swift
+index 8aca880..0cf2f1a 100644
+--- a/MaterialPlane/Model/Camera+Debug.swift
++++ b/MaterialPlane/Model/Camera+Debug.swift
+@@ -12,6 +12,7 @@ extension Camera {
+         case cameraCenter
+         case mapBounds
+         case tokenBounds
++        case visionSpike
+     }
+ }
+ 
+diff --git a/MaterialPlane/Scene/DungeonScene.swift b/MaterialPlane/Scene/DungeonScene.swift
+index 69446ea..2f31f4e 100644
+--- a/MaterialPlane/Scene/DungeonScene.swift
++++ b/MaterialPlane/Scene/DungeonScene.swift
+@@ -115,6 +115,18 @@ final class DungeonScene: SKScene {
+         _ = updateMaps(contentFrame: &contentFrame)
+         let tokensDidChange = updateTokens(contentFrame: &contentFrame, selectedFrame: &selectedFrame)
+ 
++        #if DEBUG
++        // Vision spike: runs after the token nodes are updated so it sees their live (dragged) positions.
++        if let visionSpikeNode = debugNode("VisionSpike",
++                                           visible: dungeon.camera[role].debugOptions[.visionSpike],
++                                           node: VisionSpikeNode())
++        {
++            visionSpikeNode.update()
++        } else {
++            VisionSpikeNode.removeShaders(from: self)
++        }
++        #endif
++
+         // Update the scene camera properties, and if they changed, the selection node.
+         let framesDidChange = updateFrames(contentFrame: contentFrame, selectedFrame: selectedFrame)
+         if framesDidChange || tokensDidChange {
+diff --git a/MaterialPlane/Scene/Vision/ShadowMap.swift b/MaterialPlane/Scene/Vision/ShadowMap.swift
+new file mode 100644
+index 0000000..2ac8c40
+--- /dev/null
++++ b/MaterialPlane/Scene/Vision/ShadowMap.swift
+@@ -0,0 +1,129 @@
++//
++//  ShadowMap.swift
++//  MaterialPlane
++//
++//  Created by Claude on 11/27/26.
++//
++
++import CoreGraphics
++import Foundation
++
++/// A line segment that blocks line of sight.
++struct Wall: Equatable {
++    var start: CGPoint
++    var end: CGPoint
++}
++
++/// A polar shadow map: the distance to the nearest wall in every direction around an origin.
++///
++/// The circle around ``origin`` is divided into equal angular bins. Bin 0 starts at -π (due west) and bins proceed
++/// counter-clockwise, which matches `fract(atan(y, x) / 2π + 0.5)` in the fragment shader.
++struct ShadowMap: Equatable {
++    /// Default number of angular bins.
++    static let defaultResolution = 2048
++
++    /// Point the map is cast from.
++    let origin: CGPoint
++
++    /// Distance stored for directions with no wall, and the largest distance that can be encoded.
++    let maxDistance: CGFloat
++
++    /// Distance to the nearest wall for each angular bin.
++    private(set) var depths: [CGFloat]
++
++    init(origin: CGPoint,
++         walls: [Wall],
++         maxDistance: CGFloat,
++         resolution: Int = ShadowMap.defaultResolution)
++    {
++        precondition(resolution > 0, "ShadowMap requires at least one angular bin")
++
++        self.origin = origin
++        self.maxDistance = maxDistance
++        depths = Array(repeating: maxDistance, count: resolution)
++
++        for wall in walls {
++            cast(wall)
++        }
++    }
++
++    /// Records the distance to a wall in every bin that it spans.
++    private mutating func cast(_ wall: Wall) {
++        let startX = wall.start.x - origin.x, startY = wall.start.y - origin.y
++        let endX = wall.end.x - origin.x, endY = wall.end.y - origin.y
++        let wallX = endX - startX, wallY = endY - startY
++
++        // A segment always subtends less than half a turn, so it covers the shorter arc between its endpoints.
++        let startAngle = atan2(startY, startX)
++        var delta = atan2(endY, endX) - startAngle
++        if delta > .pi {
++            delta -= 2 * .pi
++        } else if delta < -.pi {
++            delta += 2 * .pi
++        }
++        let fromAngle = delta >= 0 ? startAngle : startAngle + delta
++        let toAngle = fromAngle + abs(delta)
++
++        // Bin indexes are left unwrapped here so that a wall crossing the ±π seam is a contiguous range.
++        let binWidth = 2 * .pi / CGFloat(depths.count)
++        let firstBin = Int(((fromAngle + .pi) / binWidth).rounded(.down))
++        let lastBin = Int(((toAngle + .pi) / binWidth).rounded(.down))
++
++        for bin in firstBin...lastBin {
++            // Cast through the bin center, clamped to the wall's span. The end bins are only partly covered, and
++            // clamping gives them the endpoint distance; that is conservative, and stops light leaking through the
++            // corner where two walls meet.
++            let center = (CGFloat(bin) + 0.5) * binWidth - .pi
++            let angle = min(max(center, fromAngle), toAngle)
++            let rayX = cos(angle), rayY = sin(angle)
++
++            // Solve origin + t·ray = start + u·wall for t.
++            let denominator = rayX * wallY - rayY * wallX
++            let distance = if abs(denominator) > 1e-9 {
++                (startX * wallY - startY * wallX) / denominator
++            } else {
++                // Wall seen edge-on.
++                min(hypot(startX, startY), hypot(endX, endY))
++            }
++            guard distance.isFinite, distance > 0 else { continue }
++
++            let index = ((bin % depths.count) + depths.count) % depths.count
++            depths[index] = min(depths[index], distance)
++        }
++    }
++
++    /// Returns the distance to the nearest wall in the direction of a point.
++    func depth(toward point: CGPoint) -> CGFloat {
++        let turn = atan2(point.y - origin.y, point.x - origin.x) / (2 * .pi) + 0.5
++        let fraction = turn - turn.rounded(.down)
++        let bin = min(Int(fraction * CGFloat(depths.count)), depths.count - 1)
++        return depths[bin]
++    }
++
++    /// Returns whether there is line of sight from the origin to a point.
++    /// - Parameters:
++    ///   - point: Point to test.
++    ///   - bias: Distance past a wall that remains visible, so the wall's own artwork is revealed.
++    func canSee(_ point: CGPoint, bias: CGFloat = 0) -> Bool {
++        hypot(point.x - origin.x, point.y - origin.y) <= depth(toward: point) + bias
++    }
++
++    /// The map encoded as one row of RGBA8 pixels.
++    ///
++    /// Depth is normalized by ``maxDistance`` and stored as a 16-bit value, high byte in red and low byte in green.
++    var packedPixels: [UInt8] {
++        var pixels: [UInt8] = []
++        pixels.reserveCapacity(depths.count * 4)
++
++        for depth in depths {
++            let normalized = min(max(depth / maxDistance, 0), 1)
++            let value = UInt16((normalized * 65535).rounded())
++            pixels.append(UInt8(value >> 8))
++            pixels.append(UInt8(value & 0xFF))
++            pixels.append(0)
++            pixels.append(255)
++        }
++
++        return pixels
++    }
++}
+diff --git a/MaterialPlane/Scene/Vision/Vision.swift b/MaterialPlane/Scene/Vision/Vision.swift
+new file mode 100644
+index 0000000..cfb478c
+--- /dev/null
++++ b/MaterialPlane/Scene/Vision/Vision.swift
+@@ -0,0 +1,113 @@
++//
++//  Vision.swift
++//  MaterialPlane
++//
++//  Created by Claude on 11/27/26.
++//
++
++import CoreGraphics
++import Foundation
++
++/// Level of light at a point, or the level at which a point is perceived.
++enum LightLevel: Int, Comparable {
++    case darkness
++    case dim
++    case bright
++
++    static func < (lhs: LightLevel, rhs: LightLevel) -> Bool {
++        lhs.rawValue < rhs.rawValue
++    }
++
++    /// The level one step brighter, as perceived with darkvision.
++    var raised: LightLevel {
++        LightLevel(rawValue: rawValue + 1) ?? .bright
++    }
++}
++
++/// A character that can see, and may carry a light.
++struct Viewer: Equatable {
++    /// Position of the viewer in scene coordinates.
++    var position: CGPoint
++
++    /// Radius of bright light shed by a carried light source.
++    var brightLightRadius: CGFloat = 0
++
++    /// Radius out to which a carried light source sheds dim light.
++    var dimLightRadius: CGFloat = 0
++
++    /// Radius within which dim light is seen as bright, and darkness as dim.
++    var darkvisionRadius: CGFloat = 0
++}
++
++/// An area with its own base light level.
++struct LitArea: Equatable {
++    var rect: CGRect
++    var level: LightLevel
++}
++
++/// Combined vision of a set of viewers.
++///
++/// This is the reference implementation of the rules. `VisionShader` is a transliteration of ``level(at:)`` into
++/// GLSL, and the fog of war is accumulated on the CPU using this type directly.
++struct Vision {
++    /// Light level outside any lit area.
++    var ambient: LightLevel
++
++    /// Area with its own light level. A single rectangle in the spike; a texture of room polygons eventually.
++    var room: LitArea
++
++    /// Viewers, at most `VisionShader.maxViewers`.
++    var viewers: [Viewer]
++
++    /// Shadow map cast from each viewer.
++    var shadowMaps: [ShadowMap]
++
++    /// Distance past a wall that remains visible.
++    var bias: CGFloat
++
++    init(ambient: LightLevel,
++         room: LitArea,
++         viewers: [Viewer],
++         walls: [Wall],
++         bias: CGFloat,
++         maxDistance: CGFloat)
++    {
++        self.ambient = ambient
++        self.room = room
++        self.viewers = viewers
++        self.bias = bias
++        shadowMaps = viewers.map { ShadowMap(origin: $0.position, walls: walls, maxDistance: maxDistance) }
++    }
++
++    /// Returns the light level at a point: the base level, raised by any carried light that reaches it.
++    func illumination(at point: CGPoint) -> LightLevel {
++        var level = ambient
++        if room.rect.contains(point) {
++            level = max(level, room.level)
++        }
++
++        for (viewer, shadowMap) in zip(viewers, shadowMaps) where shadowMap.canSee(point, bias: bias) {
++            let distance = hypot(point.x - viewer.position.x, point.y - viewer.position.y)
++            if distance < viewer.brightLightRadius {
++                level = .bright
++            } else if distance < viewer.dimLightRadius {
++                level = max(level, .dim)
++            }
++        }
++
++        return level
++    }
++
++    /// Returns the best level at which any viewer perceives a point; ``LightLevel/darkness`` means unseen.
++    func level(at point: CGPoint) -> LightLevel {
++        let illumination = illumination(at: point)
++
++        var level = LightLevel.darkness
++        for (viewer, shadowMap) in zip(viewers, shadowMaps) where shadowMap.canSee(point, bias: bias) {
++            let distance = hypot(point.x - viewer.position.x, point.y - viewer.position.y)
++            level = max(level, distance < viewer.darkvisionRadius ? illumination.raised : illumination)
++        }
++
++        return level
++    }
++}
+diff --git a/MaterialPlane/Scene/Vision/VisionShader.swift b/MaterialPlane/Scene/Vision/VisionShader.swift
+new file mode 100644
+index 0000000..45fdba2
+--- /dev/null
++++ b/MaterialPlane/Scene/Vision/VisionShader.swift
+@@ -0,0 +1,142 @@
++//
++//  VisionShader.swift
++//  MaterialPlane
++//
++//  Created by Claude on 11/27/26.
++//
++
++import Foundation
++
++/// Fragment shader that renders a map according to what the viewers can see.
++///
++/// SpriteKit uniforms can't be arrays, so each viewer gets its own uniforms and the per-viewer code is generated
++/// unrolled instead of looped. SpriteKit declares the uniforms itself; the source must not.
++///
++/// Uniforms:
++/// - `u_origin`, `u_axis_u`, `u_axis_v` (vec2): scene position of texture coordinate (0, 0), and the scene vectors
++///   spanned by u and v going from 0 to 1.
++/// - `u_texel` (vec2): size of one map texel in texture coordinates.
++/// - `u_ambient` (float): base light level; 0 darkness, 1 dim, 2 bright.
++/// - `u_room` (vec4): lit area as (minX, minY, maxX, maxY) in scene coordinates; `u_room_level` (float) its level.
++/// - `u_depth` (texture): shadow maps, see ``depthRow(for:)``; `u_max_distance` (float) the depth they normalize by.
++/// - `u_bias` (float): distance past a wall that remains visible.
++/// - `u_fog` (texture): accumulated fog of war for this map, red channel.
++/// - `u_viewerN` (vec4): (x, y, darkvision radius, active); `u_lightN` (vec2): (bright radius, dim radius).
++enum VisionShader {
++    /// Number of viewers the generated shader supports.
++    static let maxViewers = 4
++
++    /// Number of rows in the depth texture.
++    ///
++    /// Each viewer's shadow map is stored twice, mirrored about the middle of the texture, so sampling returns the
++    /// same viewer whether or not SpriteKit flips the texture vertically.
++    static let depthRows = maxViewers * 2
++
++    /// Returns the v texture coordinate of a viewer's row in the depth texture.
++    static func depthRow(for index: Int) -> Float {
++        (Float(index) + 0.5) / Float(depthRows)
++    }
++
++    static func viewerUniform(_ index: Int) -> String {
++        "u_viewer\(index)"
++    }
++
++    static func lightUniform(_ index: Int) -> String {
++        "u_light\(index)"
++    }
++
++    /// GLSL source of the shader.
++    static let source: String = {
++        var lines: [String] = []
++
++        lines.append("""
++        float luma(vec3 color) {
++            return dot(color, vec3(0.299, 0.587, 0.114));
++        }
++
++        // Returns 1.0 if a viewer has line of sight along the offset to the fragment.
++        float sight(vec2 offset, float row) {
++            float turn = fract(atan(offset.y, offset.x) / 6.28318530718 + 0.5);
++            vec4 texel = texture2D(u_depth, vec2(turn, row));
++            float depth = (texel.r * 65280.0 + texel.g * 255.0) / 65535.0 * u_max_distance;
++            return step(length(offset), depth + u_bias);
++        }
++
++        // Sobel edge detection on the map, used to draw previously seen areas as outlines.
++        float outline(vec2 uv) {
++            float tl = luma(texture2D(u_texture, uv + u_texel * vec2(-1.0, 1.0)).rgb);
++            float tc = luma(texture2D(u_texture, uv + u_texel * vec2(0.0, 1.0)).rgb);
++            float tr = luma(texture2D(u_texture, uv + u_texel * vec2(1.0, 1.0)).rgb);
++            float ml = luma(texture2D(u_texture, uv + u_texel * vec2(-1.0, 0.0)).rgb);
++            float mr = luma(texture2D(u_texture, uv + u_texel * vec2(1.0, 0.0)).rgb);
++            float bl = luma(texture2D(u_texture, uv + u_texel * vec2(-1.0, -1.0)).rgb);
++            float bc = luma(texture2D(u_texture, uv + u_texel * vec2(0.0, -1.0)).rgb);
++            float br = luma(texture2D(u_texture, uv + u_texel * vec2(1.0, -1.0)).rgb);
++            float gx = (tr + 2.0 * mr + br) - (tl + 2.0 * ml + bl);
++            float gy = (tl + 2.0 * tc + tr) - (bl + 2.0 * bc + br);
++            return smoothstep(0.15, 0.5, length(vec2(gx, gy)));
++        }
++
++        void main() {
++            vec4 map = texture2D(u_texture, v_tex_coord);
++            vec2 p = u_origin + v_tex_coord.x * u_axis_u + v_tex_coord.y * u_axis_v;
++
++            // Illumination: the base level, raised by any carried light that reaches the fragment.
++            float lit = u_ambient;
++            if (p.x >= u_room.x && p.y >= u_room.y && p.x < u_room.z && p.y < u_room.w) {
++                lit = max(lit, u_room_level);
++            }
++        """)
++
++        for index in 0..<maxViewers {
++            let row = String(format: "%.6f", depthRow(for: index))
++            lines.append("""
++
++                vec2 offset\(index) = p - u_viewer\(index).xy;
++                float distance\(index) = length(offset\(index));
++                float sight\(index) = u_viewer\(index).w * sight(offset\(index), \(row));
++                if (sight\(index) > 0.5) {
++                    if (distance\(index) < u_light\(index).x) {
++                        lit = 2.0;
++                    } else if (distance\(index) < u_light\(index).y) {
++                        lit = max(lit, 1.0);
++                    }
++                }
++            """)
++        }
++
++        lines.append("""
++
++            // Sight: the best level at which any viewer perceives the fragment; darkvision raises it one step.
++            float level = 0.0;
++        """)
++
++        for index in 0..<maxViewers {
++            lines.append("""
++                float seen\(index) = distance\(index) < u_viewer\(index).z ? min(lit + 1.0, 2.0) : lit;
++                level = max(level, sight\(index) * seen\(index));
++            """)
++        }
++
++        lines.append("""
++
++            vec3 color;
++            if (level > 1.5) {
++                // Bright light: full color.
++                color = map.rgb;
++            } else if (level > 0.5) {
++                // Dim light: greyscale.
++                color = vec3(luma(map.rgb));
++            } else {
++                // Unseen: outlines where previously revealed, otherwise black.
++                float fog = smoothstep(0.4, 0.6, texture2D(u_fog, v_tex_coord).r);
++                color = vec3(fog * outline(v_tex_coord)) * map.a;
++            }
++
++            gl_FragColor = vec4(color, map.a);
++        }
++        """)
++
++        return lines.joined(separator: "\n")
++    }()
++}
+diff --git a/MaterialPlane/Scene/Vision/VisionSpikeNode.swift b/MaterialPlane/Scene/Vision/VisionSpikeNode.swift
+new file mode 100644
+index 0000000..730d8e0
+--- /dev/null
++++ b/MaterialPlane/Scene/Vision/VisionSpikeNode.swift
+@@ -0,0 +1,373 @@
++//
++//  VisionSpikeNode.swift
++//  MaterialPlane
++//
++//  Created by Claude on 11/27/26.
++//
++
++#if DEBUG
++import SpriteKit
++
++/// Spike of wall-occluded vision, lighting, and fog of war using polar shadow maps.
++///
++/// While in the scene, this node applies ``VisionShader`` to each image map, treats the first few tokens as
++/// viewers, and draws a hard-coded set of walls. Everything the model would eventually provide is hard-coded here:
++/// - walls and the lit room, see ``walls(gridSize:)`` and ``room(gridSize:)``,
++/// - the first token carries a torch (20 ft. bright, 20 ft. more dim), the others have 60 ft. darkvision.
++///
++/// Unverified assumptions, all easy to see if wrong:
++/// - `v_tex_coord` (0, 0) is the bottom-left of the sprite, and row 0 of texture data is the bottom row. If the
++///   vision or the fog comes out mirrored vertically, one of these is wrong.
++/// - ``SKMutableTexture`` contents are sampled raw, with no color management.
++final class VisionSpikeNode: SKNode {
++    /// Fog of war texels per grid square, in each direction.
++    static let fogTexelsPerSquare: CGFloat = 4
++
++    /// Largest fog of war texture dimension.
++    static let maxFogDimension = 1024
++
++    /// Geometry of a map in the scene, and of its fog texture.
++    private struct MapGeometry: Equatable {
++        /// Scene position of the map's bottom-left corner.
++        var origin: CGPoint
++
++        /// Scene vector along the map's bottom edge.
++        var axisU: CGVector
++
++        /// Scene vector along the map's left edge.
++        var axisV: CGVector
++
++        var fogWidth: Int
++        var fogHeight: Int
++
++        /// Returns the scene position of a texture coordinate.
++        func point(u: CGFloat, v: CGFloat) -> CGPoint {
++            CGPoint(x: origin.x + u * axisU.dx + v * axisV.dx,
++                    y: origin.y + u * axisU.dy + v * axisV.dy)
++        }
++    }
++
++    /// Shader, uniforms, and fog of war for a single map.
++    @MainActor
++    private final class MapState {
++        var geometry: MapGeometry
++
++        let shader: SKShader
++        let fogTexture: SKMutableTexture
++
++        /// RGBA8 fog pixels; 255 where revealed.
++        private var fogPixels: [UInt8]
++
++        private let origin = SKUniform(name: "u_origin", vectorFloat2: .zero)
++        private let axisU = SKUniform(name: "u_axis_u", vectorFloat2: .zero)
++        private let axisV = SKUniform(name: "u_axis_v", vectorFloat2: .zero)
++        private let ambient = SKUniform(name: "u_ambient", float: 0)
++        private let room = SKUniform(name: "u_room", vectorFloat4: .zero)
++        private let roomLevel = SKUniform(name: "u_room_level", float: 0)
++        private let maxDistance = SKUniform(name: "u_max_distance", float: 0)
++        private let bias = SKUniform(name: "u_bias", float: 0)
++        private let viewers: [SKUniform]
++        private let lights: [SKUniform]
++
++        init(geometry: MapGeometry, mapTextureSize: CGSize, depthTexture: SKTexture) {
++            self.geometry = geometry
++
++            fogPixels = Array(repeating: 0, count: geometry.fogWidth * geometry.fogHeight * 4)
++            fogTexture = SKMutableTexture(size: CGSize(width: geometry.fogWidth, height: geometry.fogHeight))
++            fogTexture.filteringMode = .linear
++
++            viewers = (0..<VisionShader.maxViewers).map {
++                SKUniform(name: VisionShader.viewerUniform($0), vectorFloat4: .zero)
++            }
++            lights = (0..<VisionShader.maxViewers).map {
++                SKUniform(name: VisionShader.lightUniform($0), vectorFloat2: .zero)
++            }
++
++            let texel = SKUniform(name: "u_texel",
++                                  vectorFloat2: SIMD2(Float(1 / mapTextureSize.width),
++                                                      Float(1 / mapTextureSize.height)))
++
++            var uniforms: [SKUniform] = [
++                origin, axisU, axisV, texel, ambient, room, roomLevel, maxDistance, bias,
++                SKUniform(name: "u_depth", texture: depthTexture),
++                SKUniform(name: "u_fog", texture: fogTexture),
++            ]
++            uniforms += viewers
++            uniforms += lights
++            shader = SKShader(source: VisionShader.source, uniforms: uniforms)
++
++            // Texture contents are undefined until first written.
++            fogTexture.replaceContents(with: fogPixels)
++        }
++
++        /// Updates the shader uniforms.
++        func update(geometry: MapGeometry, vision: Vision, maxDistance: CGFloat) {
++            self.geometry = geometry
++
++            origin.vectorFloat2Value = SIMD2(Float(geometry.origin.x), Float(geometry.origin.y))
++            axisU.vectorFloat2Value = SIMD2(Float(geometry.axisU.dx), Float(geometry.axisU.dy))
++            axisV.vectorFloat2Value = SIMD2(Float(geometry.axisV.dx), Float(geometry.axisV.dy))
++
++            ambient.floatValue = Float(vision.ambient.rawValue)
++            room.vectorFloat4Value = SIMD4(Float(vision.room.rect.minX), Float(vision.room.rect.minY),
++                                           Float(vision.room.rect.maxX), Float(vision.room.rect.maxY))
++            roomLevel.floatValue = Float(vision.room.level.rawValue)
++            self.maxDistance.floatValue = Float(maxDistance)
++            bias.floatValue = Float(vision.bias)
++
++            for index in 0..<VisionShader.maxViewers {
++                if index < vision.viewers.count {
++                    let viewer = vision.viewers[index]
++                    viewers[index].vectorFloat4Value = SIMD4(Float(viewer.position.x), Float(viewer.position.y),
++                                                             Float(viewer.darkvisionRadius), 1)
++                    lights[index].vectorFloat2Value = SIMD2(Float(viewer.brightLightRadius),
++                                                            Float(viewer.dimLightRadius))
++                } else {
++                    viewers[index].vectorFloat4Value = .zero
++                    lights[index].vectorFloat2Value = .zero
++                }
++            }
++        }
++
++        /// Reveals the fog of war wherever the viewers can currently see.
++        ///
++        /// Already-revealed texels are skipped, so this gets cheaper as the map is explored. A real implementation
++        /// would also limit itself to the bounds of what the moved viewer can see.
++        func accumulateFog(_ vision: Vision) {
++            var didChange = false
++
++            for y in 0..<geometry.fogHeight {
++                for x in 0..<geometry.fogWidth {
++                    let index = (y * geometry.fogWidth + x) * 4
++                    guard fogPixels[index] == 0 else { continue }
++
++                    let point = geometry.point(u: (CGFloat(x) + 0.5) / CGFloat(geometry.fogWidth),
++                                               v: (CGFloat(y) + 0.5) / CGFloat(geometry.fogHeight))
++                    guard vision.level(at: point) > .darkness else { continue }
++
++                    for channel in 0..<4 {
++                        fogPixels[index + channel] = 255
++                    }
++                    didChange = true
++                }
++            }
++
++            if didChange {
++                fogTexture.replaceContents(with: fogPixels)
++            }
++        }
++    }
++
++    /// Texture of shadow maps, one viewer per row; see `VisionShader.depthRows`.
++    private let depthTexture: SKMutableTexture
++
++    /// Shape node drawing the walls.
++    private let wallsNode = SKShapeNode()
++
++    private var walls: [Wall] = []
++    private var vision: Vision?
++    private var mapStates: [Dungeon.Key: MapState] = [:]
++
++    override init() {
++        depthTexture = SKMutableTexture(size: CGSize(width: ShadowMap.defaultResolution,
++                                                     height: VisionShader.depthRows))
++        // Depths are packed across two channels, so they must never be interpolated.
++        depthTexture.filteringMode = .nearest
++
++        super.init()
++
++        zPosition = DungeonScene.ZPosition.debug.rawValue
++
++        wallsNode.strokeColor = .systemRed
++        wallsNode.lineWidth = 3
++        addChild(wallsNode)
++    }
++
++    @available(*, unavailable)
++    required init?(coder _: NSCoder) {
++        preconditionFailure("init(coder:) has not been implemented")
++    }
++
++    // MARK: Hard-coded Model
++
++    /// Returns the walls: a room around the scene origin, split by an interior wall, with a doorway and a pillar.
++    static func walls(gridSize: CGFloat) -> [Wall] {
++        let segments: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [
++            // Outer walls, with a doorway in the east wall.
++            (-4, -3, 4, -3),
++            (4, -3, 4, -1),
++            (4, 0, 4, 3),
++            (4, 3, -4, 3),
++            (-4, 3, -4, -3),
++            // Interior wall, open at the north end.
++            (0, -3, 0, 1),
++            // Pillar.
++            (2, 1, 2.5, 1),
++            (2.5, 1, 2.5, 1.5),
++            (2.5, 1.5, 2, 1.5),
++            (2, 1.5, 2, 1),
++        ]
++
++        return segments.map { startX, startY, endX, endY in
++            Wall(start: CGPoint(x: startX * gridSize, y: startY * gridSize),
++                 end: CGPoint(x: endX * gridSize, y: endY * gridSize))
++        }
++    }
++
++    /// Returns the lit room: the west half of the room is in bright light, everywhere else is in darkness.
++    static func room(gridSize: CGFloat) -> LitArea {
++        LitArea(rect: CGRect(x: -4 * gridSize, y: -3 * gridSize, width: 4 * gridSize, height: 6 * gridSize),
++                level: .bright)
++    }
++
++    // MARK: Update
++
++    /// Updates the vision from the current positions of the scene's token and map nodes.
++    ///
++    /// Call once per frame after the scene has updated its nodes.
++    func update() {
++        guard let scene = scene as? DungeonScene else { return }
++        let gridSize = scene.dungeon.gridSize.width
++        let maxDistance = 200 * gridSize
++
++        if walls.isEmpty {
++            walls = Self.walls(gridSize: gridSize)
++            drawWalls()
++        }
++
++        // Token node positions are used rather than the model so that vision follows a token as it is dragged.
++        let viewers = scene.childNodes(withType: TokenNode.self)
++            .prefix(VisionShader.maxViewers)
++            .enumerated()
++            .map { index, tokenNode in
++                if index == 0 {
++                    Viewer(position: tokenNode.position,
++                           brightLightRadius: 4 * gridSize,
++                           dimLightRadius: 8 * gridSize)
++                } else {
++                    Viewer(position: tokenNode.position, darkvisionRadius: 12 * gridSize)
++                }
++            }
++
++        let viewersDidChange = viewers != vision?.viewers
++        if viewersDidChange {
++            vision = Vision(ambient: .darkness,
++                            room: Self.room(gridSize: gridSize),
++                            viewers: viewers,
++                            walls: walls,
++                            bias: 0.15 * gridSize,
++                            maxDistance: maxDistance)
++            uploadShadowMaps()
++        }
++        guard let vision else { return }
++
++        for mapNode in scene.childNodes(withType: MapNode.self) {
++            // Video maps would need wrapping in an SKEffectNode to take a shader; not handled by the spike.
++            guard let spriteNode = mapNode.spriteNode,
++                  let mapTexture = spriteNode.texture else { continue }
++
++            let geometry = geometry(of: mapNode, in: scene, gridSize: gridSize)
++
++            // The fog is discarded if the map changes size; a real implementation would resample it.
++            let state: MapState
++            var geometryDidChange = true
++            if let existingState = mapStates[mapNode.key],
++               existingState.geometry.fogWidth == geometry.fogWidth,
++               existingState.geometry.fogHeight == geometry.fogHeight
++            {
++                state = existingState
++                geometryDidChange = existingState.geometry != geometry
++            } else {
++                state = MapState(geometry: geometry, mapTextureSize: mapTexture.size(), depthTexture: depthTexture)
++                mapStates[mapNode.key] = state
++            }
++
++            state.update(geometry: geometry, vision: vision, maxDistance: maxDistance)
++            if spriteNode.shader !== state.shader {
++                spriteNode.shader = state.shader
++            }
++
++            if viewersDidChange || geometryDidChange {
++                state.accumulateFog(vision)
++            }
++        }
++    }
++
++    /// Removes the vision shader from the maps in a scene.
++    static func removeShaders(from scene: DungeonScene) {
++        for mapNode in scene.childNodes(withType: MapNode.self) where mapNode.spriteNode?.shader != nil {
++            mapNode.spriteNode?.shader = nil
++        }
++    }
++
++    /// Returns the geometry of a map in scene coordinates.
++    private func geometry(of mapNode: MapNode, in scene: DungeonScene, gridSize: CGFloat) -> MapGeometry {
++        let bounds = mapNode.bounds
++        let origin = scene.convert(CGPoint(x: bounds.minX, y: bounds.minY), from: mapNode)
++        let right = scene.convert(CGPoint(x: bounds.maxX, y: bounds.minY), from: mapNode)
++        let top = scene.convert(CGPoint(x: bounds.minX, y: bounds.maxY), from: mapNode)
++
++        let axisU = CGVector(dx: right.x - origin.x, dy: right.y - origin.y)
++        let axisV = CGVector(dx: top.x - origin.x, dy: top.y - origin.y)
++
++        func fogDimension(along axis: CGVector) -> Int {
++            let texels = (hypot(axis.dx, axis.dy) / gridSize * Self.fogTexelsPerSquare).rounded(.up)
++            return min(max(Int(texels), 1), Self.maxFogDimension)
++        }
++
++        return MapGeometry(origin: origin,
++                           axisU: axisU,
++                           axisV: axisV,
++                           fogWidth: fogDimension(along: axisU),
++                           fogHeight: fogDimension(along: axisV))
++    }
++
++    /// Uploads the shadow map of each viewer to the depth texture.
++    private func uploadShadowMaps() {
++        guard let vision else { return }
++
++        let rowLength = ShadowMap.defaultResolution * 4
++        var pixels = [UInt8](repeating: 0, count: rowLength * VisionShader.depthRows)
++
++        for (index, shadowMap) in vision.shadowMaps.enumerated() {
++            let packedPixels = shadowMap.packedPixels
++            // Each viewer is written to a row and its mirror image, see `VisionShader.depthRows`.
++            for row in [index, VisionShader.depthRows - 1 - index] {
++                pixels.replaceSubrange(row * rowLength..<(row + 1) * rowLength, with: packedPixels)
++            }
++        }
++
++        depthTexture.replaceContents(with: pixels)
++    }
++
++    /// Draws the walls.
++    private func drawWalls() {
++        let path = CGMutablePath()
++        for wall in walls {
++            path.move(to: wall.start)
++            path.addLine(to: wall.end)
++        }
++        wallsNode.path = path
++    }
++}
++
++extension SKMutableTexture {
++    /// Replaces the contents of the texture with RGBA8 pixel data.
++    func replaceContents(with pixels: [UInt8]) {
++        modifyPixelData(Self.copier(of: pixels))
++    }
++
++    /// Returns a block that copies pixel data into a texture.
++    ///
++    /// The block is formed in a nonisolated context since nothing promises SpriteKit calls it on the main actor.
++    private nonisolated static func copier(of pixels: [UInt8]) -> (UnsafeMutableRawPointer?, Int) -> Void {
++        { pointer, length in
++            guard let pointer else { return }
++            pixels.withUnsafeBytes { buffer in
++                guard let baseAddress = buffer.baseAddress else { return }
++                pointer.copyMemory(from: baseAddress, byteCount: min(length, buffer.count))
++            }
++        }
++    }
++}
++#endif
+diff --git a/MaterialPlane/Views/Toolbars/DebugToolbar.swift b/MaterialPlane/Views/Toolbars/DebugToolbar.swift
+index b7901e7..2041513 100644
+--- a/MaterialPlane/Views/Toolbars/DebugToolbar.swift
++++ b/MaterialPlane/Views/Toolbars/DebugToolbar.swift
+@@ -29,6 +29,12 @@ struct DebugToolbar: ToolbarContent {
+                 Toggle(isOn: $camera.debugOptions[.tokenBounds]) {
+                     Text("Show Token Bounds")
+                 }
++
++                Divider()
++
++                Toggle(isOn: $camera.debugOptions[.visionSpike]) {
++                    Text("Vision Spike")
++                }
+             } label: {
+                 Label("Debug", systemImage: "ladybug")
+             }
+diff --git a/MaterialPlaneTests/VisionTests.swift b/MaterialPlaneTests/VisionTests.swift
+new file mode 100644
+index 0000000..b8366be
+--- /dev/null
++++ b/MaterialPlaneTests/VisionTests.swift
+@@ -0,0 +1,190 @@
++//
++//  VisionTests.swift
++//  MaterialPlaneTests
++//
++//  Created by Claude on 11/27/26.
++//
++
++import CoreGraphics
++import Testing
++@testable import MaterialPlane
++
++struct ShadowMapTests {
++    @Test
++    func `init with no walls has maximum depth in every direction`() {
++        let shadowMap = ShadowMap(origin: .zero, walls: [], maxDistance: 100, resolution: 64)
++
++        #expect(shadowMap.depths.count == 64)
++        #expect(shadowMap.depths.allSatisfy { $0 == 100 })
++    }
++
++    @Test
++    func `depth(toward:) returns distance to wall`() {
++        let wall = Wall(start: CGPoint(x: 10, y: -10), end: CGPoint(x: 10, y: 10))
++        let shadowMap = ShadowMap(origin: .zero, walls: [wall], maxDistance: 100)
++
++        #expect(abs(shadowMap.depth(toward: CGPoint(x: 50, y: 0)) - 10) < 0.01)
++        #expect(shadowMap.depth(toward: CGPoint(x: -50, y: 0)) == 100)
++    }
++
++    @Test
++    func `depth(toward:) is relative to origin`() {
++        let wall = Wall(start: CGPoint(x: 10, y: -10), end: CGPoint(x: 10, y: 10))
++        let shadowMap = ShadowMap(origin: CGPoint(x: 4, y: 0), walls: [wall], maxDistance: 100)
++
++        #expect(abs(shadowMap.depth(toward: CGPoint(x: 50, y: 0)) - 6) < 0.01)
++    }
++
++    @Test
++    func `depth(toward:) returns nearest of overlapping walls`() {
++        let near = Wall(start: CGPoint(x: 10, y: -10), end: CGPoint(x: 10, y: 10))
++        let far = Wall(start: CGPoint(x: 20, y: -10), end: CGPoint(x: 20, y: 10))
++        let shadowMap = ShadowMap(origin: .zero, walls: [far, near], maxDistance: 100)
++
++        #expect(abs(shadowMap.depth(toward: CGPoint(x: 50, y: 0)) - 10) < 0.01)
++    }
++
++    @Test
++    func `canSee(_:) is true in front of wall and false behind`() {
++        let wall = Wall(start: CGPoint(x: 10, y: -10), end: CGPoint(x: 10, y: 10))
++        let shadowMap = ShadowMap(origin: .zero, walls: [wall], maxDistance: 100)
++
++        #expect(shadowMap.canSee(CGPoint(x: 5, y: 0)))
++        #expect(!shadowMap.canSee(CGPoint(x: 15, y: 0)))
++        #expect(shadowMap.canSee(CGPoint(x: -15, y: 0)))
++    }
++
++    @Test
++    func `canSee(_:) is true past the end of a wall`() {
++        let wall = Wall(start: CGPoint(x: 10, y: -10), end: CGPoint(x: 10, y: 10))
++        let shadowMap = ShadowMap(origin: .zero, walls: [wall], maxDistance: 100)
++
++        #expect(shadowMap.canSee(CGPoint(x: 15, y: 30)))
++    }
++
++    @Test
++    func `canSee(_:bias:) is true just behind wall`() {
++        let wall = Wall(start: CGPoint(x: 10, y: -10), end: CGPoint(x: 10, y: 10))
++        let shadowMap = ShadowMap(origin: .zero, walls: [wall], maxDistance: 100)
++
++        #expect(shadowMap.canSee(CGPoint(x: 11, y: 0), bias: 2))
++        #expect(!shadowMap.canSee(CGPoint(x: 15, y: 0), bias: 2))
++    }
++
++    @Test
++    func `canSee(_:) is false behind wall crossing the angular seam`() {
++        // A wall due west spans the seam between the last and first angular bins.
++        let wall = Wall(start: CGPoint(x: -10, y: -10), end: CGPoint(x: -10, y: 10))
++        let shadowMap = ShadowMap(origin: .zero, walls: [wall], maxDistance: 100)
++
++        #expect(!shadowMap.canSee(CGPoint(x: -15, y: 0.1)))
++        #expect(!shadowMap.canSee(CGPoint(x: -15, y: -0.1)))
++        #expect(!shadowMap.canSee(CGPoint(x: -15, y: 12)))
++        #expect(shadowMap.canSee(CGPoint(x: -5, y: 0)))
++    }
++
++    @Test
++    func `canSee(_:) is false through the corner where two walls meet`() {
++        let east = Wall(start: CGPoint(x: 10, y: -10), end: CGPoint(x: 10, y: 10))
++        let north = Wall(start: CGPoint(x: 10, y: 10), end: CGPoint(x: -10, y: 10))
++        let shadowMap = ShadowMap(origin: .zero, walls: [east, north], maxDistance: 100)
++
++        #expect(!shadowMap.canSee(CGPoint(x: 20, y: 20)))
++        #expect(!shadowMap.canSee(CGPoint(x: 20, y: 19.9)))
++        #expect(!shadowMap.canSee(CGPoint(x: 19.9, y: 20)))
++    }
++
++    @Test
++    func `packedPixels encodes depth as 16-bit across red and green`() {
++        let wall = Wall(start: CGPoint(x: 50, y: -100), end: CGPoint(x: 50, y: 100))
++        let shadowMap = ShadowMap(origin: .zero, walls: [wall], maxDistance: 100, resolution: 4)
++        let pixels = shadowMap.packedPixels
++
++        #expect(pixels.count == 16)
++
++        // Bin 0 faces away from the wall, so has the maximum depth.
++        #expect(Array(pixels[0..<4]) == [255, 255, 0, 255])
++
++        for (bin, depth) in shadowMap.depths.enumerated() {
++            let value = CGFloat(Int(pixels[bin * 4]) * 256 + Int(pixels[bin * 4 + 1]))
++            #expect(abs(value / 65535 * 100 - depth) < 0.01)
++        }
++    }
++}
++
++struct VisionTests {
++    /// A wall east of the origin, and a bright room to the north.
++    func makeVision(ambient: LightLevel = .darkness, viewers: [Viewer]) -> Vision {
++        Vision(ambient: ambient,
++               room: LitArea(rect: CGRect(x: -50, y: 200, width: 100, height: 100), level: .bright),
++               viewers: viewers,
++               walls: [Wall(start: CGPoint(x: 10, y: -10), end: CGPoint(x: 10, y: 10))],
++               bias: 0,
++               maxDistance: 1000)
++    }
++
++    @Test
++    func `level(at:) is darkness in darkness without light or darkvision`() {
++        let vision = makeVision(viewers: [Viewer(position: .zero)])
++
++        #expect(vision.level(at: CGPoint(x: 0, y: 20)) == .darkness)
++    }
++
++    @Test
++    func `level(at:) is ambient level without light or darkvision`() {
++        let vision = makeVision(ambient: .dim, viewers: [Viewer(position: .zero)])
++
++        #expect(vision.level(at: CGPoint(x: 0, y: 20)) == .dim)
++    }
++
++    @Test
++    func `level(at:) is bright in a lit room at any distance`() {
++        let vision = makeVision(viewers: [Viewer(position: .zero)])
++
++        #expect(vision.level(at: CGPoint(x: 0, y: 250)) == .bright)
++    }
++
++    @Test
++    func `level(at:) is bright then dim within carried light`() {
++        let vision = makeVision(viewers: [Viewer(position: .zero, brightLightRadius: 20, dimLightRadius: 40)])
++
++        #expect(vision.level(at: CGPoint(x: 0, y: 15)) == .bright)
++        #expect(vision.level(at: CGPoint(x: 0, y: 30)) == .dim)
++        #expect(vision.level(at: CGPoint(x: 0, y: 50)) == .darkness)
++    }
++
++    @Test
++    func `level(at:) is darkness behind wall within carried light`() {
++        let vision = makeVision(viewers: [Viewer(position: .zero, brightLightRadius: 20, dimLightRadius: 40)])
++
++        #expect(vision.level(at: CGPoint(x: 15, y: 0)) == .darkness)
++    }
++
++    @Test
++    func `level(at:) raises darkness to dim within darkvision`() {
++        let vision = makeVision(viewers: [Viewer(position: .zero, darkvisionRadius: 60)])
++
++        #expect(vision.level(at: CGPoint(x: 0, y: 30)) == .dim)
++        #expect(vision.level(at: CGPoint(x: 0, y: 70)) == .darkness)
++        #expect(vision.level(at: CGPoint(x: 15, y: 0)) == .darkness)
++    }
++
++    @Test
++    func `level(at:) raises dim to bright within darkvision`() {
++        let vision = makeVision(ambient: .dim, viewers: [Viewer(position: .zero, darkvisionRadius: 60)])
++
++        #expect(vision.level(at: CGPoint(x: 0, y: 30)) == .bright)
++        #expect(vision.level(at: CGPoint(x: 0, y: 70)) == .dim)
++    }
++
++    @Test
++    func `level(at:) lets one viewer see by the light another carries`() {
++        let vision = makeVision(viewers: [
++            Viewer(position: CGPoint(x: -100, y: 0)),
++            Viewer(position: .zero, brightLightRadius: 20, dimLightRadius: 40),
++        ])
++
++        // Lit by the second viewer; the first has line of sight to it from far outside the light.
++        #expect(vision.level(at: CGPoint(x: -15, y: 0)) == .bright)
++    }
++}
