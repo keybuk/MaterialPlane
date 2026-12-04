@@ -7,6 +7,7 @@
 
 import Carbon.HIToolbox.Events
 import FifthEdition
+import Metal
 import OrderedCollections
 import SpriteKit
 
@@ -35,6 +36,11 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
     }
 
     override func presentScene(_ scene: SKScene?) {
+        #if DEBUG
+        // The Metal renderer draws a particular scene.
+        isMetalRendererEnabled = false
+        #endif
+
         super.presentScene(scene)
 
         if scene != nil {
@@ -82,6 +88,65 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
 
         scene.displaySize = screen.frame.size / physicalSizeImperial
     }
+
+    // MARK: - Metal Renderer
+
+    #if DEBUG
+    /// View drawing the scene with Metal in place of this view, while enabled.
+    private var metalView: DungeonMetalView?
+
+    /// Background color of the scene before the Metal renderer was enabled.
+    private var sceneBackgroundColor: NSColor?
+
+    /// Whether the scene is drawn with Metal, by a `DungeonMetalView` covering this view.
+    ///
+    /// While enabled this view is paused, so it neither draws nor updates the scene, but the scene remains
+    /// presented in it and it goes on receiving events.
+    var isMetalRendererEnabled: Bool {
+        get { metalView != nil }
+        set {
+            guard newValue != isMetalRendererEnabled else { return }
+
+            if newValue {
+                guard let device = MTLCreateSystemDefaultDevice() else { return }
+                do {
+                    let metalView = try DungeonMetalView(frame: bounds,
+                                                         device: device,
+                                                         scene: scene,
+                                                         backgroundColor: scene.backgroundColor)
+                    metalView.autoresizingMask = [.width, .height]
+                    addSubview(metalView)
+                    self.metalView = metalView
+                } catch {
+                    print("🛑 Metal renderer unavailable: \(error)")
+                    return
+                }
+
+                // Pausing the view also pauses the scene, which stops SKRenderer from updating it.
+                isPaused = true
+                scene.isPaused = false
+
+                // SKRenderer draws over what is already there, so the scene mustn't fill its background; and it
+                // draws nothing for a scene whose scale mode is to resize to fill.
+                sceneBackgroundColor = scene.backgroundColor
+                scene.backgroundColor = .clear
+                scene.scaleMode = .fill
+            } else {
+                metalView?.restoreScene()
+                metalView?.removeFromSuperview()
+                metalView = nil
+
+                if let sceneBackgroundColor {
+                    scene.backgroundColor = sceneBackgroundColor
+                }
+                scene.scaleMode = .resizeFill
+                scene.size = bounds.size
+
+                isPaused = false
+            }
+        }
+    }
+    #endif
 
     // MARK: - Event Handling
 

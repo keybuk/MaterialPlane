@@ -13,6 +13,7 @@ extension Camera {
         case mapBounds
         case tokenBounds
         case visionSpike
+        case metalRenderer
     }
 }
 

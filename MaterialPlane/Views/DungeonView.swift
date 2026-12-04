@@ -70,6 +70,10 @@ struct DungeonView: NSViewRepresentable {
 
         // Update the editor from SwiftUI.
         nsView.editor = editor
+
+        #if DEBUG
+        nsView.isMetalRendererEnabled = dungeon.camera[role].debugOptions[.metalRenderer]
+        #endif
     }
 }
 

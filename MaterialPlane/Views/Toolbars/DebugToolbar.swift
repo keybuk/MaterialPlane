@@ -35,6 +35,10 @@ struct DebugToolbar: ToolbarContent {
                 Toggle(isOn: $camera.debugOptions[.visionSpike]) {
                     Text("Vision Spike")
                 }
+
+                Toggle(isOn: $camera.debugOptions[.metalRenderer]) {
+                    Text("Metal Renderer")
+                }
             } label: {
                 Label("Debug", systemImage: "ladybug")
             }
