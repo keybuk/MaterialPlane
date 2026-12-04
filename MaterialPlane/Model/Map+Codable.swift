@@ -22,8 +22,7 @@ extension Map: Codable {
         grid = try container.decodeIfPresent(CGRect.self, forKey: .grid)
 
         if let map = try container.decodeIfPresent(String.self, forKey: .map) {
-            fileWrapper = FileWrapper(regularFileWithContents: Data())
-            fileWrapper.filename = map
+            asset = Asset(filename: map)
         }
     }
 
@@ -32,6 +31,6 @@ extension Map: Codable {
         try container.encode(position, forKey: .position)
         try container.encode(rotation, forKey: .rotation)
         try container.encodeIfPresent(grid, forKey: .grid)
-        try container.encodeIfPresent(fileWrapper.filename, forKey: .map)
+        try container.encodeIfPresent(asset?.filename, forKey: .map)
     }
 }

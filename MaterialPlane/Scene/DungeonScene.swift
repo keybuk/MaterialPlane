@@ -26,15 +26,6 @@ final class DungeonScene: SKScene {
     let dungeon: Dungeon
     let role: Dungeon.Role
 
-    /// URL for the Dungeon document.
-    ///
-    /// Used against all SwiftUI advice to load video assets, because there's no other way to do it.
-    var url: URL? {
-        didSet {
-            print("url ← \(url?.filePath ?? "—")")
-        }
-    }
-
     /// Size of a grid square when rendered to the display.
     var displaySize = CGSize.square(72) {
         didSet {
@@ -55,10 +46,9 @@ final class DungeonScene: SKScene {
         set { super.camera = newValue }
     }
 
-    init(dungeon: Dungeon, role: Dungeon.Role, url: URL? = nil, size: CGSize = .zero) {
+    init(dungeon: Dungeon, role: Dungeon.Role, size: CGSize = .zero) {
         self.dungeon = dungeon
         self.role = role
-        self.url = url
 
         super.init(size: size)
     }
@@ -153,7 +143,10 @@ final class DungeonScene: SKScene {
     func updateMaps(contentFrame: inout CGRect?) -> Bool {
         var mapsDidChange = false
         for (key, map) in dungeon.maps {
-            let mapNode = updateNode(withName: key.nodeName, default: MapNode(forKey: key, map: map)) { mapNode in
+            let mapNode = updateNode(
+                withName: key.nodeName,
+                default: MapNode(forKey: key, map: map, url: dungeon.url(for: map)),
+            ) { mapNode in
                 let gridNode = GridNode(mapNode: mapNode)
                 cameraNode.addChild(gridNode)
             }
@@ -193,7 +186,10 @@ final class DungeonScene: SKScene {
     func updateTokens(contentFrame: inout CGRect?, selectedFrame: inout CGRect?) -> Bool {
         var tokensDidChange = false
         for (key, token) in dungeon.tokens {
-            let tokenNode = updateNode(withName: key.nodeName, default: TokenNode(forKey: key, token: token))
+            let tokenNode = updateNode(
+                withName: key.nodeName,
+                default: TokenNode(forKey: key, token: token, url: dungeon.url(for: token)),
+            )
             tokensDidChange = tokenNode.update(from: token) || tokensDidChange
 
             #if DEBUG

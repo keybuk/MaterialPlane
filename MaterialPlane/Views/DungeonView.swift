@@ -9,9 +9,8 @@ import SpriteKit
 import SwiftUI
 
 struct DungeonView: NSViewRepresentable {
-    @ObservedObject var dungeon: Dungeon
+    let dungeon: Dungeon
     @Binding var editor: Editor?
-    let url: URL?
 
     var role: Dungeon.Role {
         if editor != nil {
@@ -21,10 +20,9 @@ struct DungeonView: NSViewRepresentable {
         }
     }
 
-    init(dungeon: Dungeon, editor: Binding<Editor?> = .constant(nil), url: URL?) {
+    init(dungeon: Dungeon, editor: Binding<Editor?> = .constant(nil)) {
         self.dungeon = dungeon
         _editor = editor
-        self.url = url
     }
 
     func makeCoordinator() -> Coordinator {
@@ -35,7 +33,7 @@ struct DungeonView: NSViewRepresentable {
         let nsView = DungeonSceneView()
         nsView.viewDelegate = context.coordinator
 
-        let scene = DungeonScene(dungeon: dungeon, role: role, url: url)
+        let scene = DungeonScene(dungeon: dungeon, role: role)
         nsView.presentScene(scene)
 
         #if DEBUG
@@ -54,13 +52,8 @@ struct DungeonView: NSViewRepresentable {
         if nsView.scene.dungeon !== dungeon {
             print("💾 Dungeon changed")
 
-            let scene = DungeonScene(dungeon: dungeon, role: role, url: url)
+            let scene = DungeonScene(dungeon: dungeon, role: role)
             nsView.presentScene(scene)
-        }
-        if nsView.scene.url != url {
-            print("🕸️ URL changed")
-
-            nsView.scene.url = url
         }
 
         // Update the scene camera from SwiftUI.

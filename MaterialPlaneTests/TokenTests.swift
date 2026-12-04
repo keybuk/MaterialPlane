@@ -62,16 +62,12 @@ struct TokenForCreatureTests {
         try FileManager.default.copyItem(at: Resource["token-goblin-1024", extension: "webp"], to: tokenURL)
 
         let token = Token(forCreature: creature)
-        #expect(token.fileWrapper != nil)
-        #expect(token.fileWrapper.isRegularFile)
-        #expect(token.fileWrapper.preferredFilename == "Goblin Warrior.webp")
-        #expect(token.fileWrapper.filename == token.fileWrapper.preferredFilename)
-        #expect(!token.fileWrapper.fileAttributes.isEmpty)
-        #expect(token.fileWrapper.regularFileContents != nil)
+        #expect(token.asset != nil)
+        #expect(token.asset.source == tokenURL.standardizedFileURL)
     }
 
     @Test
-    func `init(forCreature:) creates wrapper default image if no tokenPath`() {
+    func `init(forCreature:) uses default image if no tokenPath`() {
         let creature = Creature(
             name: "Goblin Warrior",
             source: "TEST",
@@ -79,20 +75,21 @@ struct TokenForCreatureTests {
         #expect(creature.tokenURL == nil)
 
         let token = Token(forCreature: creature)
-        #expect(token.fileWrapper != nil)
-        #expect(token.fileWrapper.filename == nil)
-        #expect(token.fileWrapper.preferredFilename == "Goblin Warrior.png")
-        #expect(token.fileWrapper.regularFileContents != nil)
+        #expect(token.asset == .defaultToken)
     }
 }
 
 struct TokenFromURLTests {
     @Test
-    func `init(fromSecurityScopedResource:) creates fileWrapper`() throws {
+    func `init(fromSecurityScopedResource:) stages asset`() throws {
         let url = try Resource.securityScopedBookmark(for: Resource["token-goblin-1024", extension: "webp"])
         let token = try Token(fromSecurityScopedResource: url)
-        #expect(token.fileWrapper != nil)
-        #expect(token.fileWrapper.preferredFilename == url.lastPathComponent)
+        #expect(token.asset != nil)
+        #expect(token.asset.filename == url.lastPathComponent)
+
+        let source = try #require(token.asset.source)
+        #expect(source.isDescendant(of: AssetStaging.directory))
+        #expect(try Data(contentsOf: source) == Data(contentsOf: url))
     }
 
     @Test
@@ -121,7 +118,12 @@ struct TokenPasteboardTests {
         #expect(pastedToken.position == token.position)
         #expect(pastedToken.size == token.size)
         #expect(pastedToken.creature == nil)
-        #expect(pastedToken.fileWrapper.preferredFilename == token.fileWrapper.preferredFilename)
+        #expect(pastedToken.asset.filename == token.asset.filename)
+
+        // The pasted image is staged, so the token can be pasted into any dungeon.
+        let pastedSource = try #require(pastedToken.asset.source)
+        #expect(pastedSource.isDescendant(of: AssetStaging.directory))
+        #expect(try Data(contentsOf: pastedSource).isEmpty == false)
     }
 
     @Test
@@ -140,26 +142,39 @@ struct TokenPasteboardTests {
         #expect(pastedToken.position == token.position)
         #expect(pastedToken.size == token.size)
         #expect(pastedToken.creature == token.creature)
-        #expect(pastedToken.fileWrapper.preferredFilename == token.fileWrapper.preferredFilename)
+        #expect(pastedToken.asset.filename == token.asset.filename)
+
+        // The pasted image is staged, so the token can be pasted into any dungeon.
+        let pastedSource = try #require(pastedToken.asset.source)
+        #expect(pastedSource.isDescendant(of: AssetStaging.directory))
+        #expect(try Data(contentsOf: pastedSource).isEmpty == false)
     }
 
     @Test
-    func `pasteboardItem works with unsaved FileWrapper`() throws {
+    func `pasteboardItem returns nil without an image`() throws {
         let token = Token(
             position: CGPoint(x: 100, y: 150),
             size: .square(50),
-            fileWrapper: FileWrapper(regularFileWithContents: Data()),
+            asset: Asset(filename: "Token.png"),
         )
-        token.fileWrapper.preferredFilename = "Token.png"
-        #expect(token.fileWrapper.filename == nil)
 
-        let pasteboardItem = try #require(try token.pasteboardItem)
-        #expect(pasteboardItem.types == [.token, .tokenImage])
+        #expect(try token.pasteboardItem == nil)
+    }
+
+    @Test
+    func `pasteboardItem(imageURL:) uses the given image`() throws {
+        let token = Token(
+            position: CGPoint(x: 100, y: 150),
+            size: .square(50),
+            asset: Asset(filename: "token-\(UUID().uuidString).webp"),
+        )
+
+        let imageURL = try Resource["token-goblin-1024", extension: "webp"]
+        let pasteboardItem = try #require(try token.pasteboardItem(imageURL: imageURL))
+        #expect(try pasteboardItem.data(forType: .tokenImage) == Data(contentsOf: imageURL))
 
         let pastedToken = try #require(try pasteboardItem.token)
-        #expect(pastedToken.position == token.position)
-        #expect(pastedToken.size == token.size)
-        #expect(pastedToken.creature == token.creature)
-        #expect(pastedToken.fileWrapper.preferredFilename == token.fileWrapper.preferredFilename)
+        #expect(pastedToken.asset.filename == token.asset.filename)
+        #expect(try Data(contentsOf: #require(pastedToken.asset.source)) == Data(contentsOf: imageURL))
     }
 }

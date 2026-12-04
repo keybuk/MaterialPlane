@@ -293,7 +293,9 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
         pasteboard.clearContents()
         try pasteboard.writeObjects(
             scene.dungeon.selection.compactMap { key in
-                try scene.dungeon.tokens[key]?.pasteboardItem
+                try scene.dungeon.tokens[key].flatMap { token in
+                    try token.pasteboardItem(imageURL: scene.dungeon.url(for: token))
+                }
             },
         )
     }

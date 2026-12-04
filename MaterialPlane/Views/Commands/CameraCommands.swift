@@ -9,7 +9,8 @@ import SwiftUI
 
 struct CameraCommands: Commands {
     @FocusedBinding(\.camera) private var camera
-    @FocusedObject private var dungeon: Dungeon?
+    @FocusedBinding(\.playerCamera) private var playerCamera
+    @FocusedValue(Dungeon.self) private var dungeon
 
     var body: some Commands {
         CommandGroup(after: .sidebar) {
@@ -24,11 +25,11 @@ struct CameraCommands: Commands {
             .keyboardShortcut("[")
             .modifierKeyAlternate(.control) {
                 Button {
-                    dungeon?.camera[.player].rotateLeft()
+                    playerCamera?.rotateLeft()
                 } label: {
                     Label("Rotate Player View Left", systemImage: "rotate.left")
                 }
-                .disabled(dungeon?.camera[.player] == nil)
+                .disabled(playerCamera == nil)
             }
 
             Button {
@@ -40,11 +41,11 @@ struct CameraCommands: Commands {
             .keyboardShortcut("]")
             .modifierKeyAlternate(.control) {
                 Button {
-                    dungeon?.camera[.player].rotateRight()
+                    playerCamera?.rotateRight()
                 } label: {
                     Label("Rotate Player View Right", systemImage: "rotate.right")
                 }
-                .disabled(dungeon?.camera[.player] == nil)
+                .disabled(playerCamera == nil)
             }
 
             Divider()
@@ -58,12 +59,12 @@ struct CameraCommands: Commands {
             )
             .keyboardShortcut("0")
             .modifierKeyAlternate(.control) {
-                Toggle(isOn: $dungeon?.camera[.player].isActualSize ?? .constant(false)) {
+                Toggle(isOn: Binding($playerCamera)?.isActualSize ?? .constant(false)) {
                     Label("Actual Size Player View", systemImage: "1.magnifyingglass")
                 }
                 .disabled(
-                    dungeon?.camera[.player].actualSizeScale.min ?? 0 == 0
-                        || dungeon?.camera[.player].isActualSize ?? true,
+                    playerCamera?.actualSizeScale.min ?? 0 == 0
+                        || playerCamera?.isActualSize ?? true,
                 )
             }
 
@@ -76,12 +77,12 @@ struct CameraCommands: Commands {
             )
             .keyboardShortcut("9")
             .modifierKeyAlternate(.control) {
-                Toggle(isOn: $dungeon?.camera[.player].isFitted ?? .constant(false)) {
+                Toggle(isOn: Binding($playerCamera)?.isFitted ?? .constant(false)) {
                     Label("Zoom Player View to Fit", systemImage: "arrow.up.left.and.down.right.magnifyingglass")
                 }
                 .disabled(
-                    dungeon?.camera[.player].fittedScale.min ?? 0 == 0
-                        || dungeon?.camera[.player].isFitted ?? true,
+                    playerCamera?.fittedScale.min ?? 0 == 0
+                        || playerCamera?.isFitted ?? true,
                 )
             }
 
@@ -94,11 +95,11 @@ struct CameraCommands: Commands {
             .keyboardShortcut("+")
             .modifierKeyAlternate(.control) {
                 Button {
-                    dungeon?.camera[.player].zoomIn()
+                    playerCamera?.zoomIn()
                 } label: {
                     Label("Zoom Player View In", systemImage: "plus.magnifyingglass")
                 }
-                .disabled(dungeon?.camera[.player] == nil)
+                .disabled(playerCamera == nil)
                 .keyboardShortcut("=", modifiers: [.control, .command])
             }
 
@@ -111,11 +112,11 @@ struct CameraCommands: Commands {
             .keyboardShortcut("-")
             .modifierKeyAlternate(.control) {
                 Button {
-                    dungeon?.camera[.player].zoomOut()
+                    playerCamera?.zoomOut()
                 } label: {
                     Label("Zoom Player View Out", systemImage: "minus.magnifyingglass")
                 }
-                .disabled(dungeon?.camera[.player] == nil)
+                .disabled(playerCamera == nil)
             }
 
             Toggle(isOn: Binding($camera)?.isSelected ?? .constant(false)) {
@@ -128,12 +129,12 @@ struct CameraCommands: Commands {
             )
             .keyboardShortcut("8", modifiers: [.shift, .command])
             .modifierKeyAlternate(.control) {
-                Toggle(isOn: $dungeon?.camera[.player].isSelected ?? .constant(false)) {
+                Toggle(isOn: Binding($playerCamera)?.isSelected ?? .constant(false)) {
                     Label("Zoom Player View to Selection", systemImage: "text.magnifyingglass")
                 }
                 .disabled(
-                    dungeon?.camera[.player].selectedScale.min ?? 0 == 0
-                        || dungeon?.camera[.player].isSelected ?? true
+                    playerCamera?.selectedScale.min ?? 0 == 0
+                        || playerCamera?.isSelected ?? true
                         || dungeon?.selection.isEmpty ?? true,
                 )
             }

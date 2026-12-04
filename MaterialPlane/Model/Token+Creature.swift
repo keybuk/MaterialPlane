@@ -14,7 +14,7 @@ extension Token {
     init(forCreature creature: Creature) {
         self.init(
             creature: creature,
-            fileWrapper: creature.tokenFileWrapper,
+            asset: creature.tokenAsset,
         )
     }
 }

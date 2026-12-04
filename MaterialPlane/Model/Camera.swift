@@ -158,4 +158,5 @@ extension Camera {
 
 extension FocusedValues {
     @Entry var camera: Binding<Camera>?
+    @Entry var playerCamera: Binding<Camera>?
 }

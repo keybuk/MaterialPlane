@@ -12,11 +12,15 @@ import Testing
 
 struct MapFromURLTests {
     @Test
-    func `init(fromSecurityScopedResource:) creates fileWrapper`() throws {
+    func `init(fromSecurityScopedResource:) stages asset`() throws {
         let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "webp"])
         let map = try Map(fromSecurityScopedResource: url)
-        #expect(map.fileWrapper != nil)
-        #expect(map.fileWrapper.preferredFilename == url.lastPathComponent)
+        #expect(map.asset != nil)
+        #expect(map.asset.filename == url.lastPathComponent)
+
+        let source = try #require(map.asset.source)
+        #expect(source.isDescendant(of: AssetStaging.directory))
+        #expect(try Data(contentsOf: source) == Data(contentsOf: url))
     }
 
     @Test

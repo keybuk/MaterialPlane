@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Material Plane is an in-person Virtual Table Top (VTT) and encounter tracker for D&D 5th edition (2024). It's a macOS application (macOS 13+) written in Swift 6.2.
+Material Plane is an in-person Virtual Table Top (VTT) and encounter tracker for D&D 5th edition (2024). It's a macOS application (macOS 27+) written in Swift 6.2.
 
 ## Build and Test Commands
 
@@ -50,7 +50,6 @@ Tools (Select, Hand, Grid, Effect, Room) are NSResponder-based classes that rece
   - `Model/`: Dungeon, Token, Map, Camera, Effect, Tool enum
   - `Scene/`: DungeonScene, DungeonSceneView, node types (TokenNode, MapNode, etc.), tools
   - `View/`: SwiftUI views (DungeonMasterView, PlayerView, DungeonView)
-  - `Document/`: Document-based persistence with undo/redo support
 
 - **FifthEdition/**: Swift Package for 5eTools data parsing
   - Parses creature bestiary data from 5eTools JSON format
@@ -60,6 +59,24 @@ Tools (Select, Hand, Grid, Effect, Room) are NSResponder-based classes that rece
 ### File Format
 
 Dungeons are saved as `.dungeon` packages (directories) containing JSON metadata plus embedded map/token image assets.
+
+### Documents and Assets
+
+`Dungeon` conforms to the SwiftUI `Document` protocol (`Model/Dungeon+Document.swift`), reading and writing by URL.
+
+- Maps and tokens hold an `Asset`: the filename of their image or video in the package, plus a transient `source` URL
+  for files not saved yet. Never store a URL inside the package; use `Dungeon.url(for:)` each time a file is needed.
+- `Dungeon.url(for:)` prefers an asset's `source`, and only looks in the package by filename for assets without one.
+- Files keep the names of their originals. Each save numbers different files that share a name ("Goblin.webp",
+  "Goblin~2.webp"), working the numbering out again from scratch and updating the filename in each asset. Assets
+  found at the same URL are the same file and share a filename.
+- Imported and pasted files are copied into `AssetStaging`, an app-wide temporary directory. Creature tokens are used
+  in place from Application Support.
+- SwiftUI gives the writer a new temporary directory for every save and autosave, so `Dungeon.write(_:to:)` always
+  produces the complete package, copying each asset from wherever it currently is.
+- `apply(snapshot:previous:)` is also called on an open dungeon when a version is restored, so it replaces everything.
+- An asset that's removed, or given a different filename by a save, is staged first so it no longer depends on the
+  package. That keeps undo working, and keeps the asset findable if the save fails.
 
 ## Code Style
 

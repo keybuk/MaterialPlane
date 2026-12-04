@@ -25,21 +25,34 @@ final class MapNode: SKNode {
     /// Video looper.
     private var playerLooper: AVPlayerLooper?
 
-    init(forKey key: Dungeon.Key, map: Map) {
+    /// Create a node for a map.
+    /// - Parameters:
+    ///   - key: Key of the map in the dungeon.
+    ///   - map: Map to create the node for.
+    ///   - url: URL of the map's image or video file, as resolved by its dungeon. When `nil`, the source of the
+    ///     map's asset is used.
+    init(forKey key: Dungeon.Key, map: Map, url: URL? = nil) {
         self.key = key
 
-        guard let contentType = Self.contentType(for: map.fileWrapper) else {
+        guard let url = url ?? map.asset?.source else {
+            preconditionFailure("Failed to find a URL for Map resource")
+        }
+        guard let contentType = url.contentType else {
             preconditionFailure("Failed to infer content type from map filename")
         }
         if contentType.isSubtype(of: .audiovisualContent) {
-            // We have to wait to be able to construct a URL before we can play the item.
-            queuePlayer = AVQueuePlayer()
-            videoNode = SKVideoNode(avPlayer: queuePlayer!)
+            // Both the Dungeon Master and Player views play the video, so keep it silent.
+            let queuePlayer = AVQueuePlayer()
+            queuePlayer.isMuted = true
+            playerLooper = AVPlayerLooper(player: queuePlayer, templateItem: AVPlayerItem(url: url))
+            self.queuePlayer = queuePlayer
+
+            videoNode = SKVideoNode(avPlayer: queuePlayer)
             videoNode!.name = "map"
 
             spriteNode = nil
         } else if contentType.isSubtype(of: .image) {
-            guard let texture = SKTexture(fileWrapper: map.fileWrapper) else {
+            guard let texture = SKTexture(contentsOf: url) else {
                 preconditionFailure("Failed to load image data from map")
             }
             spriteNode = SKSpriteNode(texture: texture)
@@ -59,29 +72,34 @@ final class MapNode: SKNode {
             addChild(spriteNode)
         } else if let videoNode {
             addChild(videoNode)
+            videoNode.play()
+            loadVideoSize(from: url)
+        }
+    }
+
+    /// Size the video node to the natural size of the video, once that's been loaded.
+    /// - Parameter url: URL of the video file.
+    private func loadVideoSize(from url: URL) {
+        Task { [weak self] in
+            guard let track = try? await AVURLAsset(url: url).loadTracks(withMediaType: .video).first,
+                  let (naturalSize, preferredTransform) = try? await track.load(.naturalSize, .preferredTransform)
+            else {
+                print("Failed to load video size from map")
+                return
+            }
+
+            let size = naturalSize.applying(preferredTransform)
+            self?.videoNode?.size = CGSize(width: abs(size.width), height: abs(size.height))
+            print("videoSize ← \(self?.videoNode?.size ?? .zero)")
+
+            // Have the next update apply the map again, now that the bounds are known.
+            self?.map = nil
         }
     }
 
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
         preconditionFailure("init(coder:) has not been implemented")
-    }
-
-    /// Returns the content type of the file in the given wrapper.
-    /// - Parameter fileWrapper: File wrapper containing the file.
-    /// - Returns: Content type of file or `nil` if none could be found.
-    private static func contentType(for fileWrapper: FileWrapper) -> UTType? {
-        let url = if let securityScopedFileWrapper = fileWrapper as? SecurityScopedFileWrapper {
-            securityScopedFileWrapper.url
-        } else if let temporaryFileWrapper = fileWrapper as? TemporaryFileWrapper {
-            temporaryFileWrapper.url
-        } else if let filename = fileWrapper.filename ?? fileWrapper.preferredFilename {
-            URL(filePath: filename)
-        } else {
-            preconditionFailure("Failed to find a URL for Map resource")
-        }
-
-        return url.contentType
     }
 
     /// Update the map node.
@@ -92,7 +110,7 @@ final class MapNode: SKNode {
             preconditionFailure("update(from:) called while MapNode not in scene")
         }
         guard map != self.map else { return false }
-        print("🗺️ \(map.fileWrapper.preferredFilename ?? key.uuidString)")
+        print("🗺️ \(map.asset?.filename ?? key.uuidString)")
 
         // Save the camera's position in node coordinates so we can adjust later; except on the initial update,
         // or if the map is off-screen.

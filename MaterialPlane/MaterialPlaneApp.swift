@@ -17,10 +17,26 @@ struct MaterialPlaneApp: App {
     @State private var activities = Activities()
     @State private var importChecked = false
 
+    init() {
+        // Staged assets only need to last as long as the app is running.
+        Task {
+            await AssetStaging.removeStaleDirectories()
+        }
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.willTerminateNotification,
+            object: nil,
+            queue: .main,
+        ) { _ in
+            AssetStaging.removeDirectory()
+        }
+    }
+
     var body: some Scene {
-        DocumentGroup(newDocument: { Dungeon() }) { file in
-            DungeonMasterView(dungeon: file.document)
+        DocumentGroup { dungeon in
+            DungeonMasterView(dungeon: dungeon)
                 .importTask(activities: activities, importChecked: $importChecked)
+        } makeDocument: { configuration, _ in
+            Dungeon(configuration: configuration)
         }
         .defaultSize(width: 1200, height: 675)
         .commands {

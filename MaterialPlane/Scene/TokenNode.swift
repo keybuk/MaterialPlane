@@ -28,10 +28,18 @@ final class TokenNode: SKNode {
         }
     }
 
-    init(forKey key: Dungeon.Key, token: Token) {
+    /// Create a node for a token.
+    /// - Parameters:
+    ///   - key: Key of the token in the dungeon.
+    ///   - token: Token to create the node for.
+    ///   - url: URL of the token's image file, as resolved by its dungeon. When `nil`, the source of the token's
+    ///     asset is used.
+    init(forKey key: Dungeon.Key, token: Token, url: URL? = nil) {
         self.key = key
 
-        guard let texture = SKTexture(fileWrapper: token.fileWrapper) else {
+        guard let url = url ?? token.asset?.source,
+              let texture = SKTexture(contentsOf: url)
+        else {
             preconditionFailure("Failed to load image data from token")
         }
         spriteNode = SKSpriteNode(texture: texture, size: token.size)
@@ -158,7 +166,7 @@ final class TokenNode: SKNode {
     /// - Returns: `true` if the node was updated.
     func update(from token: Token) -> Bool {
         guard token != self.token else { return false }
-        print("🧌 \(token.creature?.name ?? token.fileWrapper.preferredFilename ?? key.uuidString)")
+        print("🧌 \(token.creature?.name ?? token.asset?.filename ?? key.uuidString)")
 
         var didChange = false
 

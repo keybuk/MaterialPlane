@@ -11,10 +11,9 @@ import UniformTypeIdentifiers
 
 struct DungeonMasterView: View {
     @Environment(\.dismissWindow) private var dismissWindow
-    @Environment(\.documentConfiguration) private var documentConfiguration
     @Environment(\.undoManager) private var undoManager
 
-    @ObservedObject var dungeon: Dungeon
+    @Bindable var dungeon: Dungeon
 
     @SceneStorage("DungeonMasterView.session") private var session = Session()
     @State private var editor = Editor()
@@ -46,8 +45,7 @@ struct DungeonMasterView: View {
                 .navigationSplitViewColumnWidth(ideal: 250)
         } detail: {
             DungeonView(dungeon: dungeon,
-                        editor: Binding($editor),
-                        url: documentConfiguration?.fileURL)
+                        editor: Binding($editor))
                 .ignoresSafeArea()
         }
         .inspector(isPresented: $showInspector) {
@@ -78,20 +76,21 @@ struct DungeonMasterView: View {
         }
         .mapFileImporter(dungeon: dungeon)
         .tokenFileImporter(dungeon: dungeon, camera: dungeon.camera[.dungeonMaster])
-        .focusedSceneObject(dungeon)
+        .focusedSceneValue(dungeon)
         .focusedSceneValue(session)
         .focusedSceneValue(\.camera, $dungeon.camera[.dungeonMaster])
+        .focusedSceneValue(\.playerCamera, $dungeon.camera[.player])
         .focusedSceneValue(\.editor, $editor)
         .onChange(of: ObjectIdentifier(dungeon), initial: true) { _, _ in
             print("💾 Dungeon Master")
             print("session = \(session.id)")
             print("dungeon ← \(Unmanaged.passUnretained(dungeon).toOpaque())")
-            print("url ← \(documentConfiguration?.fileURL?.filePath ?? "—")")
+            print("url ← \(dungeon.configuration?.fileURL?.filePath ?? "—")")
             session.dungeon = dungeon
-            session.url = documentConfiguration?.fileURL
 
             // In the AppKit world, Dungeon (as an NSDocument subclass) would have an undoManager already;
             // but in SwiftUI we have to obtain it from the Environment (where it's placed because we use Document).
+            // Registering undo actions with it is also how SwiftUI knows the document has unsaved changes.
             print("undoManager = \(Unmanaged.passUnretained(undoManager!).toOpaque())")
             dungeon.undoManager = undoManager
         }
@@ -99,12 +98,6 @@ struct DungeonMasterView: View {
             // Also make sure we update the Dungeon if the undoManager changes.
             print("undoManager ← \(Unmanaged.passUnretained(undoManager!).toOpaque())")
             dungeon.undoManager = undoManager
-        }
-        .onChange(of: documentConfiguration?.fileURL) { _, _ in
-            // Update the session URL when it changes, e.g. on save.
-            print("🕸️ URL changed")
-            print("url ← \(documentConfiguration?.fileURL?.filePath ?? "—")")
-            session.url = documentConfiguration?.fileURL
         }
         .onDisappear {
             // Close the player window too.
@@ -114,6 +107,6 @@ struct DungeonMasterView: View {
 }
 
 #Preview {
-    @Previewable @StateObject var dungeon = Dungeon()
+    @Previewable @State var dungeon = Dungeon()
     DungeonMasterView(dungeon: dungeon)
 }
