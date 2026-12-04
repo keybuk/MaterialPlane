@@ -126,63 +126,71 @@ struct DungeonKeyTests {
 @MainActor
 struct DungeonAddMapFromURLTests {
     @Test
-    func `addMap(fromSecurityScopedResource:) adds map`() throws {
+    func `addMap(fromSecurityScopedResource:) adds map`() async throws {
         let dungeon = Dungeon()
         let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "webp"])
-        let key = try dungeon.addMap(fromSecurityScopedResource: url)
+        let key = try await dungeon.addMap(fromSecurityScopedResource: url)
         #expect(!dungeon.maps.isEmpty)
         #expect(dungeon.maps[key] != nil)
         #expect(dungeon.maps[key]?.position == .zero)
     }
 
     @Test
-    func `addMap(fromSecurityScopedResource:) registers undo action`() throws {
+    func `addMap(fromSecurityScopedResource:) registers undo action`() async throws {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
         let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "webp"])
-        try dungeon.addMap(fromSecurityScopedResource: url)
+        try await dungeon.addMap(fromSecurityScopedResource: url)
         #expect(undoManager.canUndo)
         #expect(undoManager.undoActionName == "Import Map")
     }
 
     @Test
-    func `addMap(fromSecurityScopedResource:) undo removes map from maps`() throws {
+    func `addMap(fromSecurityScopedResource:) undo removes map from maps`() async throws {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
         let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "webp"])
-        try dungeon.addMap(fromSecurityScopedResource: url)
+        try await dungeon.addMap(fromSecurityScopedResource: url)
         undoManager.undo()
         #expect(dungeon.maps.isEmpty)
     }
 
     @Test
-    func `addMap(fromSecurityScopedResource:) undo registers redo action`() throws {
+    func `addMap(fromSecurityScopedResource:) undo registers redo action`() async throws {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
         let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "webp"])
-        try dungeon.addMap(fromSecurityScopedResource: url)
+        try await dungeon.addMap(fromSecurityScopedResource: url)
         undoManager.undo()
         #expect(undoManager.canRedo)
         #expect(undoManager.redoActionName == "Import Map")
     }
 
     @Test
-    func `addMap(fromSecurityScopedResource:) undo then redo restores map`() throws {
+    func `addMap(fromSecurityScopedResource:) undo then redo restores map`() async throws {
         let dungeon = Dungeon()
         let undoManager = UndoManager()
         dungeon.undoManager = undoManager
 
         let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "webp"])
-        let key = try dungeon.addMap(fromSecurityScopedResource: url)
+        let key = try await dungeon.addMap(fromSecurityScopedResource: url)
         undoManager.undo()
         undoManager.redo()
         #expect(dungeon.maps[key] != nil)
+    }
+
+    @Test
+    func `addMap(fromSecurityScopedResource:) sets grid detected in map`() async throws {
+        let dungeon = Dungeon()
+        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "webp"])
+        let key = try await dungeon.addMap(fromSecurityScopedResource: url)
+        #expect(dungeon.maps[key]?.grid == CGRect(origin: CGPoint(x: -70, y: 0), size: .square(140)))
     }
 }
 

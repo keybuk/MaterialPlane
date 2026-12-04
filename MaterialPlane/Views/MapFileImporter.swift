@@ -23,11 +23,13 @@ struct MapFileImporter: ViewModifier {
                     { result in
                         switch result {
                         case let .success(url):
-                            // FIXME: Don't crash here
-                            do {
-                                try dungeon.addMap(fromSecurityScopedResource: url)
-                            } catch {
-                                fatalError("Error: \(error.localizedDescription)")
+                            Task {
+                                // FIXME: Don't crash here
+                                do {
+                                    try await dungeon.addMap(fromSecurityScopedResource: url)
+                                } catch {
+                                    fatalError("Error: \(error.localizedDescription)")
+                                }
                             }
                         case let .failure(error):
                             // FIXME: Don't crash here

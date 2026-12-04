@@ -42,10 +42,13 @@ final class Dungeon: ObservableObject {
     /// - Parameter url: URL containing the map.
     /// - Returns: Key of map added.
     ///
+    /// The map's reference grid defaults to the grid detected in its artwork, if any.
+    ///
     /// Registers an undoable action.
     @discardableResult
-    func addMap(fromSecurityScopedResource url: URL) throws -> Key {
-        let map = try Map(fromSecurityScopedResource: url)
+    func addMap(fromSecurityScopedResource url: URL) async throws -> Key {
+        var map = try Map(fromSecurityScopedResource: url)
+        map.grid = await Map.detectGrid(inContentsOf: url)
         return addMaps([map], actionName: "Import Map").first!
     }
 
