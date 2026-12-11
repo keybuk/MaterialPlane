@@ -120,4 +120,35 @@ struct TokenCodableTests {
 
         #expect(jsonSerialization["creature"] != nil)
     }
+
+    @Test
+    func `encode(to:) with initiative and hit points`() throws {
+        let token = Token(
+            initiative: 14,
+            hitPoints: Token.HitPoints(current: 3, maximum: 11),
+            asset: Asset(filename: "token.png"),
+        )
+
+        let data = try JSONEncoder().encode(token)
+        let value = try JSONDecoder().decode(Token.self, from: data)
+
+        #expect(value.initiative == 14)
+        #expect(value.hitPoints == Token.HitPoints(current: 3, maximum: 11))
+    }
+
+    @Test
+    func `init(from:) without initiative and hit points`() throws {
+        let json = """
+        {
+            "position": [ 0, 0 ],
+            "size": [ 50, 50 ],
+            "rotation": 0,
+            "token": "token.png"
+        }
+        """
+        let value = try JSONDecoder().decode(Token.self, from: #require(json.data(using: .utf8)))
+
+        #expect(value.initiative == nil)
+        #expect(value.hitPoints == nil)
+    }
 }

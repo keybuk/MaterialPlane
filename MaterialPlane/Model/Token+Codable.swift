@@ -14,6 +14,8 @@ extension Token: Codable {
         case size
         case rotation
         case creature
+        case initiative
+        case hitPoints
         case token
     }
 
@@ -23,6 +25,8 @@ extension Token: Codable {
         size = try container.decode(CGSize.self, forKey: .size)
         rotation = try container.decode(CGFloat.self, forKey: .rotation)
         creature = try container.decodeIfPresent(Creature.self, forKey: .creature)
+        initiative = try container.decodeIfPresent(Int.self, forKey: .initiative)
+        hitPoints = try container.decodeIfPresent(HitPoints.self, forKey: .hitPoints)
 
         if let token = try container.decodeIfPresent(String.self, forKey: .token) {
             asset = Asset(filename: token)
@@ -35,6 +39,8 @@ extension Token: Codable {
         try container.encode(size, forKey: .size)
         try container.encode(rotation, forKey: .rotation)
         try container.encodeIfPresent(creature, forKey: .creature)
+        try container.encodeIfPresent(initiative, forKey: .initiative)
+        try container.encodeIfPresent(hitPoints, forKey: .hitPoints)
         try container.encodeIfPresent(asset?.filename, forKey: .token)
     }
 }

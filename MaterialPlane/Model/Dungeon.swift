@@ -31,6 +31,13 @@ final class Dungeon {
 
     var selection: OrderedSet<Key> = []
 
+    /// Order of tokens in the encounter.
+    ///
+    /// May contain keys of tokens that have been removed, so that undoing the removal restores them to their place,
+    /// and may be missing keys of tokens that have not yet been placed in the order. Use ``encounterOrder`` for the
+    /// order of tokens in the dungeon.
+    var initiativeOrder: OrderedSet<Key> = []
+
     /// Object that the dungeon uses to support undo/redo actions.
     @ObservationIgnored var undoManager: UndoManager?
 

@@ -20,29 +20,48 @@ struct DungeonMasterView: View {
     @State private var showInspector: Bool = true
     @State private var showSidebar: NavigationSplitViewVisibility = .all
 
+    @SceneStorage("DungeonMasterView.sidebar") private var sidebar = Sidebar.encounter
+
     @State private var creatureSearchText: String = ""
     @State private var creatureSearchClassic = false
 
     var body: some View {
         NavigationSplitView(columnVisibility: $showSidebar) {
-            CreatureList(searchText: creatureSearchText, searchClassic: creatureSearchClassic)
-                .searchable(text: $creatureSearchText, placement: .sidebar)
-                .toolbar {
-                    ToolbarItem(placement: .primaryAction) {
-                        Menu {
-                            Picker("Edition", selection: $creatureSearchClassic) {
-                                Text("5e")
-                                    .tag(true)
-                                Text("5.5e")
-                                    .tag(false)
-                            }
-                            .pickerStyle(.inline)
-                        } label: {
-                            Label("Filter", systemImage: "line.3.horizontal.decrease")
-                        }
-                    }
+            VStack(spacing: 0) {
+                Picker("Sidebar", selection: $sidebar) {
+                    Text("Encounter")
+                        .tag(Sidebar.encounter)
+                    Text("Creatures")
+                        .tag(Sidebar.creatures)
                 }
-                .navigationSplitViewColumnWidth(ideal: 250)
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .padding(8)
+
+                switch sidebar {
+                case .encounter:
+                    EncounterList(dungeon: dungeon)
+                case .creatures:
+                    CreatureList(searchText: creatureSearchText, searchClassic: creatureSearchClassic)
+                        .searchable(text: $creatureSearchText, placement: .sidebar)
+                        .toolbar {
+                            ToolbarItem(placement: .primaryAction) {
+                                Menu {
+                                    Picker("Edition", selection: $creatureSearchClassic) {
+                                        Text("5e")
+                                            .tag(true)
+                                        Text("5.5e")
+                                            .tag(false)
+                                    }
+                                    .pickerStyle(.inline)
+                                } label: {
+                                    Label("Filter", systemImage: "line.3.horizontal.decrease")
+                                }
+                            }
+                        }
+                }
+            }
+            .navigationSplitViewColumnWidth(ideal: 250)
         } detail: {
             DungeonView(dungeon: dungeon,
                         editor: Binding($editor))
@@ -103,6 +122,14 @@ struct DungeonMasterView: View {
             // Close the player window too.
             dismissWindow(id: "player", value: session.id)
         }
+    }
+}
+
+extension DungeonMasterView {
+    /// Contents of the sidebar.
+    enum Sidebar: String {
+        case encounter
+        case creatures
     }
 }
 

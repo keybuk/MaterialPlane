@@ -76,6 +76,24 @@ struct DungeonStateCodableTests {
     }
 
     @Test
+    func `init(from:) without initiativeOrder`() throws {
+        let json = """
+        {
+            "gridSize": [ 100, 100 ],
+            "camera": {
+                "dungeonMaster": { "position": [ 0, 0 ], "scale": [ 1, 1 ], "rotation": 0 },
+                "player": { "position": [ 0, 0 ], "scale": [ 1, 1 ], "rotation": 0 }
+            },
+            "selection": []
+        }
+        """
+
+        let value = try JSONDecoder().decode(Dungeon.State.self, from: #require(json.data(using: .utf8)))
+
+        #expect(value.initiativeOrder.isEmpty)
+    }
+
+    @Test
     func `encode(to:) decodes as expected`() throws {
         var state = Dungeon.State()
         state.gridSize = .square(75)
@@ -90,6 +108,7 @@ struct DungeonStateCodableTests {
             rotation: .pi / 3,
         )
         state.selection = [UUID(), UUID()]
+        state.initiativeOrder = [UUID(), UUID()]
 
         let data = try JSONEncoder().encode(state)
         let jsonSerialization = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
@@ -100,7 +119,9 @@ struct DungeonStateCodableTests {
         #expect(value.camera[.player] == state.camera[.player])
         #expect(value.selection == state.selection)
 
-        #expect(Set(jsonSerialization.keys) == ["gridSize", "camera", "selection"])
+        #expect(value.initiativeOrder == state.initiativeOrder)
+
+        #expect(Set(jsonSerialization.keys) == ["gridSize", "camera", "selection", "initiativeOrder"])
     }
 }
 
