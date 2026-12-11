@@ -343,3 +343,232 @@ struct DungeonHitPointsTests {
         #expect(dungeon.tokens[keys[0]]?.hitPoints == Token.HitPoints(current: 15, maximum: 25))
     }
 }
+
+@MainActor
+struct DungeonHitPointsUndoTests {
+    private let dungeon = Dungeon()
+    private let undoManager = UndoManager()
+
+    init() {
+        dungeon.undoManager = undoManager
+        // Each change is its own undo group, as each would be in its own event in the app.
+        undoManager.groupsByEvent = false
+    }
+
+    /// Add a token without registering undo.
+    private func addToken(_ token: Token) -> Dungeon.Key {
+        undoManager.withoutUndoRegistration {
+            dungeon.addTokens([token])[0]
+        }
+    }
+
+    /// Perform a change in its own undo group.
+    private func change(_ body: () -> Void) {
+        undoManager.beginUndoGrouping()
+        body()
+        undoManager.endUndoGrouping()
+    }
+
+    @Test
+    func `damage(_:forKey:) undo and redo`() {
+        let key = addToken(Token(hitPoints: Token.HitPoints(maximum: 20)))
+
+        change { dungeon.damage(7, forKey: key) }
+        #expect(undoManager.undoActionName == "Damage")
+
+        undoManager.undo()
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 20, maximum: 20))
+        #expect(!undoManager.canUndo)
+        #expect(undoManager.canRedo)
+        #expect(undoManager.redoActionName == "Damage")
+
+        undoManager.redo()
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 13, maximum: 20))
+        #expect(undoManager.canUndo)
+        #expect(!undoManager.canRedo)
+        #expect(undoManager.undoActionName == "Damage")
+
+        // And again, since redo registers the undo afresh.
+        undoManager.undo()
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 20, maximum: 20))
+        undoManager.redo()
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 13, maximum: 20))
+    }
+
+    @Test
+    func `heal(_:forKey:) undo and redo`() {
+        let key = addToken(Token(hitPoints: Token.HitPoints(current: 5, maximum: 20)))
+
+        change { dungeon.heal(4, forKey: key) }
+        #expect(undoManager.undoActionName == "Heal")
+
+        undoManager.undo()
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 5, maximum: 20))
+        #expect(undoManager.redoActionName == "Heal")
+
+        undoManager.redo()
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 9, maximum: 20))
+        #expect(undoManager.undoActionName == "Heal")
+    }
+
+    @Test
+    func `damage(_:forKey:) undo restores hit points lost below zero`() {
+        let key = addToken(Token(hitPoints: Token.HitPoints(current: 5, maximum: 20)))
+
+        change { dungeon.damage(50, forKey: key) }
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 0, maximum: 20))
+
+        undoManager.undo()
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 5, maximum: 20))
+    }
+
+    @Test
+    func `heal(_:forKey:) undo restores hit points capped at maximum`() {
+        let key = addToken(Token(hitPoints: Token.HitPoints(current: 18, maximum: 20)))
+
+        change { dungeon.heal(50, forKey: key) }
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 20, maximum: 20))
+
+        undoManager.undo()
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 18, maximum: 20))
+    }
+
+    @Test
+    func `changes that leave hit points the same do not register undo`() {
+        let key = addToken(Token(hitPoints: Token.HitPoints(current: 0, maximum: 20)))
+
+        // Not in undo groups, since an empty group can itself be undone.
+        dungeon.damage(5, forKey: key)
+        dungeon.damage(0, forKey: key)
+        dungeon.heal(0, forKey: key)
+        dungeon.setHitPointMaximum(20, forKey: key)
+
+        #expect(!undoManager.canUndo)
+    }
+
+    @Test
+    func `sequence of changes undo and redo in order`() {
+        let key = addToken(Token(hitPoints: Token.HitPoints(maximum: 20)))
+
+        change { dungeon.damage(8, forKey: key) }
+        change { dungeon.heal(3, forKey: key) }
+        change { dungeon.damage(10, forKey: key) }
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 5, maximum: 20))
+
+        #expect(undoManager.undoActionName == "Damage")
+        undoManager.undo()
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 15, maximum: 20))
+
+        #expect(undoManager.undoActionName == "Heal")
+        undoManager.undo()
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 12, maximum: 20))
+
+        #expect(undoManager.undoActionName == "Damage")
+        undoManager.undo()
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 20, maximum: 20))
+        #expect(!undoManager.canUndo)
+
+        #expect(undoManager.redoActionName == "Damage")
+        undoManager.redo()
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 12, maximum: 20))
+
+        #expect(undoManager.redoActionName == "Heal")
+        undoManager.redo()
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 15, maximum: 20))
+
+        #expect(undoManager.redoActionName == "Damage")
+        undoManager.redo()
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 5, maximum: 20))
+        #expect(!undoManager.canRedo)
+    }
+
+    @Test
+    func `new change after undo clears redo`() {
+        let key = addToken(Token(hitPoints: Token.HitPoints(maximum: 20)))
+
+        change { dungeon.damage(8, forKey: key) }
+        undoManager.undo()
+        change { dungeon.damage(3, forKey: key) }
+
+        #expect(!undoManager.canRedo)
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 17, maximum: 20))
+    }
+
+    @Test
+    func `changes to different tokens undo separately`() {
+        let key1 = addToken(Token(hitPoints: Token.HitPoints(maximum: 20)))
+        let key2 = addToken(Token(hitPoints: Token.HitPoints(maximum: 30)))
+
+        change { dungeon.damage(5, forKey: key1) }
+        change { dungeon.damage(6, forKey: key2) }
+
+        undoManager.undo()
+        #expect(dungeon.tokens[key1]?.hitPoints == Token.HitPoints(current: 15, maximum: 20))
+        #expect(dungeon.tokens[key2]?.hitPoints == Token.HitPoints(current: 30, maximum: 30))
+
+        undoManager.undo()
+        #expect(dungeon.tokens[key1]?.hitPoints == Token.HitPoints(current: 20, maximum: 20))
+
+        undoManager.redo()
+        undoManager.redo()
+        #expect(dungeon.tokens[key1]?.hitPoints == Token.HitPoints(current: 15, maximum: 20))
+        #expect(dungeon.tokens[key2]?.hitPoints == Token.HitPoints(current: 24, maximum: 30))
+    }
+
+    @Test
+    func `setHitPointMaximum(_:forKey:) undo and redo`() {
+        let key = addToken(Token(hitPoints: Token.HitPoints(current: 10, maximum: 20)))
+
+        change { dungeon.setHitPointMaximum(25, forKey: key) }
+        #expect(undoManager.undoActionName == "Hit Point Maximum")
+
+        undoManager.undo()
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 10, maximum: 20))
+        #expect(undoManager.redoActionName == "Hit Point Maximum")
+
+        undoManager.redo()
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 15, maximum: 25))
+    }
+
+    @Test
+    func `setHitPointMaximum(_:forKey:) undo restores current hit points lost below zero`() {
+        let key = addToken(Token(hitPoints: Token.HitPoints(current: 3, maximum: 20)))
+
+        change { dungeon.setHitPointMaximum(10, forKey: key) }
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 0, maximum: 10))
+
+        undoManager.undo()
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 3, maximum: 20))
+    }
+
+    @Test
+    func `setHitPointMaximum(_:forKey:) undo stops tracking hit points`() {
+        let key = addToken(Token())
+
+        change { dungeon.setHitPointMaximum(30, forKey: key) }
+
+        undoManager.undo()
+        #expect(dungeon.tokens[key]?.hitPoints == nil)
+
+        undoManager.redo()
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 30, maximum: 30))
+    }
+
+    @Test
+    func `undo of removing a token restores its hit points`() {
+        let key = addToken(Token(hitPoints: Token.HitPoints(maximum: 20)))
+
+        change { dungeon.damage(8, forKey: key) }
+        change { dungeon.removeTokens([key]) }
+
+        undoManager.undo()
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 12, maximum: 20))
+
+        undoManager.undo()
+        #expect(dungeon.tokens[key]?.hitPoints == Token.HitPoints(current: 20, maximum: 20))
+
+        undoManager.redo()
+        undoManager.redo()
+        #expect(dungeon.tokens[key] == nil)
+    }
+}

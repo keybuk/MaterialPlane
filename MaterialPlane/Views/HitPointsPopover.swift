@@ -3,6 +3,7 @@
 //  MaterialPlane
 //
 
+import OrderedCollections
 import SwiftUI
 
 /// Popover to damage or heal a token, or change its hit point maximum.
@@ -62,5 +63,7 @@ struct HitPointsPopover: View {
     private func setMaximum() {
         guard let maximum, maximum != hitPoints?.maximum else { return }
         dungeon.setHitPointMaximum(maximum, forKey: key)
+        // Undo isn't reachable from the popover, since it has its own window, so close it after each change.
+        dismiss()
     }
 }
