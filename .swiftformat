@@ -15,8 +15,12 @@
 # wrap
 --max-width 120
 
+# wrapArguments
+--allow-partial-wrapping false
+
 # Default Rules
 --disable repeatedGuard
+--disable wrapIfExpressionBodies
 
 # Optional Rules
 --enable emptyExtensions
@@ -34,3 +38,5 @@
 --enable testSuiteAccessControl
 --enable urlMacro
 --enable validateTestCases
+--enable wrapFunctionBodies
+--enable wrapLoopBodies
