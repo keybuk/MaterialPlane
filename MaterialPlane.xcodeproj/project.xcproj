@@ -57,7 +57,7 @@
       "kind": "remote",
       "repository": "https://github.com/keybuk/FifthEdition.git",
       "version": {
-        "up-to-next-minor-version": "0.0.1",
+        "branch": "main",
       },
     },
   ],
@@ -82,6 +82,7 @@
       ],
     },
     { "kind": "folder", "path": "MaterialPlaneTests", "target-membership": [ "MaterialPlaneTests" ] },
+    { "kind": "group", "name": "Frameworks" },
     {
       "kind": "group",
       "name": "Products",
@@ -108,7 +109,7 @@
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "FifthEdition",
-          "product-name": "FifthEdition",
+          "product-name": "FifthEditionUI",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "ZIPFoundation",
