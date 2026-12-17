@@ -11,8 +11,6 @@ import SwiftData
 
 @Model
 final class CreatureIndex {
-    var uid: String
-
     var name: String
     var source: String
 
@@ -22,7 +20,6 @@ final class CreatureIndex {
     var contentIndex: ContentIndex?
 
     init?(_ creature: Creature) {
-        uid = creature.uid
         name = creature.name
         source = creature.source
 

@@ -25,7 +25,7 @@
       "location" : "https://github.com/keybuk/FifthEdition.git",
       "state" : {
         "branch" : "main",
-        "revision" : "8788cc24dc1efbe7bcbe670157a5c24db3ff6ba3"
+        "revision" : "21e636bc807232938f2a344be4af5ab623a03c83"
       }
     },
     {
@@ -33,14 +33,14 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/keybuk/RawRepresentableOptions",
       "state" : {
-        "revision" : "e84f63e0f1d04e046593b32026014956aa78fda6",
-        "version" : "0.1.0"
+        "branch" : "main",
+        "revision" : "37665865a012df50d196bb36e22a01a69a44d748"
       }
     },
     {
       "identity" : "swift-algorithms",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/apple/swift-algorithms",
+      "location" : "https://github.com/apple/swift-algorithms.git",
       "state" : {
         "revision" : "87e50f483c54e6efd60e885f7f5aa946cee68023",
         "version" : "1.2.1"
@@ -87,8 +87,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/gohanlon/swift-memberwise-init-macro.git",
       "state" : {
-        "revision" : "d0fb82bb6638051524214fb54524bfcd876735a1",
-        "version" : "0.6.0"
+        "revision" : "523739c8231271f3e4dc4dce4b59225528c46597",
+        "version" : "1.0.0"
       }
     },
     {
