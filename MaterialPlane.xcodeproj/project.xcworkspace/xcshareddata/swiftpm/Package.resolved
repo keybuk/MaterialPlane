@@ -25,7 +25,7 @@
       "location" : "https://github.com/keybuk/FifthEdition.git",
       "state" : {
         "branch" : "main",
-        "revision" : "21e636bc807232938f2a344be4af5ab623a03c83"
+        "revision" : "b09c3564984452e1f3f4cba89406c95cc789f831"
       }
     },
     {
@@ -34,7 +34,7 @@
       "location" : "https://github.com/keybuk/RawRepresentableOptions",
       "state" : {
         "branch" : "main",
-        "revision" : "37665865a012df50d196bb36e22a01a69a44d748"
+        "revision" : "3d232b36ac5545e25e3e340d61ead6cba8a04c7f"
       }
     },
     {

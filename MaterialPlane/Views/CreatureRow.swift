@@ -23,12 +23,12 @@ struct CreatureRow: View {
                 Text("\(creature.name)")
                     .font(.headline)
 
-                Text("\(creature.size) \(creature.type)")
+                Text("\(creature.size, style: .default) \(creature.type, style: .default)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
                 if let challengeRating = creature.challengeRating {
-                    Text("CR \(challengeRating)")
+                    Text("CR \(challengeRating, style: .default)")
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                 }
