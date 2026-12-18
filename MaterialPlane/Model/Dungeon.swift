@@ -5,33 +5,65 @@
 //  Created by Scott James Remnant on 12/18/25.
 //
 
-import Combine
 import CoreGraphics
 import Foundation
 import OrderedCollections
+import SwiftUI
 
+/// A dungeon: its maps, the tokens on them, and how the Dungeon Master and Player views see them.
 @MainActor
-final class Dungeon: ObservableObject {
-    enum Role {
-        case dungeonMaster
-        case player
-    }
-
+@Observable
+final class Dungeon {
     /// Size of the grid.
     ///
     /// Each grid square represents a 5 ft square.
-    @Published var gridSize = CGSize.square(50)
+    var gridSize = CGSize.square(50)
 
     /// Camera position, scale, and rotation for each role.
-    @Published var cameras = Cameras()
+    var cameras = Cameras()
 
-    @Published var maps: OrderedDictionary<Key, Map> = [:]
-    @Published var tokens: OrderedDictionary<Key, Token> = [:]
+    /// Maps of the dungeon, in drawing order.
+    var maps: OrderedDictionary<Key, Map> = [:]
 
-    @Published var selection: OrderedSet<Key> = []
+    /// Tokens of the dungeon, in drawing order.
+    var tokens: OrderedDictionary<Key, Token> = [:]
+
+    /// Keys of the selected tokens.
+    var selection: OrderedSet<Key> = []
+
+    /// Configuration of the open document, or `nil` if the dungeon isn't being presented as a document.
+    @ObservationIgnored let configuration: URLDocumentConfiguration?
+
+    /// URL of the document package most recently read into the dungeon.
+    ///
+    /// This is the only way to find the assets of a restored document that has never been saved, since that has no
+    /// ``configuration``.
+    @ObservationIgnored var readSourceURL: URL?
+
+    /// URL that the file of each filename was copied from by the most recent write of the document.
+    ///
+    /// Held until the package with those files is in place, when the assets with these URLs become assets for the
+    /// files in the document.
+    @ObservationIgnored var writtenAssetURLs: [String: URL] = [:]
 
     /// Object that the dungeon uses to support undo/redo actions.
-    var undoManager: UndoManager?
+    @ObservationIgnored var undoManager: UndoManager?
 
-    nonisolated init() {}
+    /// Create a dungeon.
+    /// - Parameter configuration: Configuration of the open document, or `nil` if the dungeon isn't being presented
+    ///   as a document.
+    nonisolated init(configuration: URLDocumentConfiguration? = nil) {
+        self.configuration = configuration
+    }
+}
+
+extension Dungeon {
+    /// Role that a view of the dungeon is shown for.
+    enum Role {
+        /// Dungeon Master view, for editing and running the dungeon.
+        case dungeonMaster
+
+        /// Player view, shown on the table.
+        case player
+    }
 }

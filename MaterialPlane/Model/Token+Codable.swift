@@ -25,8 +25,7 @@ extension Token: Codable {
         creature = try container.decodeIfPresent(Creature.self, forKey: .creature)
 
         if let token = try container.decodeIfPresent(String.self, forKey: .token) {
-            fileWrapper = FileWrapper(regularFileWithContents: Data())
-            fileWrapper.filename = token
+            asset = .filename(token)
         }
     }
 
@@ -36,6 +35,6 @@ extension Token: Codable {
         try container.encode(size, forKey: .size)
         try container.encode(rotation, forKey: .rotation)
         try container.encodeIfPresent(creature, forKey: .creature)
-        try container.encodeIfPresent(fileWrapper.filename, forKey: .token)
+        try container.encodeIfPresent(asset?.name, forKey: .token)
     }
 }

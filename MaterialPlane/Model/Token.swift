@@ -22,8 +22,8 @@ struct Token {
     /// Creature stat block.
     var creature: Creature?
 
-    /// File wrapper for the token image.
-    var fileWrapper: FileWrapper!
+    /// Image file for the token.
+    var asset: Asset!
 }
 
 extension Token {

@@ -18,8 +18,8 @@ struct Map {
     /// Reference grid square on the map.
     var grid: CGRect?
 
-    /// File wrapper for the map image or video.
-    var fileWrapper: FileWrapper!
+    /// Image or video file for the map.
+    var asset: Asset!
 }
 
 extension Map: Equatable {}

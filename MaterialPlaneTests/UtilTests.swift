@@ -151,51 +151,18 @@ struct OrderedDictionaryTests {
     }
 }
 
-struct SecurityScopedFileWrapperTests {
+struct SKTextureURLTests {
     @Test
-    func `init(url:) allows accessing a security scoped URL`() throws {
-        let url = try Resource.securityScopedBookmark(for: Resource["map-winter-camp-day-23x16", extension: "webp"])
-        let fileWrapper = try SecurityScopedFileWrapper(url: url)
-        #expect(fileWrapper.url == url)
-        try #require(try fileWrapper.url.checkResourceIsReachable())
-        _ = try #require(fileWrapper.regularFileContents)
-    }
-}
-
-struct SKTextureFileWrapperTests {
-    @Test
-    func `init(fileWrapper:) works and maintains original image size`() throws {
-        let fileWrapper = try FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])
-        let texture = SKTexture(fileWrapper: fileWrapper)
+    func `init(contentsOf:) works and maintains original image size`() throws {
+        let texture = try SKTexture(contentsOf: Resource["map-winter-camp-day-23x16", extension: "webp"])
         #expect(texture != nil)
         #expect(texture?.size() == CGSize(width: 3220, height: 2240))
     }
-}
-
-struct TemporaryFileWrapperTests {
-    @Test
-    func `init(url:) makes a temporary copy of the URL`() throws {
-        let fileWrapper = try TemporaryFileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"])
-        #expect(try fileWrapper.url != Resource["map-winter-camp-day-23x16", extension: "webp"])
-        #expect(fileWrapper.url.isFileURL)
-        #expect(fileWrapper.url.isDescendant(of: URL.temporaryDirectory))
-        try #require(try fileWrapper.url.checkResourceIsReachable())
-    }
 
     @Test
-    func `init(regularFileWithContents:) creates a temporary file`() throws {
-        let fileWrapper = try TemporaryFileWrapper(regularFileWithContents: Data())
-        #expect(fileWrapper.url.isFileURL)
-        #expect(fileWrapper.url.isDescendant(of: URL.temporaryDirectory))
-        try #require(try fileWrapper.url.checkResourceIsReachable())
-    }
-
-    @Test
-    func `deinit() removes temporary file`() throws {
-        let temporaryURL = try TemporaryFileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]).url
-        #expect(throws: NSError.self) {
-            try temporaryURL.checkResourceIsReachable()
-        }
+    func `init(contentsOf:) returns nil for missing file`() {
+        let texture = SKTexture(contentsOf: URL.temporaryDirectory.appending(path: "\(UUID().uuidString).webp"))
+        #expect(texture == nil)
     }
 }
 

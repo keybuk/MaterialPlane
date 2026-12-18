@@ -149,8 +149,15 @@ extension Dungeon {
                       actionName: String = "Remove Tokens")
         -> [Token]
     {
+        // Stage the assets so that undo can still find them after the document has been saved without them.
         let removedTokens = keys.compactMap { key in
             tokens.removeValue(forKey: key)
+        }.map { token in
+            var token = token
+            if let asset = token.asset {
+                token.asset = stage(asset)
+            }
+            return token
         }
 
         let oldSelection = self.selection

@@ -54,6 +54,34 @@ struct AssetNameTests {
     }
 }
 
+struct AssetNameAvoidingTests {
+    @Test
+    func `name(avoiding:) numbers from 2`() {
+        #expect(Asset.filename("Goblin.webp").name(avoiding: ["goblin.webp"]) == "Goblin~2.webp")
+    }
+
+    @Test
+    func `name(avoiding:) numbers a name without a path extension`() {
+        #expect(Asset.filename("Goblin").name(avoiding: ["goblin"]) == "Goblin~2")
+    }
+
+    @Test
+    func `name(avoiding:) numbers the preferred name`() {
+        #expect(Asset.url(URL(filePath: "/tmp/Goblin~7.webp")).name(avoiding: []) == "Goblin~2.webp")
+    }
+
+    @Test
+    func `name(avoiding:) uses the lowest number that isn't used`() {
+        let usedNames: Set = ["goblin.webp", "goblin~2.webp", "goblin~3.webp", "goblin~5.webp"]
+        #expect(Asset.filename("Goblin.webp").name(avoiding: usedNames) == "Goblin~4.webp")
+    }
+
+    @Test
+    func `name(avoiding:) ignores the case of the name`() {
+        #expect(Asset.filename("GOBLIN.webp").name(avoiding: ["goblin~2.webp"]) == "GOBLIN~3.webp")
+    }
+}
+
 struct AssetPreferredNameTests {
     @Test(arguments: [
         ("Goblin.webp", "Goblin.webp"),
@@ -83,5 +111,18 @@ struct AssetPreferredNameTests {
     @Test
     func `preferredName removes the number from the last component of a URL`() {
         #expect(Asset.url(URL(filePath: "/tmp/MM/Goblin~2.webp")).preferredName == "Goblin.webp")
+    }
+}
+
+struct AssetURLTests {
+    @Test
+    func `url is nil for a file in a document`() {
+        #expect(Asset.filename("Goblin.webp").url == nil)
+    }
+
+    @Test
+    func `url is the URL of a file`() {
+        let url = URL(filePath: "/tmp/Goblin.webp")
+        #expect(Asset.url(url).url == url)
     }
 }

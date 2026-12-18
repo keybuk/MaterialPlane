@@ -15,26 +15,26 @@ import Testing
 @MainActor
 struct TokenNodeInitTests {
     @Test
-    func `init(forKey:token:) sets expected values`() throws {
+    func `init(forKey:url:size:) sets expected values`() throws {
         let key = Dungeon.Key()
         let token = try Token(
             size: .square(50),
-            fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
         )
-        let tokenNode = TokenNode(forKey: key, token: token)
+        let tokenNode = TokenNode(forKey: key, url: token.asset.url, size: token.size)
 
         #expect(tokenNode.key == key)
         #expect(tokenNode.zPosition == DungeonScene.ZPosition.tokens.rawValue)
     }
 
     @Test
-    func `init(forKey:token:) creates SpriteNode`() throws {
+    func `init(forKey:url:size:) creates SpriteNode`() throws {
         let token = try Token(
             position: CGPoint(x: 150, y: 200),
             size: .square(50),
-            fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
         )
-        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
 
         #expect(tokenNode.spriteNode.parent == tokenNode)
         #expect(tokenNode.spriteNode.position == .zero)
@@ -43,13 +43,13 @@ struct TokenNodeInitTests {
     }
 
     @Test
-    func `init(forKey:token:) generates OutlineNode`() async throws {
+    func `init(forKey:url:size:) generates OutlineNode`() async throws {
         let token = try Token(
             position: CGPoint(x: 150, y: 200),
             size: .square(50),
-            fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
         )
-        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
 
         try await expectToEventuallyEqual(actual: {
             tokenNode.outlineNode != nil
@@ -76,9 +76,9 @@ struct TokenNodeBoundsTests {
         let token = try Token(
             position: CGPoint(x: 150, y: 200),
             size: .square(50),
-            fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
         )
-        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
 
         #expect(tokenNode.bounds == CGRect(bounds: token.size))
     }
@@ -94,7 +94,7 @@ struct TokenNodeDrawTests {
 
         let keys = try dungeon.addTokens([
             Token(size: .square(50),
-                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+                  asset: .url(Resource["token-goblin-1024", extension: "webp"])),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -118,10 +118,10 @@ struct TokenNodeFrameTests {
         let token = try Token(
             position: CGPoint(x: 150, y: 200),
             size: .square(50),
-            fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
         )
         let scene = DungeonScene(dungeon: Dungeon(), role: .dungeonMaster)
-        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
         scene.addChild(tokenNode)
         _ = tokenNode.update(from: token)
 
@@ -133,10 +133,10 @@ struct TokenNodeFrameTests {
         let token = try Token(
             position: CGPoint(x: 150, y: 200),
             size: .square(50),
-            fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
         )
         let scene = DungeonScene(dungeon: Dungeon(), role: .dungeonMaster)
-        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
         try await expectToEventuallyEqual(actual: {
             tokenNode.outlineNode != nil
         }, expected: true, timeout: 30)
@@ -153,10 +153,10 @@ struct TokenNodeFrameTests {
             position: CGPoint(x: 150, y: 200),
             size: .square(50),
             rotation: .pi / 4,
-            fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
         )
         let scene = DungeonScene(dungeon: Dungeon(), role: .dungeonMaster)
-        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
         scene.addChild(tokenNode)
         _ = tokenNode.update(from: token)
 
@@ -175,9 +175,9 @@ struct TokenNodeOutlineColorTests {
     func `outlineColor sets color of OutlineNode`() async throws {
         let token = try Token(
             size: .square(50),
-            fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
         )
-        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
         try await expectToEventuallyEqual(actual: {
             tokenNode.outlineNode != nil
         }, expected: true, timeout: 30)
@@ -192,9 +192,9 @@ struct TokenNodeOutlineColorTests {
     func `outlineColor sets color of in flight OutlineNode`() async throws {
         let token = try Token(
             size: .square(50),
-            fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
         )
-        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
 
         tokenNode.outlineColor = .red
 
@@ -213,9 +213,9 @@ struct TokenNodeSizeTests {
     func `size returns expected size`() throws {
         let token = try Token(
             size: .square(50),
-            fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
         )
-        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
 
         #expect(tokenNode.size == .square(50))
     }
@@ -224,9 +224,9 @@ struct TokenNodeSizeTests {
     func `size returns new size`() throws {
         let token = try Token(
             size: .square(50),
-            fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
         )
-        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
 
         tokenNode.size = .square(100)
 
@@ -237,9 +237,9 @@ struct TokenNodeSizeTests {
     func `size sets SpriteNode size`() throws {
         let token = try Token(
             size: .square(50),
-            fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
         )
-        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
 
         tokenNode.size = .square(100)
 
@@ -250,9 +250,9 @@ struct TokenNodeSizeTests {
     func `size regenerates OutlineNode`() async throws {
         let token = try Token(
             size: .square(50),
-            fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
         )
-        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
         try await expectToEventuallyEqual(actual: {
             tokenNode.outlineNode != nil
         }, expected: true, timeout: 30)
@@ -281,9 +281,9 @@ struct TokenNodeSizeTests {
     func `size regenerates in flight OutlineNode`() async throws {
         let token = try Token(
             size: .square(50),
-            fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
         )
-        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
         tokenNode.size = .square(100)
 
         try await expectToEventuallyEqual(actual: {
@@ -303,10 +303,10 @@ struct TokenNodeUpdateTests {
     @Test
     func `update(from:) returns false if no changes made`() throws {
         let token = try Token(
-            fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
         )
         let scene = DungeonScene(dungeon: Dungeon(), role: .dungeonMaster)
-        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
         scene.addChild(tokenNode)
         _ = tokenNode.update(from: token)
 
@@ -316,10 +316,10 @@ struct TokenNodeUpdateTests {
     @Test
     func `update(from:) updates position`() throws {
         var token = try Token(
-            fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
         )
         let scene = DungeonScene(dungeon: Dungeon(), role: .dungeonMaster)
-        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
         scene.addChild(tokenNode)
         _ = tokenNode.update(from: token)
 
@@ -332,10 +332,10 @@ struct TokenNodeUpdateTests {
     @Test
     func `update(from:) updates size`() throws {
         var token = try Token(
-            fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
         )
         let scene = DungeonScene(dungeon: Dungeon(), role: .dungeonMaster)
-        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
         scene.addChild(tokenNode)
         _ = tokenNode.update(from: token)
 
@@ -348,10 +348,10 @@ struct TokenNodeUpdateTests {
     @Test
     func `update(from:) updates zRotation`() throws {
         var token = try Token(
-            fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
         )
         let scene = DungeonScene(dungeon: Dungeon(), role: .dungeonMaster)
-        let tokenNode = TokenNode(forKey: Dungeon.Key(), token: token)
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
         scene.addChild(tokenNode)
         _ = tokenNode.update(from: token)
 

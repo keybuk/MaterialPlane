@@ -10,7 +10,7 @@ import SwiftUI
 struct CameraCommands: Commands {
     @FocusedBinding(\.dungeonMasterCamera) private var dungeonMasterCamera
     @FocusedBinding(\.playerCamera) private var playerCamera
-    @FocusedObject private var dungeon: Dungeon?
+    @FocusedValue(Dungeon.self) private var dungeon
 
     var body: some Commands {
         CommandGroup(after: .sidebar) {

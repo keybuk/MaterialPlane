@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ScreenCommands: Commands {
-    @FocusedObject private var dungeon: Dungeon?
+    @FocusedValue(Dungeon.self) private var dungeon
     @FocusedValue(Session.self) private var session
 
     var body: some Commands {

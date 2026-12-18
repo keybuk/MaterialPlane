@@ -26,8 +26,9 @@ struct MapCodableTests {
         #expect(value.rotation == .pi / 3)
         #expect(value.grid == nil)
 
-        #expect(value.fileWrapper != nil)
-        #expect(value.fileWrapper.filename == "map.jpg")
+        #expect(value.asset != nil)
+        #expect(value.asset.name == "map.jpg")
+        #expect(value.asset.url == nil)
     }
 
     @Test
@@ -51,15 +52,12 @@ struct MapCodableTests {
 
     @Test
     func `encode(to:) decodes as expected`() throws {
-        let fileWrapper = FileWrapper(regularFileWithContents: Data())
-        fileWrapper.filename = "map.jpg"
-
         let map = Map(
             position: CGPoint(x: 5, y: 15),
             rotation: .pi / 6,
             grid: CGRect(origin: CGPoint(x: 100, y: 150),
                          size: .square(75)),
-            fileWrapper: fileWrapper,
+            asset: .url(URL(filePath: "/tmp/original/map.jpg")),
         )
 
         let data = try JSONEncoder().encode(map)
@@ -70,20 +68,17 @@ struct MapCodableTests {
         #expect(value.rotation == map.rotation)
         #expect(value.grid == map.grid)
 
-        #expect(value.fileWrapper != nil)
-        #expect(value.fileWrapper.filename == "map.jpg")
+        // Only the name of the file is saved.
+        #expect(value.asset == .filename("map.jpg"))
 
         #expect(jsonSerialization["map"] as? String == "map.jpg")
     }
 
     @Test
     func `encode(to:) encodes without grid`() throws {
-        let fileWrapper = FileWrapper(regularFileWithContents: Data())
-        fileWrapper.filename = "map.jpg"
-
         let map = Map(
             position: CGPoint(x: 5, y: 15),
-            fileWrapper: fileWrapper,
+            asset: .filename("map.jpg"),
         )
 
         let data = try JSONEncoder().encode(map)
@@ -96,17 +91,16 @@ struct MapCodableTests {
     }
 
     @Test
-    func `encode(to:) with unsaved FileWrapper`() throws {
+    func `encode(to:) without Asset`() throws {
         let map = Map(
             position: CGPoint(x: 5, y: 15),
-            fileWrapper: FileWrapper(regularFileWithContents: Data()),
         )
 
         let data = try JSONEncoder().encode(map)
         let jsonSerialization = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         let value = try JSONDecoder().decode(Map.self, from: data)
 
-        #expect(value.fileWrapper == nil)
+        #expect(value.asset == nil)
 
         #expect(jsonSerialization["map"] == nil)
     }

@@ -25,21 +25,28 @@ final class MapNode: SKNode {
     /// Video looper.
     private var playerLooper: AVPlayerLooper?
 
-    init(forKey key: Dungeon.Key, map: Map) {
+    /// Create a node for a map.
+    /// - Parameters:
+    ///   - key: Key of the map in the dungeon.
+    ///   - url: URL of the map's image or video file, as found by its dungeon. The file must exist.
+    init(forKey key: Dungeon.Key, url: URL?) {
         self.key = key
 
-        guard let contentType = Self.contentType(for: map.fileWrapper) else {
+        guard let url else {
+            preconditionFailure("Failed to find a URL for Map resource")
+        }
+        guard let contentType = url.contentType else {
             preconditionFailure("Failed to infer content type from map filename")
         }
         if contentType.isSubtype(of: .audiovisualContent) {
-            // We have to wait to be able to construct a URL before we can play the item.
+            // Nothing is given to the player yet, so the video doesn't play.
             queuePlayer = AVQueuePlayer()
             videoNode = SKVideoNode(avPlayer: queuePlayer!)
             videoNode!.name = "map"
 
             spriteNode = nil
         } else if contentType.isSubtype(of: .image) {
-            guard let texture = SKTexture(fileWrapper: map.fileWrapper) else {
+            guard let texture = SKTexture(contentsOf: url) else {
                 preconditionFailure("Failed to load image data from map")
             }
             spriteNode = SKSpriteNode(texture: texture)
@@ -67,23 +74,6 @@ final class MapNode: SKNode {
         preconditionFailure("init(coder:) has not been implemented")
     }
 
-    /// Returns the content type of the file in the given wrapper.
-    /// - Parameter fileWrapper: File wrapper containing the file.
-    /// - Returns: Content type of file or `nil` if none could be found.
-    private static func contentType(for fileWrapper: FileWrapper) -> UTType? {
-        let url = if let securityScopedFileWrapper = fileWrapper as? SecurityScopedFileWrapper {
-            securityScopedFileWrapper.url
-        } else if let temporaryFileWrapper = fileWrapper as? TemporaryFileWrapper {
-            temporaryFileWrapper.url
-        } else if let filename = fileWrapper.filename ?? fileWrapper.preferredFilename {
-            URL(filePath: filename)
-        } else {
-            preconditionFailure("Failed to find a URL for Map resource")
-        }
-
-        return url.contentType
-    }
-
     /// Update the map node.
     /// - Parameter map: Map to update from.
     /// - Returns: `true` if the node was updated.
@@ -92,7 +82,7 @@ final class MapNode: SKNode {
             preconditionFailure("update(from:) called while MapNode not in scene")
         }
         guard map != self.map else { return false }
-        print("🗺️ \(map.fileWrapper.preferredFilename ?? key.uuidString)")
+        print("🗺️ \(map.asset?.name ?? key.uuidString)")
 
         // Save the camera's position in node coordinates so we can adjust later; except on the initial update,
         // or if the map is off-screen.

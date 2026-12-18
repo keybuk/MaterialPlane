@@ -43,7 +43,7 @@ struct DungeonSceneKeyEventTests {
         let keys = try dungeon.addTokens([
             Token(position: expectedPosition,
                   size: .square(50),
-                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+                  asset: .url(Resource["token-goblin-1024", extension: "webp"])),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -87,7 +87,7 @@ struct DungeonSceneMouseEventTests {
         let keys = try dungeon.addTokens(expectedPositions.map {
             try Token(position: $0,
                       size: .square(50),
-                      fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]))
+                      asset: .url(Resource["token-goblin-1024", extension: "webp"]))
         })
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -133,7 +133,7 @@ struct DungeonSceneMouseEventTests {
         let keys = try dungeon.addTokens(expectedPositions.map {
             try Token(position: $0,
                       size: .square(50),
-                      fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]))
+                      asset: .url(Resource["token-goblin-1024", extension: "webp"]))
         })
 
         // Add scene to view, and test events through the view to ensure the scene receives them since we can't
@@ -182,7 +182,7 @@ struct DungeonSceneMouseEventTests {
         let keys = try dungeon.addTokens(expectedPositions.map {
             try Token(position: $0,
                       size: .square(50),
-                      fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]))
+                      asset: .url(Resource["token-goblin-1024", extension: "webp"]))
         })
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -246,7 +246,7 @@ struct DungeonSceneMouseEventTests {
         let keys = try dungeon.addTokens(expectedPositions.map {
             try Token(position: $0,
                       size: .square(50),
-                      fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]))
+                      asset: .url(Resource["token-goblin-1024", extension: "webp"]))
         })
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -303,7 +303,7 @@ struct DungeonSceneMouseEventTests {
         let keys = try dungeon.addTokens(expectedPositions.map {
             try Token(position: $0,
                       size: .square(50),
-                      fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]))
+                      asset: .url(Resource["token-goblin-1024", extension: "webp"]))
         })
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -362,7 +362,7 @@ struct DungeonSceneMouseEventTests {
         let keys = try dungeon.addTokens(expectedPositions.map {
             try Token(position: $0,
                       size: .square(50),
-                      fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]))
+                      asset: .url(Resource["token-goblin-1024", extension: "webp"]))
         })
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -409,7 +409,7 @@ struct DungeonSceneMouseEventTests {
         let keys = try dungeon.addTokens(expectedPositions.map {
             try Token(position: $0,
                       size: .square(50),
-                      fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]))
+                      asset: .url(Resource["token-goblin-1024", extension: "webp"]))
         })
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -451,7 +451,7 @@ struct DungeonSceneMouseEventTests {
         let keys = try dungeon.addTokens(expectedPositions.map {
             try Token(position: $0,
                       size: .square(50),
-                      fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]))
+                      asset: .url(Resource["token-goblin-1024", extension: "webp"]))
         })
         dungeon.select([])
 
@@ -501,7 +501,7 @@ struct DungeonSceneMouseEventTests {
         let keys = try dungeon.addTokens(expectedPositions.map {
             try Token(position: $0,
                       size: .square(50),
-                      fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]))
+                      asset: .url(Resource["token-goblin-1024", extension: "webp"]))
         })
         dungeon.select([keys[0], keys[1]])
 
@@ -552,7 +552,7 @@ struct DungeonSceneMouseEventTests {
         let keys = try dungeon.addTokens(expectedPositions.map {
             try Token(position: $0,
                       size: .square(50),
-                      fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]))
+                      asset: .url(Resource["token-goblin-1024", extension: "webp"]))
         })
         dungeon.select([keys[0], keys[1]])
 
@@ -591,7 +591,7 @@ struct DungeonSceneMouseEventTests {
         let keys = try dungeon.addTokens(expectedPositions.map {
             try Token(position: $0,
                       size: .square(50),
-                      fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]))
+                      asset: .url(Resource["token-goblin-1024", extension: "webp"]))
         })
         dungeon.select([keys[0], keys[1]])
 
@@ -626,10 +626,10 @@ struct DungeonSceneMouseEventTests {
         _ = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+                  asset: .url(Resource["token-goblin-1024", extension: "webp"])),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+                  asset: .url(Resource["token-goblin-1024", extension: "webp"])),
         ])
         dungeon.select([])
 
@@ -653,10 +653,10 @@ struct DungeonSceneMouseEventTests {
         _ = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+                  asset: .url(Resource["token-goblin-1024", extension: "webp"])),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+                  asset: .url(Resource["token-goblin-1024", extension: "webp"])),
         ])
 
         // Add scene to view, and test events through the view to ensure the scene receives them since we can't
@@ -681,10 +681,10 @@ struct DungeonSceneMouseEventTests {
         _ = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+                  asset: .url(Resource["token-goblin-1024", extension: "webp"])),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+                  asset: .url(Resource["token-goblin-1024", extension: "webp"])),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -707,10 +707,10 @@ struct DungeonSceneMouseEventTests {
         _ = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+                  asset: .url(Resource["token-goblin-1024", extension: "webp"])),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+                  asset: .url(Resource["token-goblin-1024", extension: "webp"])),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -733,13 +733,13 @@ struct DungeonSceneMouseEventTests {
         let keys = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+                  asset: .url(Resource["token-goblin-1024", extension: "webp"])),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+                  asset: .url(Resource["token-goblin-1024", extension: "webp"])),
             Token(position: CGPoint(x: -25, y: -25),
                   size: .square(50),
-                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+                  asset: .url(Resource["token-goblin-1024", extension: "webp"])),
         ])
         dungeon.select([keys[0], keys[1]])
 
@@ -763,10 +763,10 @@ struct DungeonSceneMouseEventTests {
         _ = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+                  asset: .url(Resource["token-goblin-1024", extension: "webp"])),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+                  asset: .url(Resource["token-goblin-1024", extension: "webp"])),
         ])
         dungeon.select([])
 
@@ -801,10 +801,10 @@ struct DungeonSceneMouseEventTests {
         _ = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+                  asset: .url(Resource["token-goblin-1024", extension: "webp"])),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+                  asset: .url(Resource["token-goblin-1024", extension: "webp"])),
         ])
         dungeon.select([])
 
@@ -833,10 +833,10 @@ struct DungeonSceneMouseEventTests {
         _ = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+                  asset: .url(Resource["token-goblin-1024", extension: "webp"])),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"])),
+                  asset: .url(Resource["token-goblin-1024", extension: "webp"])),
         ])
         dungeon.select([])
 

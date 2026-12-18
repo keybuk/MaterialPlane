@@ -8,28 +8,32 @@
 import AppKit
 
 extension Token {
-    /// Pasteboard item representing this token.
-    var pasteboardItem: NSPasteboardItem? {
-        get throws {
-            guard let tokenImageData = fileWrapper.serializedRepresentation else {
-                print("Failed to serialize FileWrapper for pasteboard")
-                return nil
-            }
-
-            let item = NSPasteboardItem()
-            guard try item.setData(JSONEncoder().encode(self), forType: .token),
-                  item.setData(tokenImageData, forType: .tokenImage)
-            else {
-                print("Failed to set pasteboard data")
-                return nil
-            }
-            return item
+    /// Returns a pasteboard item representing this token.
+    /// - Parameter imageURL: URL of the token's image file, as found by its dungeon.
+    /// - Returns: Pasteboard item, or `nil` if the image couldn't be read.
+    /// - Throws: An error if the token can't be encoded.
+    func pasteboardItem(imageURL: URL?) throws -> NSPasteboardItem? {
+        guard let imageURL, let tokenImageData = try? Data(contentsOf: imageURL) else {
+            print("Failed to read token image for pasteboard")
+            return nil
         }
+
+        let item = NSPasteboardItem()
+        guard try item.setData(JSONEncoder().encode(self), forType: .token),
+              item.setData(tokenImageData, forType: .tokenImage)
+        else {
+            print("Failed to set pasteboard data")
+            return nil
+        }
+        return item
     }
 }
 
+@MainActor
 extension NSPasteboardItem {
     /// Token this pasteboard item presents, or `nil` if not a token.
+    ///
+    /// The token's image is staged, so that the token can be pasted into any dungeon.
     var token: Token? {
         get throws {
             guard let tokenData = data(forType: .token),
@@ -40,7 +44,12 @@ extension NSPasteboardItem {
             }
 
             var token = try JSONDecoder().decode(Token.self, from: tokenData)
-            token.fileWrapper = FileWrapper(serializedRepresentation: tokenImageData)
+            guard let asset = token.asset else {
+                print("Pasteboard token is missing its asset")
+                return nil
+            }
+
+            token.asset = try AssetStage.shared.stage(tokenImageData, filename: asset.name)
             return token
         }
     }
