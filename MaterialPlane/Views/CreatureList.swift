@@ -67,6 +67,10 @@ struct CreatureList: View {
     }
 }
 
-#Preview {
+#Preview("Modern", traits: .contentIndex) {
+    CreatureList(searchText: "", searchClassic: false)
+}
+
+#Preview("Legacy", traits: .contentIndex) {
     CreatureList(searchText: "", searchClassic: true)
 }
