@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Material Plane is an in-person Virtual Table Top (VTT) and encounter tracker for D&D 5th edition (2024). It's a macOS application (macOS 13+) written in Swift 6.2.
+Material Plane is an in-person Virtual Table Top (VTT) and encounter tracker for D&D 5th edition (2024). It's a macOS application (macOS 13+) written in Swift 6.3.
 
 ## Build and Test Commands
 
