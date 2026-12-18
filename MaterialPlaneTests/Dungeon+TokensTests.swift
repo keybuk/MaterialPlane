@@ -60,13 +60,10 @@ struct DungeonAddTokenForCreatureTests {
 
         let key = dungeon.addToken(forCreature: creature)
         #expect(!dungeon.tokens.isEmpty)
-        #expect(dungeon.tokens[key] != nil)
-        #expect(dungeon.tokens[key]?.fileWrapper != nil)
-        #expect(dungeon.tokens[key]?.fileWrapper.isRegularFile == true)
-        #expect(dungeon.tokens[key]?.fileWrapper.preferredFilename == "Goblin Warrior.webp")
-        #expect(dungeon.tokens[key]?.fileWrapper.filename == dungeon.tokens[key]?.fileWrapper.preferredFilename)
-        #expect(dungeon.tokens[key]?.fileWrapper.fileAttributes.isEmpty == false)
-        #expect(dungeon.tokens[key]?.fileWrapper.regularFileContents != nil)
+        let token = try #require(dungeon.tokens[key])
+        #expect(token.asset != nil)
+        #expect(token.asset.url == tokenURL.standardizedFileURL)
+        #expect(dungeon.resolve(token.asset) == token.asset)
     }
 
     @Test

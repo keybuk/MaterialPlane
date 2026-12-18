@@ -11,7 +11,7 @@ import OrderedCollections
 import SwiftUI
 
 struct DungeonInspector: View {
-    @ObservedObject var dungeon: Dungeon
+    var dungeon: Dungeon
 
     var body: some View {
         let creatures = dungeon.selection
@@ -28,6 +28,6 @@ struct DungeonInspector: View {
 }
 
 #Preview {
-    @Previewable @StateObject var dungeon = Dungeon()
+    @Previewable @State var dungeon = Dungeon()
     DungeonInspector(dungeon: dungeon)
 }

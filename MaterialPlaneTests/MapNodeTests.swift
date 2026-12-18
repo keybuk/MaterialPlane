@@ -13,24 +13,24 @@ import Testing
 @MainActor
 struct MapNodeInitTests {
     @Test
-    func `init(forKey:map:) sets expected values`() throws {
+    func `init(forKey:url:) sets expected values`() throws {
         let key = Dungeon.Key()
         let map = try Map(
-            fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
+            asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: key, map: map)
+        let mapNode = MapNode(forKey: key, url: map.asset.url)
 
         #expect(mapNode.key == key)
         #expect(mapNode.zPosition == DungeonScene.ZPosition.maps.rawValue)
     }
 
     @Test
-    func `init(forKey:map:) creates SpriteNode for image`() throws {
+    func `init(forKey:url:) creates SpriteNode for image`() throws {
         let map = try Map(
             position: CGPoint(x: 150, y: 200),
-            fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
+            asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
 
         #expect(mapNode.videoNode == nil)
 
@@ -44,12 +44,12 @@ struct MapNodeInitTests {
     }
 
     @Test
-    func `init(forKey:map:) creates VideoNode for video`() throws {
+    func `init(forKey:url:) creates VideoNode for video`() throws {
         let map = try Map(
             position: CGPoint(x: 150, y: 200),
-            fileWrapper: FileWrapper(url: Resource["map-forest-cottage-32x18", extension: "mp4"]),
+            asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
 
         #expect(mapNode.spriteNode == nil)
 
@@ -69,9 +69,9 @@ struct MapAnchorNodeTests {
     func `anchorPoint sets and gets SpriteNode anchorPoint`() throws {
         let map = try Map(
             position: CGPoint(x: 150, y: 200),
-            fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
+            asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
         mapNode.anchorPoint = .bottomLeft
 
         #expect(mapNode.spriteNode?.anchorPoint == .bottomLeft)
@@ -82,9 +82,9 @@ struct MapAnchorNodeTests {
     func `anchorPoint sets and gets VideoNode anchorPoint`() throws {
         let map = try Map(
             position: CGPoint(x: 150, y: 200),
-            fileWrapper: FileWrapper(url: Resource["map-forest-cottage-32x18", extension: "mp4"]),
+            asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
         mapNode.anchorPoint = .bottomLeft
 
         #expect(mapNode.videoNode?.anchorPoint == .bottomLeft)
@@ -95,9 +95,9 @@ struct MapAnchorNodeTests {
     func `anchorPoint ignores infinite VideoNode anchorPoint`() throws {
         let map = try Map(
             position: CGPoint(x: 150, y: 200),
-            fileWrapper: FileWrapper(url: Resource["map-forest-cottage-32x18", extension: "mp4"]),
+            asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
         mapNode.videoNode?.anchorPoint = CGPoint(x: CGFloat.infinity, y: CGFloat.infinity)
 
         #expect(mapNode.anchorPoint == .center)
@@ -107,9 +107,9 @@ struct MapAnchorNodeTests {
     func `anchorPoint ignores NaN VideoNode anchorPoint`() throws {
         let map = try Map(
             position: CGPoint(x: 150, y: 200),
-            fileWrapper: FileWrapper(url: Resource["map-forest-cottage-32x18", extension: "mp4"]),
+            asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
         mapNode.videoNode?.anchorPoint = CGPoint(x: CGFloat.nan, y: CGFloat.nan)
 
         #expect(mapNode.anchorPoint == .center)
@@ -122,9 +122,9 @@ struct MapNodeBoundsTests {
     func `bounds returns SpriteNode size`() throws {
         let map = try Map(
             position: CGPoint(x: 150, y: 200),
-            fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
+            asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
 
         #expect(try mapNode.bounds == CGRect(bounds: #require(mapNode.spriteNode?.size)))
     }
@@ -133,9 +133,9 @@ struct MapNodeBoundsTests {
     func `bounds returns SpriteNode size ignoring scale`() throws {
         let map = try Map(
             position: CGPoint(x: 150, y: 200),
-            fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
+            asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
         mapNode.scale = .square(2)
 
         #expect(try mapNode.bounds == CGRect(bounds: #require(mapNode.spriteNode?.size)))
@@ -145,9 +145,9 @@ struct MapNodeBoundsTests {
     func `bounds returns SpriteNode size adjusted for anchor point`() throws {
         let map = try Map(
             position: CGPoint(x: 150, y: 200),
-            fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
+            asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
         mapNode.anchorPoint = .bottomLeft
 
         #expect(try mapNode.bounds == CGRect(bounds: #require(mapNode.spriteNode?.size),
@@ -158,9 +158,9 @@ struct MapNodeBoundsTests {
     func `bounds returns VideoNode size`() throws {
         let map = try Map(
             position: CGPoint(x: 150, y: 200),
-            fileWrapper: FileWrapper(url: Resource["map-forest-cottage-32x18", extension: "mp4"]),
+            asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
         mapNode.videoNode?.size = CGSize(width: 1920, height: 1080)
 
         #expect(try mapNode.bounds == CGRect(bounds: #require(mapNode.videoNode?.size)))
@@ -170,9 +170,9 @@ struct MapNodeBoundsTests {
     func `bounds returns VideoNode size ignoring scale`() throws {
         let map = try Map(
             position: CGPoint(x: 150, y: 200),
-            fileWrapper: FileWrapper(url: Resource["map-forest-cottage-32x18", extension: "mp4"]),
+            asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
         mapNode.videoNode?.size = CGSize(width: 1920, height: 1080)
         mapNode.scale = .square(2)
 
@@ -183,9 +183,9 @@ struct MapNodeBoundsTests {
     func `bounds ignores infinite VideoNode size`() throws {
         let map = try Map(
             position: CGPoint(x: 150, y: 200),
-            fileWrapper: FileWrapper(url: Resource["map-forest-cottage-32x18", extension: "mp4"]),
+            asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
         mapNode.videoNode?.size = .square(.infinity)
 
         #expect(mapNode.bounds == .zero)
@@ -195,9 +195,9 @@ struct MapNodeBoundsTests {
     func `bounds ignores NaN VideoNode size`() throws {
         let map = try Map(
             position: CGPoint(x: 150, y: 200),
-            fileWrapper: FileWrapper(url: Resource["map-forest-cottage-32x18", extension: "mp4"]),
+            asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
         mapNode.videoNode?.size = .square(.nan)
 
         #expect(mapNode.bounds == .zero)
@@ -220,9 +220,9 @@ struct MapNodeUpdateTests {
     func `update(from:) returns false if no changes made`() throws {
         let scene = makeScene()
         let map = try Map(
-            fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
+            asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
         scene.addChild(mapNode)
         _ = mapNode.update(from: map)
 
@@ -233,9 +233,9 @@ struct MapNodeUpdateTests {
     func `update(from:) updates position`() throws {
         let scene = makeScene()
         var map = try Map(
-            fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
+            asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
         scene.addChild(mapNode)
         _ = mapNode.update(from: map)
 
@@ -249,9 +249,9 @@ struct MapNodeUpdateTests {
     func `update(from:) updates zRotation`() throws {
         let scene = makeScene()
         var map = try Map(
-            fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
+            asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
         scene.addChild(mapNode)
         _ = mapNode.update(from: map)
 
@@ -265,9 +265,9 @@ struct MapNodeUpdateTests {
     func `update(from:) updates scale and anchor point from grid`() throws {
         let scene = makeScene()
         var map = try Map(
-            fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
+            asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
         scene.addChild(mapNode)
         _ = mapNode.update(from: map)
 
@@ -282,9 +282,9 @@ struct MapNodeUpdateTests {
     func `update(from:) selects closest anchor point to actual center`() throws {
         let scene = makeScene()
         var map = try Map(
-            fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
+            asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
         scene.addChild(mapNode)
         _ = mapNode.update(from: map)
 
@@ -299,9 +299,9 @@ struct MapNodeUpdateTests {
     func `update(from:) moves and scales the camera when the map is scaled`() throws {
         let scene = makeScene()
         var map = try Map(
-            fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
+            asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
         scene.addChild(mapNode)
         scene.cameraNode.position = CGPoint(x: 100, y: 100)
         scene.cameraNode.scale = .square(0.5)
@@ -333,9 +333,9 @@ struct MapNodeUpdateTests {
         let scene = makeScene()
         var map = try Map(
             grid: CGRect(origin: CGPoint(x: -70, y: 0), size: .square(140)),
-            fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
+            asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
         scene.addChild(mapNode)
         _ = mapNode.update(from: map)
 
@@ -367,9 +367,9 @@ struct MapNodeUpdateTests {
     func `update(from:) doesn't change the camera when out of view`() throws {
         let scene = makeScene()
         var map = try Map(
-            fileWrapper: FileWrapper(url: Resource["map-winter-camp-day-23x16", extension: "webp"]),
+            asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), map: map)
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
         scene.addChild(mapNode)
         scene.cameraNode.position = CGPoint(x: 10000, y: 10000)
         scene.cameraNode.scale = .square(0.5)

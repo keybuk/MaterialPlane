@@ -62,8 +62,15 @@ extension Dungeon {
                     actionName: String = "Remove Maps")
         -> [Map]
     {
+        // Stage the assets so that undo can still find them after the document has been saved without them.
         let removedMaps = keys.compactMap { key in
             maps.removeValue(forKey: key)
+        }.map { map in
+            var map = map
+            if let asset = map.asset {
+                map.asset = stage(asset)
+            }
+            return map
         }
 
         if !removedMaps.isEmpty {

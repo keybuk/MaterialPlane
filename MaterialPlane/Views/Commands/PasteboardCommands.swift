@@ -11,7 +11,7 @@ import SwiftUI
 struct PasteboardCommands: Commands {
     @FocusedBinding(\.dungeonMasterCamera) private var dungeonMasterCamera
     @FocusedBinding(\.editor) private var editor
-    @FocusedObject private var dungeon: Dungeon?
+    @FocusedValue(Dungeon.self) private var dungeon
 
     var body: some Commands {
         // 💬 FB22181365: Ideally we'd clean up this menu: place Duplicate before Delete, add a ⌘⌫ keyboard shortcut

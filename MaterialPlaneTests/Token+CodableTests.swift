@@ -30,8 +30,9 @@ struct TokenCodableTests {
 
         #expect(value.creature == nil)
 
-        #expect(value.fileWrapper != nil)
-        #expect(value.fileWrapper.filename == "token.png")
+        #expect(value.asset != nil)
+        #expect(value.asset.name == "token.png")
+        #expect(value.asset.url == nil)
     }
 
     @Test
@@ -57,14 +58,11 @@ struct TokenCodableTests {
 
     @Test
     func `encode(to:) decodes as expected`() throws {
-        let fileWrapper = FileWrapper(regularFileWithContents: Data())
-        fileWrapper.filename = "token.png"
-
         let token = Token(
             position: CGPoint(x: 5, y: 15),
             size: CGSize(width: 50, height: 50),
             rotation: .pi / 6,
-            fileWrapper: fileWrapper,
+            asset: .url(URL(filePath: "/tmp/original/token.png")),
         )
 
         let data = try JSONEncoder().encode(token)
@@ -75,43 +73,39 @@ struct TokenCodableTests {
         #expect(value.size == value.size)
         #expect(value.rotation == value.rotation)
 
-        #expect(value.fileWrapper != nil)
-        #expect(value.fileWrapper.filename == "token.png")
+        // Only the name of the file is saved.
+        #expect(value.asset == .filename("token.png"))
 
         #expect(jsonSerialization["creature"] == nil)
         #expect(jsonSerialization["token"] as? String == "token.png")
     }
 
     @Test
-    func `encode(to:) with unsaved FileWrapper`() throws {
+    func `encode(to:) without Asset`() throws {
         let token = Token(
             position: CGPoint(x: 5, y: 15),
             size: CGSize(width: 50, height: 50),
             rotation: .pi / 6,
-            fileWrapper: FileWrapper(regularFileWithContents: Data()),
         )
 
         let data = try JSONEncoder().encode(token)
         let jsonSerialization = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         let value = try JSONDecoder().decode(Token.self, from: data)
 
-        #expect(value.fileWrapper == nil)
+        #expect(value.asset == nil)
 
         #expect(jsonSerialization["token"] == nil)
     }
 
     @Test
     func `encode(to:) with Creature`() throws {
-        let fileWrapper = FileWrapper(regularFileWithContents: Data())
-        fileWrapper.filename = "Goblin Warrior.webp"
-
         let token = Token(
             size: .square(50),
             creature: Creature(
                 name: "Goblin Warrior",
                 source: "TEST",
             ),
-            fileWrapper: fileWrapper,
+            asset: .filename("Goblin Warrior.webp"),
         )
 
         let data = try JSONEncoder().encode(token)

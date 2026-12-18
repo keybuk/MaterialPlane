@@ -37,26 +37,16 @@ extension Creature {
         }
     }
 
-    /// File wrapper for the creature's token image.
+    /// Asset for the creature's token image.
     ///
-    /// Returns a wrapper for the filesystem file as `tokenURL` if it exists, otherwise returns a file wrapper
-    /// representation of the default token resource image.
-    var tokenFileWrapper: FileWrapper {
-        if let tokenURL {
-            do {
-                return try FileWrapper(url: tokenURL)
-            } catch {
-                print("Failed to use token at \(tokenURL): \(error.localizedDescription)")
-            }
+    /// Returns an asset that uses the file at `tokenURL` in place if it exists, otherwise returns the asset for the
+    /// default token resource image.
+    var tokenAsset: Asset {
+        if let tokenURL, FileManager.default.fileExists(atPath: tokenURL.filePath) {
+            .url(tokenURL)
+        } else {
+            .defaultToken
         }
-
-        guard let imageData = NSImage(resource: .token).pngRepresentation else {
-            preconditionFailure("Failed to create PNG representation of Token resource")
-        }
-
-        let fileWrapper = FileWrapper(regularFileWithContents: imageData)
-        fileWrapper.preferredFilename = "\(tokenName).png"
-        return fileWrapper
     }
 }
 
