@@ -34,16 +34,16 @@ struct CreatureRow: View {
                 }
             }
         }
-        .draggable(creature) {
-            Image(nsImage: creature.tokenImage)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 50 * CGFloat(creature.gridSquares),
-                       height: 50 * CGFloat(creature.gridSquares))
-        }
     }
 }
 
 #Preview {
-    CreatureRow(creature: Creature(name: "Blink Dog", source: "XMM"))
+    let creature = Creature(name: "Adult Red Dragon",
+                            source: "MM",
+                            size: [.huge],
+                            type: [.dragon],
+                            challenge: 17)
+
+    CreatureRow(creature: creature)
+        .padding()
 }
