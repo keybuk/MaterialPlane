@@ -38,12 +38,6 @@ struct CreatureRow: View {
 }
 
 #Preview {
-    let creature = Creature(name: "Adult Red Dragon",
-                            source: "MM",
-                            size: [.huge],
-                            type: [.dragon],
-                            challenge: 17)
-
-    CreatureRow(creature: creature)
+    CreatureRow(creature: PreviewContent.creature("Adult Red Dragon", source: "XMM"))
         .padding()
 }

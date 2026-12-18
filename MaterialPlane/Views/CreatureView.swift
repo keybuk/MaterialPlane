@@ -25,23 +25,13 @@ struct CreatureView: View {
 }
 
 #Preview("Modern") {
-    let creature = Creature(name: "Adult Red Dragon",
-                            source: "XMM",
-                            size: [.huge],
-                            type: [.dragon])
-
     ScrollView {
-        CreatureView(creature: creature)
+        CreatureView(creature: PreviewContent.creature("Adult Red Dragon", source: "XMM"))
     }
 }
 
 #Preview("Legacy") {
-    let creature = Creature(name: "Adult Red Dragon",
-                            source: "MM",
-                            size: [.huge],
-                            type: [.dragon])
-
     ScrollView {
-        CreatureView(creature: creature)
+        CreatureView(creature: PreviewContent.creature("Adult Red Dragon", source: "MM"))
     }
 }
