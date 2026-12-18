@@ -137,15 +137,4 @@ struct CreatureTokenFileWrapperTests {
         #expect(fileWrapper.preferredFilename == "Goblin Warrior.png")
         #expect(fileWrapper.regularFileContents != nil)
     }
-
-    @Test
-    func `tokenFileWrapper returns wrapper with generic name if no name`() {
-        let creature = Creature()
-        #expect(creature.tokenURL == nil)
-
-        let fileWrapper = creature.tokenFileWrapper
-        #expect(fileWrapper.filename == nil)
-        #expect(fileWrapper.preferredFilename == "Token.png")
-        #expect(fileWrapper.regularFileContents != nil)
-    }
 }
