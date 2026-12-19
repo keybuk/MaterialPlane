@@ -491,7 +491,9 @@ struct DungeonSnapshotWriteTests {
         try await value.apply(snapshot: Dungeon.Snapshot(contentsOf: package.url), previous: nil)
 
         #expect(value.gridSize == dungeon.gridSize)
-        #expect(value.cameras.dungeonMaster == dungeon.cameras.dungeonMaster)
+        #expect(value.cameras.dungeonMaster.pendingPosition == dungeon.cameras.dungeonMaster.position)
+        #expect(value.cameras.dungeonMaster.pendingScale == dungeon.cameras.dungeonMaster.scale)
+        #expect(value.cameras.dungeonMaster.pendingRotation == dungeon.cameras.dungeonMaster.rotation)
         #expect(value.selection == dungeon.selection)
         #expect(value.maps.keys == dungeon.maps.keys)
         #expect(value.maps.values.map(\.asset?.name) == dungeon.maps.values.map(\.asset?.name))
