@@ -48,6 +48,14 @@ extension Dungeon: Document {
         readSourceURL = snapshot.sourceURL
         gridSize = snapshot.gridSize
         cameras = snapshot.cameras
+        // The scene may already be showing the dungeon, and only moves its camera node to pending values.
+        for role: Role in [.dungeonMaster, .player] {
+            cameras.update(role) { camera in
+                camera.pendingPosition = snapshot.cameras[role].position
+                camera.pendingScale = snapshot.cameras[role].scale
+                camera.pendingRotation = snapshot.cameras[role].rotation
+            }
+        }
         maps = try snapshot.maps.mapValues { map in
             var map = map
             if let asset = map.asset, case .url = asset {

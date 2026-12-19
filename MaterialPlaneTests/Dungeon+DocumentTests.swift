@@ -46,11 +46,33 @@ struct DungeonDocumentApplyTests {
 
         #expect(dungeon.readSourceURL == snapshot.sourceURL)
         #expect(dungeon.gridSize == .square(75))
-        #expect(dungeon.cameras.dungeonMaster == Camera())
-        #expect(dungeon.cameras.player == snapshot.cameras.player)
+        #expect(dungeon.cameras.dungeonMaster.pendingPosition == .zero)
+        #expect(dungeon.cameras.player.pendingPosition == CGPoint(x: 150, y: 200))
         #expect(dungeon.maps == [:])
         #expect(dungeon.tokens == tokens)
         #expect(dungeon.selection == tokens.keys)
+    }
+
+    @Test
+    func `apply(snapshot:previous:) makes the cameras pending`() async throws {
+        let dungeon = Dungeon()
+        dungeon.cameras.dungeonMaster.position = CGPoint(x: 10, y: 20)
+
+        let snapshot = Dungeon.Snapshot(
+            cameras: Dungeon.Cameras(
+                dungeonMaster: Camera(position: CGPoint(x: 150, y: 200), scale: .square(2), rotation: .pi),
+                player: Camera(position: CGPoint(x: -50, y: 75), scale: .square(0.5), rotation: -.pi / 2),
+            ),
+        )
+
+        try await dungeon.apply(snapshot: snapshot, previous: nil)
+
+        #expect(dungeon.cameras.dungeonMaster.pendingPosition == CGPoint(x: 150, y: 200))
+        #expect(dungeon.cameras.dungeonMaster.pendingScale == .square(2))
+        #expect(dungeon.cameras.dungeonMaster.pendingRotation == .pi)
+        #expect(dungeon.cameras.player.pendingPosition == CGPoint(x: -50, y: 75))
+        #expect(dungeon.cameras.player.pendingScale == .square(0.5))
+        #expect(dungeon.cameras.player.pendingRotation == -.pi / 2)
     }
 
     @Test
