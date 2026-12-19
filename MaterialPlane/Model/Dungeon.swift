@@ -8,6 +8,7 @@
 import CoreGraphics
 import Foundation
 import OrderedCollections
+import SwiftData
 import SwiftUI
 
 /// A dungeon: its maps, the tokens on them, and how the Dungeon Master and Player views see them.
@@ -34,6 +35,10 @@ final class Dungeon {
     /// Configuration of the open document, or `nil` if the dungeon isn't being presented as a document.
     @ObservationIgnored let configuration: URLDocumentConfiguration?
 
+    /// Model container of the imported content, used to replace creatures that can't be read from the document, or
+    /// `nil` to not replace them.
+    @ObservationIgnored let modelContainer: ModelContainer?
+
     /// URL of the document package most recently read into the dungeon.
     ///
     /// This is the only way to find the assets of a restored document that has never been saved, since that has no
@@ -50,10 +55,14 @@ final class Dungeon {
     @ObservationIgnored var undoManager: UndoManager?
 
     /// Create a dungeon.
-    /// - Parameter configuration: Configuration of the open document, or `nil` if the dungeon isn't being presented
-    ///   as a document.
-    nonisolated init(configuration: URLDocumentConfiguration? = nil) {
+    /// - Parameters:
+    ///   - configuration: Configuration of the open document, or `nil` if the dungeon isn't being presented as a
+    ///     document.
+    ///   - modelContainer: Model container of the imported content, used to replace creatures that can't be read from
+    ///     the document, or `nil` to not replace them.
+    nonisolated init(configuration: URLDocumentConfiguration? = nil, modelContainer: ModelContainer? = nil) {
         self.configuration = configuration
+        self.modelContainer = modelContainer
     }
 }
 

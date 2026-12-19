@@ -8,6 +8,7 @@
 import CoreGraphics
 import Foundation
 import OrderedCollections
+import SwiftData
 
 extension Dungeon {
     /// Contents of a dungeon document, as read from disk or to be written to it.
@@ -67,15 +68,26 @@ extension Dungeon.Snapshot: Codable {
 
 extension Dungeon.Snapshot {
     /// Read the contents of a dungeon document.
-    /// - Parameter url: URL of the document package.
-    /// - Throws: `CocoaError(.fileReadCorruptFile)` if the document is incomplete, or a decoding error.
+    /// - Parameters:
+    ///   - url: URL of the document package.
+    ///   - modelContainer: Model container of the imported content, used to replace creatures that can't be decoded,
+    ///     or `nil` to not replace them.
+    /// - Throws: `CocoaError(.fileReadCorruptFile)` if the document is incomplete, a decoding error, or
+    ///   ``Token/CreatureError`` if a creature can't be replaced.
     ///
     /// Only the JSON files are read; map and token files are checked for but not opened.
     ///
+    /// Creatures saved by an older version of FifthEdition can't be decoded, and are replaced with the imported
+    /// creature of the same name and source. The document isn't marked as edited, so it's saved with them at its next
+    /// edit.
+    ///
     /// A document saved before the assets shared a directory holds one for the maps and one for the tokens. Its
     /// assets have the URLs of their files there, since two of them can have the same preferred name.
-    init(contentsOf url: URL) throws {
+    init(contentsOf url: URL, modelContainer: ModelContainer? = nil) throws {
         let decoder = JSONDecoder()
+        if let modelContainer {
+            decoder.userInfo[.modelContainer] = modelContainer
+        }
 
         // Parse top-level data.
         self = try decoder.decode(Self.self, from: Dungeon.Path.dungeon.data(in: url))
