@@ -39,9 +39,13 @@ final class MapNode: SKNode {
             preconditionFailure("Failed to infer content type from map filename")
         }
         if contentType.isSubtype(of: .audiovisualContent) {
-            // Nothing is given to the player yet, so the video doesn't play.
-            queuePlayer = AVQueuePlayer()
-            videoNode = SKVideoNode(avPlayer: queuePlayer!)
+            // Both the Dungeon Master and Player views play the video, so keep it silent.
+            let queuePlayer = AVQueuePlayer()
+            queuePlayer.isMuted = true
+            playerLooper = AVPlayerLooper(player: queuePlayer, templateItem: AVPlayerItem(url: url))
+            self.queuePlayer = queuePlayer
+
+            videoNode = SKVideoNode(avPlayer: queuePlayer)
             videoNode!.name = "map"
 
             spriteNode = nil
@@ -66,12 +70,35 @@ final class MapNode: SKNode {
             addChild(spriteNode)
         } else if let videoNode {
             addChild(videoNode)
+            videoNode.play()
+            loadVideoSize(from: url)
         }
     }
 
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
         preconditionFailure("init(coder:) has not been implemented")
+    }
+
+    /// Size the video node to the natural size of the video, once that's been loaded.
+    /// - Parameter url: URL of the video file.
+    private func loadVideoSize(from url: URL) {
+        Task { [weak self] in
+            guard let track = try? await AVURLAsset(url: url).loadTracks(withMediaType: .video).first,
+                  let (naturalSize, preferredTransform) = try? await track.load(.naturalSize, .preferredTransform)
+            else {
+                print("Failed to load video size from map")
+                return
+            }
+
+            let size = naturalSize.applying(preferredTransform)
+            self?.videoNode?.size = CGSize(width: abs(size.width), height: abs(size.height))
+            print("videoSize ← \(self?.videoNode?.size ?? .zero)")
+
+            // Forget the map the node was last updated from, so that the next `update(from:)` lays the node out
+            // with the size of the video rather than finding nothing has changed.
+            self?.map = nil
+        }
     }
 
     /// Update the map node.
