@@ -18,6 +18,7 @@ extension Dungeon: @preconcurrency ReferenceFileDocument {
     static let readableContentTypes: [UTType] = [.dungeon]
 
     enum Path: String {
+        case cameras = "Cameras.json"
         case dungeon = "Dungeon.json"
         case maps = "Maps.json"
         case mapsDir = "Maps"
@@ -26,6 +27,7 @@ extension Dungeon: @preconcurrency ReferenceFileDocument {
     }
 
     struct Snapshot {
+        let camerasData: Data
         let dungeonData: Data
         let mapsData: Data
         let mapsFileWrapper: FileWrapper
@@ -49,6 +51,11 @@ extension Dungeon: @preconcurrency ReferenceFileDocument {
             throw CocoaError(.fileReadCorruptFile)
         }
         try self.init(from: dungeonData)
+
+        // Cameras, which a document saved before they had a file of their own holds in the top-level data.
+        if let camerasData = fileWrappers[Path.cameras.rawValue]?.regularFileContents {
+            cameras = try JSONDecoder().decode(Cameras.self, from: camerasData)
+        }
 
         // Maps.
         guard let mapsData = fileWrappers[Path.maps.rawValue]?.regularFileContents,
@@ -110,6 +117,7 @@ extension Dungeon: @preconcurrency ReferenceFileDocument {
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
 
         return try Snapshot(
+            camerasData: encoder.encode(cameras),
             dungeonData: encoder.encode(self),
             mapsData: encoder.encode(maps),
             mapsFileWrapper: mapsFileWrapper,
@@ -129,6 +137,7 @@ extension Dungeon: @preconcurrency ReferenceFileDocument {
     /// - Returns: Newly created FileWrapper.
     func fileWrapper(snapshot: Snapshot, existingFile _: FileWrapper?) throws -> FileWrapper {
         FileWrapper(directoryWithFileWrappers: [
+            Path.cameras.rawValue: FileWrapper(regularFileWithContents: snapshot.camerasData),
             Path.dungeon.rawValue: FileWrapper(regularFileWithContents: snapshot.dungeonData),
             Path.maps.rawValue: FileWrapper(regularFileWithContents: snapshot.mapsData),
             Path.mapsDir.rawValue: snapshot.mapsFileWrapper,

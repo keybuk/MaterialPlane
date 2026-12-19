@@ -19,6 +19,31 @@ struct DungeonCodableTests {
         let json = """
         {
             "gridSize": [ 100, 100 ],
+            "selection": [
+                "\(keys[0].uuidString)",
+                "\(keys[1].uuidString)"
+            ]
+        }
+        """
+
+        let value = try JSONDecoder().decode(Dungeon.self, from: #require(json.data(using: .utf8)))
+
+        #expect(value.gridSize == .square(100))
+        #expect(value.selection == keys)
+
+        // The cameras, maps and tokens aren't part of the JSON.
+        #expect(value.cameras.dungeonMaster == Camera())
+        #expect(value.cameras.player == Camera())
+        #expect(value.maps.isEmpty)
+        #expect(value.tokens.isEmpty)
+    }
+
+    @Test
+    func `init(from:) decodes cameras of the old format`() throws {
+        let keys: OrderedSet<Dungeon.Key> = [Dungeon.Key(), Dungeon.Key()]
+        let json = """
+        {
+            "gridSize": [ 100, 100 ],
             "camera": {
                 "dungeonMaster": {
                     "position": [ 50, 100 ],
@@ -78,10 +103,13 @@ struct DungeonCodableTests {
         let value = try JSONDecoder().decode(Dungeon.self, from: data)
 
         #expect(value.gridSize == dungeon.gridSize)
-        #expect(value.cameras.dungeonMaster == dungeon.cameras.dungeonMaster)
-        #expect(value.cameras.player == dungeon.cameras.player)
         #expect(value.selection == dungeon.selection)
 
+        // The cameras are saved in a file of their own.
+        #expect(value.cameras.dungeonMaster == Camera())
+        #expect(value.cameras.player == Camera())
+
+        #expect(jsonSerialization["camera"] == nil)
         #expect(jsonSerialization["maps"] == nil)
         #expect(jsonSerialization["tokens"] == nil)
     }

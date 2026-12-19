@@ -63,6 +63,9 @@ struct DungeonDocumentInitTests {
         dungeon.selection = tokens.keys
 
         let fileWrapper = try FileWrapper(directoryWithFileWrappers: [
+            Dungeon.Path.cameras.rawValue: FileWrapper(
+                regularFileWithContents: JSONEncoder().encode(dungeon.cameras),
+            ),
             Dungeon.Path.dungeon.rawValue: FileWrapper(regularFileWithContents: JSONEncoder().encode(dungeon)),
             Dungeon.Path.maps.rawValue: FileWrapper(regularFileWithContents: JSONEncoder().encode(maps)),
             Dungeon.Path.mapsDir.rawValue: mapsFileWrappers,
@@ -100,6 +103,62 @@ struct DungeonDocumentInitTests {
         #expect(value.selection == [])
         #expect(value.maps == [:])
         #expect(value.tokens == [:])
+    }
+
+    @Test
+    func `init(fileWrapper:) parses cameras of the old format`() throws {
+        let maps: OrderedDictionary<Dungeon.Key, Map> = [:]
+        let tokens: OrderedDictionary<Dungeon.Key, Token> = [:]
+        let json = """
+        {
+            "gridSize": [ 100, 100 ],
+            "camera": {
+                "dungeonMaster": {
+                    "position": [ 50, 100 ],
+                    "scale": [ 2, 2 ],
+                    "rotation": 0
+                },
+                "player": {
+                    "position": [ 150, 200 ],
+                    "scale": [ 3, 3 ],
+                    "rotation": 0
+                }
+            },
+            "selection": []
+        }
+        """
+
+        let fileWrapper = try FileWrapper(directoryWithFileWrappers: [
+            Dungeon.Path.dungeon.rawValue: FileWrapper(regularFileWithContents: #require(json.data(using: .utf8))),
+            Dungeon.Path.maps.rawValue: FileWrapper(regularFileWithContents: JSONEncoder().encode(maps)),
+            Dungeon.Path.mapsDir.rawValue: FileWrapper(directoryWithFileWrappers: [:]),
+            Dungeon.Path.tokens.rawValue: FileWrapper(regularFileWithContents: JSONEncoder().encode(tokens)),
+            Dungeon.Path.tokensDir.rawValue: FileWrapper(directoryWithFileWrappers: [:]),
+        ])
+
+        let value = try Dungeon(fileWrapper: fileWrapper)
+
+        #expect(value.cameras.dungeonMaster == Camera(position: CGPoint(x: 50, y: 100), scale: .square(2)))
+        #expect(value.cameras.player == Camera(position: CGPoint(x: 150, y: 200), scale: .square(3)))
+    }
+
+    @Test
+    func `init(fileWrapper:) throws when Cameras JSON is corrupt`() throws {
+        let maps: OrderedDictionary<Dungeon.Key, Map> = [:]
+        let tokens: OrderedDictionary<Dungeon.Key, Token> = [:]
+
+        let fileWrapper = try FileWrapper(directoryWithFileWrappers: [
+            Dungeon.Path.cameras.rawValue: FileWrapper(regularFileWithContents: Data("{".utf8)),
+            Dungeon.Path.dungeon.rawValue: FileWrapper(regularFileWithContents: JSONEncoder().encode(Dungeon())),
+            Dungeon.Path.maps.rawValue: FileWrapper(regularFileWithContents: JSONEncoder().encode(maps)),
+            Dungeon.Path.mapsDir.rawValue: FileWrapper(directoryWithFileWrappers: [:]),
+            Dungeon.Path.tokens.rawValue: FileWrapper(regularFileWithContents: JSONEncoder().encode(tokens)),
+            Dungeon.Path.tokensDir.rawValue: FileWrapper(directoryWithFileWrappers: [:]),
+        ])
+
+        #expect(throws: DecodingError.self) {
+            try Dungeon(fileWrapper: fileWrapper)
+        }
     }
 
     @Test
@@ -270,9 +329,12 @@ struct DungeonDocumentSnapshotTests {
 
         let snapshot = try dungeon.snapshot(contentType: .dungeon)
 
+        let decodedCameras = try JSONDecoder().decode(Dungeon.Cameras.self, from: snapshot.camerasData)
+        #expect(decodedCameras.dungeonMaster == dungeon.cameras.dungeonMaster)
+        #expect(decodedCameras.player == dungeon.cameras.player)
+
         let decodedDungeon = try JSONDecoder().decode(Dungeon.self, from: snapshot.dungeonData)
         #expect(decodedDungeon.gridSize == dungeon.gridSize)
-        #expect(decodedDungeon.cameras.dungeonMaster == dungeon.cameras.dungeonMaster)
         #expect(decodedDungeon.selection == dungeon.selection)
 
         let decodedMaps = try JSONDecoder().decode(OrderedDictionary<Dungeon.Key, Map>.self, from: snapshot.mapsData)
@@ -342,6 +404,9 @@ struct DungeonDocumentFileWrapperTests {
 
         #expect(fileWrapper.isDirectory)
         let fileWrappers = try #require(fileWrapper.fileWrappers)
+
+        #expect(fileWrappers[Dungeon.Path.cameras.rawValue]?.isRegularFile == true)
+        #expect(fileWrappers[Dungeon.Path.cameras.rawValue]?.regularFileContents?.isEmpty == false)
 
         #expect(fileWrappers[Dungeon.Path.dungeon.rawValue]?.isRegularFile == true)
         #expect(fileWrappers[Dungeon.Path.dungeon.rawValue]?.regularFileContents?.isEmpty == false)
