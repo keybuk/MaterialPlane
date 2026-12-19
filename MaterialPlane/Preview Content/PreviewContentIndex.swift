@@ -9,7 +9,7 @@ import FifthEdition
 import SwiftData
 import SwiftUI
 
-/// Preview modifier providing a model container with the ``PreviewContent`` data imported.
+/// Preview modifier providing a model container with the preview content imported.
 ///
 /// Use the ``SwiftUICore/PreviewTrait/contentIndex`` trait for previews of views that query the imported content:
 ///
@@ -20,7 +20,7 @@ import SwiftUI
 /// ```
 struct PreviewContentIndex: PreviewModifier {
     /// Creates an in-memory model container, shared by all previews using this modifier, with an imported
-    /// `ContentIndex` holding every creature in ``PreviewContent``.
+    /// `ContentIndex` holding every creature in the preview content.
     /// - Returns: Model container.
     static func makeSharedContext() async throws -> ModelContainer {
         let modelContainer = try ModelContainer(
@@ -29,7 +29,7 @@ struct PreviewContentIndex: PreviewModifier {
             configurations: ModelConfiguration(isStoredInMemoryOnly: true),
         )
 
-        let releasesURL = PreviewContent.url.appending(path: "releases")
+        let releasesURL = URL.previewContent.appending(path: "releases")
         let sourceReleases = try await GitHubRelease.releasesFrom(url: releasesURL.appending(path: "5etools-src.json"))
         let imageReleases = try await GitHubRelease.releasesFrom(url: releasesURL.appending(path: "5etools-img.json"))
         guard let sourceRelease = sourceReleases.first,
@@ -41,7 +41,7 @@ struct PreviewContentIndex: PreviewModifier {
 
         contentIndex.shouldImport = true
         contentIndex.isImported = true
-        for creature in PreviewContent.creatures {
+        for creature in Creature.previews {
             guard let creatureIndex = CreatureIndex(creature) else {
                 preconditionFailure("\(creature.name) (\(creature.source)) could not be indexed")
             }
@@ -66,7 +66,7 @@ struct PreviewContentIndex: PreviewModifier {
 
 @MainActor
 extension PreviewTrait where T == Preview.ViewTraits {
-    /// Model container with the ``PreviewContent`` data imported.
+    /// Model container with the preview content imported.
     static var contentIndex: Self {
         .modifier(PreviewContentIndex())
     }
