@@ -5,6 +5,7 @@
 //  Created by Scott James Remnant on 3/23/26.
 //
 
+import ExpectToEventuallyEqual
 import Foundation
 import SpriteKit
 import Testing
@@ -60,6 +61,28 @@ struct MapNodeInitTests {
 
         // Video won't be loaded yet.
         #expect(mapNode.videoNode?.size == .zero)
+    }
+
+    @Test
+    func `init(forKey:url:) sizes VideoNode once video is loaded`() async throws {
+        let map = try Map(
+            position: CGPoint(x: 150, y: 200),
+            asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
+        )
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        mapNode.map = map
+
+        try await expectToEventuallyEqual(actual: {
+            mapNode.videoNode?.size != .zero
+        }, expected: true, timeout: 30)
+
+        let size = try #require(mapNode.videoNode?.size)
+        #expect(size.width > 0)
+        #expect(size.height > 0)
+        #expect((size.width / size.height).isAlmostEqual(to: 32.0 / 18.0, tolerance: 0.01))
+
+        // The next update lays the node out again, now that the size is known.
+        #expect(mapNode.map == nil)
     }
 }
 
