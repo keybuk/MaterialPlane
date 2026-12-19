@@ -66,12 +66,12 @@ struct CreatureView: View {
 
 #Preview("Modern") {
     ScrollView {
-        CreatureView(creature: PreviewContent.creature("Adult Red Dragon", source: "XMM"))
+        CreatureView(creature: Creature.preview("Adult Red Dragon", source: "XMM"))
     }
 }
 
 #Preview("Legacy") {
     ScrollView {
-        CreatureView(creature: PreviewContent.creature("Adult Red Dragon", source: "MM"))
+        CreatureView(creature: Creature.preview("Adult Red Dragon", source: "MM"))
     }
 }
