@@ -12,7 +12,7 @@ extension Dungeon: Codable {
     enum CodingKeys: String, CodingKey {
         case gridSize
         case selection
-        case camera
+        case cameras = "camera"
     }
 
     convenience init(from decoder: any Decoder) throws {
@@ -20,7 +20,7 @@ extension Dungeon: Codable {
 
         let container = try decoder.container(keyedBy: CodingKeys.self)
         gridSize = try container.decode(CGSize.self, forKey: .gridSize)
-        camera = try container.decode(Cameras.self, forKey: .camera)
+        cameras = try container.decode(Cameras.self, forKey: .cameras)
         selection = try container.decode(OrderedSet<Key>.self, forKey: .selection)
     }
 
@@ -28,25 +28,6 @@ extension Dungeon: Codable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(gridSize, forKey: .gridSize)
         try container.encode(selection, forKey: .selection)
-        try container.encode(camera, forKey: .camera)
-    }
-}
-
-extension Dungeon.Cameras: Codable {
-    enum CodingKeys: String, CodingKey {
-        case dungeonMaster
-        case player
-    }
-
-    init(from decoder: any Decoder) throws {
-        let nested = try decoder.container(keyedBy: CodingKeys.self)
-        self[.dungeonMaster] = try nested.decode(Camera.self, forKey: .dungeonMaster)
-        self[.player] = try nested.decode(Camera.self, forKey: .player)
-    }
-
-    func encode(to encoder: any Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(self[.dungeonMaster], forKey: .dungeonMaster)
-        try container.encode(self[.player], forKey: .player)
+        try container.encode(cameras, forKey: .cameras)
     }
 }

@@ -42,12 +42,12 @@ struct DungeonCodableTests {
 
         #expect(value.gridSize == .square(100))
         #expect(value.selection == keys)
-        #expect(value.camera[.dungeonMaster] == Camera(
+        #expect(value.cameras.dungeonMaster == Camera(
             position: CGPoint(x: 50, y: 100),
             scale: .square(2),
             rotation: .pi / 2,
         ))
-        #expect(value.camera[.player] == Camera(
+        #expect(value.cameras.player == Camera(
             position: CGPoint(x: 150, y: 200),
             scale: .square(3),
             rotation: .pi / 3,
@@ -61,12 +61,12 @@ struct DungeonCodableTests {
     func `encode(to:) decodes as expected`() throws {
         let dungeon = Dungeon()
         dungeon.gridSize = .square(75)
-        dungeon.camera[.dungeonMaster] = Camera(
+        dungeon.cameras.dungeonMaster = Camera(
             position: CGPoint(x: 50, y: 100),
             scale: .square(2),
             rotation: .pi / 2,
         )
-        dungeon.camera[.player] = Camera(
+        dungeon.cameras.player = Camera(
             position: CGPoint(x: 150, y: 200),
             scale: .square(3),
             rotation: .pi / 3,
@@ -78,8 +78,8 @@ struct DungeonCodableTests {
         let value = try JSONDecoder().decode(Dungeon.self, from: data)
 
         #expect(value.gridSize == dungeon.gridSize)
-        #expect(value.camera[.dungeonMaster] == dungeon.camera[.dungeonMaster])
-        #expect(value.camera[.player] == dungeon.camera[.player])
+        #expect(value.cameras.dungeonMaster == dungeon.cameras.dungeonMaster)
+        #expect(value.cameras.player == dungeon.cameras.player)
         #expect(value.selection == dungeon.selection)
 
         #expect(jsonSerialization["maps"] == nil)

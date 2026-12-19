@@ -333,7 +333,7 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
             let tokens = try pasteboardItems.compactMap { try $0.token }
             guard !tokens.isEmpty else { return }
 
-            scene.dungeon.addTokens(tokens, within: scene.dungeon.camera[scene.role].frame, actionName: "Paste")
+            scene.dungeon.addTokens(tokens, within: scene.dungeon.cameras[scene.role].frame, actionName: "Paste")
         } catch {
             print("Failed to read from pasteboard: \(error.localizedDescription)")
         }

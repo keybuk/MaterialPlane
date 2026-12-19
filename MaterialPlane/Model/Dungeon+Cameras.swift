@@ -8,27 +8,47 @@
 import Foundation
 
 extension Dungeon {
+    /// Cameras of a dungeon, one for each role.
     struct Cameras {
-        private var cameras: [Role: Camera] = [:]
+        /// Camera of the Dungeon Master view.
+        var dungeonMaster = Camera()
 
+        /// Camera of the Player view.
+        var player = Camera()
+
+        /// Accesses the camera for a role.
+        /// - Parameter role: Role of the view the camera is for.
         subscript(_ role: Role) -> Camera {
-            get { cameras[role, default: Camera()] }
-            set { cameras[role] = newValue }
+            get {
+                switch role {
+                case .dungeonMaster: dungeonMaster
+                case .player: player
+                }
+            }
+            set {
+                switch role {
+                case .dungeonMaster: dungeonMaster = newValue
+                case .player: player = newValue
+                }
+            }
         }
 
-        /// Update camera in place.
+        /// Update a camera in place.
         /// - Parameters:
-        ///   - role: Camera role to update..
+        ///   - role: Role of the view the camera is for.
         ///   - body: A function that performs an in-place mutation on the camera.
-        /// - Returns: The replaced value or `nil` if it does not exist.
-        ///
-        /// The camera is updated in a task on the main actor to avoid view update conflicts.
+        /// - Returns: The camera before it was updated.
+        /// - Throws: The error thrown by `body`.
         @discardableResult
         mutating func update<E>(_ role: Role,
                                 with body: (inout Camera) throws(E) -> Void)
-            throws(E) -> Camera?
+            throws(E) -> Camera
         {
-            try cameras.updateValue(forKey: role, default: Camera(), with: body)
+            let oldCamera = self[role]
+            try body(&self[role])
+            return oldCamera
         }
     }
 }
+
+extension Dungeon.Cameras: Codable {}

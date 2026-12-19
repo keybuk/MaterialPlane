@@ -22,8 +22,8 @@ struct DungeonInitTests {
     @Test
     func `init() sets default cameras`() {
         let dungeon = Dungeon()
-        #expect(dungeon.camera[.dungeonMaster] == Camera())
-        #expect(dungeon.camera[.player] == Camera())
+        #expect(dungeon.cameras.dungeonMaster == Camera())
+        #expect(dungeon.cameras.player == Camera())
     }
 
     @Test
