@@ -2,7 +2,7 @@
 //  PreviewContentTests.swift
 //  MaterialPlaneTests
 //
-//  Created by Claude on 12/18/26.
+//  Created by Scott James Remnant on 12/18/26.
 //
 
 import FifthEdition
