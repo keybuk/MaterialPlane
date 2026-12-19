@@ -131,7 +131,7 @@ extension Dungeon: DocumentReader {
     /// - Throws: `CocoaError(.fileReadCorruptFile)` if the document is incomplete, or a decoding error.
     @concurrent
     func read(from source: URL, progress _: consuming Subprogress) async throws -> sending Snapshot {
-        try Snapshot(contentsOf: source)
+        try Snapshot(contentsOf: source, modelContainer: modelContainer)
     }
 }
 

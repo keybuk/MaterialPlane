@@ -6,6 +6,7 @@
 //
 
 import CoreGraphics
+import FifthEdition
 import Foundation
 import OrderedCollections
 import Testing
@@ -199,6 +200,33 @@ struct DungeonSnapshotInitTests {
         #expect(value.tokens == tokens)
         #expect(value.selection == snapshot.selection)
         #expect(value.assetURLs == [:])
+    }
+
+    @Test
+    func `init(contentsOf:modelContainer:) replaces creatures that can't be decoded`() async throws {
+        let maps: OrderedDictionary<Dungeon.Key, Map> = [:]
+        let key = Dungeon.Key()
+        let tokens: OrderedDictionary<Dungeon.Key, Token> = [
+            key: Token(creature: Creature(name: "Goblin Warrior", source: "XMM"), asset: .filename("token.webp")),
+        ]
+
+        // Give the creature an action with the empty entry that older versions of FifthEdition saved.
+        let tokensJSON = try String(decoding: JSONEncoder().encode(tokens), as: UTF8.self)
+            .replacing(#""source":"XMM""#, with: #""source":"XMM","action":[{"name":"Scimitar","entries":[{}]}]"#)
+
+        let package = try TemporaryPackage(
+            assetFiles: ["token.webp": Resource["token-goblin-1024", extension: "webp"]],
+            dungeon: JSONEncoder().encode(Dungeon.Snapshot()),
+            maps: JSONEncoder().encode(maps),
+            tokens: Data(tokensJSON.utf8),
+        )
+
+        let value = try await Dungeon.Snapshot(
+            contentsOf: package.url,
+            modelContainer: PreviewContentIndex.makeSharedContext(),
+        )
+
+        #expect(value.tokens[key]?.creature == Creature.preview("Goblin Warrior", source: "XMM"))
     }
 
     @Test

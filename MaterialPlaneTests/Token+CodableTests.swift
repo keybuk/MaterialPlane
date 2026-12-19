@@ -8,6 +8,7 @@
 import CoreGraphics
 import FifthEdition
 import Foundation
+import SwiftData
 import Testing
 @testable import MaterialPlane
 
@@ -54,6 +55,98 @@ struct TokenCodableTests {
         #expect(value.creature != nil)
         #expect(value.creature?.name == "Goblin Warrior")
         #expect(value.creature?.source == "TEST")
+    }
+
+    @MainActor
+    @Test
+    func `init(from:) with Creature that can't be decoded replaces it`() async throws {
+        let json = """
+        {
+            "position": [ 0, 0 ],
+            "size": [ 50, 50 ],
+            "rotation": 0,
+            "token": "Goblin Warrior.webp",
+            "creature": {
+                "name": "Goblin Warrior",
+                "source": "XMM",
+                "action": [ { "name": "Scimitar", "entries": [ {} ] } ]
+            }
+        }
+        """
+        let decoder = JSONDecoder()
+        decoder.userInfo[.modelContainer] = try await PreviewContentIndex.makeSharedContext()
+        let value = try decoder.decode(Token.self, from: #require(json.data(using: .utf8)))
+
+        #expect(value.creature == Creature.preview("Goblin Warrior", source: "XMM"))
+    }
+
+    @Test
+    func `init(from:) with Creature that can't be decoded and no model container`() {
+        let json = """
+        {
+            "position": [ 0, 0 ],
+            "size": [ 50, 50 ],
+            "rotation": 0,
+            "token": "Goblin Warrior.webp",
+            "creature": {
+                "name": "Goblin Warrior",
+                "source": "XMM",
+                "action": [ { "name": "Scimitar", "entries": [ {} ] } ]
+            }
+        }
+        """
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(Token.self, from: #require(json.data(using: .utf8)))
+        }
+    }
+
+    @Test
+    func `init(from:) with Creature that can't be decoded and no content imported`() throws {
+        let json = """
+        {
+            "position": [ 0, 0 ],
+            "size": [ 50, 50 ],
+            "rotation": 0,
+            "token": "Goblin Warrior.webp",
+            "creature": {
+                "name": "Goblin Warrior",
+                "source": "XMM",
+                "action": [ { "name": "Scimitar", "entries": [ {} ] } ]
+            }
+        }
+        """
+        let decoder = JSONDecoder()
+        decoder.userInfo[.modelContainer] = try ModelContainer(
+            for: ContentIndex.self,
+            CreatureIndex.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true),
+        )
+        #expect(throws: Token.CreatureError.self) {
+            try decoder.decode(Token.self, from: #require(json.data(using: .utf8)))
+        }
+    }
+
+    @MainActor
+    @Test
+    func `init(from:) with Creature that can't be decoded and isn't imported`() async throws {
+        let json = """
+        {
+            "position": [ 0, 0 ],
+            "size": [ 50, 50 ],
+            "rotation": 0,
+            "token": "Goblin Warrior.webp",
+            "creature": {
+                "name": "Goblin Champion",
+                "source": "XMM",
+                "action": [ { "name": "Scimitar", "entries": [ {} ] } ]
+            }
+        }
+        """
+        let decoder = JSONDecoder()
+        decoder.userInfo[.modelContainer] = try await PreviewContentIndex.makeSharedContext()
+        #expect(throws: Token.CreatureError.self) {
+            try decoder.decode(Token.self, from: #require(json.data(using: .utf8)))
+        }
     }
 
     @Test
