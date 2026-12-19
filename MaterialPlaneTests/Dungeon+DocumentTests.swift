@@ -340,7 +340,7 @@ struct DungeonDocumentSnapshotTests {
         let decodedMaps = try JSONDecoder().decode(OrderedDictionary<Dungeon.Key, Map>.self, from: snapshot.mapsData)
         #expect(decodedMaps.keys == dungeon.maps.keys)
 
-        #expect(snapshot.mapsFileWrapper.isDirectory)
+        #expect(snapshot.assetsFileWrapper.isDirectory)
 
         for (key, map) in dungeon.maps {
             // The Map FileWrapper filename should have been updated.
@@ -350,7 +350,7 @@ struct DungeonDocumentSnapshotTests {
             #expect(decodedMaps[key]?.position == map.position)
             #expect(decodedMaps[key]?.fileWrapper.filename == filename)
 
-            #expect(snapshot.mapsFileWrapper.fileWrappers?[filename] === map.fileWrapper)
+            #expect(snapshot.assetsFileWrapper.fileWrappers?[filename] === map.fileWrapper)
         }
 
         let decodedTokens = try JSONDecoder().decode(
@@ -358,8 +358,6 @@ struct DungeonDocumentSnapshotTests {
             from: snapshot.tokensData,
         )
         #expect(decodedTokens.keys == dungeon.tokens.keys)
-
-        #expect(snapshot.tokensFileWrapper.isDirectory)
 
         for (key, token) in dungeon.tokens {
             // The Token FileWrapper filename should have been updated.
@@ -369,8 +367,31 @@ struct DungeonDocumentSnapshotTests {
             #expect(decodedTokens[key]?.position == token.position)
             #expect(decodedTokens[key]?.fileWrapper.filename == filename)
 
-            #expect(snapshot.tokensFileWrapper.fileWrappers?[filename] === token.fileWrapper)
+            #expect(snapshot.assetsFileWrapper.fileWrappers?[filename] === token.fileWrapper)
         }
+    }
+
+    @Test
+    func `snapshot(contentType:) gives a map and a token with the same name different filenames`() throws {
+        let dungeon = Dungeon()
+        dungeon.maps = try [
+            Dungeon.Key(): Map(
+                fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+            ),
+        ]
+        dungeon.tokens = try [
+            Dungeon.Key(): Token(
+                fileWrapper: FileWrapper(url: Resource["token-goblin-1024", extension: "webp"]),
+            ),
+        ]
+
+        let snapshot = try dungeon.snapshot(contentType: .dungeon)
+
+        let mapFilename = try #require(dungeon.maps.values[0].fileWrapper.filename)
+        let tokenFilename = try #require(dungeon.tokens.values[0].fileWrapper.filename)
+        #expect(mapFilename != tokenFilename)
+        #expect(snapshot.assetsFileWrapper.fileWrappers?[mapFilename] === dungeon.maps.values[0].fileWrapper)
+        #expect(snapshot.assetsFileWrapper.fileWrappers?[tokenFilename] === dungeon.tokens.values[0].fileWrapper)
     }
 }
 
@@ -405,6 +426,10 @@ struct DungeonDocumentFileWrapperTests {
         #expect(fileWrapper.isDirectory)
         let fileWrappers = try #require(fileWrapper.fileWrappers)
 
+        let assetsFileWrappers = try #require(fileWrappers[Dungeon.Path.assetsDir.rawValue]?.fileWrappers)
+        try #expect(assetsFileWrappers[#require(dungeon.maps.values[0].fileWrapper.filename)] != nil)
+        try #expect(assetsFileWrappers[#require(dungeon.tokens.values[0].fileWrapper.filename)] != nil)
+
         #expect(fileWrappers[Dungeon.Path.cameras.rawValue]?.isRegularFile == true)
         #expect(fileWrappers[Dungeon.Path.cameras.rawValue]?.regularFileContents?.isEmpty == false)
 
@@ -414,18 +439,12 @@ struct DungeonDocumentFileWrapperTests {
         #expect(fileWrappers[Dungeon.Path.maps.rawValue]?.isRegularFile == true)
         #expect(fileWrappers[Dungeon.Path.maps.rawValue]?.regularFileContents?.isEmpty == false)
 
-        #expect(fileWrappers[Dungeon.Path.mapsDir.rawValue]?.isDirectory == true)
-        #expect(fileWrappers[Dungeon.Path.mapsDir.rawValue]?.fileWrappers?.isEmpty == false)
-        try #expect(fileWrappers[Dungeon.Path.mapsDir.rawValue]?
-            .fileWrappers?[#require(dungeon.maps.values[0].fileWrapper.filename)] != nil)
+        #expect(fileWrappers[Dungeon.Path.mapsDir.rawValue] == nil)
 
         #expect(fileWrappers[Dungeon.Path.tokens.rawValue]?.isRegularFile == true)
         #expect(fileWrappers[Dungeon.Path.tokens.rawValue]?.regularFileContents?.isEmpty == false)
 
-        #expect(fileWrappers[Dungeon.Path.tokensDir.rawValue]?.isDirectory == true)
-        #expect(fileWrappers[Dungeon.Path.tokensDir.rawValue]?.fileWrappers?.isEmpty == false)
-        try #expect(fileWrappers[Dungeon.Path.tokensDir.rawValue]?
-            .fileWrappers?[#require(dungeon.tokens.values[0].fileWrapper.filename)] != nil)
+        #expect(fileWrappers[Dungeon.Path.tokensDir.rawValue] == nil)
     }
 
     @Test
