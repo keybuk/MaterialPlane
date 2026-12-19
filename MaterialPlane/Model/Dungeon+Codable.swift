@@ -20,7 +20,12 @@ extension Dungeon: Codable {
 
         let container = try decoder.container(keyedBy: CodingKeys.self)
         gridSize = try container.decode(CGSize.self, forKey: .gridSize)
-        cameras = try container.decode(Cameras.self, forKey: .cameras)
+
+        // Documents saved before the cameras had a file of their own hold them here.
+        if let cameras = try container.decodeIfPresent(Cameras.self, forKey: .cameras) {
+            self.cameras = cameras
+        }
+
         selection = try container.decode(OrderedSet<Key>.self, forKey: .selection)
     }
 
@@ -28,6 +33,5 @@ extension Dungeon: Codable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(gridSize, forKey: .gridSize)
         try container.encode(selection, forKey: .selection)
-        try container.encode(cameras, forKey: .cameras)
     }
 }
