@@ -9,7 +9,7 @@ import OrderedCollections
 import SwiftUI
 
 struct PasteboardCommands: Commands {
-    @FocusedBinding(\.camera) private var camera
+    @FocusedBinding(\.dungeonMasterCamera) private var dungeonMasterCamera
     @FocusedBinding(\.editor) private var editor
     @FocusedObject private var dungeon: Dungeon?
 
@@ -54,7 +54,7 @@ struct PasteboardCommands: Commands {
                     dungeon.tokens[key]
                 }
 
-                dungeon.addTokens(tokens, within: camera?.frame, actionName: "Duplicate")
+                dungeon.addTokens(tokens, within: dungeonMasterCamera?.frame, actionName: "Duplicate")
             } label: {
                 Label("Duplicate", systemImage: "plus.square.on.square")
             }

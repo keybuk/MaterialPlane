@@ -26,8 +26,8 @@ struct PlayerView: View {
         )
         .toolbarBackground(.hidden, for: .windowToolbar)
         .focusedSceneObject(dungeon)
+        .focusedSceneValue(\.playerCamera, $dungeon.cameras.player)
         .focusedSceneValue(session)
-        .focusedSceneValue(\.camera, $dungeon.cameras.player)
         .onChange(of: ObjectIdentifier(dungeon), initial: true) { _, _ in
             print("💾 Player")
             print("session = \(session.id)")
