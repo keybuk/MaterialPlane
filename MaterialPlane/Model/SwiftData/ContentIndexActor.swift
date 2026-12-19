@@ -83,6 +83,13 @@ final actor ContentIndexActor {
         try modelContext.save()
     }
 
+    /// Whether the release of ``contentIndex`` was imported before in an older format.
+    /// - Returns: `true` if the release is being imported again.
+    func isImportedInOlderFormat() throws -> Bool {
+        guard let contentIndex else { preconditionFailure("ContentIndex missing") }
+        return try modelContext.fetchCount(ContentIndex.fetchDescriptorForOlderFormat(of: contentIndex.name)) > 0
+    }
+
     /// Import a creature into the content.
     /// - Parameter creature: Creature to import.
     /// - Returns: `true` if the creature was successfully imported.
@@ -99,6 +106,9 @@ final actor ContentIndexActor {
         guard let contentIndex else { preconditionFailure("ContentIndex missing") }
         contentIndex.shouldImport = imported
         contentIndex.isImported = imported
+        if imported {
+            contentIndex.format = ContentIndex.currentFormat
+        }
         try modelContext.save()
     }
 

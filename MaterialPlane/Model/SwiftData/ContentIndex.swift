@@ -11,6 +11,12 @@ import SwiftData
 
 @Model
 final class ContentIndex {
+    /// Format of the creatures imported by this version of the app.
+    ///
+    /// Increase this when a FifthEdition update changes how creatures are encoded, so that those imported before
+    /// can't be read.
+    static let currentFormat = 1
+
     var name: String
     var createdAt: Date
 
@@ -26,6 +32,11 @@ final class ContentIndex {
     /// decision has not yet been made.
     var shouldImport: Bool?
 
+    /// Format of the imported creatures.
+    ///
+    /// Content imported in an older format can't be read, and doesn't count as imported.
+    var format: Int = 0
+
     @Relationship(deleteRule: .cascade)
     var creatureIndexes = [CreatureIndex]()
 
@@ -37,6 +48,7 @@ final class ContentIndex {
 
         self.name = name
         createdAt = sourceRelease.createdAt
+        format = Self.currentFormat
 
         do {
             sourceReleaseData = try JSONEncoder().encode(sourceRelease)

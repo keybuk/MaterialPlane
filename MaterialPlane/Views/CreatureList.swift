@@ -28,10 +28,11 @@ struct CreatureList: View {
                 true
             }
         }
+        // Predicates can't reference static properties, so capture the format and sources as local values.
+        let currentFormat = ContentIndex.currentFormat
         let importedPredicate = #Predicate<CreatureIndex> {
-            $0.contentIndex?.isImported ?? false
+            ($0.contentIndex?.isImported ?? false) && ($0.contentIndex?.format ?? 0) == currentFormat
         }
-        // Predicates can't reference static properties, so capture the sources as a local value.
         let classicSources = Creature.classicSources
         let classicSourcesPredicate = #Predicate<CreatureIndex> {
             classicSources.contains($0.source)

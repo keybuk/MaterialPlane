@@ -23,9 +23,28 @@ extension ContentIndex {
     /// - Parameters:
     ///   - name: name of the rule index.
     /// - Returns: FetchDescriptor.
+    ///
+    /// Content of that name imported in an older format is not returned.
     static func fetchDescriptor(for name: String) -> FetchDescriptor<ContentIndex> {
+        // Predicates can't reference static properties, so capture the format as a local value.
+        let currentFormat = ContentIndex.currentFormat
         var descriptor = FetchDescriptor<ContentIndex>(
-            predicate: #Predicate { $0.name == name },
+            predicate: #Predicate { $0.name == name && (!$0.isImported || $0.format == currentFormat) },
+        )
+        descriptor.fetchLimit = 1
+
+        return descriptor
+    }
+
+    /// Fetch descriptor for the given rule index name, imported in an older format.
+    /// - Parameters:
+    ///   - name: name of the rule index.
+    /// - Returns: FetchDescriptor.
+    static func fetchDescriptorForOlderFormat(of name: String) -> FetchDescriptor<ContentIndex> {
+        // Predicates can't reference static properties, so capture the format as a local value.
+        let currentFormat = ContentIndex.currentFormat
+        var descriptor = FetchDescriptor<ContentIndex>(
+            predicate: #Predicate { $0.name == name && $0.isImported && $0.format != currentFormat },
         )
         descriptor.fetchLimit = 1
 
@@ -34,9 +53,13 @@ extension ContentIndex {
 
     /// Fetch descriptor for the current imported rule index.
     /// - Returns: FetchDescriptor.
+    ///
+    /// Content imported in an older format is not current.
     static func fetchDescriptorForCurrent() -> FetchDescriptor<ContentIndex> {
+        // Predicates can't reference static properties, so capture the format as a local value.
+        let currentFormat = ContentIndex.currentFormat
         var descriptor = FetchDescriptor<ContentIndex>(
-            predicate: #Predicate { $0.isImported == true },
+            predicate: #Predicate { $0.isImported == true && $0.format == currentFormat },
             sortBy: [
                 .init(\.createdAt, order: .reverse),
             ],

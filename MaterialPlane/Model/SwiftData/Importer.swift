@@ -102,8 +102,12 @@ final actor Importer {
             preconditionFailure("Missing release to import")
         }
 
-        // Start downloading the images into the caches directory.
-        async let imageFirstPartURL = imageRelease.downloadIntoCache(activities: activities, urlSession: urlSession)
+        // Start downloading the images into the caches directory, unless this release was imported before in an older
+        // format, since its images are already in place.
+        let isImportedInOlderFormat = try await contentIndexActor.isImportedInOlderFormat()
+        async let downloadedImageFirstPartURL = isImportedInOlderFormat
+            ? nil
+            : imageRelease.downloadIntoCache(activities: activities, urlSession: urlSession)
 
         // Download the source archive, and then import its contents into the index.
         guard let sourceURL = try await sourceRelease.downloadIntoCache(activities: activities, urlSession: urlSession)
@@ -114,7 +118,7 @@ final actor Importer {
 
         let creatures = try await importCreatures(from: sourceArchive)
 
-        let images = Dictionary(creatures.compactMap {
+        var images = Dictionary(creatures.compactMap {
             if let tokenPath = $0.tokenPath, let tokenURL = $0.tokenURL {
                 (tokenPath, tokenURL)
             } else {
@@ -122,14 +126,26 @@ final actor Importer {
             }
         }) { a, _ in a }
 
-        // Wait for the images archive to download, recombine it into a single ZIP we can read, then import images.
-        guard let imageFirstPartURL = try await imageFirstPartURL else {
-            throw Error.missingAssets
+        // When the release was imported before, only the images that have gone missing since are needed.
+        if isImportedInOlderFormat {
+            images = images.filter { !FileManager.default.fileExists(atPath: $0.value.filePath) }
         }
-        let imageURL = try await imageRelease.recombineArchive(imageFirstPartURL, activities: activities)
-        let imageArchive = try Archive(url: imageURL, accessMode: .read)
 
-        try await importImages(images, from: imageArchive)
+        // Wait for the images archive to download, recombine it into a single ZIP we can read, then import images.
+        if !images.isEmpty {
+            let imageFirstPartURL = if isImportedInOlderFormat {
+                try await imageRelease.downloadIntoCache(activities: activities, urlSession: urlSession)
+            } else {
+                try await downloadedImageFirstPartURL
+            }
+            guard let imageFirstPartURL else {
+                throw Error.missingAssets
+            }
+            let imageURL = try await imageRelease.recombineArchive(imageFirstPartURL, activities: activities)
+            let imageArchive = try Archive(url: imageURL, accessMode: .read)
+
+            try await importImages(images, from: imageArchive)
+        }
 
         // Mark the import as complete, then cleanup old content.
         try await contentIndexActor.importComplete(imported: true)
