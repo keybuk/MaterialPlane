@@ -37,6 +37,29 @@ struct ContentIndexActorTests {
     }
 
     @Test
+    func `fetchCurrentContent() with content in an older format`() async throws {
+        let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                CreatureIndex.self,
+                                                configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+
+        let sourceRelease = try #require(await GitHubRelease
+            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+        let imageRelease = try #require(await GitHubRelease
+            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+
+        let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
+                                                     imageRelease: imageRelease))
+        contentIndex.isImported = true
+        contentIndex.format = ContentIndex.currentFormat - 1
+        modelContainer.mainContext.insert(contentIndex)
+        try modelContainer.mainContext.save()
+
+        let contentIndexActor = ContentIndexActor(modelContainer: modelContainer)
+        try await contentIndexActor.fetchCurrentContent()
+        #expect(await contentIndexActor.name == nil)
+    }
+
+    @Test
     func `fetchCurrentContent() with only unimported content`() async throws {
         let modelContainer = try ModelContainer(for: ContentIndex.self,
                                                 CreatureIndex.self,
@@ -189,6 +212,78 @@ struct ContentIndexActorTests {
     }
 
     @Test
+    func `fetchContentFor(sourceRelease:imageRelease:) returns new content for content in an older format`(
+    ) async throws {
+        let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                CreatureIndex.self,
+                                                configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+
+        let sourceRelease = try #require(await GitHubRelease
+            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+        let imageRelease = try #require(await GitHubRelease
+            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+
+        let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
+                                                     imageRelease: imageRelease))
+        contentIndex.isImported = true
+        contentIndex.format = ContentIndex.currentFormat - 1
+        modelContainer.mainContext.insert(contentIndex)
+        try modelContainer.mainContext.save()
+
+        let contentIndexActor = ContentIndexActor(modelContainer: modelContainer)
+        try await contentIndexActor.fetchContentFor(sourceRelease: sourceRelease, imageRelease: imageRelease)
+        #expect(await contentIndexActor.name == sourceRelease.name)
+        #expect(await contentIndexActor.persistentModelID != contentIndex.id)
+
+        #expect(try modelContainer.mainContext.fetchCount(ContentIndex.fetchDescriptorForAll()) == 2)
+    }
+
+    @Test
+    func `isImportedInOlderFormat() with content in an older format`() async throws {
+        let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                CreatureIndex.self,
+                                                configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+
+        let sourceRelease = try #require(await GitHubRelease
+            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+        let imageRelease = try #require(await GitHubRelease
+            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+
+        let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
+                                                     imageRelease: imageRelease))
+        contentIndex.isImported = true
+        contentIndex.format = ContentIndex.currentFormat - 1
+        modelContainer.mainContext.insert(contentIndex)
+        try modelContainer.mainContext.save()
+
+        let contentIndexActor = ContentIndexActor(modelContainer: modelContainer)
+        try await contentIndexActor.fetchContentFor(sourceRelease: sourceRelease, imageRelease: imageRelease)
+        #expect(try await contentIndexActor.isImportedInOlderFormat() == true)
+    }
+
+    @Test
+    func `isImportedInOlderFormat() with imported content`() async throws {
+        let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                CreatureIndex.self,
+                                                configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+
+        let sourceRelease = try #require(await GitHubRelease
+            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+        let imageRelease = try #require(await GitHubRelease
+            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+
+        let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
+                                                     imageRelease: imageRelease))
+        contentIndex.isImported = true
+        modelContainer.mainContext.insert(contentIndex)
+        try modelContainer.mainContext.save()
+
+        let contentIndexActor = ContentIndexActor(modelContainer: modelContainer)
+        try await contentIndexActor.fetchContentFor(sourceRelease: sourceRelease, imageRelease: imageRelease)
+        #expect(try await contentIndexActor.isImportedInOlderFormat() == false)
+    }
+
+    @Test
     func `importCreature(:_)`() async throws {
         let modelContainer = try ModelContainer(for: ContentIndex.self,
                                                 CreatureIndex.self,
@@ -230,9 +325,10 @@ struct ContentIndexActorTests {
         try await contentIndexActor.fetchContentFor(sourceRelease: sourceRelease, imageRelease: imageRelease)
         try await contentIndexActor.importComplete(imported: true)
 
-        // Record should have been saved.
+        // Record should have been saved, in the current format.
         let contentIndexes = try modelContainer.mainContext.fetch(ContentIndex.fetchDescriptorForAll())
         #expect(contentIndexes.count == 1)
+        #expect(contentIndexes[0].format == ContentIndex.currentFormat)
 
         // Should be returned by fetching current content, but not unimported content.
         let persistentModelID = await contentIndexActor.persistentModelID

@@ -150,6 +150,38 @@ struct ImporterTests {
         }
 
         @Test
+        func `checkForUpdate() with import in an older format`() async throws {
+            let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                    CreatureIndex.self,
+                                                    configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+            let importer = await Importer(modelContainer: modelContainer,
+                                          activities: Activities(),
+                                          urlSession: MockURLProtocol.urlSession())
+
+            let sourceRelease = try #require(await GitHubRelease
+                .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+            let imageRelease = try #require(await GitHubRelease
+                .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+
+            try await MainActor.run {
+                let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
+                                                             imageRelease: imageRelease))
+                contentIndex.isImported = true
+                contentIndex.shouldImport = true
+                contentIndex.format = ContentIndex.currentFormat - 1
+                modelContainer.mainContext.insert(contentIndex)
+
+                try modelContainer.mainContext.save()
+            }
+
+            try MockURLProtocol.setResponses()
+
+            let (currentName, latestName) = try await importer.checkForUpdate()
+            #expect(currentName == nil)
+            #expect(latestName == sourceRelease.name)
+        }
+
+        @Test
         func `checkForUpdate() with existing import`() async throws {
             let modelContainer = try ModelContainer(for: ContentIndex.self,
                                                     CreatureIndex.self,
@@ -496,6 +528,48 @@ struct ImporterTests {
             #expect(throws: NSError.self) {
                 try imageRelease.recombinedURL.checkResourceIsReachable()
             }
+        }
+
+        @Test
+        func `importContent() again for import in an older format`() async throws {
+            let modelContainer = try ModelContainer(for: ContentIndex.self,
+                                                    CreatureIndex.self,
+                                                    configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+            let importer = Importer(modelContainer: modelContainer,
+                                    activities: Activities(),
+                                    urlSession: MockURLProtocol.urlSession())
+            let (sourceRelease, imageRelease) = try await releases
+
+            try #require(await importer.checkForUpdate() == (nil, sourceRelease.name))
+            try await importer.importContent()
+
+            // Mark the import as an older format.
+            let oldContentIndex = try #require(try modelContainer.mainContext
+                .fetch(ContentIndex.fetchDescriptorForCurrent()).first)
+            oldContentIndex.format = ContentIndex.currentFormat - 1
+            try modelContainer.mainContext.save()
+
+            // The tokens are already in place, so the image archive must not be downloaded.
+            var missingImageRelease = imageRelease
+            for idx in missingImageRelease.assets.indices {
+                missingImageRelease.assets[idx].browserDownloadURL = URL(filePath: "/nonexistent")
+                    .appending(path: missingImageRelease.assets[idx].name)
+            }
+            try MockURLProtocol.setResponses(source: .release(sourceRelease), image: .release(missingImageRelease))
+
+            try #require(await importer.checkForUpdate() == (nil, sourceRelease.name))
+            try await importer.importContent()
+
+            // Check that the content was imported again in the current format, and the older format removed.
+            let contentIndexes = try modelContainer.mainContext.fetch(ContentIndex.fetchDescriptorForAll())
+            #expect(contentIndexes.count == 1)
+            #expect(contentIndexes[0].name == sourceRelease.name)
+            #expect(contentIndexes[0].isImported == true)
+            #expect(contentIndexes[0].format == ContentIndex.currentFormat)
+
+            // Check that creatures were imported with their tokens.
+            #expect(contentIndexes[0].creatureIndexes.count == 1)
+            #expect(try contentIndexes[0].creatureIndexes[0].creature.tokenURL?.checkResourceIsReachable() == true)
         }
     }
 }
