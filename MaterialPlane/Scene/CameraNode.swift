@@ -124,7 +124,7 @@ final class CameraNode: SKCameraNode {
             }
 
             if pressedModifierFlags.contains(.control) {
-                scene.dungeon.camera[.player].moveBy(CGSize(width: delta.x, height: delta.y))
+                scene.dungeon.cameras.player.moveBy(CGSize(width: delta.x, height: delta.y))
             } else {
                 scene.setCamera(position: convert(delta, to: scene))
             }

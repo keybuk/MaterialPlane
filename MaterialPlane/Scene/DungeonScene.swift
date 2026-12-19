@@ -100,11 +100,11 @@ final class DungeonScene: SKScene {
     override func update(_ timeInterval: TimeInterval) {
         #if DEBUG
         debugNode("SceneCenter",
-                  visible: dungeon.camera[role].debugOptions[.sceneCenter],
+                  visible: dungeon.cameras[role].debugOptions[.sceneCenter],
                   node: MarkerNode(.cyan))
 
         cameraNode.debugNode("CameraCenter",
-                             visible: dungeon.camera[role].debugOptions[.cameraCenter],
+                             visible: dungeon.cameras[role].debugOptions[.cameraCenter],
                              node: MarkerNode(.red))
         #endif
 
@@ -135,7 +135,7 @@ final class DungeonScene: SKScene {
             cameraDidChange = false
         } else if cameraChangeTime != nil {
             Task {
-                self.dungeon.camera.update(self.role) { camera in
+                self.dungeon.cameras.update(self.role) { camera in
                     camera.position = self.cameraNode.position
                     camera.scale = self.cameraNode.scale
                     camera.rotation = self.cameraNode.zRotation
@@ -161,7 +161,7 @@ final class DungeonScene: SKScene {
 
             #if DEBUG
             cameraNode.debugNode("Project\(key.nodeName)",
-                                 visible: dungeon.camera[role].debugOptions[.mapBounds],
+                                 visible: dungeon.cameras[role].debugOptions[.mapBounds],
                                  node: ProjectionNode(projecting: mapNode, color: .purple))
             #endif
 
@@ -198,7 +198,7 @@ final class DungeonScene: SKScene {
 
             #if DEBUG
             cameraNode.debugNode("Project\(key.nodeName)",
-                                 visible: dungeon.camera[role].debugOptions[.tokenBounds],
+                                 visible: dungeon.cameras[role].debugOptions[.tokenBounds],
                                  node: ProjectionNode(projecting: tokenNode, color: .brown))
             #endif
 
@@ -234,7 +234,7 @@ final class DungeonScene: SKScene {
         let safeAreaInsets = view?.safeAreaInsets ?? .zero
         let fittedArea = CGRect(origin: .zero, size: size).insetBy(safeAreaInsets.centered)
 
-        let camera = dungeon.camera[role]
+        let camera = dungeon.cameras[role]
 
         // Convert fittedArea into scene coordinates to give the visible portion of the scene.
         let size = convert(fittedArea.size, from: cameraNode)
@@ -290,7 +290,7 @@ final class DungeonScene: SKScene {
 
         if framesDidChange {
             Task {
-                self.dungeon.camera.update(self.role) { camera in
+                self.dungeon.cameras.update(self.role) { camera in
                     camera.size = size
                     camera.fittedPosition = fittedPosition
                     camera.fittedScale = fittedScale
@@ -314,9 +314,9 @@ final class DungeonScene: SKScene {
         let cameraNode = CameraNode()
 
         // Set the initial camera position.
-        cameraNode.position = dungeon.camera[role].position
-        cameraNode.scale = dungeon.camera[role].scale
-        cameraNode.zRotation = dungeon.camera[role].rotation
+        cameraNode.position = dungeon.cameras[role].position
+        cameraNode.scale = dungeon.cameras[role].scale
+        cameraNode.zRotation = dungeon.cameras[role].rotation
 
         addChild(cameraNode)
         self.cameraNode = cameraNode

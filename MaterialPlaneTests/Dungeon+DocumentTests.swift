@@ -30,7 +30,7 @@ struct DungeonDocumentInitTests {
     func `init(fileWrapper:) parses valid document`() throws {
         let dungeon = Dungeon()
         dungeon.gridSize = .square(75)
-        dungeon.camera[.dungeonMaster] = Camera(
+        dungeon.cameras.dungeonMaster = Camera(
             position: CGPoint(x: 10, y: 20),
             scale: .square(2),
         )
@@ -73,7 +73,7 @@ struct DungeonDocumentInitTests {
         let value = try Dungeon(fileWrapper: fileWrapper)
 
         #expect(value.gridSize == dungeon.gridSize)
-        #expect(value.camera[.dungeonMaster] == dungeon.camera[.dungeonMaster])
+        #expect(value.cameras.dungeonMaster == dungeon.cameras.dungeonMaster)
         #expect(value.selection == dungeon.selection)
         #expect(value.maps == maps)
         #expect(value.tokens == tokens)
@@ -96,7 +96,7 @@ struct DungeonDocumentInitTests {
         let value = try Dungeon(fileWrapper: fileWrapper)
 
         #expect(value.gridSize == dungeon.gridSize)
-        #expect(value.camera[.dungeonMaster] == Camera())
+        #expect(value.cameras.dungeonMaster == Camera())
         #expect(value.selection == [])
         #expect(value.maps == [:])
         #expect(value.tokens == [:])
@@ -249,7 +249,7 @@ struct DungeonDocumentSnapshotTests {
     func `snapshot(contentType:) encodes Dungeon and collates FileWrappers`() throws {
         let dungeon = Dungeon()
         dungeon.gridSize = .square(75)
-        dungeon.camera[.dungeonMaster] = Camera(
+        dungeon.cameras.dungeonMaster = Camera(
             position: CGPoint(x: 10, y: 20),
             scale: .square(2),
         )
@@ -272,7 +272,7 @@ struct DungeonDocumentSnapshotTests {
 
         let decodedDungeon = try JSONDecoder().decode(Dungeon.self, from: snapshot.dungeonData)
         #expect(decodedDungeon.gridSize == dungeon.gridSize)
-        #expect(decodedDungeon.camera[.dungeonMaster] == dungeon.camera[.dungeonMaster])
+        #expect(decodedDungeon.cameras.dungeonMaster == dungeon.cameras.dungeonMaster)
         #expect(decodedDungeon.selection == dungeon.selection)
 
         let decodedMaps = try JSONDecoder().decode(OrderedDictionary<Dungeon.Key, Map>.self, from: snapshot.mapsData)
@@ -318,7 +318,7 @@ struct DungeonDocumentFileWrapperTests {
     func `fileWrapper(snapshot:existingFile:) returns directory with expected keys and types`() throws {
         let dungeon = Dungeon()
         dungeon.gridSize = .square(75)
-        dungeon.camera[.dungeonMaster] = Camera(
+        dungeon.cameras.dungeonMaster = Camera(
             position: CGPoint(x: 10, y: 20),
             scale: .square(2),
         )
@@ -367,7 +367,7 @@ struct DungeonDocumentFileWrapperTests {
     func `fileWrapper(snapshot:existingFile:) can be parsed by init(fileWrapper:)`() throws {
         let dungeon = Dungeon()
         dungeon.gridSize = .square(75)
-        dungeon.camera[.dungeonMaster] = Camera(
+        dungeon.cameras.dungeonMaster = Camera(
             position: CGPoint(x: 10, y: 20),
             scale: .square(2),
         )
@@ -392,7 +392,7 @@ struct DungeonDocumentFileWrapperTests {
         let value = try Dungeon(fileWrapper: fileWrapper)
 
         #expect(value.gridSize == dungeon.gridSize)
-        #expect(value.camera[.dungeonMaster] == dungeon.camera[.dungeonMaster])
+        #expect(value.cameras.dungeonMaster == dungeon.cameras.dungeonMaster)
         #expect(value.selection == dungeon.selection)
 
         #expect(value.maps.keys == dungeon.maps.keys)
