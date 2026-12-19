@@ -64,9 +64,9 @@ struct DungeonView: NSViewRepresentable {
         }
 
         // Update the scene camera from SwiftUI.
-        nsView.scene.setCamera(position: dungeon.camera[role].pendingPosition,
-                               scale: dungeon.camera[role].pendingScale,
-                               zRotation: dungeon.camera[role].pendingRotation)
+        nsView.scene.setCamera(position: dungeon.cameras[role].pendingPosition,
+                               scale: dungeon.cameras[role].pendingScale,
+                               zRotation: dungeon.cameras[role].pendingRotation)
 
         // Update the editor from SwiftUI.
         nsView.editor = editor

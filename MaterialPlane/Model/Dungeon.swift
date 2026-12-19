@@ -23,7 +23,7 @@ final class Dungeon: ObservableObject {
     @Published var gridSize = CGSize.square(50)
 
     /// Camera position, scale, and rotation for each role.
-    @Published var camera = Cameras()
+    @Published var cameras = Cameras()
 
     @Published var maps: OrderedDictionary<Key, Map> = [:]
     @Published var tokens: OrderedDictionary<Key, Token> = [:]

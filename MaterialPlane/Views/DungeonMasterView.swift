@@ -64,9 +64,9 @@ struct DungeonMasterView: View {
         .toolbar {
             // Always available toolbars.
             ToolsToolbar(editor: $editor)
-            CameraToolbar(camera: $dungeon.camera[.dungeonMaster])
+            CameraToolbar(camera: $dungeon.cameras.dungeonMaster)
             #if DEBUG
-            DebugToolbar(camera: $dungeon.camera[.dungeonMaster])
+            DebugToolbar(camera: $dungeon.cameras.dungeonMaster)
             #endif
 
             // Tool-specific toolbars.
@@ -77,10 +77,10 @@ struct DungeonMasterView: View {
             #endif
         }
         .mapFileImporter(dungeon: dungeon)
-        .tokenFileImporter(dungeon: dungeon, camera: dungeon.camera[.dungeonMaster])
+        .tokenFileImporter(dungeon: dungeon, camera: dungeon.cameras.dungeonMaster)
         .focusedSceneObject(dungeon)
         .focusedSceneValue(session)
-        .focusedSceneValue(\.camera, $dungeon.camera[.dungeonMaster])
+        .focusedSceneValue(\.camera, $dungeon.cameras.dungeonMaster)
         .focusedSceneValue(\.editor, $editor)
         .onChange(of: ObjectIdentifier(dungeon), initial: true) { _, _ in
             print("💾 Dungeon Master")

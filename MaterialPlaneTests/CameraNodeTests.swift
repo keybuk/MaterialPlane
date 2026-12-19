@@ -98,39 +98,39 @@ struct CameraNodeKeyEventTests {
         let startingPoint = CGPoint(x: 100, y: 100)
         var expectedPoint = startingPoint
         scene.cameraNode.position = .zero
-        dungeon.camera[.player].position = expectedPoint
+        dungeon.cameras.player.position = expectedPoint
 
         // Camera does not move on the initial keyDown event.
         try window.keyDownEvent(keyCode: keyCode, characters: keys, modifierFlags: [.control])
         #expect(scene.cameraNode.position == .zero)
-        #expect(dungeon.camera[.player].position == expectedPoint)
-        #expect(dungeon.camera[.player].pendingPosition == nil)
+        #expect(dungeon.cameras.player.position == expectedPoint)
+        #expect(dungeon.cameras.player.pendingPosition == nil)
 
         // But does move on each call to update().
         scene.cameraNode.update(ProcessInfo.processInfo.systemUptime)
         expectedPoint = CGPoint(x: expectedPoint.x + CameraNode.keyboardPanningSpeed * dx,
                                 y: expectedPoint.y + CameraNode.keyboardPanningSpeed * dy)
         #expect(scene.cameraNode.position == .zero)
-        #expect(dungeon.camera[.player].position == startingPoint)
-        #expect(dungeon.camera[.player].pendingPosition == expectedPoint)
+        #expect(dungeon.cameras.player.position == startingPoint)
+        #expect(dungeon.cameras.player.pendingPosition == expectedPoint)
 
         scene.cameraNode.update(ProcessInfo.processInfo.systemUptime)
         expectedPoint = CGPoint(x: expectedPoint.x + CameraNode.keyboardPanningSpeed * dx,
                                 y: expectedPoint.y + CameraNode.keyboardPanningSpeed * dy)
         #expect(scene.cameraNode.position == .zero)
-        #expect(dungeon.camera[.player].position == startingPoint)
-        #expect(dungeon.camera[.player].pendingPosition == expectedPoint)
+        #expect(dungeon.cameras.player.position == startingPoint)
+        #expect(dungeon.cameras.player.pendingPosition == expectedPoint)
 
         // keyUp event will stop the movement.
         try window.keyUpEvent(keyCode: keyCode, characters: keys, modifierFlags: [.control])
         #expect(scene.cameraNode.position == .zero)
-        #expect(dungeon.camera[.player].position == startingPoint)
-        #expect(dungeon.camera[.player].pendingPosition == expectedPoint)
+        #expect(dungeon.cameras.player.position == startingPoint)
+        #expect(dungeon.cameras.player.pendingPosition == expectedPoint)
 
         scene.cameraNode.update(ProcessInfo.processInfo.systemUptime)
         #expect(scene.cameraNode.position == .zero)
-        #expect(dungeon.camera[.player].position == startingPoint)
-        #expect(dungeon.camera[.player].pendingPosition == expectedPoint)
+        #expect(dungeon.cameras.player.position == startingPoint)
+        #expect(dungeon.cameras.player.pendingPosition == expectedPoint)
     }
 
     @Test(arguments: await movementShortcuts)
@@ -177,45 +177,45 @@ struct CameraNodeKeyEventTests {
         let startingPoint = CGPoint(x: 100, y: 100)
         var expectedPoint = startingPoint
         scene.cameraNode.position = .zero
-        dungeon.camera[.player].position = expectedPoint
+        dungeon.cameras.player.position = expectedPoint
 
         // Camera does not move on the initial keyDown event.
         try window.keyDownEvent(keyCode: keyCode, characters: keys, modifierFlags: [.control])
         #expect(scene.cameraNode.position == .zero)
-        #expect(dungeon.camera[.player].position == expectedPoint)
-        #expect(dungeon.camera[.player].pendingPosition == nil)
+        #expect(dungeon.cameras.player.position == expectedPoint)
+        #expect(dungeon.cameras.player.pendingPosition == nil)
 
         // But does move on the first call to update().
         scene.cameraNode.update(ProcessInfo.processInfo.systemUptime)
         expectedPoint = CGPoint(x: expectedPoint.x + CameraNode.keyboardPanningSpeed * dx,
                                 y: expectedPoint.y + CameraNode.keyboardPanningSpeed * dy)
         #expect(scene.cameraNode.position == .zero)
-        #expect(dungeon.camera[.player].position == startingPoint)
-        #expect(dungeon.camera[.player].pendingPosition == expectedPoint)
+        #expect(dungeon.cameras.player.position == startingPoint)
+        #expect(dungeon.cameras.player.pendingPosition == expectedPoint)
 
         // flagsChanged event does not stop the movement if acceptable modifiers added.
         try window.flagsChangedEvent(keyCode: keyCode, characters: keys, modifierFlags: [.capsLock, .control])
         #expect(scene.cameraNode.position == .zero)
-        #expect(dungeon.camera[.player].position == startingPoint)
-        #expect(dungeon.camera[.player].pendingPosition == expectedPoint)
+        #expect(dungeon.cameras.player.position == startingPoint)
+        #expect(dungeon.cameras.player.pendingPosition == expectedPoint)
 
         scene.cameraNode.update(ProcessInfo.processInfo.systemUptime)
         expectedPoint = CGPoint(x: expectedPoint.x + CameraNode.keyboardPanningSpeed * dx,
                                 y: expectedPoint.y + CameraNode.keyboardPanningSpeed * dy)
         #expect(scene.cameraNode.position == .zero)
-        #expect(dungeon.camera[.player].position == startingPoint)
-        #expect(dungeon.camera[.player].pendingPosition == expectedPoint)
+        #expect(dungeon.cameras.player.position == startingPoint)
+        #expect(dungeon.cameras.player.pendingPosition == expectedPoint)
 
         // flagsChanged event does stop the movement if control removed.
         try window.flagsChangedEvent(keyCode: keyCode, characters: keys, modifierFlags: [])
         #expect(scene.cameraNode.position == .zero)
-        #expect(dungeon.camera[.player].position == startingPoint)
-        #expect(dungeon.camera[.player].pendingPosition == expectedPoint)
+        #expect(dungeon.cameras.player.position == startingPoint)
+        #expect(dungeon.cameras.player.pendingPosition == expectedPoint)
 
         scene.cameraNode.update(ProcessInfo.processInfo.systemUptime)
         #expect(scene.cameraNode.position == .zero)
-        #expect(dungeon.camera[.player].position == startingPoint)
-        #expect(dungeon.camera[.player].pendingPosition == expectedPoint)
+        #expect(dungeon.cameras.player.position == startingPoint)
+        #expect(dungeon.cameras.player.pendingPosition == expectedPoint)
     }
 
     @Test(arguments: await movementShortcuts)
