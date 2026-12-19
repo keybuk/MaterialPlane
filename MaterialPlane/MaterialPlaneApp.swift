@@ -34,6 +34,22 @@ struct MaterialPlaneApp: App {
         }
     }()
 
+    init() {
+        // Staged assets only need to last as long as the app is running. Removing those of previous runs happens
+        // away from the main actor; the task only waits for it.
+        let stage = AssetStage.shared
+        Task {
+            await stage.removeStaleDirectories()
+        }
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.willTerminateNotification,
+            object: nil,
+            queue: .main,
+        ) { _ in
+            stage.removeDirectory()
+        }
+    }
+
     var body: some Scene {
         DocumentGroup(newDocument: { Dungeon() }) { file in
             DungeonMasterView(dungeon: file.document)
