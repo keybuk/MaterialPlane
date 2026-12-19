@@ -157,5 +157,9 @@ extension Camera {
 }
 
 extension FocusedValues {
-    @Entry var camera: Binding<Camera>?
+    /// Camera of the Dungeon Master View for the focused dungeon.
+    @Entry var dungeonMasterCamera: Binding<Camera>?
+
+    /// Camera of the Player View for the focused dungeon.
+    @Entry var playerCamera: Binding<Camera>?
 }

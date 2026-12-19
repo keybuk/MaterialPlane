@@ -80,7 +80,8 @@ struct DungeonMasterView: View {
         .tokenFileImporter(dungeon: dungeon, camera: dungeon.cameras.dungeonMaster)
         .focusedSceneObject(dungeon)
         .focusedSceneValue(session)
-        .focusedSceneValue(\.camera, $dungeon.cameras.dungeonMaster)
+        .focusedSceneValue(\.dungeonMasterCamera, $dungeon.cameras.dungeonMaster)
+        .focusedSceneValue(\.playerCamera, $dungeon.cameras.player)
         .focusedSceneValue(\.editor, $editor)
         .onChange(of: ObjectIdentifier(dungeon), initial: true) { _, _ in
             print("💾 Dungeon Master")
