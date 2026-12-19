@@ -17,6 +17,23 @@ struct MaterialPlaneApp: App {
     @State private var activities = Activities()
     @State private var importChecked = false
 
+    /// Model container for imported 5etools content.
+    ///
+    /// Previews run the app, so they would open the on-disk store too; that can take long enough for a preview to
+    /// time out, and previews have their own content anyway, so they get an empty in-memory store instead.
+    private static let modelContainer: ModelContainer = {
+        let isRunningForPreviews = ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
+        do {
+            return try ModelContainer(
+                for: ContentIndex.self,
+                CreatureIndex.self,
+                configurations: ModelConfiguration(isStoredInMemoryOnly: isRunningForPreviews),
+            )
+        } catch {
+            preconditionFailure("Model container could not be created: \(error)")
+        }
+    }()
+
     var body: some Scene {
         DocumentGroup(newDocument: { Dungeon() }) { file in
             DungeonMasterView(dungeon: file.document)
@@ -34,10 +51,7 @@ struct MaterialPlaneApp: App {
             SidebarCommands()
             ToolsCommands()
         }
-        .modelContainer(for: [
-            ContentIndex.self,
-            CreatureIndex.self,
-        ])
+        .modelContainer(Self.modelContainer)
 
         WindowGroup(id: "player", for: Session.ID.self) { $id in
             if let id,
