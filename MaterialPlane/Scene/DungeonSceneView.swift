@@ -21,6 +21,9 @@ final class DungeonSceneView: SKView {
     /// Observer for ``NSWindow.didChangeScreenNotification``
     private var didChangeScreenObserver: Any?
 
+    /// Responder for mouse events.
+    private var mouseResponder: NSResponder?
+
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
 
@@ -189,9 +192,6 @@ final class DungeonSceneView: SKView {
     }
 
     // MARK: Mouse
-
-    /// Responder for mouse events.
-    private var mouseResponder: NSResponder?
 
     override func mouseDown(with event: NSEvent) {
         print("🖱️ mouseDown \(event.locationInWindow)")

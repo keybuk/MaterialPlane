@@ -12,15 +12,15 @@ import ZIPFoundation
 
 /// Actor for importing 5etools data into `ContentIndex`.
 final actor Importer {
+    static let imagesRepository = "5etools-img"
     static let repositoryOwner = "5etools-mirror-3"
     static let sourceRepository = "5etools-src"
-    static let imagesRepository = "5etools-img"
-
-    /// Actor for modifying `ContentIndex`.
-    private let contentIndexActor: ContentIndexActor
 
     /// `Activities` to report progress to the UI.
     private let activities: Activities
+
+    /// Actor for modifying `ContentIndex`.
+    private let contentIndexActor: ContentIndexActor
 
     /// `URLSession` to use for checks and downloads.
     let urlSession: URLSession

@@ -28,6 +28,22 @@ final class TokenNode: SKNode {
         }
     }
 
+    /// The bounds of the node in its own coordinate space.
+    ///
+    /// Returns the scale-adjusted bounds of the sprite node.
+    var bounds: CGRect {
+        CGRect(bounds: size)
+    }
+
+    /// The dimensions of the node in its parent's coordinate space.
+    var size: CGSize {
+        get { spriteNode.size.isFinite ? spriteNode.size : .zero }
+        set {
+            spriteNode.size = newValue
+            generateOutlineNode(size: newValue)
+        }
+    }
+
     /// Create a node for a token.
     /// - Parameters:
     ///   - key: Key of the token in the dungeon.
@@ -194,21 +210,5 @@ final class TokenNode: SKNode {
         spriteNode
             .calculateAccumulatedFrame()
             .applying(transform)
-    }
-
-    /// The bounds of the node in its own coordinate space.
-    ///
-    /// Returns the scale-adjusted bounds of the sprite node.
-    var bounds: CGRect {
-        CGRect(bounds: size)
-    }
-
-    /// The dimensions of the node in its parent's coordinate space.
-    var size: CGSize {
-        get { spriteNode.size.isFinite ? spriteNode.size : .zero }
-        set {
-            spriteNode.size = newValue
-            generateOutlineNode(size: newValue)
-        }
     }
 }

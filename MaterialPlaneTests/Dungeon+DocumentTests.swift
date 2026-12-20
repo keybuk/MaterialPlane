@@ -35,11 +35,11 @@ struct DungeonDocumentApplyTests {
             ),
         ]
         let snapshot = Dungeon.Snapshot(
-            sourceURL: URL.temporaryDirectory.appending(path: "\(UUID().uuidString).dungeon"),
             gridSize: .square(75),
             cameras: Dungeon.Cameras(player: Camera(position: CGPoint(x: 150, y: 200))),
             tokens: tokens,
             selection: tokens.keys,
+            sourceURL: URL.temporaryDirectory.appending(path: "\(UUID().uuidString).dungeon"),
         )
 
         try await dungeon.apply(snapshot: snapshot, previous: nil)

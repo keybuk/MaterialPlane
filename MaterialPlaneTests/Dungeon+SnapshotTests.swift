@@ -118,9 +118,9 @@ struct DungeonSnapshotCodableTests {
     @Test
     func `encode(to:) encodes only the values of the Dungeon JSON`() throws {
         let snapshot = Dungeon.Snapshot(
-            sourceURL: URL.temporaryDirectory,
             maps: [Dungeon.Key(): Map(asset: .filename("map.webp"))],
             tokens: [Dungeon.Key(): Token(asset: .filename("token.webp"))],
+            sourceURL: URL.temporaryDirectory,
         )
 
         let data = try JSONEncoder().encode(snapshot)

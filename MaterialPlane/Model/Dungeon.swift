@@ -45,14 +45,14 @@ final class Dungeon {
     /// ``configuration``.
     @ObservationIgnored var readSourceURL: URL?
 
+    /// Object that the dungeon uses to support undo/redo actions.
+    @ObservationIgnored var undoManager: UndoManager?
+
     /// URL that the file of each filename was copied from by the most recent write of the document.
     ///
     /// Held until the package with those files is in place, when the assets with these URLs become assets for the
     /// files in the document.
     @ObservationIgnored var writtenAssetURLs: [String: URL] = [:]
-
-    /// Object that the dungeon uses to support undo/redo actions.
-    @ObservationIgnored var undoManager: UndoManager?
 
     /// Create a dungeon.
     /// - Parameters:
