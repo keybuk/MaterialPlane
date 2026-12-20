@@ -25,7 +25,7 @@ struct InsertCommands: Commands {
             Button {
                 showTokenFileImporter = true
             } label: {
-                Label("Token...", systemImage: "map")
+                Label("Token...", systemImage: "person.crop.circle")
             }
             .keyboardShortcut("I")
             .disabled(showTokenFileImporter == nil)
