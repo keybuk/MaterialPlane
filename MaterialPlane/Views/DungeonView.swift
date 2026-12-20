@@ -9,10 +9,14 @@ import SpriteKit
 import SwiftUI
 
 struct DungeonView: NSViewRepresentable {
+    /// Dungeon to display.
     private let dungeon: Dungeon
+
+    /// Editor for `dungeon`.
     @Binding private var editor: Editor?
 
-    var role: Dungeon.Role {
+    /// Role of player view is for.
+    private var role: Dungeon.Role {
         if editor != nil {
             .dungeonMaster
         } else {
@@ -20,6 +24,11 @@ struct DungeonView: NSViewRepresentable {
         }
     }
 
+    /// Initialize a dungeon view.
+    ///
+    /// - Parameters:
+    ///   - dungeon: Dungeon to display.
+    ///   - editor: Editor for `dungeon`.
     init(dungeon: Dungeon, editor: Binding<Editor?> = .constant(nil)) {
         self.dungeon = dungeon
         _editor = editor

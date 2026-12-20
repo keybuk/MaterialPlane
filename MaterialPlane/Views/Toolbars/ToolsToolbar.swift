@@ -8,7 +8,15 @@
 import SwiftUI
 
 struct ToolsToolbar: ToolbarContent {
-    @Binding var editor: Editor
+    /// Editor modified by the toolbar buttons.
+    @Binding private var editor: Editor
+
+    /// Initialize a toolbar that modifies an editor.
+    ///
+    /// - Parameter editor: Binding to the editor to modify.
+    init(editor: Binding<Editor>) {
+        _editor = editor
+    }
 
     var body: some ToolbarContent {
         // .principal is placed in the middle of the view, and moved to the right to make room for .secondaryAction,

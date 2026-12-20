@@ -8,8 +8,21 @@
 import SwiftUI
 
 struct PlayerView: View {
-    var session: Session
-    @Bindable var dungeon: Dungeon
+    /// Session connecting to dungeon master's view.
+    private let session: Session
+
+    /// Dungeon to display.
+    @Bindable private var dungeon: Dungeon
+
+    /// Initialize a player's view view.
+    ///
+    /// - Parameters:
+    ///   - session: Session connecting to dungeon master's view.
+    ///   - dungeon: Dungeon to display.
+    init(session: Session, dungeon: Dungeon) {
+        self.session = session
+        self.dungeon = dungeon
+    }
 
     var body: some View {
         GeometryReader { geometry in

@@ -9,10 +9,23 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct TokenFileImporter: ViewModifier {
-    let dungeon: Dungeon
-    let camera: Camera
+    /// Dungeon to import into.
+    private let dungeon: Dungeon
+
+    /// Camera to use for positioning.
+    private let camera: Camera
 
     @State private var showTokenFileImporter: Bool = false
+
+    /// Initialize a token file importer.
+    ///
+    /// - Parameters:
+    ///   - dungeon: Dungeon to import tokens into.
+    ///   - camera: Camera to use for positioning.
+    init(dungeon: Dungeon, camera: Camera) {
+        self.dungeon = dungeon
+        self.camera = camera
+    }
 
     func body(content: Content) -> some View {
         // Only one fileImporter works on a given view hierarchy, so we have to attach it to a background view.

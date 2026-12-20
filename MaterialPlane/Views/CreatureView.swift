@@ -10,7 +10,15 @@ import FifthEditionUI
 import SwiftUI
 
 struct CreatureView: View {
-    let creature: Creature
+    /// Creature to display.
+    private let creature: Creature
+
+    /// Initialize an creature view.
+    ///
+    /// - Parameter creature: Creature to display.
+    init(creature: Creature) {
+        self.creature = creature
+    }
 
     @State private var tappedReference: MarkupReference?
     @State private var tappedRoll: MarkupRoll?

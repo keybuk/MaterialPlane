@@ -11,7 +11,15 @@ import OrderedCollections
 import SwiftUI
 
 struct DungeonInspector: View {
-    var dungeon: Dungeon
+    /// Dungeon to inspect.
+    private let dungeon: Dungeon
+
+    /// Initialize a dungeon inspector.
+    ///
+    /// - Parameter dungeon: Dungeon to inspect.
+    init(dungeon: Dungeon) {
+        self.dungeon = dungeon
+    }
 
     var body: some View {
         let creatures = dungeon.selection

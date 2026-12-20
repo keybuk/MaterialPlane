@@ -9,9 +9,17 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct MapFileImporter: ViewModifier {
-    let dungeon: Dungeon
+    /// Dungeon to import into.
+    private let dungeon: Dungeon
 
     @State private var showMapFileImporter: Bool = false
+
+    /// Initialize a map file importer.
+    ///
+    /// - Parameter dungeon: Dungeon to import maps into.
+    init(dungeon: Dungeon) {
+        self.dungeon = dungeon
+    }
 
     func body(content: Content) -> some View {
         // Only one fileImporter works on a given view hierarchy, so we have to attach it to a background view.

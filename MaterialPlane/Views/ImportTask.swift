@@ -17,8 +17,8 @@ extension View {
 struct ImportTask: ViewModifier {
     @Environment(\.modelContext) private var modelContext
 
-    var activities: Activities
-    @Binding var importChecked: Bool
+    private let activities: Activities
+    @Binding private var importChecked: Bool
 
     @State private var importer: Importer?
     @State private var importError: any Error?
@@ -27,6 +27,11 @@ struct ImportTask: ViewModifier {
     @State private var latestName: String?
     @State private var shouldImport: Bool?
     @State private var updateAvailable = false
+
+    init(activities: Activities, importChecked: Binding<Bool>) {
+        self.activities = activities
+        _importChecked = importChecked
+    }
 
     func body(content: Content) -> some View {
         let showError = Binding {

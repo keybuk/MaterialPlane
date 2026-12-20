@@ -9,7 +9,15 @@ import IdentifiedCollections
 import SwiftUI
 
 struct ActivitiesView: View {
-    let activities: Activities
+    /// Activities to display.
+    private let activities: Activities
+
+    /// Initialize an activities view.
+    ///
+    /// - Parameter activities: Activities to display.
+    init(activities: Activities) {
+        self.activities = activities
+    }
 
     var body: some View {
         ScrollView(.vertical) {

@@ -10,7 +10,15 @@ import FifthEditionUI
 import SwiftUI
 
 struct CreatureRow: View {
-    let creature: Creature
+    /// Creature to display.
+    private let creature: Creature
+
+    /// Initialize an creature view.
+    ///
+    /// - Parameter creature: Creature to display.
+    init(creature: Creature) {
+        self.creature = creature
+    }
 
     var body: some View {
         HStack {

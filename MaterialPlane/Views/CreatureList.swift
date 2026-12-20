@@ -12,11 +12,19 @@ import SwiftUI
 struct CreatureList: View {
     @Environment(\.modelContext) private var modelContext
 
-    let searchText: String
-    let searchClassic: Bool
+    /// Text to search for.
+    private let searchText: String
+
+    /// Whether classic sources should be searched instead of modern.
+    private let searchClassic: Bool
 
     @Query private var creatureIndexes: [CreatureIndex]
 
+    /// Initialize a creature list.
+    ///
+    /// - Parameters:
+    ///   - searchText: Text to search for.
+    ///   - searchClassic: Whether classic sources should be searched instead of modern.
     init(searchText: String, searchClassic: Bool) {
         self.searchText = searchText
         self.searchClassic = searchClassic

@@ -8,7 +8,15 @@
 import SwiftUI
 
 struct ActivityRow: View {
-    let activity: Activity
+    /// Activities to display.
+    private let activity: Activity
+
+    /// Initialize an activity view.
+    ///
+    /// - Parameter activity: Activity to display.
+    init(activity: Activity) {
+        self.activity = activity
+    }
 
     var body: some View {
         HStack {

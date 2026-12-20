@@ -9,7 +9,15 @@
 import SwiftUI
 
 struct DebugToolbar: ToolbarContent {
-    @Binding var camera: Camera
+    /// Camera modified by the toolbar buttons.
+    @Binding private var camera: Camera
+
+    /// Initialize a toolbar that modifies a camera.
+    ///
+    /// - Parameter camera: Binding to the camera to modify.
+    init(camera: Binding<Camera>) {
+        _camera = camera
+    }
 
     var body: some ToolbarContent {
         ToolbarItemGroup(placement: .navigation) {

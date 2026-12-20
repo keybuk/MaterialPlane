@@ -13,7 +13,8 @@ struct DungeonMasterView: View {
     @Environment(\.dismissWindow) private var dismissWindow
     @Environment(\.undoManager) private var undoManager
 
-    @Bindable var dungeon: Dungeon
+    /// Dungeon to display.
+    @Bindable private var dungeon: Dungeon
 
     @SceneStorage("DungeonMasterView.session") private var session = Session()
     @State private var editor = Editor()
@@ -22,6 +23,13 @@ struct DungeonMasterView: View {
 
     @State private var creatureSearchText: String = ""
     @State private var creatureSearchClassic = false
+
+    /// Initialize a dungeon master's view.
+    ///
+    /// - Parameter dungeon: Dungeon to display.
+    init(dungeon: Dungeon) {
+        self.dungeon = dungeon
+    }
 
     var body: some View {
         NavigationSplitView(columnVisibility: $showSidebar) {
