@@ -12,81 +12,6 @@ import Testing
 @testable import MaterialPlane
 
 @MainActor
-struct MapNodeInitTests {
-    @Test
-    func `init(forKey:url:) sets expected values`() throws {
-        let key = Dungeon.Key()
-        let map = try Map(
-            asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
-        )
-        let mapNode = MapNode(forKey: key, url: map.asset.url)
-
-        #expect(mapNode.key == key)
-        #expect(mapNode.zPosition == DungeonScene.ZPosition.maps.rawValue)
-    }
-
-    @Test
-    func `init(forKey:url:) creates SpriteNode for image`() throws {
-        let map = try Map(
-            position: CGPoint(x: 150, y: 200),
-            asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
-        )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
-
-        #expect(mapNode.videoNode == nil)
-
-        #expect(mapNode.spriteNode != nil)
-        #expect(mapNode.spriteNode?.parent == mapNode)
-        #expect(mapNode.spriteNode?.position == .zero)
-        #expect(mapNode.spriteNode?.anchorPoint == .center)
-
-        // Pixel size of the resource.
-        #expect(mapNode.spriteNode?.size == CGSize(width: 3220, height: 2240))
-    }
-
-    @Test
-    func `init(forKey:url:) creates VideoNode for video`() throws {
-        let map = try Map(
-            position: CGPoint(x: 150, y: 200),
-            asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
-        )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
-
-        #expect(mapNode.spriteNode == nil)
-
-        #expect(mapNode.videoNode != nil)
-        #expect(mapNode.videoNode?.parent == mapNode)
-        #expect(mapNode.videoNode?.position == .zero)
-        #expect(mapNode.videoNode?.anchorPoint == .center)
-
-        // Video won't be loaded yet.
-        #expect(mapNode.videoNode?.size == .zero)
-    }
-
-    @Test
-    func `init(forKey:url:) sizes VideoNode once video is loaded`() async throws {
-        let map = try Map(
-            position: CGPoint(x: 150, y: 200),
-            asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
-        )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
-        mapNode.map = map
-
-        try await expectToEventuallyEqual(actual: {
-            mapNode.videoNode?.size != .zero
-        }, expected: true, timeout: 30)
-
-        let size = try #require(mapNode.videoNode?.size)
-        #expect(size.width > 0)
-        #expect(size.height > 0)
-        #expect((size.width / size.height).isAlmostEqual(to: 32.0 / 18.0, tolerance: 0.01))
-
-        // The next update lays the node out again, now that the size is known.
-        #expect(mapNode.map == nil)
-    }
-}
-
-@MainActor
 struct MapAnchorNodeTests {
     @Test
     func `anchorPoint sets and gets SpriteNode anchorPoint`() throws {
@@ -224,6 +149,81 @@ struct MapNodeBoundsTests {
         mapNode.videoNode?.size = .square(.nan)
 
         #expect(mapNode.bounds == .zero)
+    }
+}
+
+@MainActor
+struct MapNodeInitTests {
+    @Test
+    func `init(forKey:url:) sets expected values`() throws {
+        let key = Dungeon.Key()
+        let map = try Map(
+            asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
+        )
+        let mapNode = MapNode(forKey: key, url: map.asset.url)
+
+        #expect(mapNode.key == key)
+        #expect(mapNode.zPosition == DungeonScene.ZPosition.maps.rawValue)
+    }
+
+    @Test
+    func `init(forKey:url:) creates SpriteNode for image`() throws {
+        let map = try Map(
+            position: CGPoint(x: 150, y: 200),
+            asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
+        )
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+
+        #expect(mapNode.videoNode == nil)
+
+        #expect(mapNode.spriteNode != nil)
+        #expect(mapNode.spriteNode?.parent == mapNode)
+        #expect(mapNode.spriteNode?.position == .zero)
+        #expect(mapNode.spriteNode?.anchorPoint == .center)
+
+        // Pixel size of the resource.
+        #expect(mapNode.spriteNode?.size == CGSize(width: 3220, height: 2240))
+    }
+
+    @Test
+    func `init(forKey:url:) creates VideoNode for video`() throws {
+        let map = try Map(
+            position: CGPoint(x: 150, y: 200),
+            asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
+        )
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+
+        #expect(mapNode.spriteNode == nil)
+
+        #expect(mapNode.videoNode != nil)
+        #expect(mapNode.videoNode?.parent == mapNode)
+        #expect(mapNode.videoNode?.position == .zero)
+        #expect(mapNode.videoNode?.anchorPoint == .center)
+
+        // Video won't be loaded yet.
+        #expect(mapNode.videoNode?.size == .zero)
+    }
+
+    @Test
+    func `init(forKey:url:) sizes VideoNode once video is loaded`() async throws {
+        let map = try Map(
+            position: CGPoint(x: 150, y: 200),
+            asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
+        )
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        mapNode.map = map
+
+        try await expectToEventuallyEqual(actual: {
+            mapNode.videoNode?.size != .zero
+        }, expected: true, timeout: 30)
+
+        let size = try #require(mapNode.videoNode?.size)
+        #expect(size.width > 0)
+        #expect(size.height > 0)
+        #expect((size.width / size.height).isAlmostEqual(to: 32.0 / 18.0, tolerance: 0.01))
+
+        // The next update lays the node out again, now that the size is known.
+        #expect(mapNode.map == nil)
     }
 }
 

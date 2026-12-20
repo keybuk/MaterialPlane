@@ -13,20 +13,6 @@ import Testing
 @testable import MaterialPlane
 
 @MainActor
-struct DungeonSceneLoadTests {
-    @Test
-    func `sceneDidLoad creates camera node`() {
-        let dungeon = Dungeon()
-        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
-        let view = DungeonSceneView()
-        view.presentScene(scene)
-
-        #expect(scene.camera != nil)
-        #expect(scene.camera is CameraNode)
-    }
-}
-
-@MainActor
 struct DungeonSceneKeyEventTests {
     static let movementShortcuts: [(Int, CGFloat, CGFloat)] = [
         (kVK_UpArrow, 0, 1),
@@ -71,6 +57,20 @@ struct DungeonSceneKeyEventTests {
         try window.keyDownEvent(keyCode: keyCode, modifierFlags: [.function, .numericPad, .command])
 
         #expect(dungeon.tokens[keys[0]]?.position == expectedPosition)
+    }
+}
+
+@MainActor
+struct DungeonSceneLoadTests {
+    @Test
+    func `sceneDidLoad creates camera node`() {
+        let dungeon = Dungeon()
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.presentScene(scene)
+
+        #expect(scene.camera != nil)
+        #expect(scene.camera is CameraNode)
     }
 }
 

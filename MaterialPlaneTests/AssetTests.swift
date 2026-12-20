@@ -42,18 +42,6 @@ struct AssetEquatableTests {
     }
 }
 
-struct AssetNameTests {
-    @Test
-    func `name is the filename`() {
-        #expect(Asset.filename("Goblin~2.webp").name == "Goblin~2.webp")
-    }
-
-    @Test
-    func `name is the last component of the URL`() {
-        #expect(Asset.url(URL(filePath: "/tmp/MM/Goblin.webp")).name == "Goblin.webp")
-    }
-}
-
 struct AssetNameAvoidingTests {
     @Test
     func `name(avoiding:) numbers from 2`() {
@@ -79,6 +67,18 @@ struct AssetNameAvoidingTests {
     @Test
     func `name(avoiding:) ignores the case of the name`() {
         #expect(Asset.filename("GOBLIN.webp").name(avoiding: ["goblin~2.webp"]) == "GOBLIN~3.webp")
+    }
+}
+
+struct AssetNameTests {
+    @Test
+    func `name is the filename`() {
+        #expect(Asset.filename("Goblin~2.webp").name == "Goblin~2.webp")
+    }
+
+    @Test
+    func `name is the last component of the URL`() {
+        #expect(Asset.url(URL(filePath: "/tmp/MM/Goblin.webp")).name == "Goblin.webp")
     }
 }
 
