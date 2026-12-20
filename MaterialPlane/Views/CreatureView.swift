@@ -33,19 +33,19 @@ struct CreatureView: View {
         .tint(creature.edition == .modern ? .statBlock : .legacyStatBlock)
         .padding()
         .textSelection(.enabled)
-        .onOpenReference(perform: { reference, location in
+        .onOpenReference { reference, location in
             tappedReference = reference
             anchor = if let location { .rect(.rect(CGRect(origin: location, size: .zero))) } else { .rect(.bounds) }
-        })
+        }
         .onRoll { roll, location in
             tappedRoll = roll
             anchor = if let location { .rect(.rect(CGRect(origin: location, size: .zero))) } else { .rect(.bounds) }
         }
-        .popover(item: $tappedReference, attachmentAnchor: anchor, content: { reference in
+        .popover(item: $tappedReference, attachmentAnchor: anchor) { reference in
             Text(verbatim: String(describing: reference))
                 .monospaced()
                 .padding()
-        })
+        }
         .popover(item: $tappedRoll, attachmentAnchor: anchor) { roll in
             if let dice = creature.dice(for: roll) {
                 if case let .hitPoints(_, given) = roll {

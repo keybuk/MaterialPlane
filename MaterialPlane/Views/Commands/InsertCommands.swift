@@ -33,69 +33,39 @@ struct InsertCommands: Commands {
             #if DEBUG
             Divider()
 
-            Button {
-                editor?.tool = .effect
-                editor?.effect = .sphere
-            } label: {
-                Label("Sphere", systemImage: "circle")
-            }
-            .keyboardShortcut("O", modifiers: [])
-            .disabled(editor == nil)
-
-            Button {
-                editor?.tool = .effect
-                editor?.effect = .emanation
-            } label: {
-                Label("Emanation", systemImage: "smallcircle.filled.circle")
-            }
-            .keyboardShortcut("E", modifiers: [])
-            .disabled(editor == nil)
-
-            Button {
-                editor?.tool = .effect
-                editor?.effect = .cylinder
-            } label: {
-                Label("Cylinder", systemImage: "cylinder")
-            }
-            .keyboardShortcut("Y", modifiers: [])
-            .disabled(editor == nil)
-
-            Button {
-                editor?.tool = .effect
-                editor?.effect = .cube
-            } label: {
-                Label("Cube", systemImage: "cube")
-            }
-            .keyboardShortcut("U", modifiers: [])
-            .disabled(editor == nil)
-
-            Button {
-                editor?.tool = .effect
-                editor?.effect = .line
-            } label: {
-                Label("Line", systemImage: "line.diagonal")
-            }
-            .keyboardShortcut("L", modifiers: [])
-            .disabled(editor == nil)
-
-            Button {
-                editor?.tool = .effect
-                editor?.effect = .lineOfSight
-            } label: {
-                Label("Line of Sight", systemImage: "eye")
-            }
-            .keyboardShortcut("I", modifiers: [])
-            .disabled(editor == nil)
-
-            Button {
-                editor?.tool = .effect
-                editor?.effect = .cone
-            } label: {
-                Label("Cone", systemImage: "cone")
-            }
-            .keyboardShortcut("C", modifiers: [])
-            .disabled(editor == nil)
+            effectButton("Sphere", systemImage: "circle", effect: .sphere, shortcut: "O")
+            effectButton("Emanation", systemImage: "smallcircle.filled.circle", effect: .emanation, shortcut: "E")
+            effectButton("Cylinder", systemImage: "cylinder", effect: .cylinder, shortcut: "Y")
+            effectButton("Cube", systemImage: "cube", effect: .cube, shortcut: "U")
+            effectButton("Line", systemImage: "line.diagonal", effect: .line, shortcut: "L")
+            effectButton("Line of Sight", systemImage: "eye", effect: .lineOfSight, shortcut: "I")
+            effectButton("Cone", systemImage: "cone", effect: .cone, shortcut: "C")
             #endif
         }
     }
+
+    #if DEBUG
+    /// Button choosing an area of effect to insert.
+    /// - Parameters:
+    ///   - title: Title of the button.
+    ///   - systemImage: Name of the system image for the button.
+    ///   - effect: Area of effect to choose.
+    ///   - shortcut: Key that chooses it, with no modifiers.
+    /// - Returns: Button.
+    private func effectButton(
+        _ title: LocalizedStringKey,
+        systemImage: String,
+        effect: Effect,
+        shortcut: KeyEquivalent,
+    ) -> some View {
+        Button {
+            editor?.tool = .effect
+            editor?.effect = effect
+        } label: {
+            Label(title, systemImage: systemImage)
+        }
+        .keyboardShortcut(shortcut, modifiers: [])
+        .disabled(editor == nil)
+    }
+    #endif
 }
