@@ -10,7 +10,7 @@ import SpriteKit
 /// A node that draws a box for the selection
 ///
 /// This is a UI element attached to the camera node that draws a box for the scene's selection.
-final class SelectionNode: SKShapeNode, RedrawableNode {
+final class SelectionNode: SKShapeNode {
     /// Width of the selection border around ``rect`` in view coordinates.
     static let borderWidth: CGFloat = 2
 
@@ -53,7 +53,9 @@ final class SelectionNode: SKShapeNode, RedrawableNode {
 
     /// Bounds from last render, to avoid redrawing the texture unless necessary.
     private var renderedBounds: CGRect = .zero
+}
 
+extension SelectionNode: RedrawableNode {
     func draw() {
         guard let scene = scene as? DungeonScene else {
             preconditionFailure("draw() called while SelectionNode not in scene")

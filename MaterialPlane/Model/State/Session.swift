@@ -18,14 +18,9 @@ import SwiftUI
 /// Session conforms to `Observable` so that changes to the ``dungeon`` can be observed by the `PlayerView`.
 @MainActor
 @Observable
-final class Session: Identifiable, RawRepresentable {
+final class Session: Identifiable {
     typealias ID = UUID
     let id: ID
-
-    typealias RawValue = String
-    var rawValue: String {
-        id.uuidString
-    }
 
     /// Current Dungeon instance for the session.
     weak var dungeon: Dungeon?
@@ -37,13 +32,6 @@ final class Session: Identifiable, RawRepresentable {
         Self.sessions[self.id] = Weak(self)
     }
 
-    convenience init?(rawValue: RawValue) {
-        guard let uuid = UUID(uuidString: rawValue) else {
-            preconditionFailure("Session identifier \(rawValue) is not a valid UUID")
-        }
-        self.init(id: uuid)
-    }
-
     isolated deinit {
         Self.sessions.removeValue(forKey: self.id)
     }
@@ -53,5 +41,20 @@ final class Session: Identifiable, RawRepresentable {
     /// - Returns: Session if active, otherwise `nil`.
     static func with(id: ID) -> Session? {
         sessions[id]?.value
+    }
+}
+
+extension Session: RawRepresentable {
+    typealias RawValue = String
+
+    var rawValue: String {
+        id.uuidString
+    }
+
+    convenience init?(rawValue: RawValue) {
+        guard let uuid = UUID(uuidString: rawValue) else {
+            preconditionFailure("Session identifier \(rawValue) is not a valid UUID")
+        }
+        self.init(id: uuid)
     }
 }

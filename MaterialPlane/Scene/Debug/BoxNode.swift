@@ -8,7 +8,7 @@
 #if DEBUG
 import SpriteKit
 
-final class BoxNode: SKShapeNode, RedrawableNode {
+final class BoxNode: SKShapeNode {
     var size = CGSize.zero
     var anchorPoint = CGPoint.center
 
@@ -30,7 +30,9 @@ final class BoxNode: SKShapeNode, RedrawableNode {
         "<\(String(reflecting: type(of: self)))>"
             + super.description.trimmingPrefix("<SKShapeNode>")
     }
+}
 
+extension BoxNode: RedrawableNode {
     func draw() {
         let bounds = CGRect(bounds: size, anchorPoint: anchorPoint)
 

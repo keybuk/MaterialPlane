@@ -10,7 +10,7 @@ import FifthEdition
 import OrderedCollections
 import SpriteKit
 
-final class DungeonSceneView: SKView, NSMenuItemValidation {
+final class DungeonSceneView: SKView {
     override var scene: DungeonScene {
         precondition(super.scene != nil, "DungeonSceneView.scene is not set")
         return super.scene as! DungeonScene
@@ -264,29 +264,6 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
 
     // MARK: - Pasteboard
 
-    // 📝 Because "Deselect All", "Duplicate", and "Invert Selection" are added through SwiftUI in `PasteboardCommands`,
-    // they also have to be validated and implemented there.
-
-    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        guard scene.role == .dungeonMaster else { return false }
-
-        return switch menuItem.action {
-        case #selector(copy(_:)): fallthrough
-        case #selector(cut(_:)): fallthrough
-        case #selector(delete(_:)):
-            !scene.dungeon.selection.isEmpty
-        case #selector(paste(_:)):
-            NSPasteboard.general
-                .canReadItem(withDataConformingToTypes: [NSPasteboard.PasteboardType.token.rawValue])
-        case #selector(NSResponder.selectAll(_:)):
-            !scene.dungeon.tokens.keys
-                .subtracting(scene.dungeon.selection)
-                .isEmpty
-        default:
-            false
-        }
-    }
-
     /// Write selected set of tokens to the pasteboard.
     private func writeSelectionToPasteboard() throws {
         let pasteboard = NSPasteboard.general
@@ -517,6 +494,31 @@ final class DungeonSceneView: SKView, NSMenuItemValidation {
 
         if let node = scene.childNode(withName: shadowNodeName) {
             node.removeFromParent()
+        }
+    }
+}
+
+extension DungeonSceneView: NSMenuItemValidation {
+    // 📝 Because "Deselect All", "Duplicate", and "Invert Selection" are added through SwiftUI in `PasteboardCommands`,
+    // they also have to be validated and implemented there.
+
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        guard scene.role == .dungeonMaster else { return false }
+
+        return switch menuItem.action {
+        case #selector(copy(_:)): fallthrough
+        case #selector(cut(_:)): fallthrough
+        case #selector(delete(_:)):
+            !scene.dungeon.selection.isEmpty
+        case #selector(paste(_:)):
+            NSPasteboard.general
+                .canReadItem(withDataConformingToTypes: [NSPasteboard.PasteboardType.token.rawValue])
+        case #selector(NSResponder.selectAll(_:)):
+            !scene.dungeon.tokens.keys
+                .subtracting(scene.dungeon.selection)
+                .isEmpty
+        default:
+            false
         }
     }
 }
