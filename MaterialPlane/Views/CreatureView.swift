@@ -35,11 +35,11 @@ struct CreatureView: View {
         .textSelection(.enabled)
         .onOpenReference(perform: { reference, location in
             tappedReference = reference
-            anchor = location.map { .rect(.rect(CGRect(origin: $0, size: .zero))) } ?? .rect(.bounds)
+            anchor = if let location { .rect(.rect(CGRect(origin: location, size: .zero))) } else { .rect(.bounds) }
         })
         .onRoll { roll, location in
             tappedRoll = roll
-            anchor = location.map { .rect(.rect(CGRect(origin: $0, size: .zero))) } ?? .rect(.bounds)
+            anchor = if let location { .rect(.rect(CGRect(origin: location, size: .zero))) } else { .rect(.bounds) }
         }
         .popover(item: $tappedReference, attachmentAnchor: anchor, content: { reference in
             Text(verbatim: String(describing: reference))
