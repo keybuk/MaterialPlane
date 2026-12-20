@@ -13,7 +13,7 @@ import UniformTypeIdentifiers
 @testable import MaterialPlane
 
 private final class MockURLProtocol: URLProtocol {
-    nonisolated(unsafe) static var responses: [URL: (UTType, Data)]?
+    static let responses = Mutex<[URL: (UTType, Data)]?>(nil)
 
     enum Response {
         case resource
@@ -22,7 +22,7 @@ private final class MockURLProtocol: URLProtocol {
     }
 
     static func setResponses(source: Response = .resource, image: Response = .resource) throws {
-        MockURLProtocol.responses = [:]
+        var responses: [URL: (UTType, Data)] = [:]
 
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
@@ -30,12 +30,12 @@ private final class MockURLProtocol: URLProtocol {
         let sourceURL = GitHubRelease.urlFor(owner: Importer.repositoryOwner, name: Importer.sourceRepository)
         switch source {
         case .resource:
-            MockURLProtocol.responses![sourceURL] = try (
+            responses[sourceURL] = try (
                 UTType.json,
                 Data(contentsOf: Resource["5etools-src", extension: "json"]),
             )
         case let .release(release):
-            MockURLProtocol.responses![sourceURL] = try (
+            responses[sourceURL] = try (
                 UTType.json,
                 encoder.encode([release]),
             )
@@ -46,18 +46,20 @@ private final class MockURLProtocol: URLProtocol {
         let imageURL = GitHubRelease.urlFor(owner: Importer.repositoryOwner, name: Importer.imagesRepository)
         switch image {
         case .resource:
-            MockURLProtocol.responses![imageURL] = try (
+            responses[imageURL] = try (
                 UTType.json,
                 Data(contentsOf: Resource["5etools-img", extension: "json"]),
             )
         case let .release(release):
-            MockURLProtocol.responses![imageURL] = try (
+            responses[imageURL] = try (
                 UTType.json,
                 encoder.encode([release]),
             )
         case .error:
             break
         }
+
+        MockURLProtocol.responses.withLock { $0 = responses }
     }
 
     static func urlSession() -> URLSession {
@@ -67,7 +69,7 @@ private final class MockURLProtocol: URLProtocol {
     }
 
     override class func canInit(with request: URLRequest) -> Bool {
-        !request.url!.isFileURL && responses != nil
+        !request.url!.isFileURL && responses.withLock { $0 != nil }
     }
 
     override class func canonicalRequest(for request: URLRequest) -> URLRequest {
@@ -75,7 +77,7 @@ private final class MockURLProtocol: URLProtocol {
     }
 
     override func startLoading() {
-        if let (contentType, data) = MockURLProtocol.responses?[request.url!] {
+        if let (contentType, data) = MockURLProtocol.responses.withLock({ $0?[request.url!] }) {
             let response = HTTPURLResponse(url: request.url!,
                                            statusCode: 200,
                                            httpVersion: nil,
