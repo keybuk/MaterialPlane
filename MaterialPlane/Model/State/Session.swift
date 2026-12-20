@@ -20,12 +20,13 @@ import SwiftUI
 @Observable
 final class Session: Identifiable {
     typealias ID = UUID
+
+    private static var sessions: [Session.ID: Weak<Session>] = [:]
+
     let id: ID
 
     /// Current Dungeon instance for the session.
     weak var dungeon: Dungeon?
-
-    private static var sessions: [Session.ID: Weak<Session>] = [:]
 
     init(id: ID = UUID()) {
         self.id = id

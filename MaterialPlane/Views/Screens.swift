@@ -10,14 +10,14 @@ import SwiftUI
 @MainActor
 @Observable
 final class Screens {
+    static let shared = Screens()
+
     private(set) var available: [NSScreen] = []
 
     private var windowControllers: [ScreenWindowController] = []
 
     /// Observer for ``NSApplication.didChangeScreenParametersNotification``
     private var didChangeScreenParametersObserver: Any?
-
-    static let shared = Screens()
 
     private init() {
         updateScreens()

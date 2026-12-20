@@ -12,6 +12,9 @@ import CoreGraphics
 /// Box describes a rectangular shape, drawn from a reference ``anchor`` with bounds of ``bounds``,
 /// rotated ``zRotation`` radians around the anchor point.
 struct Box: Codable, Equatable {
+    /// An empty box.
+    static let zero = Box()
+
     /// Reference point from which the box is described.
     var anchor = CGPoint.zero
 
@@ -20,9 +23,6 @@ struct Box: Codable, Equatable {
 
     /// Rotation of the box, around ``anchor``.
     var zRotation: CGFloat = 0
-
-    /// An empty box.
-    static let zero = Box()
 }
 
 extension Box: CustomDebugStringConvertible {

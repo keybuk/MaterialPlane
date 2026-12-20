@@ -15,9 +15,6 @@ extension Dungeon {
     ///
     /// A value type so that documents are read and written away from the main actor.
     struct Snapshot: Sendable {
-        /// URL of the document package the snapshot was read from, or `nil` for a snapshot of a dungeon.
-        var sourceURL: URL?
-
         /// Size of the grid.
         var gridSize = CGSize.square(50)
 
@@ -32,6 +29,9 @@ extension Dungeon {
 
         /// Keys of the selected tokens.
         var selection: OrderedSet<Key> = []
+
+        /// URL of the document package the snapshot was read from, or `nil` for a snapshot of a dungeon.
+        var sourceURL: URL?
 
         /// URL of the file to save under each filename of the map and token assets.
         ///

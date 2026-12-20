@@ -34,6 +34,9 @@ final class DungeonScene: SKScene {
         set { super.camera = newValue }
     }
 
+    /// Whether a camera change has occurred.
+    private var cameraDidChange = false
+
     init(dungeon: Dungeon, role: Dungeon.Role, size: CGSize = .zero) {
         self.dungeon = dungeon
         self.role = role
@@ -68,9 +71,6 @@ final class DungeonScene: SKScene {
     }
 
     // MARK: Update Loop
-
-    /// Whether a camera change has occurred.
-    private var cameraDidChange = false
 
     /// Time interval last camera change occurred.
     private var cameraChangeTime: TimeInterval?

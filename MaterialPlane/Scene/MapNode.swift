@@ -25,6 +25,30 @@ final class MapNode: SKNode {
     /// Video looper.
     private var playerLooper: AVPlayerLooper?
 
+    /// Defines the point in the node's coordinate space that corresponds to the node’s position in its parent's.
+    var anchorPoint: CGPoint {
+        get {
+            if let anchorPoint = spriteNode?.anchorPoint ?? videoNode?.anchorPoint, anchorPoint.isFinite {
+                anchorPoint
+            } else {
+                .center
+            }
+        }
+        set {
+            spriteNode?.anchorPoint = newValue
+            videoNode?.anchorPoint = newValue
+        }
+    }
+
+    /// The bounds of the node in its own coordinate space.
+    var bounds: CGRect {
+        if let size = spriteNode?.size ?? videoNode?.size, size.isFinite {
+            CGRect(bounds: size, anchorPoint: anchorPoint)
+        } else {
+            .zero
+        }
+    }
+
     /// Create a node for a map.
     /// - Parameters:
     ///   - key: Key of the map in the dungeon.
@@ -175,29 +199,5 @@ final class MapNode: SKNode {
 
         self.map = map
         return didChange
-    }
-
-    /// Defines the point in the node's coordinate space that corresponds to the node’s position in its parent's.
-    var anchorPoint: CGPoint {
-        get {
-            if let anchorPoint = spriteNode?.anchorPoint ?? videoNode?.anchorPoint, anchorPoint.isFinite {
-                anchorPoint
-            } else {
-                .center
-            }
-        }
-        set {
-            spriteNode?.anchorPoint = newValue
-            videoNode?.anchorPoint = newValue
-        }
-    }
-
-    /// The bounds of the node in its own coordinate space.
-    var bounds: CGRect {
-        if let size = spriteNode?.size ?? videoNode?.size, size.isFinite {
-            CGRect(bounds: size, anchorPoint: anchorPoint)
-        } else {
-            .zero
-        }
     }
 }

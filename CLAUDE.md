@@ -229,7 +229,9 @@ Design rulings behind this, which also apply to new code:
 
 - `Dungeon` model properties come first, in logical order rather than alphabetical (`gridSize`, `cameras`, `maps`,
   `tokens`, `selection`). The `@ObservationIgnored` properties follow in alphabetical order (`configuration`,
-  `readSourceURL`, `undoManager`, `writtenAssetURLs`). `Dungeon.Snapshot` follows the same order.
+  `modelContainer`, `readSourceURL`, `undoManager`, `writtenAssetURLs`). `Dungeon.Snapshot` follows the same order.
+- `Camera`, `Map`, `Token` and `Activity` also keep their stored properties in logical order, the order of their file
+  format, rather than alphabetical.
 - No side "state" type outside the formal `Dungeon` model, and no two structs holding the same data.
 - An empty struct that only conforms to a protocol is a smell: put the conformance on a real type.
 - Collection-like properties are plural (`dungeon.maps`, `dungeon.tokens`, `dungeon.cameras`), even where the JSON
@@ -324,7 +326,8 @@ indentation, `#if` not indented, 120 character max width, imports grouped by acc
 - Within a type: static members and nested types, then properties, then initializers; otherwise alphabetical (enum
   cases, constants, stored properties, attribute keys, private functions). In an enum, `special` goes last. This applies
   to constants and properties shared by several functions or other types; a constant, or even a property, used by a
-  single function may instead go immediately before that function.
+  single function may instead go immediately before that function, and one used only by the functions of a `// MARK`
+  section may go at the top of that section.
 - Memberwise initializer arguments follow property order, so reordering properties changes call sites and tests.
 - Paired members live together (`init(string:)` and `var string` in one extension).
 - Helper types (such as `Dice.Term`) and complete sets of case tests (`isDice`, `isFixed`, …) go in their own

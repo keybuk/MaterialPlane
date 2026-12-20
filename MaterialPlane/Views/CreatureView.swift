@@ -13,16 +13,16 @@ struct CreatureView: View {
     /// Creature to display.
     private let creature: Creature
 
+    @State private var tappedReference: MarkupReference?
+    @State private var tappedRoll: MarkupRoll?
+    @State private var anchor: PopoverAttachmentAnchor = .rect(.bounds)
+
     /// Initialize an creature view.
     ///
     /// - Parameter creature: Creature to display.
     init(creature: Creature) {
         self.creature = creature
     }
-
-    @State private var tappedReference: MarkupReference?
-    @State private var tappedRoll: MarkupRoll?
-    @State private var anchor: PopoverAttachmentAnchor = .rect(.bounds)
 
     var body: some View {
         VStack(alignment: .leading) {
