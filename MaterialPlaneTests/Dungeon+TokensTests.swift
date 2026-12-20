@@ -62,7 +62,7 @@ struct DungeonAddTokenForCreatureTests {
         #expect(!dungeon.tokens.isEmpty)
         let token = try #require(dungeon.tokens[key])
         #expect(token.asset != nil)
-        #expect(token.asset.url == tokenURL.standardizedFileURL)
+        #expect(try #require(token.asset).url == tokenURL.standardizedFileURL)
         #expect(dungeon.resolve(token.asset) == token.asset)
     }
 

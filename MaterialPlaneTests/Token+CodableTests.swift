@@ -32,8 +32,8 @@ struct TokenCodableTests {
         #expect(value.creature == nil)
 
         #expect(value.asset != nil)
-        #expect(value.asset.name == "token.png")
-        #expect(value.asset.url == nil)
+        #expect(try #require(value.asset).name == "token.png")
+        #expect(try #require(value.asset).url == nil)
     }
 
     @Test

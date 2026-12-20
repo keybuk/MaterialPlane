@@ -381,15 +381,17 @@ struct ContentIndexActorTests {
         var imageRelease = try #require(await GitHubRelease
             .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
 
-        sourceRelease.name = UUID().uuidString
+        let name = UUID().uuidString
+
+        sourceRelease.name = name
         for idx in sourceRelease.assets.indices {
             let pathExtension = sourceRelease.assets[idx].browserDownloadURL.pathExtension
-            sourceRelease.assets[idx].name = "src-\(sourceRelease.name!).\(pathExtension)"
+            sourceRelease.assets[idx].name = "src-\(name).\(pathExtension)"
         }
-        imageRelease.name = sourceRelease.name
+        imageRelease.name = name
         for idx in imageRelease.assets.indices {
             let pathExtension = imageRelease.assets[idx].browserDownloadURL.pathExtension
-            imageRelease.assets[idx].name = "img-\(imageRelease.name!).\(pathExtension)"
+            imageRelease.assets[idx].name = "img-\(name).\(pathExtension)"
         }
 
         let importedContentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
@@ -441,15 +443,17 @@ struct ContentIndexActorTests {
         var imageRelease = try #require(await GitHubRelease
             .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
 
-        sourceRelease.name = UUID().uuidString
+        let name = UUID().uuidString
+
+        sourceRelease.name = name
         for idx in sourceRelease.assets.indices {
             let pathExtension = sourceRelease.assets[idx].browserDownloadURL.pathExtension
-            sourceRelease.assets[idx].name = "src-\(sourceRelease.name!).\(pathExtension)"
+            sourceRelease.assets[idx].name = "src-\(name).\(pathExtension)"
         }
-        imageRelease.name = sourceRelease.name
+        imageRelease.name = name
         for idx in imageRelease.assets.indices {
             let pathExtension = imageRelease.assets[idx].browserDownloadURL.pathExtension
-            imageRelease.assets[idx].name = "img-\(imageRelease.name!).\(pathExtension)"
+            imageRelease.assets[idx].name = "img-\(name).\(pathExtension)"
         }
 
         let importedContentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,

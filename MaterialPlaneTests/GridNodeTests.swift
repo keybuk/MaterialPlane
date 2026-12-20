@@ -20,10 +20,11 @@ struct GridNodeDrawTests {
     func `draw() renders grid`(appearance: NSAppearance.Name, backingScaleFactor: CGFloat) throws {
         let dungeon = Dungeon()
 
-        var scene: DungeonScene!
-        NSAppearance(named: appearance)!.performAsCurrentDrawingAppearance {
-            scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        var appearanceScene: DungeonScene?
+        try #require(NSAppearance(named: appearance)).performAsCurrentDrawingAppearance {
+            appearanceScene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
         }
+        let scene = try #require(appearanceScene)
 
         let view = DungeonSceneView()
         view.presentScene(scene)
@@ -116,7 +117,7 @@ struct GridNodeInitTests {
             position: .zero,
             asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         let gridNode = GridNode(mapNode: mapNode)
         #expect(gridNode.mapNode == mapNode)
         #expect(gridNode.strokeColor.usingColorSpace(.deviceRGB) == .mapGrid.usingColorSpace(.deviceRGB))

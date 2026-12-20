@@ -46,9 +46,12 @@ class TestDungeonSceneWindow: NSWindow {
     private func locationFrom(point: CGPoint, relativeTo: RelativeTo) -> CGPoint {
         switch relativeTo {
         case .scene:
-            (contentView as! DungeonSceneView).scene.convertPoint(toView: point)
+            guard let view = contentView as? DungeonSceneView else {
+                preconditionFailure("Present a view before sending events to it.")
+            }
+            return view.scene.convertPoint(toView: point)
         case .camera:
-            frame.mid + (point - .zero)
+            return frame.mid + (point - .zero)
         }
     }
 

@@ -95,12 +95,12 @@ struct DungeonDocumentApplyTests {
         try await dungeon.apply(snapshot: Dungeon.Snapshot(contentsOf: package.url), previous: nil)
 
         // Both files have their original name again, and are kept apart by the stage.
-        let mapURL = try #require(dungeon.maps.values[0].asset.url)
+        let mapURL = try #require(dungeon.maps.values[0].asset?.url)
         #expect(mapURL.isDescendant(of: AssetStage.shared.directory))
         #expect(mapURL.lastPathComponent == "camp.webp")
         #expect(try Data(contentsOf: mapURL) == Data(contentsOf: package.url(.mapsDir, "camp.webp")))
 
-        let tokenURL = try #require(dungeon.tokens.values[0].asset.url)
+        let tokenURL = try #require(dungeon.tokens.values[0].asset?.url)
         #expect(tokenURL.isDescendant(of: AssetStage.shared.directory))
         #expect(tokenURL.lastPathComponent == "camp.webp")
         #expect(try Data(contentsOf: tokenURL)
@@ -214,7 +214,7 @@ struct DungeonDocumentSnapshotTests {
         dungeon.removeTokens([dungeon.tokens.keys[0]])
         snapshot = try await dungeon.snapshot(contentType: .dungeon)
         #expect(snapshot.tokens.values.map(\.asset) == [.filename("Goblin~2.webp")])
-        #expect(snapshot.assetURLs == ["Goblin~2.webp": dungeon.tokens.values[0].asset.url])
+        #expect(try snapshot.assetURLs == ["Goblin~2.webp": #require(dungeon.tokens.values[0].asset).url])
     }
 
     @Test
@@ -280,10 +280,10 @@ struct DungeonDocumentSnapshotTests {
         ])
         #expect(dungeon.tokens.values.map(\.asset?.name)
             == ["Goblin.webp", "goblin~2.webp", "Goblin~3.webp", "Orc.webp"])
-        #expect(snapshot.assetURLs == [
+        #expect(try snapshot.assetURLs == [
             "Goblin.webp": assets[0].url,
-            "goblin~2.webp": dungeon.tokens.values[1].asset.url,
-            "Goblin~3.webp": dungeon.tokens.values[2].asset.url,
+            "goblin~2.webp": #require(dungeon.tokens.values[1].asset).url,
+            "Goblin~3.webp": #require(dungeon.tokens.values[2].asset).url,
             "Orc.webp": assets[3].url,
         ])
     }

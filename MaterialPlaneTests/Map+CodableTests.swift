@@ -27,8 +27,8 @@ struct MapCodableTests {
         #expect(value.grid == nil)
 
         #expect(value.asset != nil)
-        #expect(value.asset.name == "map.jpg")
-        #expect(value.asset.url == nil)
+        #expect(try #require(value.asset).name == "map.jpg")
+        #expect(try #require(value.asset).url == nil)
     }
 
     @Test

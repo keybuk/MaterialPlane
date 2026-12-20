@@ -11,12 +11,12 @@ import Testing
 
 @MainActor
 struct SKNodeConvertTests {
-    private var scene: SKNode!
-    private var smaller: SKSpriteNode!
-    private var larger: SKSpriteNode!
-    private var offset: SKSpriteNode!
-    private var rotated: SKSpriteNode!
-    private var angled: SKSpriteNode!
+    private let scene: SKNode
+    private let smaller: SKSpriteNode
+    private let larger: SKSpriteNode
+    private let offset: SKSpriteNode
+    private let rotated: SKSpriteNode
+    private let angled: SKSpriteNode
 
     init() {
         scene = SKNode()

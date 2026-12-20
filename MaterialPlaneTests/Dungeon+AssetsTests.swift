@@ -158,7 +158,7 @@ struct DungeonAssetStageTests {
 
         let removedMaps = dungeon.removeMaps(dungeon.maps.keys)
 
-        let url = try #require(removedMaps.first?.asset.url)
+        let url = try #require(removedMaps.first?.asset?.url)
         #expect(url.isDescendant(of: AssetStage.shared.directory))
         #expect(try Data(contentsOf: url) == Data(contentsOf: package.url(.assetsDir, "map.webp")))
     }
@@ -174,7 +174,7 @@ struct DungeonAssetStageTests {
         let otherRemovedTokens = dungeon.removeTokens([dungeon.tokens.keys[0]])
 
         #expect(removedTokens[0].asset == otherRemovedTokens[0].asset)
-        #expect(try Data(contentsOf: #require(removedTokens[0].asset.url))
+        #expect(try Data(contentsOf: #require(removedTokens[0].asset?.url))
             == Data(contentsOf: package.url(.assetsDir, "token~2.webp")))
     }
 
@@ -205,7 +205,7 @@ struct DungeonAssetStageTests {
 
         let removedTokens = dungeon.removeTokens(dungeon.tokens.keys)
 
-        let url = try #require(removedTokens.first?.asset.url)
+        let url = try #require(removedTokens.first?.asset?.url)
         #expect(url.isDescendant(of: AssetStage.shared.directory))
         #expect(url.lastPathComponent == "token.webp")
         #expect(try Data(contentsOf: url) == Data(contentsOf: package.url(.assetsDir, "token~2.webp")))

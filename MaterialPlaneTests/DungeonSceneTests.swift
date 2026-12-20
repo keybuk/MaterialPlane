@@ -76,6 +76,16 @@ struct DungeonSceneLoadTests {
 
 @MainActor
 struct DungeonSceneMouseEventTests {
+    /// Positions of the token nodes for the given keys.
+    /// - Parameters:
+    ///   - keys: Keys of the tokens.
+    ///   - scene: Scene holding the token nodes.
+    /// - Returns: Position of each token node, in the order of `keys`.
+    /// - Throws: An error if a token has no node in the scene.
+    private func positions(of keys: some Sequence<Dungeon.Key>, in scene: DungeonScene) throws -> [CGPoint] {
+        try keys.map { try #require(scene.childNode(withName: $0.nodeName)).position }
+    }
+
     @Test
     func `Selection moved by dragging mouse within box`() throws {
         let dungeon = Dungeon()
@@ -100,7 +110,7 @@ struct DungeonSceneMouseEventTests {
         // Begin within the selection box.
         try window.mouseDownEvent(at: CGPoint(x: 75, y: 0))
 
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
 
         // Drag the mouse 50 scene pixels, expect the selected nodes to move the same distance.
@@ -110,13 +120,13 @@ struct DungeonSceneMouseEventTests {
             CGPoint(x: 75, y: 25),
             CGPoint(x: 175, y: -25),
         ]
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
 
         // Release the mouse, expected the selected nodes to be in the new position, and the dungeon updated.
         try window.mouseUpEvent(at: CGPoint(x: 125, y: 0))
 
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
         #expect(zip(dungeon.tokens.values.map(\.position), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
@@ -148,7 +158,7 @@ struct DungeonSceneMouseEventTests {
         // Begin within the selection box.
         try window.mouseDownEvent(at: CGPoint(x: 75, y: 0), modifierFlags: [.option])
 
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
 
         // Drag the mouse 35 scene pixels with ⌥ held down, expect the selected nodes to move the same distance.
@@ -158,14 +168,14 @@ struct DungeonSceneMouseEventTests {
             CGPoint(x: 60, y: 25),
             CGPoint(x: 160, y: -25),
         ]
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1, tolerance: 1e-3) })
 
         // Release the mouse with ⌥ held down, expected the selected nodes to be in the new position, and the dungeon
         // updated.
         try window.mouseUpEvent(at: CGPoint(x: 110, y: 0), modifierFlags: [.option])
 
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1, tolerance: 1e-3) })
         #expect(zip(dungeon.tokens.values.map(\.position), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1, tolerance: 1e-3) })
@@ -202,7 +212,7 @@ struct DungeonSceneMouseEventTests {
             CGPoint(x: 75, y: 25),
             CGPoint(x: 175, y: -25),
         ]
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1, tolerance: 1e-3) })
 
         // Hold down the ⌥ key, generating a flagsChanged(with:) event, expect the selected nodes to unconstrain
@@ -213,7 +223,7 @@ struct DungeonSceneMouseEventTests {
             CGPoint(x: 60, y: 25),
             CGPoint(x: 160, y: -25),
         ]
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1, tolerance: 1e-3) })
 
         // Release the ⌥ key again, expect the selected nodes to snap back to the grid.
@@ -223,13 +233,13 @@ struct DungeonSceneMouseEventTests {
             CGPoint(x: 75, y: 25),
             CGPoint(x: 175, y: -25),
         ]
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
 
         // Release the mouse, expect the tokens to remain where they are.
         try window.mouseUpEvent(at: CGPoint(x: 110, y: 0), modifierFlags: [])
 
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
         #expect(zip(dungeon.tokens.values.map(\.position), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
@@ -266,7 +276,7 @@ struct DungeonSceneMouseEventTests {
             CGPoint(x: 60, y: 25),
             CGPoint(x: 160, y: -25),
         ]
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1, tolerance: 1e-3) })
 
         // Release the ⌥ key, generating a flagsChanged(with:) event, expect the selected nodes to snap to the grid.
@@ -276,7 +286,7 @@ struct DungeonSceneMouseEventTests {
             CGPoint(x: 75, y: 25),
             CGPoint(x: 175, y: -25),
         ]
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
 
         // Release the mouse without ⌥ held down, expected the selected nodes to remain snapped to the grid.
@@ -286,7 +296,7 @@ struct DungeonSceneMouseEventTests {
             CGPoint(x: 75, y: 25),
             CGPoint(x: 175, y: -25),
         ]
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
         #expect(zip(dungeon.tokens.values.map(\.position), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
@@ -323,7 +333,7 @@ struct DungeonSceneMouseEventTests {
             CGPoint(x: 75, y: 25),
             CGPoint(x: 175, y: -25),
         ]
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1, tolerance: 1e-3) })
 
         // Cancel the selection, expect the tokens to return to their original positions.
@@ -333,19 +343,19 @@ struct DungeonSceneMouseEventTests {
             CGPoint(x: 25, y: 25),
             CGPoint(x: 125, y: -25),
         ]
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1, tolerance: 1e-3) })
 
         // Dragging the mouse further should not move the tokens.
         try window.mouseDraggedEvent(at: CGPoint(x: 135, y: 0))
 
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1, tolerance: 1e-3) })
 
         // Releasing the mouse should not move the tokens either.
         try window.mouseUpEvent(at: CGPoint(x: 125, y: 0))
 
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
         #expect(zip(dungeon.tokens.values.map(\.position), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
@@ -375,7 +385,7 @@ struct DungeonSceneMouseEventTests {
         // Mouse down on the token that's not snapped to the grid.
         try window.mouseDownEvent(at: CGPoint(x: 50, y: 25))
 
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
 
         // Drag the mouse 20 scene pixels, which should be enough for it to snap to the next nearest grid square.
@@ -386,13 +396,13 @@ struct DungeonSceneMouseEventTests {
             CGPoint(x: 75, y: 25),
             CGPoint(x: 165, y: -25),
         ]
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
 
         // Release the mouse, expected the selected nodes to be in the new position, and the dungeon updated.
         try window.mouseUpEvent(at: CGPoint(x: 70, y: 25))
 
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
         #expect(zip(dungeon.tokens.values.map(\.position), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
@@ -422,19 +432,19 @@ struct DungeonSceneMouseEventTests {
         // Mouse down on the token that's not snapped to the grid.
         try window.mouseDownEvent(at: CGPoint(x: 50, y: 25))
 
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
 
         // Drag the mouse half a pixel, this should leave tokens where they are.
         try window.mouseDraggedEvent(at: CGPoint(x: 49.5, y: 25))
 
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
 
         // Release the mouse, expected the selected nodes to remain in the same positions.
         try window.mouseUpEvent(at: CGPoint(x: 49.5, y: 25))
 
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
         #expect(zip(dungeon.tokens.values.map(\.position), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
@@ -466,7 +476,7 @@ struct DungeonSceneMouseEventTests {
         try window.mouseDownEvent(at: CGPoint(x: 35, y: 25))
 
         #expect(dungeon.selection == [keys[0]])
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
 
         // Drag the mouse 50 scene pixels, expect the selected node to move the same distance, and the unselected node
@@ -477,13 +487,13 @@ struct DungeonSceneMouseEventTests {
             CGPoint(x: 75, y: 25),
             CGPoint(x: 125, y: -25),
         ]
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
 
         // Release the mouse, expected the selected node to be in the new position, and the dungeon updated.
         try window.mouseUpEvent(at: CGPoint(x: 85, y: 25))
 
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
         #expect(zip(dungeon.tokens.values.map(\.position), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
@@ -516,7 +526,7 @@ struct DungeonSceneMouseEventTests {
         try window.mouseDownEvent(at: CGPoint(x: -35, y: -25))
 
         #expect(dungeon.selection == [keys[2]])
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
 
         // Drag the mouse 50 scene pixels, expect the selected node to move the same distance, and the unselected nodes
@@ -528,13 +538,13 @@ struct DungeonSceneMouseEventTests {
             CGPoint(x: 125, y: -25),
             CGPoint(x: -75, y: -25),
         ]
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
 
         // Release the mouse, expected the selected node to be in the new position, and the dungeon updated.
         try window.mouseUpEvent(at: CGPoint(x: -85, y: -25))
 
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
         #expect(zip(dungeon.tokens.values.map(\.position), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
@@ -567,14 +577,14 @@ struct DungeonSceneMouseEventTests {
         try window.mouseDownEvent(at: CGPoint(x: -35, y: -25), modifierFlags: [.command])
 
         #expect(dungeon.selection == [keys[0], keys[1]])
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
 
         // Release the mouse, adding the token to the selection.
         try window.mouseUpEvent(at: CGPoint(x: -35, y: -25), modifierFlags: [.command])
 
         #expect(dungeon.selection == [keys[0], keys[1], keys[2]])
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
         #expect(zip(dungeon.tokens.values.map(\.position), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
@@ -606,14 +616,14 @@ struct DungeonSceneMouseEventTests {
         try window.mouseDownEvent(at: CGPoint(x: 35, y: 25), modifierFlags: [.shift, .command])
 
         #expect(dungeon.selection == [keys[0], keys[1]])
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
 
         // Release the mouse, removing the token from the selection.
         try window.mouseUpEvent(at: CGPoint(x: 35, y: 25), modifierFlags: [.shift, .command])
 
         #expect(dungeon.selection == [keys[1]])
-        #expect(zip(keys.map { scene.childNode(withName: $0.nodeName)!.position }, expectedPositions)
+        #expect(try zip(positions(of: keys, in: scene), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })
         #expect(zip(dungeon.tokens.values.map(\.position), expectedPositions)
             .allSatisfy { $0.0.isAlmostEqual(to: $0.1) })

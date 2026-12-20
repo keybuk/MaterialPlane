@@ -19,7 +19,7 @@ struct MapAnchorNodeTests {
             position: CGPoint(x: 150, y: 200),
             asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         mapNode.anchorPoint = .bottomLeft
 
         #expect(mapNode.spriteNode?.anchorPoint == .bottomLeft)
@@ -32,7 +32,7 @@ struct MapAnchorNodeTests {
             position: CGPoint(x: 150, y: 200),
             asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         mapNode.anchorPoint = .bottomLeft
 
         #expect(mapNode.videoNode?.anchorPoint == .bottomLeft)
@@ -45,7 +45,7 @@ struct MapAnchorNodeTests {
             position: CGPoint(x: 150, y: 200),
             asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         mapNode.videoNode?.anchorPoint = CGPoint(x: CGFloat.infinity, y: CGFloat.infinity)
 
         #expect(mapNode.anchorPoint == .center)
@@ -57,7 +57,7 @@ struct MapAnchorNodeTests {
             position: CGPoint(x: 150, y: 200),
             asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         mapNode.videoNode?.anchorPoint = CGPoint(x: CGFloat.nan, y: CGFloat.nan)
 
         #expect(mapNode.anchorPoint == .center)
@@ -72,7 +72,7 @@ struct MapNodeBoundsTests {
             position: CGPoint(x: 150, y: 200),
             asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
 
         #expect(try mapNode.bounds == CGRect(bounds: #require(mapNode.spriteNode?.size)))
     }
@@ -83,7 +83,7 @@ struct MapNodeBoundsTests {
             position: CGPoint(x: 150, y: 200),
             asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         mapNode.scale = .square(2)
 
         #expect(try mapNode.bounds == CGRect(bounds: #require(mapNode.spriteNode?.size)))
@@ -95,7 +95,7 @@ struct MapNodeBoundsTests {
             position: CGPoint(x: 150, y: 200),
             asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         mapNode.anchorPoint = .bottomLeft
 
         #expect(try mapNode.bounds == CGRect(bounds: #require(mapNode.spriteNode?.size),
@@ -108,7 +108,7 @@ struct MapNodeBoundsTests {
             position: CGPoint(x: 150, y: 200),
             asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         mapNode.videoNode?.size = CGSize(width: 1920, height: 1080)
 
         #expect(try mapNode.bounds == CGRect(bounds: #require(mapNode.videoNode?.size)))
@@ -120,7 +120,7 @@ struct MapNodeBoundsTests {
             position: CGPoint(x: 150, y: 200),
             asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         mapNode.videoNode?.size = CGSize(width: 1920, height: 1080)
         mapNode.scale = .square(2)
 
@@ -133,7 +133,7 @@ struct MapNodeBoundsTests {
             position: CGPoint(x: 150, y: 200),
             asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         mapNode.videoNode?.size = .square(.infinity)
 
         #expect(mapNode.bounds == .zero)
@@ -145,7 +145,7 @@ struct MapNodeBoundsTests {
             position: CGPoint(x: 150, y: 200),
             asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         mapNode.videoNode?.size = .square(.nan)
 
         #expect(mapNode.bounds == .zero)
@@ -160,7 +160,7 @@ struct MapNodeInitTests {
         let map = try Map(
             asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: key, url: map.asset.url)
+        let mapNode = try MapNode(forKey: key, url: #require(map.asset).url)
 
         #expect(mapNode.key == key)
         #expect(mapNode.zPosition == DungeonScene.ZPosition.maps.rawValue)
@@ -172,7 +172,7 @@ struct MapNodeInitTests {
             position: CGPoint(x: 150, y: 200),
             asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
 
         #expect(mapNode.videoNode == nil)
 
@@ -191,7 +191,7 @@ struct MapNodeInitTests {
             position: CGPoint(x: 150, y: 200),
             asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
 
         #expect(mapNode.spriteNode == nil)
 
@@ -210,7 +210,7 @@ struct MapNodeInitTests {
             position: CGPoint(x: 150, y: 200),
             asset: .url(Resource["map-forest-cottage-32x18", extension: "mp4"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         mapNode.map = map
 
         try await expectToEventuallyEqual(actual: {
@@ -245,7 +245,7 @@ struct MapNodeUpdateTests {
         let map = try Map(
             asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         scene.addChild(mapNode)
         _ = mapNode.update(from: map)
 
@@ -258,7 +258,7 @@ struct MapNodeUpdateTests {
         var map = try Map(
             asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         scene.addChild(mapNode)
         _ = mapNode.update(from: map)
 
@@ -274,7 +274,7 @@ struct MapNodeUpdateTests {
         var map = try Map(
             asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         scene.addChild(mapNode)
         _ = mapNode.update(from: map)
 
@@ -290,7 +290,7 @@ struct MapNodeUpdateTests {
         var map = try Map(
             asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         scene.addChild(mapNode)
         _ = mapNode.update(from: map)
 
@@ -307,7 +307,7 @@ struct MapNodeUpdateTests {
         var map = try Map(
             asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         scene.addChild(mapNode)
         _ = mapNode.update(from: map)
 
@@ -324,7 +324,7 @@ struct MapNodeUpdateTests {
         var map = try Map(
             asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         scene.addChild(mapNode)
         scene.cameraNode.position = CGPoint(x: 100, y: 100)
         scene.cameraNode.scale = .square(0.5)
@@ -358,7 +358,7 @@ struct MapNodeUpdateTests {
             grid: CGRect(origin: CGPoint(x: -70, y: 0), size: .square(140)),
             asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         scene.addChild(mapNode)
         _ = mapNode.update(from: map)
 
@@ -392,7 +392,7 @@ struct MapNodeUpdateTests {
         var map = try Map(
             asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
         )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         scene.addChild(mapNode)
         scene.cameraNode.position = CGPoint(x: 10000, y: 10000)
         scene.cameraNode.scale = .square(0.5)
