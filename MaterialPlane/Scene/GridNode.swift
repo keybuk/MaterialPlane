@@ -17,7 +17,7 @@ import SpriteKit
 ///
 /// The background grid has no associated node, and instead it's drawn with bounds big enough to fully rotate the camera
 /// within, and its position adjusted based on the camera's own position.
-final class GridNode: SKShapeNode, RedrawableNode {
+final class GridNode: SKShapeNode {
     /// Minimum length in pixels of a grid square.
     static let minimumGridLength: CGFloat = 0.1
 
@@ -90,99 +90,6 @@ final class GridNode: SKShapeNode, RedrawableNode {
     private var renderedBounds: CGRect = .zero
     private var renderedGridSize: CGSize = .zero
     private var renderedScale: CGSize = .zero
-
-    /// Draw the grid
-    ///
-    /// Calculates the grid's position, bounds, and drawn grid size and only redraws the texture if those have changed
-    /// since the last call.
-    func draw() {
-        guard let scene = scene as? DungeonScene else {
-            preconditionFailure("draw() called while GridNode not in scene")
-        }
-
-        // Invert out the camera's rotation so the grid aligns with the scene.
-        zRotation = -scene.cameraNode.zRotation
-
-        let gridSize: CGSize
-        let subGridDivider: CGFloat
-        if let mapNode, let rect {
-            // When drawing, convert the origin from map coordinates to camera to give our correct positition.
-            // Convert the size from map coordinates to our coordinates since we're drawing it.
-            position = scene.cameraNode.convert(rect.origin, from: mapNode)
-            gridSize = convert(rect.size, from: mapNode)
-
-            subGridDivider = 0
-        } else {
-            // When zooming out, snap to the grid logarithmically. First we determine if we're zooming out by
-            // rounding up the scale and ensuring it's at least 1 (camera scale is less than 1 when zoomed in).
-            // Then we find the log2 of that, giving the number of times we could subdivide the grid successfully,
-            // round it up, and calculate the exponent to give us the multiple of grid squares that represents.
-            let scale = max(1, ceil(scene.cameraNode.scale.max))
-            let multiple = exp2(ceil(log2(scale)))
-
-            // Position the grid by snapping the zero (anchor) point of the node (or camera itself) to the grid;
-            // translating this position in scene coordinates back to the camera gives our correct position.
-            // Convert the scene grid size into our coordinates, including any multiple, since we're drawing it.
-            position = scene.cameraNode.convert(
-                scene.convert(.zero, from: mapNode ?? scene.cameraNode)
-                    .snapTo(scene.dungeon.gridSize * multiple),
-                from: scene,
-            )
-            gridSize = convert(scene.dungeon.gridSize * multiple, from: scene)
-
-            subGridDivider = multiple > 1 ? 2 : 0
-        }
-
-        let bounds = if let mapNode {
-            // For overlay grids convert the node's bounds to our own coordinates to ignore the camera's rotation.
-            // FIXME: If this node is rotated, we need a crop node.
-            project(mapNode.bounds, from: mapNode)
-                .frame
-        } else {
-            // For the background grid, the camera is always centered in the view, so use bounds large enough to fully
-            // rotate the size of the view within.
-            CGRect(bounds: .square(scene.size.max * 2.squareRoot()))
-        }
-
-        // Only redraw the texture on bounds or scale change.
-        guard bounds != renderedBounds
-            || gridSize != renderedGridSize
-            || scene.cameraNode.scale != renderedScale
-        else {
-            return
-        }
-
-        print("🔳 draw")
-        if let rect {
-            print("rect ← \(rect)")
-        }
-        print("position ← \(position)")
-        print("gridSize ← \(gridSize)")
-        print("bounds ← \(bounds)")
-
-        // Draw the grid, adjusting line width based on camera scale.
-        // If the grid square would be too small, just draw as a single box, to avoid overwhelming the screen.
-        lineWidth = scene.cameraNode.scale.max < 1 ? 2 / scene.cameraNode.scale.max : 2
-        if gridSize.minMagnitude >= Self.minimumGridDrawLength {
-            path = pathForGrid(size: abs(gridSize), bounds: bounds)
-        } else if gridSize.minMagnitude >= Self.minimumGridLength {
-            path = CGPath(rect: CGRect(origin: .zero, size: gridSize),
-                          transform: nil)
-        } else {
-            path = nil
-        }
-
-        if subGridDivider != 0 {
-            subGridNode.isHidden = false
-            subGridNode.path = pathForGrid(size: gridSize, bounds: bounds, offset: gridSize / subGridDivider)
-        } else {
-            subGridNode.isHidden = true
-        }
-
-        renderedBounds = bounds
-        renderedGridSize = gridSize
-        renderedScale = scene.cameraNode.scale
-    }
 
     /// Path for drawing a grid.
     /// - Parameters:
@@ -287,5 +194,100 @@ final class GridNode: SKShapeNode, RedrawableNode {
         guard let lastMouseMovement else { return }
 
         setSize(lastMouseMovement, from: event)
+    }
+}
+
+extension GridNode: RedrawableNode {
+    /// Draw the grid
+    ///
+    /// Calculates the grid's position, bounds, and drawn grid size and only redraws the texture if those have changed
+    /// since the last call.
+    func draw() {
+        guard let scene = scene as? DungeonScene else {
+            preconditionFailure("draw() called while GridNode not in scene")
+        }
+
+        // Invert out the camera's rotation so the grid aligns with the scene.
+        zRotation = -scene.cameraNode.zRotation
+
+        let gridSize: CGSize
+        let subGridDivider: CGFloat
+        if let mapNode, let rect {
+            // When drawing, convert the origin from map coordinates to camera to give our correct positition.
+            // Convert the size from map coordinates to our coordinates since we're drawing it.
+            position = scene.cameraNode.convert(rect.origin, from: mapNode)
+            gridSize = convert(rect.size, from: mapNode)
+
+            subGridDivider = 0
+        } else {
+            // When zooming out, snap to the grid logarithmically. First we determine if we're zooming out by
+            // rounding up the scale and ensuring it's at least 1 (camera scale is less than 1 when zoomed in).
+            // Then we find the log2 of that, giving the number of times we could subdivide the grid successfully,
+            // round it up, and calculate the exponent to give us the multiple of grid squares that represents.
+            let scale = max(1, ceil(scene.cameraNode.scale.max))
+            let multiple = exp2(ceil(log2(scale)))
+
+            // Position the grid by snapping the zero (anchor) point of the node (or camera itself) to the grid;
+            // translating this position in scene coordinates back to the camera gives our correct position.
+            // Convert the scene grid size into our coordinates, including any multiple, since we're drawing it.
+            position = scene.cameraNode.convert(
+                scene.convert(.zero, from: mapNode ?? scene.cameraNode)
+                    .snapTo(scene.dungeon.gridSize * multiple),
+                from: scene,
+            )
+            gridSize = convert(scene.dungeon.gridSize * multiple, from: scene)
+
+            subGridDivider = multiple > 1 ? 2 : 0
+        }
+
+        let bounds = if let mapNode {
+            // For overlay grids convert the node's bounds to our own coordinates to ignore the camera's rotation.
+            // FIXME: If this node is rotated, we need a crop node.
+            project(mapNode.bounds, from: mapNode)
+                .frame
+        } else {
+            // For the background grid, the camera is always centered in the view, so use bounds large enough to fully
+            // rotate the size of the view within.
+            CGRect(bounds: .square(scene.size.max * 2.squareRoot()))
+        }
+
+        // Only redraw the texture on bounds or scale change.
+        guard bounds != renderedBounds
+            || gridSize != renderedGridSize
+            || scene.cameraNode.scale != renderedScale
+        else {
+            return
+        }
+
+        print("🔳 draw")
+        if let rect {
+            print("rect ← \(rect)")
+        }
+        print("position ← \(position)")
+        print("gridSize ← \(gridSize)")
+        print("bounds ← \(bounds)")
+
+        // Draw the grid, adjusting line width based on camera scale.
+        // If the grid square would be too small, just draw as a single box, to avoid overwhelming the screen.
+        lineWidth = scene.cameraNode.scale.max < 1 ? 2 / scene.cameraNode.scale.max : 2
+        if gridSize.minMagnitude >= Self.minimumGridDrawLength {
+            path = pathForGrid(size: abs(gridSize), bounds: bounds)
+        } else if gridSize.minMagnitude >= Self.minimumGridLength {
+            path = CGPath(rect: CGRect(origin: .zero, size: gridSize),
+                          transform: nil)
+        } else {
+            path = nil
+        }
+
+        if subGridDivider != 0 {
+            subGridNode.isHidden = false
+            subGridNode.path = pathForGrid(size: gridSize, bounds: bounds, offset: gridSize / subGridDivider)
+        } else {
+            subGridNode.isHidden = true
+        }
+
+        renderedBounds = bounds
+        renderedGridSize = gridSize
+        renderedScale = scene.cameraNode.scale
     }
 }

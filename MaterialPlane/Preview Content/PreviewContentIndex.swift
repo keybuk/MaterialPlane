@@ -18,7 +18,9 @@ import SwiftUI
 ///     CreatureList(searchText: "", searchClassic: false)
 /// }
 /// ```
-struct PreviewContentIndex: PreviewModifier {
+struct PreviewContentIndex {}
+
+extension PreviewContentIndex: PreviewModifier {
     /// Creates an in-memory model container, shared by all previews using this modifier, with an imported
     /// `ContentIndex` holding every creature in the preview content.
     /// - Returns: Model container.

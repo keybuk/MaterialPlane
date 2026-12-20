@@ -11,7 +11,7 @@ import SpriteKit
 /// A node that draws a box while selecting.
 ///
 /// This is a UI element attached to the camera node that draws a box for `rect` in scene coordinates.
-final class SelectNode: SKShapeNode, RedrawableNode {
+final class SelectNode: SKShapeNode {
     /// Selection operation.
     enum Operation {
         /// Replace the selection with the selected elements.
@@ -87,29 +87,6 @@ final class SelectNode: SKShapeNode, RedrawableNode {
     /// Bounds from last render, to avoid redrawing the texture unless necessary.
     private var renderedBounds: CGRect = .zero
 
-    func draw() {
-        guard let scene = scene as? DungeonScene else {
-            preconditionFailure("draw() called while SelectNode not in scene")
-        }
-
-        // Remove camera rotation, and draw a box matching the bounds of the selection.
-        zRotation = -scene.cameraNode.zRotation
-
-        let bounds = CGRect(origin: convert(rect.origin, from: scene),
-                            size: convert(rect.size, from: scene))
-        guard bounds != renderedBounds else { return }
-
-        let path = CGMutablePath()
-        path.move(to: CGPoint(x: bounds.minX, y: bounds.minY))
-        path.addLine(to: CGPoint(x: bounds.maxX, y: bounds.minY))
-        path.addLine(to: CGPoint(x: bounds.maxX, y: bounds.maxY))
-        path.addLine(to: CGPoint(x: bounds.minX, y: bounds.maxY))
-        path.addLine(to: CGPoint(x: bounds.minX, y: bounds.minY))
-        self.path = path
-
-        renderedBounds = bounds
-    }
-
     // MARK: - Responder
 
     /// True once the mouse has been dragged sufficient distance to draw the box.
@@ -171,5 +148,30 @@ final class SelectNode: SKShapeNode, RedrawableNode {
         for tokenNode in nodes {
             tokenNode.outlineColor = .clear
         }
+    }
+}
+
+extension SelectNode: RedrawableNode {
+    func draw() {
+        guard let scene = scene as? DungeonScene else {
+            preconditionFailure("draw() called while SelectNode not in scene")
+        }
+
+        // Remove camera rotation, and draw a box matching the bounds of the selection.
+        zRotation = -scene.cameraNode.zRotation
+
+        let bounds = CGRect(origin: convert(rect.origin, from: scene),
+                            size: convert(rect.size, from: scene))
+        guard bounds != renderedBounds else { return }
+
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: bounds.minX, y: bounds.minY))
+        path.addLine(to: CGPoint(x: bounds.maxX, y: bounds.minY))
+        path.addLine(to: CGPoint(x: bounds.maxX, y: bounds.maxY))
+        path.addLine(to: CGPoint(x: bounds.minX, y: bounds.maxY))
+        path.addLine(to: CGPoint(x: bounds.minX, y: bounds.minY))
+        self.path = path
+
+        renderedBounds = bounds
     }
 }

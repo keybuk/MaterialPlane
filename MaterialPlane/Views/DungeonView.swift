@@ -86,18 +86,20 @@ extension DungeonView {
     /// that, a special `Coordinator` class is used. It's created before the view, accessible in both `makeNSView`
     /// and `updateNSView`, and since it's a class type, can be used as a delegate by `DungeonScene` to update
     /// bindings and observables.
-    class Coordinator: DungeonSceneViewDelegate {
+    class Coordinator {
         @Binding var editor: Editor?
 
         init(editor: Binding<Editor?>) {
             _editor = editor
         }
+    }
+}
 
-        func setEditor(tool: Editor.Tool? = nil, effect: Effect? = nil) {
-            editor?.tool = tool
-            if let effect {
-                editor?.effect = effect
-            }
+extension DungeonView.Coordinator: DungeonSceneViewDelegate {
+    func setEditor(tool: Editor.Tool? = nil, effect: Effect? = nil) {
+        editor?.tool = tool
+        if let effect {
+            editor?.effect = effect
         }
     }
 }

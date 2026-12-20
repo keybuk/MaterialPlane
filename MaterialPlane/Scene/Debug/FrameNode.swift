@@ -8,7 +8,7 @@
 #if DEBUG
 import SpriteKit
 
-final class FrameNode: SKShapeNode, RedrawableNode {
+final class FrameNode: SKShapeNode {
     weak var node: SKNode?
 
     init(projecting node: SKNode, color: NSColor = .white) {
@@ -33,7 +33,9 @@ final class FrameNode: SKShapeNode, RedrawableNode {
         "<\(String(reflecting: type(of: self)))>"
             + super.description.trimmingPrefix("<SKShapeNode>")
     }
+}
 
+extension FrameNode: RedrawableNode {
     func draw() {
         guard let node else {
             removeFromParent()
