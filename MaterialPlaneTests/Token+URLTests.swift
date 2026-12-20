@@ -17,9 +17,9 @@ struct TokenFromURLTests {
         let url = try Resource.securityScopedBookmark(for: Resource["token-goblin-1024", extension: "webp"])
         let token = try Token(fromSecurityScopedResource: url)
         #expect(token.asset != nil)
-        #expect(token.asset.name == url.lastPathComponent)
+        #expect(try #require(token.asset).name == url.lastPathComponent)
 
-        let source = try #require(token.asset.url)
+        let source = try #require(token.asset?.url)
         #expect(source.isDescendant(of: AssetStage.shared.directory))
         #expect(try Data(contentsOf: source) == Data(contentsOf: url))
     }

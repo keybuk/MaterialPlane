@@ -40,7 +40,7 @@ struct TokenForCreatureTests {
 
         let token = Token(forCreature: creature)
         #expect(token.asset != nil)
-        #expect(token.asset.url == tokenURL.standardizedFileURL)
+        #expect(try #require(token.asset).url == tokenURL.standardizedFileURL)
     }
 
     @Test

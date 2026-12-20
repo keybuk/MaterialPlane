@@ -69,7 +69,7 @@ private final class MockURLProtocol: URLProtocol {
     }
 
     override class func canInit(with request: URLRequest) -> Bool {
-        !request.url!.isFileURL && responses.withLock { $0 != nil }
+        if let url = request.url { !url.isFileURL && responses.withLock { $0 != nil } } else { false }
     }
 
     override class func canonicalRequest(for request: URLRequest) -> URLRequest {
@@ -77,22 +77,26 @@ private final class MockURLProtocol: URLProtocol {
     }
 
     override func startLoading() {
-        if let (contentType, data) = MockURLProtocol.responses.withLock({ $0?[request.url!] }) {
-            let response = HTTPURLResponse(url: request.url!,
-                                           statusCode: 200,
-                                           httpVersion: nil,
-                                           headerFields: ["Content-Type": contentType.identifier])!
+        guard let url = request.url else {
+            client?.urlProtocol(self, didFailWithError: URLError(.badURL))
+            return
+        }
+
+        if let (contentType, data) = MockURLProtocol.responses.withLock({ $0?[url] }),
+           let response = HTTPURLResponse(url: url,
+                                          statusCode: 200,
+                                          httpVersion: nil,
+                                          headerFields: ["Content-Type": contentType.identifier])
+        {
             client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
             client?.urlProtocol(self, didLoad: data)
             client?.urlProtocolDidFinishLoading(self)
-        } else {
-            let response = HTTPURLResponse(url: request.url!,
-                                           statusCode: 404,
-                                           httpVersion: nil,
-                                           headerFields: nil)!
+        } else if let response = HTTPURLResponse(url: url, statusCode: 404, httpVersion: nil, headerFields: nil) {
             client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
             client?.urlProtocol(self, didLoad: Data())
             client?.urlProtocolDidFinishLoading(self)
+        } else {
+            client?.urlProtocol(self, didFailWithError: URLError(.unknown))
         }
     }
 
@@ -466,17 +470,19 @@ struct ImporterTests {
                 var imageRelease = try #require(await GitHubRelease
                     .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
 
-                sourceRelease.name = UUID().uuidString
+                let name = UUID().uuidString
+
+                sourceRelease.name = name
                 for idx in sourceRelease.assets.indices {
                     let pathExtension = sourceRelease.assets[idx].browserDownloadURL.pathExtension
-                    sourceRelease.assets[idx].name = "src-\(sourceRelease.name!).\(pathExtension)"
+                    sourceRelease.assets[idx].name = "src-\(name).\(pathExtension)"
                     sourceRelease.assets[idx].browserDownloadURL = try Resource["5etools-src", extension: pathExtension]
                 }
 
-                imageRelease.name = sourceRelease.name
+                imageRelease.name = name
                 for idx in imageRelease.assets.indices {
                     let pathExtension = imageRelease.assets[idx].browserDownloadURL.pathExtension
-                    imageRelease.assets[idx].name = "img-\(imageRelease.name!).\(pathExtension)"
+                    imageRelease.assets[idx].name = "img-\(name).\(pathExtension)"
                     imageRelease.assets[idx].browserDownloadURL = try Resource["5etools-img", extension: pathExtension]
                 }
 

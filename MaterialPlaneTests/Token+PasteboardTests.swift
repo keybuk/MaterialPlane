@@ -21,17 +21,18 @@ struct TokenPasteboardTests {
         token.position = CGPoint(x: 100, y: 150)
         token.size = .square(50)
 
-        let pasteboardItem = try #require(try token.pasteboardItem(imageURL: token.asset.url))
+        let asset = try #require(token.asset)
+        let pasteboardItem = try #require(try token.pasteboardItem(imageURL: asset.url))
         #expect(pasteboardItem.types == [.token, .tokenImage])
 
         let pastedToken = try #require(try pasteboardItem.token)
         #expect(pastedToken.position == token.position)
         #expect(pastedToken.size == token.size)
         #expect(pastedToken.creature == nil)
-        #expect(pastedToken.asset.name == token.asset.name)
+        #expect(try #require(pastedToken.asset).name == asset.name)
 
         // The pasted image is staged, so the token can be pasted into any dungeon.
-        let pastedSource = try #require(pastedToken.asset.url)
+        let pastedSource = try #require(pastedToken.asset?.url)
         #expect(pastedSource.isDescendant(of: AssetStage.shared.directory))
         #expect(try Data(contentsOf: pastedSource).isEmpty == false)
     }
@@ -45,17 +46,18 @@ struct TokenPasteboardTests {
         var token = Token(forCreature: creature)
         token.position = CGPoint(x: 100, y: 150)
 
-        let pasteboardItem = try #require(try token.pasteboardItem(imageURL: token.asset.url))
+        let asset = try #require(token.asset)
+        let pasteboardItem = try #require(try token.pasteboardItem(imageURL: asset.url))
         #expect(pasteboardItem.types == [.token, .tokenImage])
 
         let pastedToken = try #require(try pasteboardItem.token)
         #expect(pastedToken.position == token.position)
         #expect(pastedToken.size == token.size)
         #expect(pastedToken.creature == token.creature)
-        #expect(pastedToken.asset.name == token.asset.name)
+        #expect(try #require(pastedToken.asset).name == asset.name)
 
         // The pasted image is staged, so the token can be pasted into any dungeon.
-        let pastedSource = try #require(pastedToken.asset.url)
+        let pastedSource = try #require(pastedToken.asset?.url)
         #expect(pastedSource.isDescendant(of: AssetStage.shared.directory))
         #expect(try Data(contentsOf: pastedSource).isEmpty == false)
     }
@@ -84,7 +86,7 @@ struct TokenPasteboardTests {
         #expect(try pasteboardItem.data(forType: .tokenImage) == Data(contentsOf: imageURL))
 
         let pastedToken = try #require(try pasteboardItem.token)
-        #expect(pastedToken.asset.name == token.asset.name)
-        #expect(try Data(contentsOf: #require(pastedToken.asset.url)) == Data(contentsOf: imageURL))
+        #expect(try #require(pastedToken.asset).name == #require(token.asset).name)
+        #expect(try Data(contentsOf: #require(pastedToken.asset?.url)) == Data(contentsOf: imageURL))
     }
 }

@@ -249,8 +249,8 @@ struct DungeonSnapshotInitTests {
 
         let value = try Dungeon.Snapshot(contentsOf: package.url)
 
-        #expect(value.maps.values[0].asset.url?.filePath == package.url(.mapsDir, "camp.webp").filePath)
-        #expect(value.tokens.values[0].asset.url?.filePath
+        #expect(try #require(value.maps.values[0].asset).url?.filePath == package.url(.mapsDir, "camp.webp").filePath)
+        #expect(try #require(value.tokens.values[0].asset).url?.filePath
             == package.url(.tokensDir, "1__#$!@%!#__camp.webp").filePath)
     }
 
@@ -440,12 +440,12 @@ struct DungeonSnapshotWriteTests {
         #expect(value.selection == dungeon.selection)
 
         let map = dungeon.maps.values[0]
-        #expect(try Data(contentsOf: package.url(.assetsDir, map.asset.name))
-            == Data(contentsOf: #require(map.asset.url)))
+        #expect(try Data(contentsOf: package.url(.assetsDir, #require(map.asset).name))
+            == Data(contentsOf: #require(map.asset?.url)))
 
         let token = dungeon.tokens.values[0]
-        #expect(try Data(contentsOf: package.url(.assetsDir, token.asset.name))
-            == Data(contentsOf: #require(token.asset.url)))
+        #expect(try Data(contentsOf: package.url(.assetsDir, #require(token.asset).name))
+            == Data(contentsOf: #require(token.asset?.url)))
     }
 
     @Test
@@ -484,11 +484,11 @@ struct DungeonSnapshotWriteTests {
         let package = try TemporaryPackage(assetFiles: [:])
         try snapshot.write(to: package.url)
 
-        #expect(FileManager.default.fileExists(
-            atPath: package.url(.assetsDir, dungeon.maps.values[0].asset.name).filePath,
+        #expect(try FileManager.default.fileExists(
+            atPath: package.url(.assetsDir, #require(dungeon.maps.values[0].asset).name).filePath,
         ))
-        #expect(FileManager.default.fileExists(
-            atPath: package.url(.assetsDir, dungeon.tokens.values[0].asset.name).filePath,
+        #expect(try FileManager.default.fileExists(
+            atPath: package.url(.assetsDir, #require(dungeon.tokens.values[0].asset).name).filePath,
         ))
     }
 
@@ -499,11 +499,11 @@ struct DungeonSnapshotWriteTests {
 
         let token = dungeon.tokens.values[0]
         let package = try TemporaryPackage(
-            assetFiles: [token.asset.name: Resource["map-winter-camp-day-23x16", extension: "webp"]],
+            assetFiles: [#require(token.asset).name: Resource["map-winter-camp-day-23x16", extension: "webp"]],
         )
         try snapshot.write(to: package.url)
 
-        #expect(try Data(contentsOf: package.url(.assetsDir, token.asset.name))
+        #expect(try Data(contentsOf: package.url(.assetsDir, #require(token.asset).name))
             == Data(contentsOf: Resource["map-winter-camp-day-23x16", extension: "webp"]))
     }
 
@@ -530,10 +530,12 @@ struct DungeonSnapshotWriteTests {
 
         // Assets are now found in the package that was read.
         let map = try #require(value.maps.values.first)
-        #expect(value.resolve(map.asset)?.url?.filePath == package.url(.assetsDir, map.asset.name).filePath)
+        let mapAsset = try #require(map.asset)
+        #expect(value.resolve(mapAsset)?.url?.filePath == package.url(.assetsDir, mapAsset.name).filePath)
 
         let token = try #require(value.tokens.values.first)
-        #expect(value.resolve(token.asset)?.url?.filePath == package.url(.assetsDir, token.asset.name).filePath)
+        let tokenAsset = try #require(token.asset)
+        #expect(value.resolve(tokenAsset)?.url?.filePath == package.url(.assetsDir, tokenAsset.name).filePath)
     }
 
     @Test
