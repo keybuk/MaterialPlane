@@ -48,8 +48,8 @@ struct MapFileImporterModifier: ViewModifier {
 }
 
 extension View {
-    func mapFileImporter(dungeon: Dungeon /* , isPresented: Binding<Bool> */ ) -> some View {
-        modifier(MapFileImporterModifier(dungeon: dungeon /* , isPresented: isPresented */ ))
+    func mapFileImporter(dungeon: Dungeon) -> some View {
+        modifier(MapFileImporterModifier(dungeon: dungeon))
     }
 }
 
