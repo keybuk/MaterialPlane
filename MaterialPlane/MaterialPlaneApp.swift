@@ -22,12 +22,11 @@ struct MaterialPlaneApp: App {
     /// Previews run the app, so they would open the on-disk store too; that can take long enough for a preview to
     /// time out, and previews have their own content anyway, so they get an empty in-memory store instead.
     private static let modelContainer: ModelContainer = {
-        let isRunningForPreviews = ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
         do {
             return try ModelContainer(
                 for: ContentIndex.self,
                 CreatureIndex.self,
-                configurations: ModelConfiguration(isStoredInMemoryOnly: isRunningForPreviews),
+                configurations: ModelConfiguration(isStoredInMemoryOnly: ProcessInfo.processInfo.isRunningForPreviews),
             )
         } catch {
             preconditionFailure("Model container could not be created: \(error)")
