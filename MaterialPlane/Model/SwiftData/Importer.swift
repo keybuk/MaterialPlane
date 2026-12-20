@@ -12,12 +12,6 @@ import ZIPFoundation
 
 /// Actor for importing 5etools data into `ContentIndex`.
 final actor Importer {
-    enum Error: Swift.Error {
-        case missingAssets
-        case missingZipEntry(String)
-        case encodingError
-    }
-
     static let repositoryOwner = "5etools-mirror-3"
     static let sourceRepository = "5etools-src"
     static let imagesRepository = "5etools-img"
@@ -238,5 +232,13 @@ final actor Importer {
     func skipRelease() async throws {
         try await contentIndexActor.importComplete(imported: false)
         try await contentIndexActor.removeOldContent(all: false)
+    }
+}
+
+extension Importer {
+    enum Error: Swift.Error {
+        case encodingError
+        case missingAssets
+        case missingZipEntry(String)
     }
 }

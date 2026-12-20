@@ -12,31 +12,6 @@ import SpriteKit
 ///
 /// This is a UI element attached to the camera node that draws a box for `rect` in scene coordinates.
 final class SelectNode: SKShapeNode {
-    /// Selection operation.
-    enum Operation {
-        /// Replace the selection with the selected elements.
-        case replace
-
-        /// Add the selected elements to the selection.
-        case add
-
-        /// Remove the selected elements from the selection.
-        case subtract
-
-        /// Operation from keyboard flags.
-        /// - Parameter modifierFlags: Flags that represent key states from an event object.
-        init(modifierFlags: NSEvent.ModifierFlags) {
-            // Reset the selection, unless ⌘ is held to add to the selection, or ⇧ ⌘ held to subtract.
-            self = if modifierFlags.isSuperset(of: [.shift, .command]) {
-                .subtract
-            } else if modifierFlags.isSuperset(of: [.command]) {
-                .add
-            } else {
-                .replace
-            }
-        }
-    }
-
     /// Rectangle of selection box in scene coordinates.
     var rect = CGRect.zero
 
@@ -173,5 +148,32 @@ extension SelectNode: RedrawableNode {
         self.path = path
 
         renderedBounds = bounds
+    }
+}
+
+extension SelectNode {
+    /// Selection operation.
+    enum Operation {
+        /// Replace the selection with the selected elements.
+        case replace
+
+        /// Add the selected elements to the selection.
+        case add
+
+        /// Remove the selected elements from the selection.
+        case subtract
+
+        /// Operation from keyboard flags.
+        /// - Parameter modifierFlags: Flags that represent key states from an event object.
+        init(modifierFlags: NSEvent.ModifierFlags) {
+            // Reset the selection, unless ⌘ is held to add to the selection, or ⇧ ⌘ held to subtract.
+            self = if modifierFlags.isSuperset(of: [.shift, .command]) {
+                .subtract
+            } else if modifierFlags.isSuperset(of: [.command]) {
+                .add
+            } else {
+                .replace
+            }
+        }
     }
 }

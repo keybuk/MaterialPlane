@@ -11,18 +11,6 @@ import OrderedCollections
 import SpriteKit
 
 final class DungeonScene: SKScene {
-    /// Z positions assigned to nodes.
-    enum ZPosition: CGFloat {
-        case grid
-        case maps
-        case mapGrids
-        case tokens
-        #if DEBUG
-        case debug
-        #endif
-        case ui
-    }
-
     let dungeon: Dungeon
     let role: Dungeon.Role
 
@@ -559,5 +547,21 @@ final class DungeonScene: SKScene {
                                by: CGSize(width: 0, height: -dungeon.gridSize.height))
         default: break
         }
+    }
+}
+
+extension DungeonScene {
+    /// Z positions assigned to nodes.
+    ///
+    /// Cases are in drawing order, from back to front.
+    enum ZPosition: CGFloat {
+        case grid
+        case maps
+        case mapGrids
+        case tokens
+        #if DEBUG
+        case debug
+        #endif
+        case ui
     }
 }
