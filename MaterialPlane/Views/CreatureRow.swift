@@ -28,7 +28,7 @@ struct CreatureRow: View {
                 .frame(width: 50, height: 50)
 
             VStack(alignment: .leading) {
-                Text("\(creature.name)")
+                Text(creature.name)
                     .font(.headline)
 
                 Text("\(creature.size, style: .default) \(creature.type, style: .default)")

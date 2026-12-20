@@ -35,7 +35,10 @@ extension Dungeon {
             undoManager?.registerUndo(withTarget: self) { dungeon in
                 dungeon.select(oldSelection)
             }
-            undoManager?.setActionName("Selection")
+            undoManager?.setActionName(String(
+                localized: "Selection",
+                comment: "Undo action name for changing the selection.",
+            ))
         }
 
         return oldSelection

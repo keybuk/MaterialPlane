@@ -25,6 +25,9 @@ struct PlayerView: View {
     }
 
     var body: some View {
+        let fileName = dungeon.configuration?.fileURL?.fileName
+            ?? String(localized: "Untitled", comment: "File name of a dungeon that hasn't been saved.")
+
         GeometryReader { geometry in
             DungeonView(dungeon: dungeon)
                 .contentShape(
@@ -34,7 +37,7 @@ struct PlayerView: View {
                 .ignoresSafeArea()
         }
         .navigationTitle(
-            Text("\(dungeon.configuration?.fileURL?.fileName ?? "Untitled") (Player View)"),
+            Text("\(fileName) (Player View)"),
         )
         .toolbarBackground(.hidden, for: .windowToolbar)
         .focusedSceneValue(dungeon)

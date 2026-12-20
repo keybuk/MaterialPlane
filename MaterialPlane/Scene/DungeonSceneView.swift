@@ -298,7 +298,10 @@ final class DungeonSceneView: SKView {
         print("📋 Cut")
         do {
             try writeSelectionToPasteboard()
-            scene.dungeon.removeTokens(scene.dungeon.selection, actionName: "Cut")
+            scene.dungeon.removeTokens(
+                scene.dungeon.selection,
+                actionName: String(localized: "Cut", comment: "Undo action name for cutting the selected tokens."),
+            )
         } catch {
             print("Failed to write to pasteboard: \(error.localizedDescription)")
         }
@@ -316,7 +319,11 @@ final class DungeonSceneView: SKView {
             let tokens = try pasteboardItems.compactMap { try $0.token }
             guard !tokens.isEmpty else { return }
 
-            scene.dungeon.addTokens(tokens, within: scene.dungeon.cameras[scene.role].frame, actionName: "Paste")
+            scene.dungeon.addTokens(
+                tokens,
+                within: scene.dungeon.cameras[scene.role].frame,
+                actionName: String(localized: "Paste", comment: "Undo action name for pasting tokens."),
+            )
         } catch {
             print("Failed to read from pasteboard: \(error.localizedDescription)")
         }
@@ -326,7 +333,10 @@ final class DungeonSceneView: SKView {
     func delete(_: Any) {
         guard scene.role == .dungeonMaster else { return }
         print("📋 Delete")
-        scene.dungeon.removeTokens(scene.dungeon.selection, actionName: "Delete")
+        scene.dungeon.removeTokens(
+            scene.dungeon.selection,
+            actionName: String(localized: "Delete", comment: "Undo action name for deleting the selected tokens."),
+        )
     }
 
     override func selectAll(_: Any?) {

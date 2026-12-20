@@ -26,7 +26,10 @@ extension Dungeon {
         token.position = position
         token.size = gridSize * CGFloat(creature.gridSquares)
 
-        return addTokens([token], actionName: "Add Token").first!
+        return addTokens(
+            [token],
+            actionName: String(localized: "Add Token", comment: "Undo action name for adding a creature token."),
+        ).first!
     }
 
     /// Add token from a security scoped URL
@@ -44,7 +47,13 @@ extension Dungeon {
         token.position = position
         token.size = gridSize
 
-        return addTokens([token], actionName: "Import Token").first!
+        return addTokens(
+            [token],
+            actionName: String(
+                localized: "Import Token",
+                comment: "Undo action name for importing a token from a file.",
+            ),
+        ).first!
     }
 
     /// Return the offset to reposition tokens within a target rect.
@@ -105,7 +114,7 @@ extension Dungeon {
                    forKeys keys: OrderedSet<Key>? = nil,
                    within rect: CGRect? = nil,
                    selecting selection: OrderedSet<Key>? = nil,
-                   actionName: String = "Add Tokens")
+                   actionName: String = String(localized: "Add Tokens", comment: "Undo action name for adding tokens."))
         -> OrderedSet<Key>
     {
         let offset: CGSize? = if let rect { offsetPositioning(tokens, within: rect) } else { nil }
@@ -146,7 +155,10 @@ extension Dungeon {
     @discardableResult
     func removeTokens(_ keys: OrderedSet<Key>,
                       selecting selection: OrderedSet<Key>? = nil,
-                      actionName: String = "Remove Tokens")
+                      actionName: String = String(
+                          localized: "Remove Tokens",
+                          comment: "Undo action name for removing tokens.",
+                      ))
         -> [Token]
     {
         // Stage the assets so that undo can still find them after the document has been saved without them.
@@ -201,7 +213,10 @@ extension Dungeon {
             undoManager?.registerUndo(withTarget: self) { dungeon in
                 dungeon.moveTokens(keys, by: -offset)
             }
-            undoManager?.setActionName("Move")
+            undoManager?.setActionName(String(
+                localized: "Move",
+                comment: "Undo action name for moving the selected tokens.",
+            ))
         }
 
         return movedTokens

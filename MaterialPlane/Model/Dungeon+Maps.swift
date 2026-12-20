@@ -18,7 +18,10 @@ extension Dungeon {
     @discardableResult
     func addMap(fromSecurityScopedResource url: URL) throws -> Key {
         let map = try Map(fromSecurityScopedResource: url)
-        return addMaps([map], actionName: "Import Map").first!
+        return addMaps(
+            [map],
+            actionName: String(localized: "Import Map", comment: "Undo action name for importing a map from a file."),
+        ).first!
     }
 
     /// Add maps to the dungeon.
@@ -32,7 +35,7 @@ extension Dungeon {
     @discardableResult
     func addMaps(_ maps: [Map],
                  forKeys keys: OrderedSet<Key>? = nil,
-                 actionName: String = "Add Maps")
+                 actionName: String = String(localized: "Add Maps", comment: "Undo action name for adding maps."))
         -> OrderedSet<Key>
     {
         let keys = keys ?? OrderedSet(maps.map { _ in Key() })
@@ -59,7 +62,10 @@ extension Dungeon {
     /// Registers an undoable action named `actionName`.
     @discardableResult
     func removeMaps(_ keys: OrderedSet<Key>,
-                    actionName: String = "Remove Maps")
+                    actionName: String = String(
+                        localized: "Remove Maps",
+                        comment: "Undo action name for removing maps.",
+                    ))
         -> [Map]
     {
         // Stage the assets so that undo can still find them after the document has been saved without them.
@@ -100,7 +106,10 @@ extension Dungeon {
             undoManager?.registerUndo(withTarget: self) { dungeon in
                 dungeon.setMap(key, grid: oldMap.grid)
             }
-            undoManager?.setActionName("Scale Map")
+            undoManager?.setActionName(String(
+                localized: "Scale Map",
+                comment: "Undo action name for changing the scale of a map.",
+            ))
         }
 
         return oldMap
