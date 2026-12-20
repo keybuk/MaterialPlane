@@ -69,9 +69,9 @@ final class DungeonSceneView: SKView {
     func didChangeScreen() {
         // Called when window is going away or off-screen, so not an error.
         guard let screen = window?.screen,
-              let displayId = screen.cgDirectDisplayID else { return }
+              let displayIdentifier = screen.cgDirectDisplayID else { return }
 
-        let physicalSizeMetric = CGDisplayScreenSize(displayId)
+        let physicalSizeMetric = CGDisplayScreenSize(displayIdentifier)
         guard physicalSizeMetric != .zero else { return }
 
         let physicalSizeImperial = CGSize(
@@ -91,7 +91,11 @@ final class DungeonSceneView: SKView {
     var editor: Editor? {
         didSet {
             if editor?.tool != oldValue?.tool {
-                print("🔨 \(editor?.tool.flatMap { String(describing: $0).capitalized } ?? "Select")")
+                if let tool = editor?.tool {
+                    print("🔨 \(String(describing: tool).capitalized)")
+                } else {
+                    print("🔨 Select")
+                }
             }
         }
     }

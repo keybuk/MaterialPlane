@@ -147,7 +147,7 @@ final class DungeonScene: SKScene {
             #endif
 
             let frame = mapNode.calculateAccumulatedFrame()
-            contentFrame = contentFrame.map { $0.union(frame) } ?? frame
+            contentFrame = if let contentFrame { contentFrame.union(frame) } else { frame }
         }
 
         let removedMapNodes = childNodes(withType: MapNode.self)
@@ -187,10 +187,10 @@ final class DungeonScene: SKScene {
             #endif
 
             let frame = tokenNode.calculateAccumulatedFrame()
-            contentFrame = contentFrame.map { $0.union(frame) } ?? frame
+            contentFrame = if let contentFrame { contentFrame.union(frame) } else { frame }
 
             if dungeon.selection.contains(key) {
-                selectedFrame = selectedFrame.map { $0.union(frame) } ?? frame
+                selectedFrame = if let selectedFrame { selectedFrame.union(frame) } else { frame }
             }
         }
 

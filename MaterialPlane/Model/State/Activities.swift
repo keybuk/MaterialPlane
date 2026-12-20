@@ -29,8 +29,8 @@ final class Activities {
     }
 
     func update(_ activity: Activity) {
-        if let idx = current.index(id: activity.id) {
-            current[idx] = activity
+        if let index = current.index(id: activity.id) {
+            current[index] = activity
         } else {
             preconditionFailure("Activity updated after removal")
         }

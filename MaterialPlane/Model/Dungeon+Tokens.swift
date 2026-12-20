@@ -108,7 +108,7 @@ extension Dungeon {
                    actionName: String = "Add Tokens")
         -> OrderedSet<Key>
     {
-        let offset = rect.map { offsetPositioning(tokens, within: $0) }
+        let offset: CGSize? = if let rect { offsetPositioning(tokens, within: rect) } else { nil }
 
         let keys = keys ?? OrderedSet(tokens.map { _ in Key() })
         for (key, token) in zip(keys, tokens) {

@@ -10,8 +10,10 @@ import AppKit
 extension NSImage {
     /// A PNG representation of the bitmap image data.
     var pngRepresentation: Data? {
-        tiffRepresentation
-            .flatMap { NSBitmapImageRep(data: $0) }?
-            .representation(using: .png, properties: [:])
+        if let tiffRepresentation, let bitmapImageRep = NSBitmapImageRep(data: tiffRepresentation) {
+            bitmapImageRep.representation(using: .png, properties: [:])
+        } else {
+            nil
+        }
     }
 }

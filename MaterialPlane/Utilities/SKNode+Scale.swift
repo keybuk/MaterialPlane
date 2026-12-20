@@ -11,6 +11,9 @@ extension SKNode {
     /// A scaling factor that multiplies the size of the node and its children.
     var scale: CGSize {
         get { CGSize(width: xScale, height: yScale) }
-        set { xScale = newValue.width; yScale = newValue.height }
+        set {
+            xScale = newValue.width
+            yScale = newValue.height
+        }
     }
 }
