@@ -8,6 +8,7 @@
 import CoreGraphics
 import Foundation
 
+/// Map image or video placed in a dungeon.
 struct Map: Equatable {
     /// Position of the map center point.
     var position = CGPoint.zero

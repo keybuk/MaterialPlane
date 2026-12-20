@@ -28,7 +28,7 @@ extension Creature {
 
     /// Token image for this creature.
     ///
-    /// Returns the file at `tokenURL` if it exists, otherwse returns the default token resource image.
+    /// Returns the file at `tokenURL` if it exists, otherwise returns the default token resource image.
     var tokenImage: NSImage {
         if let tokenURL, let image = NSImage(contentsOf: tokenURL) {
             return image

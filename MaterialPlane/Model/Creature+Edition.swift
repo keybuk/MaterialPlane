@@ -10,6 +10,7 @@ import Foundation
 import SwiftUI
 
 extension Creature {
+    /// Sources of creatures that follow the 2014 rules.
     static let classicSources: Set = [
         "PHB",
         "DMG",
@@ -160,6 +161,7 @@ extension Creature {
         "AATM",
     ]
 
+    /// Edition of the rules the creature follows.
     var edition: Edition {
         if Self.classicSources.contains(source) {
             .legacy

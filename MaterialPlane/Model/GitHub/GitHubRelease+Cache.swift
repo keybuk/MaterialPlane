@@ -9,7 +9,10 @@ import Foundation
 import Subprocess
 
 extension GitHubRelease {
+    /// Media type of a ZIP archive asset.
     private static let zipContentType = "application/zip"
+
+    /// Media type of a part of a split ZIP archive.
     private static let zipPartContentType = "application/octet-stream"
 
     /// Uploaded ZIP assets for this release.
