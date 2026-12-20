@@ -22,36 +22,44 @@ struct EffectToolbar: ToolbarContent {
         // .secondaryAction is placed in the middle of the view to the left of .primaryAction and .principal
         ToolbarItemGroup(placement: .secondaryAction) {
             Picker("Area of Effect", selection: $editor.effect) {
-                Label("Sphere", systemImage: "circle")
-                    .tag(Effect.sphere)
-                    .help("Add a Sphere area effect")
-
-                Label("Emanation", systemImage: "smallcircle.filled.circle")
-                    .tag(Effect.emanation)
-                    .help("Add an Emanation area effect")
-
-                Label("Cylinder", systemImage: "cylinder")
-                    .tag(Effect.cylinder)
-                    .help("Add a Cylinder area effect")
-
-                Label("Cube", systemImage: "cube")
-                    .tag(Effect.cube)
-                    .help("Add a Cube area effect")
-
-                Label("Line", systemImage: "line.diagonal")
-                    .tag(Effect.line)
-                    .help("Add a Line area effect")
-
-                Label("Line of Sight", systemImage: "eye")
-                    .tag(Effect.lineOfSight)
-                    .help("Add a Line of Sight area effect")
-
-                Label("Cone", systemImage: "cone")
-                    .tag(Effect.cone)
-                    .help("Add a Cone area effect")
+                effectLabel("Sphere", systemImage: "circle", effect: .sphere, help: "Add a Sphere area effect")
+                effectLabel(
+                    "Emanation",
+                    systemImage: "smallcircle.filled.circle",
+                    effect: .emanation,
+                    help: "Add an Emanation area effect",
+                )
+                effectLabel("Cylinder", systemImage: "cylinder", effect: .cylinder, help: "Add a Cylinder area effect")
+                effectLabel("Cube", systemImage: "cube", effect: .cube, help: "Add a Cube area effect")
+                effectLabel("Line", systemImage: "line.diagonal", effect: .line, help: "Add a Line area effect")
+                effectLabel(
+                    "Line of Sight",
+                    systemImage: "eye",
+                    effect: .lineOfSight,
+                    help: "Add a Line of Sight area effect",
+                )
+                effectLabel("Cone", systemImage: "cone", effect: .cone, help: "Add a Cone area effect")
             }
             .pickerStyle(.segmented)
         }
+    }
+
+    /// Label for an area of effect in the picker.
+    /// - Parameters:
+    ///   - title: Title of the label.
+    ///   - systemImage: Name of the system image for the label.
+    ///   - effect: Area of effect the label picks.
+    ///   - help: Help text for the label.
+    /// - Returns: Tagged label.
+    private func effectLabel(
+        _ title: LocalizedStringKey,
+        systemImage: String,
+        effect: Effect,
+        help: LocalizedStringKey,
+    ) -> some View {
+        Label(title, systemImage: systemImage)
+            .tag(effect)
+            .help(help)
     }
 }
 
