@@ -56,26 +56,32 @@ extension Box {
         set { bounds.origin = newValue }
     }
 
+    /// Smallest x-coordinate of the box, relative to ``anchor``.
     var minX: CGFloat {
         bounds.minX
     }
 
+    /// X-coordinate of the center of the box, relative to ``anchor``.
     var midX: CGFloat {
         bounds.midX
     }
 
+    /// Largest x-coordinate of the box, relative to ``anchor``.
     var maxX: CGFloat {
         bounds.maxX
     }
 
+    /// Smallest y-coordinate of the box, relative to ``anchor``.
     var minY: CGFloat {
         bounds.minY
     }
 
+    /// Y-coordinate of the center of the box, relative to ``anchor``.
     var midY: CGFloat {
         bounds.midY
     }
 
+    /// Largest y-coordinate of the box, relative to ``anchor``.
     var maxY: CGFloat {
         bounds.maxY
     }
@@ -98,7 +104,7 @@ extension Box {
 }
 
 extension Box {
-    /// Compare two boxes for near quality.
+    /// Compare two boxes for near equality.
     /// - Parameters:
     ///   - other: Box to compare to.
     ///   - tolerance: Tolerance for comparison.

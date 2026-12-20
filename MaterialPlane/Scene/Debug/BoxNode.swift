@@ -8,10 +8,16 @@
 #if DEBUG
 import SpriteKit
 
+/// Debugging node that outlines a box.
 final class BoxNode: SKShapeNode {
+    /// Size of the box.
     var size = CGSize.zero
+
+    /// Point of the box at the node's position, in unit coordinates.
     var anchorPoint = CGPoint.center
 
+    /// Create a box node.
+    /// - Parameter color: Color of the outline.
     init(_ color: NSColor = .white) {
         super.init()
 
@@ -33,6 +39,7 @@ final class BoxNode: SKShapeNode {
 }
 
 extension BoxNode: RedrawableNode {
+    /// Redraw the node.
     func draw() {
         let bounds = CGRect(bounds: size, anchorPoint: anchorPoint)
 

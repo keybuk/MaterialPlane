@@ -415,7 +415,8 @@ indentation, `#if` not indented, 120 character max width, imports grouped by acc
 - Name the thing, then link the type: "a ``Dice`` formula", not "a ``Dice``".
 - Keep the humor in existing doc comments, and a light touch is welcome in new ones ("A twelve-sided die.").
 - Prefer `Self` in docs, tests and examples, unless the point is that the type can be named.
-- Comments, including `// TODO:`, are sentences and end with a period. `// MARK:` lines are not.
+- Comments, including `// TODO:`, are sentences and end with a period. `// MARK:` lines are not. Keep bare
+  `// MARK: -` lines: they place divider lines.
 
 ### Localization
 

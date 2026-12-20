@@ -8,7 +8,10 @@
 #if DEBUG
 import SpriteKit
 
+/// Debugging node that marks a point with a square and ticks.
 final class MarkerNode: SKShapeNode {
+    /// Create a marker node.
+    /// - Parameter color: Color of the marker.
     init(_ color: NSColor = .white) {
         super.init()
 

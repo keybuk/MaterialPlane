@@ -10,15 +10,17 @@ import FifthEdition
 import OrderedCollections
 import SpriteKit
 
+/// View presenting a ``DungeonScene``, and handling its events.
 final class DungeonSceneView: SKView {
     override var scene: DungeonScene {
         precondition(super.scene != nil, "DungeonSceneView.scene is not set")
         return super.scene as! DungeonScene
     }
 
+    /// Delegate told when the view changes the editor settings.
     var viewDelegate: any DungeonSceneViewDelegate?
 
-    /// Observer for ``NSWindow.didChangeScreenNotification``
+    /// Observer for ``NSWindow.didChangeScreenNotification``.
     private var didChangeScreenObserver: Any?
 
     /// Responder for mouse events.
@@ -66,6 +68,7 @@ final class DungeonSceneView: SKView {
         didChangeScreen()
     }
 
+    /// Update the size of a grid square on the display for the screen the window is on.
     func didChangeScreen() {
         // Called when window is going away or off-screen, so not an error.
         guard let screen = window?.screen,
@@ -88,6 +91,7 @@ final class DungeonSceneView: SKView {
 
     // MARK: - Event Handling
 
+    /// Editor settings, set from SwiftUI.
     var editor: Editor? {
         didSet {
             if editor?.tool != oldValue?.tool {
@@ -281,6 +285,8 @@ final class DungeonSceneView: SKView {
         )
     }
 
+    /// Copy the selected tokens to the pasteboard.
+    /// - Parameter _: Sender of the action.
     @IBAction
     func copy(_: Any) {
         guard scene.role == .dungeonMaster else { return }
@@ -292,6 +298,8 @@ final class DungeonSceneView: SKView {
         }
     }
 
+    /// Cut the selected tokens to the pasteboard.
+    /// - Parameter _: Sender of the action.
     @IBAction
     func cut(_: Any) {
         guard scene.role == .dungeonMaster else { return }
@@ -307,6 +315,8 @@ final class DungeonSceneView: SKView {
         }
     }
 
+    /// Paste tokens from the pasteboard.
+    /// - Parameter _: Sender of the action.
     @IBAction
     func paste(_: Any) {
         guard scene.role == .dungeonMaster else { return }
@@ -329,6 +339,8 @@ final class DungeonSceneView: SKView {
         }
     }
 
+    /// Delete the selected tokens.
+    /// - Parameter _: Sender of the action.
     @IBAction
     func delete(_: Any) {
         guard scene.role == .dungeonMaster else { return }
@@ -347,6 +359,7 @@ final class DungeonSceneView: SKView {
 
     // MARK: - Drag and Drop
 
+    /// Name of the node showing where a dragged creature will be dropped.
     let shadowNodeName = "draggingTarget"
 
     override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {

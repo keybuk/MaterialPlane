@@ -8,9 +8,15 @@
 #if DEBUG
 import SpriteKit
 
+/// Debugging node that outlines the frame of another node, in its parent's coordinates.
 final class FrameNode: SKShapeNode {
+    /// Node whose frame is outlined.
     weak var node: SKNode?
 
+    /// Create a frame node.
+    /// - Parameters:
+    ///   - node: Node whose frame is outlined.
+    ///   - color: Color of the outline.
     init(projecting node: SKNode, color: NSColor = .white) {
         self.node = node
 
@@ -36,6 +42,7 @@ final class FrameNode: SKShapeNode {
 }
 
 extension FrameNode: RedrawableNode {
+    /// Redraw the node.
     func draw() {
         guard let node else {
             removeFromParent()

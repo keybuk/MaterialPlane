@@ -56,6 +56,7 @@ final class SelectionNode: SKShapeNode {
 }
 
 extension SelectionNode: RedrawableNode {
+    /// Redraw the node.
     func draw() {
         guard let scene = scene as? DungeonScene else {
             preconditionFailure("draw() called while SelectionNode not in scene")
