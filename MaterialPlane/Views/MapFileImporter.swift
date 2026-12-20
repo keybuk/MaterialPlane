@@ -8,7 +8,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-struct MapFileImporter: ViewModifier {
+struct MapFileImporterModifier: ViewModifier {
     /// Dungeon to import into.
     private let dungeon: Dungeon
 
@@ -49,7 +49,7 @@ struct MapFileImporter: ViewModifier {
 
 extension View {
     func mapFileImporter(dungeon: Dungeon /* , isPresented: Binding<Bool> */ ) -> some View {
-        modifier(MapFileImporter(dungeon: dungeon /* , isPresented: isPresented */ ))
+        modifier(MapFileImporterModifier(dungeon: dungeon /* , isPresented: isPresented */ ))
     }
 }
 

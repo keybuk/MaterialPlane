@@ -8,7 +8,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-struct TokenFileImporter: ViewModifier {
+struct TokenFileImporterModifier: ViewModifier {
     /// Dungeon to import into.
     private let dungeon: Dungeon
 
@@ -57,7 +57,7 @@ struct TokenFileImporter: ViewModifier {
 
 extension View {
     func tokenFileImporter(dungeon: Dungeon, camera: Camera) -> some View {
-        modifier(TokenFileImporter(dungeon: dungeon, camera: camera))
+        modifier(TokenFileImporterModifier(dungeon: dungeon, camera: camera))
     }
 }
 

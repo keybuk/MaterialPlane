@@ -8,13 +8,7 @@
 import SwiftData
 import SwiftUI
 
-extension View {
-    func importTask(activities: Activities, importChecked: Binding<Bool>) -> some View {
-        modifier(ImportTask(activities: activities, importChecked: importChecked))
-    }
-}
-
-struct ImportTask: ViewModifier {
+struct ImportTaskModifier: ViewModifier {
     @Environment(\.modelContext) private var modelContext
 
     private let activities: Activities
@@ -99,5 +93,11 @@ struct ImportTask: ViewModifier {
                     }
                 }
             }
+    }
+}
+
+extension View {
+    func importTask(activities: Activities, importChecked: Binding<Bool>) -> some View {
+        modifier(ImportTaskModifier(activities: activities, importChecked: importChecked))
     }
 }
