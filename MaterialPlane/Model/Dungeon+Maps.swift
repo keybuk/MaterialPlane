@@ -100,7 +100,7 @@ extension Dungeon {
             undoManager?.registerUndo(withTarget: self) { dungeon in
                 dungeon.setMap(key, grid: oldMap.grid)
             }
-            undoManager?.setActionName("Grid")
+            undoManager?.setActionName("Scale Map")
         }
 
         return oldMap
