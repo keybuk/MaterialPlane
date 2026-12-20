@@ -14,7 +14,7 @@ import SwiftUI
 /// Since setting these properties does not directly change the SpriteKit camera, `DungeonView` uses the
 /// ``pendingPosition``, ``pendingScale``, and ``pendingRotation`` properties to determine if the camera needs to be
 /// changed.
-struct Camera {
+struct Camera: Equatable {
     /// Position of the camera in scene coordinates.
     var position = CGPoint.zero {
         didSet {
@@ -68,8 +68,6 @@ struct Camera {
     var debugOptions: Set<DebugOptions> = []
     #endif
 }
-
-extension Camera: Equatable {}
 
 extension Camera {
     /// Tolerance used for Camera values.
