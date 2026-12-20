@@ -13,63 +13,6 @@ import Testing
 @testable import MaterialPlane
 
 @MainActor
-struct TokenNodeInitTests {
-    @Test
-    func `init(forKey:url:size:) sets expected values`() throws {
-        let key = Dungeon.Key()
-        let token = try Token(
-            size: .square(50),
-            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
-        )
-        let tokenNode = TokenNode(forKey: key, url: token.asset.url, size: token.size)
-
-        #expect(tokenNode.key == key)
-        #expect(tokenNode.zPosition == DungeonScene.ZPosition.tokens.rawValue)
-    }
-
-    @Test
-    func `init(forKey:url:size:) creates SpriteNode`() throws {
-        let token = try Token(
-            position: CGPoint(x: 150, y: 200),
-            size: .square(50),
-            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
-        )
-        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
-
-        #expect(tokenNode.spriteNode.parent == tokenNode)
-        #expect(tokenNode.spriteNode.position == .zero)
-        #expect(tokenNode.spriteNode.anchorPoint == .center)
-        #expect(tokenNode.spriteNode.size == token.size)
-    }
-
-    @Test
-    func `init(forKey:url:size:) generates OutlineNode`() async throws {
-        let token = try Token(
-            position: CGPoint(x: 150, y: 200),
-            size: .square(50),
-            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
-        )
-        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
-
-        try await expectToEventuallyEqual(actual: {
-            tokenNode.outlineNode != nil
-        }, expected: true, timeout: 30)
-
-        let outlineNode = try #require(tokenNode.outlineNode)
-        #expect(outlineNode.parent == tokenNode)
-        #expect(outlineNode.position == .zero)
-        #expect(outlineNode.anchorPoint == .center)
-        #expect(outlineNode.size.width > token.size.width)
-        #expect(outlineNode.size.height > token.size.height)
-
-        #expect(try #require(tokenNode.children.firstIndex(of: outlineNode)) > #require(tokenNode.children
-                .firstIndex(of: tokenNode.spriteNode)))
-
-        try assertSnapshot(of: #require(tokenNode.outlineNode?.texture), as: .image)
-    }
-}
-
-@MainActor
 struct TokenNodeBoundsTests {
     @Test
     func `bounds returns SpriteNode size`() throws {
@@ -166,6 +109,63 @@ struct TokenNodeFrameTests {
                            size: .square(angledSide)),
                 tolerance: 1e-6,
             ))
+    }
+}
+
+@MainActor
+struct TokenNodeInitTests {
+    @Test
+    func `init(forKey:url:size:) sets expected values`() throws {
+        let key = Dungeon.Key()
+        let token = try Token(
+            size: .square(50),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
+        )
+        let tokenNode = TokenNode(forKey: key, url: token.asset.url, size: token.size)
+
+        #expect(tokenNode.key == key)
+        #expect(tokenNode.zPosition == DungeonScene.ZPosition.tokens.rawValue)
+    }
+
+    @Test
+    func `init(forKey:url:size:) creates SpriteNode`() throws {
+        let token = try Token(
+            position: CGPoint(x: 150, y: 200),
+            size: .square(50),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
+        )
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
+
+        #expect(tokenNode.spriteNode.parent == tokenNode)
+        #expect(tokenNode.spriteNode.position == .zero)
+        #expect(tokenNode.spriteNode.anchorPoint == .center)
+        #expect(tokenNode.spriteNode.size == token.size)
+    }
+
+    @Test
+    func `init(forKey:url:size:) generates OutlineNode`() async throws {
+        let token = try Token(
+            position: CGPoint(x: 150, y: 200),
+            size: .square(50),
+            asset: .url(Resource["token-goblin-1024", extension: "webp"]),
+        )
+        let tokenNode = TokenNode(forKey: Dungeon.Key(), url: token.asset.url, size: token.size)
+
+        try await expectToEventuallyEqual(actual: {
+            tokenNode.outlineNode != nil
+        }, expected: true, timeout: 30)
+
+        let outlineNode = try #require(tokenNode.outlineNode)
+        #expect(outlineNode.parent == tokenNode)
+        #expect(outlineNode.position == .zero)
+        #expect(outlineNode.anchorPoint == .center)
+        #expect(outlineNode.size.width > token.size.width)
+        #expect(outlineNode.size.height > token.size.height)
+
+        #expect(try #require(tokenNode.children.firstIndex(of: outlineNode)) > #require(tokenNode.children
+                .firstIndex(of: tokenNode.spriteNode)))
+
+        try assertSnapshot(of: #require(tokenNode.outlineNode?.texture), as: .image)
     }
 }
 

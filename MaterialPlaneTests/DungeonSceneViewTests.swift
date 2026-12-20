@@ -86,99 +86,6 @@ private final class TestApplicationDelegate: NSObject, NSApplicationDelegate {
 }
 
 @MainActor
-struct DungeonSceneViewKeyEventTests {
-    @Test
-    func `keyDown(with:) delegates event to acceptsFirstResponder nodes`() throws {
-        let dungeon = Dungeon()
-        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
-        let view = DungeonSceneView()
-        view.presentScene(scene)
-
-        let window = TestDungeonSceneWindow()
-        window.presentView(view)
-
-        let node1 = TestNode()
-        scene.addChild(node1)
-
-        let node2 = TestNode(acceptsKeyboardEvents: false)
-        scene.addChild(node2)
-
-        let node3 = TestNode()
-        scene.addChild(node3)
-
-        let event = try window.keyDownEvent(keyCode: kVK_Space, characters: " ")
-
-        #expect(node1.events.count == 1)
-        #expect(node1.events[0] == ("keyDown", event))
-
-        #expect(node2.events.isEmpty)
-
-        #expect(node3.events.count == 1)
-        #expect(node3.events[0] == ("keyDown", event))
-    }
-
-    @Test
-    func `keyUp(with:) delegates event to acceptsFirstResponder nodes`() throws {
-        let dungeon = Dungeon()
-        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
-        let view = DungeonSceneView()
-        view.presentScene(scene)
-
-        let window = TestDungeonSceneWindow()
-        window.presentView(view)
-
-        let node1 = TestNode()
-        scene.addChild(node1)
-
-        let node2 = TestNode(acceptsKeyboardEvents: false)
-        scene.addChild(node2)
-
-        let node3 = TestNode()
-        scene.addChild(node3)
-
-        let event = try window.keyUpEvent(keyCode: kVK_Space, characters: " ")
-
-        #expect(node1.events.count == 1)
-        #expect(node1.events[0] == ("keyUp", event))
-
-        #expect(node2.events.isEmpty)
-
-        #expect(node3.events.count == 1)
-        #expect(node3.events[0] == ("keyUp", event))
-    }
-
-    @Test
-    func `flagsChanged(with:) delegates event to acceptsFirstResponder nodes`() throws {
-        let dungeon = Dungeon()
-        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
-        let view = DungeonSceneView()
-        view.presentScene(scene)
-
-        let window = TestDungeonSceneWindow()
-        window.presentView(view)
-
-        let node1 = TestNode()
-        scene.addChild(node1)
-
-        let node2 = TestNode(acceptsKeyboardEvents: false)
-        scene.addChild(node2)
-
-        let node3 = TestNode()
-        scene.addChild(node3)
-
-        let event = try window.flagsChangedEvent(modifierFlags: [.shift])
-
-        #expect(node1.events.count == 1)
-        #expect(node1.events[0] == ("flagsChanged", event))
-
-        #expect(node2.events.isEmpty)
-
-        #expect(node3.events.count == 1)
-        #expect(node3.events[0] == ("flagsChanged", event))
-    }
-}
-
-@MainActor
 struct DungeonSceneViewKeyDownTests {
     static let toolShortcuts: [(Int, String, Editor.Tool?)] = [
         (kVK_Space, " ", nil),
@@ -270,6 +177,99 @@ struct DungeonSceneViewKeyDownTests {
         delegate.deleteCalled = false
         try window.keyDownEvent(keyCode: kVK_Delete, modifierFlags: [.command, .shift])
         #expect(delegate.deleteCalled == false)
+    }
+}
+
+@MainActor
+struct DungeonSceneViewKeyEventTests {
+    @Test
+    func `keyDown(with:) delegates event to acceptsFirstResponder nodes`() throws {
+        let dungeon = Dungeon()
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let node1 = TestNode()
+        scene.addChild(node1)
+
+        let node2 = TestNode(acceptsKeyboardEvents: false)
+        scene.addChild(node2)
+
+        let node3 = TestNode()
+        scene.addChild(node3)
+
+        let event = try window.keyDownEvent(keyCode: kVK_Space, characters: " ")
+
+        #expect(node1.events.count == 1)
+        #expect(node1.events[0] == ("keyDown", event))
+
+        #expect(node2.events.isEmpty)
+
+        #expect(node3.events.count == 1)
+        #expect(node3.events[0] == ("keyDown", event))
+    }
+
+    @Test
+    func `keyUp(with:) delegates event to acceptsFirstResponder nodes`() throws {
+        let dungeon = Dungeon()
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let node1 = TestNode()
+        scene.addChild(node1)
+
+        let node2 = TestNode(acceptsKeyboardEvents: false)
+        scene.addChild(node2)
+
+        let node3 = TestNode()
+        scene.addChild(node3)
+
+        let event = try window.keyUpEvent(keyCode: kVK_Space, characters: " ")
+
+        #expect(node1.events.count == 1)
+        #expect(node1.events[0] == ("keyUp", event))
+
+        #expect(node2.events.isEmpty)
+
+        #expect(node3.events.count == 1)
+        #expect(node3.events[0] == ("keyUp", event))
+    }
+
+    @Test
+    func `flagsChanged(with:) delegates event to acceptsFirstResponder nodes`() throws {
+        let dungeon = Dungeon()
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let node1 = TestNode()
+        scene.addChild(node1)
+
+        let node2 = TestNode(acceptsKeyboardEvents: false)
+        scene.addChild(node2)
+
+        let node3 = TestNode()
+        scene.addChild(node3)
+
+        let event = try window.flagsChangedEvent(modifierFlags: [.shift])
+
+        #expect(node1.events.count == 1)
+        #expect(node1.events[0] == ("flagsChanged", event))
+
+        #expect(node2.events.isEmpty)
+
+        #expect(node3.events.count == 1)
+        #expect(node3.events[0] == ("flagsChanged", event))
     }
 }
 

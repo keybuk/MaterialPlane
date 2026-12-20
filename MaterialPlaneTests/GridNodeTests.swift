@@ -12,28 +12,6 @@ import Testing
 @testable import MaterialPlane
 
 @MainActor
-struct GridNodeInitTests {
-    @Test
-    func `init() without mapNode uses holodeck color`() {
-        let gridNode = GridNode()
-        #expect(gridNode.mapNode == nil)
-        #expect(gridNode.strokeColor.usingColorSpace(.deviceRGB) == .sceneGrid.usingColorSpace(.deviceRGB))
-    }
-
-    @Test
-    func `init(mapNode:) uses overlay color`() throws {
-        let map = try Map(
-            position: .zero,
-            asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
-        )
-        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
-        let gridNode = GridNode(mapNode: mapNode)
-        #expect(gridNode.mapNode == mapNode)
-        #expect(gridNode.strokeColor.usingColorSpace(.deviceRGB) == .mapGrid.usingColorSpace(.deviceRGB))
-    }
-}
-
-@MainActor
 struct GridNodeDrawTests {
     static let appearances: [NSAppearance.Name] = [.aqua, .darkAqua]
     static let backingScaleFactors: [CGFloat] = [2, 1]
@@ -124,90 +102,24 @@ struct GridNodeDrawTests {
 }
 
 @MainActor
-struct GridNodeUserInteractionTests {
+struct GridNodeInitTests {
     @Test
-    func `isUserInteractionEnabled returns true for map when dungeon master and grid tool`() throws {
-        let dungeon = Dungeon()
-
-        let keys = try dungeon.addMaps([
-            Map(position: .zero,
-                asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"])),
-        ])
-
-        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
-        let view = DungeonSceneView()
-        view.editor = Editor(tool: .grid)
-        view.presentScene(scene)
-
-        let window = TestDungeonSceneWindow()
-        window.presentView(view)
-
-        let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
-        let gridNode = try #require(scene.gridNode(for: mapNode))
-
-        #expect(gridNode.isUserInteractionEnabled == true)
+    func `init() without mapNode uses holodeck color`() {
+        let gridNode = GridNode()
+        #expect(gridNode.mapNode == nil)
+        #expect(gridNode.strokeColor.usingColorSpace(.deviceRGB) == .sceneGrid.usingColorSpace(.deviceRGB))
     }
 
     @Test
-    func `isUserInteractionEnabled returns false for map when not using grid tool`() throws {
-        let dungeon = Dungeon()
-
-        let keys = try dungeon.addMaps([
-            Map(position: .zero,
-                asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"])),
-        ])
-
-        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
-        let view = DungeonSceneView()
-        view.presentScene(scene)
-
-        let window = TestDungeonSceneWindow()
-        window.presentView(view)
-
-        let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
-        let gridNode = try #require(scene.gridNode(for: mapNode))
-
-        #expect(gridNode.isUserInteractionEnabled == false)
-    }
-
-    @Test
-    func `isUserInteractionEnabled returns false for map when not dungeon master`() throws {
-        let dungeon = Dungeon()
-
-        let keys = try dungeon.addMaps([
-            Map(position: .zero,
-                asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"])),
-        ])
-
-        let scene = DungeonScene(dungeon: dungeon, role: .player)
-        let view = DungeonSceneView()
-        view.editor = Editor(tool: .grid)
-        view.presentScene(scene)
-
-        let window = TestDungeonSceneWindow()
-        window.presentView(view)
-
-        let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
-        let gridNode = try #require(scene.gridNode(for: mapNode))
-
-        #expect(gridNode.isUserInteractionEnabled == true)
-    }
-
-    @Test
-    func `isUserInteractionEnabled returns false for background grid`() throws {
-        let dungeon = Dungeon()
-
-        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
-        let view = DungeonSceneView()
-        view.editor = Editor(tool: .grid)
-        view.presentScene(scene)
-
-        let window = TestDungeonSceneWindow()
-        window.presentView(view)
-
-        let gridNode = try #require(scene.gridNode(for: nil))
-
-        #expect(gridNode.isUserInteractionEnabled == false)
+    func `init(mapNode:) uses overlay color`() throws {
+        let map = try Map(
+            position: .zero,
+            asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
+        )
+        let mapNode = MapNode(forKey: Dungeon.Key(), url: map.asset.url)
+        let gridNode = GridNode(mapNode: mapNode)
+        #expect(gridNode.mapNode == mapNode)
+        #expect(gridNode.strokeColor.usingColorSpace(.deviceRGB) == .mapGrid.usingColorSpace(.deviceRGB))
     }
 }
 
@@ -515,5 +427,93 @@ struct GridNodeMouseEventTests {
                 size: .square(140),
             ),
             tolerance: 1e-4) == true)
+    }
+}
+
+@MainActor
+struct GridNodeUserInteractionTests {
+    @Test
+    func `isUserInteractionEnabled returns true for map when dungeon master and grid tool`() throws {
+        let dungeon = Dungeon()
+
+        let keys = try dungeon.addMaps([
+            Map(position: .zero,
+                asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"])),
+        ])
+
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.editor = Editor(tool: .grid)
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
+        let gridNode = try #require(scene.gridNode(for: mapNode))
+
+        #expect(gridNode.isUserInteractionEnabled == true)
+    }
+
+    @Test
+    func `isUserInteractionEnabled returns false for map when not using grid tool`() throws {
+        let dungeon = Dungeon()
+
+        let keys = try dungeon.addMaps([
+            Map(position: .zero,
+                asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"])),
+        ])
+
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
+        let gridNode = try #require(scene.gridNode(for: mapNode))
+
+        #expect(gridNode.isUserInteractionEnabled == false)
+    }
+
+    @Test
+    func `isUserInteractionEnabled returns false for map when not dungeon master`() throws {
+        let dungeon = Dungeon()
+
+        let keys = try dungeon.addMaps([
+            Map(position: .zero,
+                asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"])),
+        ])
+
+        let scene = DungeonScene(dungeon: dungeon, role: .player)
+        let view = DungeonSceneView()
+        view.editor = Editor(tool: .grid)
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
+        let gridNode = try #require(scene.gridNode(for: mapNode))
+
+        #expect(gridNode.isUserInteractionEnabled == true)
+    }
+
+    @Test
+    func `isUserInteractionEnabled returns false for background grid`() throws {
+        let dungeon = Dungeon()
+
+        let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
+        let view = DungeonSceneView()
+        view.editor = Editor(tool: .grid)
+        view.presentScene(scene)
+
+        let window = TestDungeonSceneWindow()
+        window.presentView(view)
+
+        let gridNode = try #require(scene.gridNode(for: nil))
+
+        #expect(gridNode.isUserInteractionEnabled == false)
     }
 }
