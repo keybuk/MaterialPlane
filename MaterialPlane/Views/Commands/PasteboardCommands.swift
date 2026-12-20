@@ -64,7 +64,7 @@ struct PasteboardCommands: Commands {
                     within: dungeonMasterCamera?.frame,
                     actionName: String(
                         localized: "Duplicate",
-                        comment: "Undo action name for duplicating the selected tokens.",
+                        comment: "Edit menu item, and its undo action name, for duplicating the selected tokens.",
                     ),
                 )
             } label: {
