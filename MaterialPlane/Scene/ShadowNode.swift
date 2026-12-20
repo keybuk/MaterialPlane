@@ -21,6 +21,11 @@ final class ShadowNode: SKCropNode {
         set { backgroundNode.color = newValue }
     }
 
+    /// Create a shadow node.
+    /// - Parameters:
+    ///   - texture: Texture whose shape the shadow takes.
+    ///   - color: Color of the shadow.
+    ///   - size: Size of the shadow.
     init(texture: SKTexture, color: NSColor = .black.withAlphaComponent(0.5), size: CGSize) {
         spriteNode = SKSpriteNode(texture: texture, size: size)
         backgroundNode = SKSpriteNode(color: color, size: size)

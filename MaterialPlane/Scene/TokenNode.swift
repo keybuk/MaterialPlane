@@ -11,8 +11,12 @@ import FifthEdition
 import OrderedCollections
 import SpriteKit
 
+/// Node rendering a token.
 final class TokenNode: SKNode {
+    /// Key of the token in the dungeon.
     let key: Dungeon.Key
+
+    /// Token rendered, or `nil` once it has been removed from the dungeon.
     var token: Token?
 
     /// Sprite node containing the token.

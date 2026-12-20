@@ -101,6 +101,8 @@ final class CameraNode: SKCameraNode {
         }
     }
 
+    /// Move the camera for the keys being held.
+    /// - Parameter _: Current system time.
     func update(_: TimeInterval) {
         guard let scene = scene as? DungeonScene else {
             preconditionFailure("update(_:) called while CameraNode not in scene")

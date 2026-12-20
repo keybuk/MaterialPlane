@@ -8,9 +8,15 @@
 #if DEBUG
 import SpriteKit
 
+/// Debugging node that outlines the bounds of another node, rotated to match it.
 final class ProjectionNode: SKShapeNode {
+    /// Node whose bounds are outlined.
     weak var node: SKNode?
 
+    /// Create a projection node.
+    /// - Parameters:
+    ///   - node: Node whose bounds are outlined.
+    ///   - color: Color of the outline.
     init(projecting node: SKNode, color: NSColor = .white) {
         self.node = node
 
@@ -36,6 +42,7 @@ final class ProjectionNode: SKShapeNode {
 }
 
 extension ProjectionNode: RedrawableNode {
+    /// Redraw the node.
     func draw() {
         guard let node else {
             removeFromParent()

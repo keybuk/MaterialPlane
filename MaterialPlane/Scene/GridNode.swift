@@ -43,6 +43,8 @@ final class GridNode: SKShapeNode {
     /// Node used to draw intermediate grid lines when zoomed out.
     private let subGridNode = SKShapeNode()
 
+    /// Create a grid node.
+    /// - Parameter mapNode: Map node whose grid is drawn, or `nil` for the dungeon grid.
     init(mapNode: MapNode? = nil) {
         self.mapNode = mapNode
 
@@ -86,9 +88,13 @@ final class GridNode: SKShapeNode {
             + super.description.trimmingPrefix("<SKShapeNode>")
     }
 
-    // Values from last render, to avoid redrawing the texture unless necessary.
+    /// Bounds from last render, to avoid redrawing the texture unless necessary.
     private var renderedBounds: CGRect = .zero
+
+    /// Grid size from last render, to avoid redrawing the texture unless necessary.
     private var renderedGridSize: CGSize = .zero
+
+    /// Scale from last render, to avoid redrawing the texture unless necessary.
     private var renderedScale: CGSize = .zero
 
     /// Path for drawing a grid.
@@ -158,6 +164,10 @@ final class GridNode: SKShapeNode {
         setSize(mouseMovement, from: event)
     }
 
+    /// Set the size of the map's grid from the movement of the mouse.
+    /// - Parameters:
+    ///   - size: Movement of the mouse since the button was pressed.
+    ///   - event: Event of the movement, for its modifier keys.
     private func setSize(_ size: CGSize, from event: NSEvent) {
         // Constrain to a square, maintaining direction, unless ⌥ is being held.
         if event.modifierFlags.contains(.option) {

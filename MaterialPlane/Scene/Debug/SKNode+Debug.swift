@@ -9,6 +9,12 @@
 import SpriteKit
 
 extension SKNode {
+    /// Add, return or remove a named debugging child node.
+    /// - Parameters:
+    ///   - name: Name of the child node.
+    ///   - visible: Whether the child node should be shown.
+    ///   - makeNode: Node to add when there isn't one already.
+    /// - Returns: The child node, or `nil` if it isn't visible.
     @discardableResult
     func debugNode<Node: SKNode>(_ name: String,
                                  visible: Bool = true,

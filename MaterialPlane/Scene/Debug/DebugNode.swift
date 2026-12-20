@@ -8,7 +8,10 @@
 #if DEBUG
 import SpriteKit
 
+/// Debugging node that marks a point with a cross.
 final class DebugNode: SKShapeNode {
+    /// Create a debug node.
+    /// - Parameter color: Color of the cross.
     init(_ color: NSColor = .white) {
         super.init()
 

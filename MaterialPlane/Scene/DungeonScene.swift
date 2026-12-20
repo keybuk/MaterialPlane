@@ -10,8 +10,12 @@ import FifthEdition
 import OrderedCollections
 import SpriteKit
 
+/// Scene rendering a dungeon for the Dungeon Master or the players.
 final class DungeonScene: SKScene {
+    /// Dungeon rendered by the scene.
     let dungeon: Dungeon
+
+    /// Role the scene is rendered for.
     let role: Dungeon.Role
 
     /// Size of a grid square when rendered to the display.
@@ -37,6 +41,11 @@ final class DungeonScene: SKScene {
     /// Whether a camera change has occurred.
     private var cameraDidChange = false
 
+    /// Create a scene.
+    /// - Parameters:
+    ///   - dungeon: Dungeon to render.
+    ///   - role: Role to render the dungeon for.
+    ///   - size: Size of the scene.
     init(dungeon: Dungeon, role: Dungeon.Role, size: CGSize = .zero) {
         self.dungeon = dungeon
         self.role = role
@@ -61,7 +70,7 @@ final class DungeonScene: SKScene {
     override func didMove(to view: SKView) {
         scaleMode = .resizeFill
 
-        // Update the size from the view, triggering didChangeSize()
+        // Update the size from the view, triggering didChangeSize().
         size = view.frame.size
     }
 
@@ -465,6 +474,11 @@ final class DungeonScene: SKScene {
         }
     }
 
+    /// Returns the movement of a drag, snapped to the grid.
+    /// - Parameters:
+    ///   - movement: Movement of the mouse since the drag began.
+    ///   - event: Event of the drag, for its modifier keys.
+    /// - Returns: Movement to apply to the selection.
     private func snapMovement(_ movement: CGSize, for event: NSEvent) -> CGSize {
         // Snap dragging to the grid, unless ⌥ is being held.
         // What we snap to the grid depends on the mouse down location, if on a token we snap that token to the grid
@@ -481,6 +495,10 @@ final class DungeonScene: SKScene {
         }
     }
 
+    /// Move the nodes of the selected tokens for a drag.
+    /// - Parameters:
+    ///   - dragMovement: Movement of the mouse since the drag began.
+    ///   - event: Event of the drag, for its modifier keys.
     private func dragSelection(by dragMovement: CGSize, for event: NSEvent) {
         let movement = snapMovement(dragMovement, for: event)
 
@@ -557,13 +575,24 @@ extension DungeonScene {
     ///
     /// Cases are in drawing order, from back to front.
     enum ZPosition: CGFloat {
+        /// Dungeon grid.
         case grid
+
+        /// Maps.
         case maps
+
+        /// Grids of maps being scaled.
         case mapGrids
+
+        /// Tokens.
         case tokens
         #if DEBUG
+
+        /// Debugging nodes.
         case debug
         #endif
+
+        /// User interface, such as the selection.
         case ui
     }
 }

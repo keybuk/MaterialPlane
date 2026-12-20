@@ -9,14 +9,18 @@ import AVFoundation
 import Foundation
 import SpriteKit
 
+/// Node rendering a map.
 final class MapNode: SKNode {
+    /// Key of the map in the dungeon.
     let key: Dungeon.Key
+
+    /// Map rendered, or `nil` once it has been removed from the dungeon.
     var map: Map?
 
     /// Sprite node containing the map image.
     let spriteNode: SKSpriteNode?
 
-    /// Video node containing the animated map video
+    /// Video node containing the animated map video.
     let videoNode: SKVideoNode?
 
     /// Video player.
