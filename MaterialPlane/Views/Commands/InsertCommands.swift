@@ -80,7 +80,7 @@ struct InsertCommands: Commands {
 
             Button {
                 editor?.tool = .effect
-                editor?.effect = .line
+                editor?.effect = .lineOfSight
             } label: {
                 Label("Line of Sight", systemImage: "eye")
             }
