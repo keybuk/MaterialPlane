@@ -9,6 +9,13 @@ import Foundation
 import ZIPFoundation
 
 extension Archive {
+    /// Extract an entry and decode it from JSON.
+    /// - Parameters:
+    ///   - entry: Entry to extract.
+    ///   - _: Type to decode.
+    /// - Returns: The decoded value.
+    /// - Throws: `ArchiveError.invalidCRC32` if the entry's checksum doesn't match, or an error if it can't be
+    ///   extracted or decoded.
     func extract<T: Decodable>(_ entry: ZIPFoundation.Entry, as _: T.Type = T.self) throws -> T {
         var data = Data()
         let checksum = try extract(entry) { data.append($0) }

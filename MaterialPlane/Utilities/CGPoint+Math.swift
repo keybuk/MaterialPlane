@@ -17,7 +17,7 @@ extension CGPoint {
     }
 
     /// Returns this point rounded to an integral value using the specified rounding rule.
-    /// - Parameter rule: The orunding rule to use.
+    /// - Parameter rule: The rounding rule to use.
     /// - Returns: The integral point found by rounding using `rule`.
     func rounded(_ rule: FloatingPointRoundingRule) -> Self {
         Self(x: x.rounded(rule),
@@ -48,7 +48,7 @@ extension CGPoint {
                height: y.truncatingRemainder(dividingBy: size.height))
     }
 
-    /// Compare two points for near quality.
+    /// Compare two points for near equality.
     /// - Parameters:
     ///   - other: Point to compare to.
     ///   - tolerance: Tolerance for comparison.

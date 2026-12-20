@@ -10,7 +10,9 @@ import CryptoKit
 import Foundation
 
 extension URLSession {
+    /// Error downloading a file.
     enum DownloadError: Error {
+        /// Downloaded file doesn't match its expected digest.
         case digestMismatch
     }
 }
@@ -20,7 +22,7 @@ extension URLSession {
     /// - Parameters:
     ///   - url: The URL to retrieve.
     ///   - targetURL: The target URL to download into.
-    ///   - digest: Expected digest of the content.,
+    ///   - digest: Expected digest of the content.
     ///   - progress: Called during download to report progress.
     ///   - validating: Called while an existing `targetURL` is being validated.
     /// - Returns: The `URLResponse` or `nil` if no download was performed.
