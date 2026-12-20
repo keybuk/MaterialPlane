@@ -10,7 +10,7 @@ import Foundation
 import SwiftUI
 
 extension Creature {
-    static let classicSources = [
+    static let classicSources: Set = [
         "PHB",
         "DMG",
         "MM",
