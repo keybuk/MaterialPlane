@@ -9,7 +9,7 @@ import CoreGraphics
 import FifthEdition
 import Foundation
 
-struct Token {
+struct Token: Equatable {
     /// Position of the token center point.
     var position = CGPoint.zero
 
@@ -33,5 +33,3 @@ extension Token {
             .rotated(by: rotation)
     }
 }
-
-extension Token: Equatable {}

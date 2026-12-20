@@ -9,7 +9,7 @@ import Foundation
 
 extension Dungeon {
     /// Cameras of a dungeon, one for each role.
-    struct Cameras {
+    struct Cameras: Codable {
         /// Camera of the Dungeon Master view.
         var dungeonMaster = Camera()
 
@@ -50,5 +50,3 @@ extension Dungeon {
         }
     }
 }
-
-extension Dungeon.Cameras: Codable {}

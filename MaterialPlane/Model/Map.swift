@@ -8,7 +8,7 @@
 import CoreGraphics
 import Foundation
 
-struct Map {
+struct Map: Equatable {
     /// Position of the map center point.
     var position = CGPoint.zero
 
@@ -21,5 +21,3 @@ struct Map {
     /// Image or video file for the map.
     var asset: Asset!
 }
-
-extension Map: Equatable {}

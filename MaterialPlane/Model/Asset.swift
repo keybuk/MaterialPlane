@@ -10,17 +10,13 @@ import Foundation
 /// Reference to the image or video file of a map or token.
 ///
 /// An asset refers to exactly one file, either by its name in the dungeon document or by its URL anywhere else.
-enum Asset: Sendable {
+enum Asset: Equatable, Hashable, Sendable {
     /// File in the dungeon document, by its name there.
     case filename(String)
 
     /// File outside of the dungeon document, by its URL.
     case url(URL)
 }
-
-extension Asset: Equatable {}
-
-extension Asset: Hashable {}
 
 extension Asset {
     /// Asset for the default token image, used in place from the app bundle.
