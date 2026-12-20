@@ -8,6 +8,7 @@
 import Carbon.HIToolbox.Events
 import FifthEdition
 import OrderedCollections
+import OSLog
 import SpriteKit
 
 /// Scene rendering a dungeon for the Dungeon Master or the players.
@@ -25,7 +26,7 @@ final class DungeonScene: SKScene {
             if displaySize.width.isAlmostEqual(to: displaySize.height, tolerance: 2) {
                 displaySize = displaySize.constrainedToSquare
             }
-            print("displaySize ← \(displaySize)")
+            Logger.scene.debug("displaySize ← \(String(describing: self.displaySize), privacy: .public)")
         }
     }
 
@@ -76,7 +77,7 @@ final class DungeonScene: SKScene {
 
     override func didChangeSize(_ oldSize: CGSize) {
         guard size != oldSize else { return }
-        print("size ← \(size)")
+        Logger.scene.debug("size ← \(String(describing: self.size), privacy: .public)")
     }
 
     // MARK: Update Loop
@@ -232,7 +233,7 @@ final class DungeonScene: SKScene {
         // Convert fittedArea into scene coordinates to give the visible portion of the scene.
         let size = convert(fittedArea.size, from: cameraNode)
         if !camera.size.isAlmostEqual(to: size, tolerance: Camera.tolerance) {
-            print("size ← \(size)")
+            Logger.scene.debug("size ← \(String(describing: size), privacy: .public)")
             framesDidChange = true
         }
 
@@ -241,7 +242,7 @@ final class DungeonScene: SKScene {
         let contentFrame = (contentFrame ?? .zero).rotated(by: -cameraNode.zRotation)
         let fittedPosition = contentFrame.mid
         if !camera.fittedPosition.isAlmostEqual(to: fittedPosition, tolerance: Camera.tolerance) {
-            print("fittedPosition ← \(fittedPosition)")
+            Logger.scene.debug("fittedPosition ← \(String(describing: fittedPosition), privacy: .public)")
             framesDidChange = true
         }
 
@@ -249,7 +250,7 @@ final class DungeonScene: SKScene {
             ? .square((contentFrame.size / fittedArea.size).max)
             : .zero
         if !camera.fittedScale.isAlmostEqual(to: fittedScale, tolerance: Camera.tolerance) {
-            print("fittedScale ← \(fittedScale)")
+            Logger.scene.debug("fittedScale ← \(String(describing: fittedScale), privacy: .public)")
             framesDidChange = true
         }
 
@@ -258,7 +259,7 @@ final class DungeonScene: SKScene {
         let selectedFrame = (selectedFrame ?? .zero).rotated(by: -cameraNode.zRotation)
         let selectedPosition = selectedFrame.mid
         if !camera.selectedPosition.isAlmostEqual(to: selectedPosition, tolerance: Camera.tolerance) {
-            print("selectedPosition ← \(selectedPosition)")
+            Logger.scene.debug("selectedPosition ← \(String(describing: selectedPosition), privacy: .public)")
             framesDidChange = true
         }
 
@@ -266,13 +267,13 @@ final class DungeonScene: SKScene {
             ? .square((selectedFrame.size / fittedArea.size).max)
             : .zero
         if !camera.selectedScale.isAlmostEqual(to: selectedScale, tolerance: Camera.tolerance) {
-            print("selectedScale ← \(selectedScale)")
+            Logger.scene.debug("selectedScale ← \(String(describing: selectedScale), privacy: .public)")
             framesDidChange = true
         }
 
         let actualSizeScale = dungeon.gridSize / displaySize
         if !camera.actualSizeScale.isAlmostEqual(to: actualSizeScale, tolerance: Camera.tolerance) {
-            print("actualSizeScale ← \(actualSizeScale)")
+            Logger.scene.debug("actualSizeScale ← \(String(describing: actualSizeScale), privacy: .public)")
             framesDidChange = true
 
             // Update camera scale to new 1:1 scale if at previous 1:1 scale.
@@ -343,7 +344,7 @@ final class DungeonScene: SKScene {
            !cameraNode.position.isAlmostEqual(to: position, tolerance: Camera.tolerance)
         {
             cameraNode.position = position
-            print("🎥 ← \(cameraNode.position)")
+            Logger.scene.debug("🎥 ← \(String(describing: self.cameraNode.position), privacy: .public)")
             cameraDidChange = true
         }
 
@@ -351,7 +352,9 @@ final class DungeonScene: SKScene {
            !cameraNode.position.isAlmostEqual(to: cameraNode.position + vector, tolerance: Camera.tolerance)
         {
             cameraNode.position += vector
-            print("🎥 ← \(cameraNode.position) = \(cameraNode.position - vector) + \(vector)")
+            Logger.scene.debug(
+                "🎥 ← \(String(describing: self.cameraNode.position), privacy: .public) = \(String(describing: self.cameraNode.position - vector), privacy: .public) + \(String(describing: vector), privacy: .public)",
+            )
             cameraDidChange = true
         }
 
@@ -360,7 +363,7 @@ final class DungeonScene: SKScene {
            !cameraNode.scale.isAlmostEqual(to: scale, tolerance: Camera.tolerance)
         {
             cameraNode.scale = scale
-            print("📏 ← \(cameraNode.scale)")
+            Logger.scene.debug("📏 ← \(String(describing: self.cameraNode.scale), privacy: .public)")
             cameraDidChange = true
         }
 
@@ -369,7 +372,9 @@ final class DungeonScene: SKScene {
            !cameraNode.scale.isAlmostEqual(to: cameraNode.scale * factor, tolerance: Camera.tolerance)
         {
             cameraNode.scale *= factor
-            print("📏 ← \(cameraNode.scale) = \(cameraNode.scale / factor) * \(factor)")
+            Logger.scene.debug(
+                "📏 ← \(String(describing: self.cameraNode.scale), privacy: .public) = \(String(describing: self.cameraNode.scale / factor), privacy: .public) * \(String(describing: factor), privacy: .public)",
+            )
             cameraDidChange = true
         }
 
@@ -377,7 +382,7 @@ final class DungeonScene: SKScene {
            !cameraNode.zRotation.isAlmostEqual(to: zRotation, tolerance: Camera.tolerance)
         {
             cameraNode.zRotation = zRotation
-            print("📐 ← \(cameraNode.zRotation)")
+            Logger.scene.debug("📐 ← \(self.cameraNode.zRotation, privacy: .public)")
             cameraDidChange = true
         }
 
@@ -385,7 +390,9 @@ final class DungeonScene: SKScene {
            !cameraNode.zRotation.isAlmostEqual(to: cameraNode.zRotation + angle, tolerance: Camera.tolerance)
         {
             cameraNode.zRotation += angle
-            print("📐 ← \(cameraNode.zRotation) = \(cameraNode.zRotation - angle) + \(angle)")
+            Logger.scene.debug(
+                "📐 ← \(self.cameraNode.zRotation, privacy: .public) = \(self.cameraNode.zRotation - angle, privacy: .public) + \(angle, privacy: .public)",
+            )
             cameraDidChange = true
         }
     }

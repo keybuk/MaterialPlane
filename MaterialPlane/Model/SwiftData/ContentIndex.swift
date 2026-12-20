@@ -7,6 +7,7 @@
 
 import FifthEdition
 import Foundation
+import OSLog
 import SwiftData
 
 /// Release of 5etools content, and the creatures imported from it.
@@ -54,7 +55,7 @@ final class ContentIndex {
     ///   - imageRelease: Release of the 5etools images.
     init?(sourceRelease: GitHubRelease, imageRelease: GitHubRelease) {
         guard let name = sourceRelease.name else {
-            print("GitHubRelease is missing name")
+            Logger.model.error("GitHubRelease is missing name")
             return nil
         }
 
@@ -66,7 +67,9 @@ final class ContentIndex {
             sourceReleaseData = try JSONEncoder().encode(sourceRelease)
             imageReleaseData = try JSONEncoder().encode(imageRelease)
         } catch {
-            print("GitHubRelease \(name) could not be encoded: \(error.localizedDescription)")
+            Logger.model.error(
+                "GitHubRelease \(name) could not be encoded: \(error.localizedDescription, privacy: .public)",
+            )
             return nil
         }
     }

@@ -6,6 +6,7 @@
 //
 
 import OrderedCollections
+import OSLog
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -99,21 +100,23 @@ struct DungeonMasterView: View {
         .focusedSceneValue(\.playerCamera, $dungeon.cameras.player)
         .focusedSceneValue(\.editor, $editor)
         .onChange(of: ObjectIdentifier(dungeon), initial: true) { _, _ in
-            print("💾 Dungeon Master")
-            print("session = \(session.id)")
-            print("dungeon ← \(Unmanaged.passUnretained(dungeon).toOpaque())")
-            print("url ← \(dungeon.configuration?.fileURL?.filePath ?? "—")")
+            Logger.views.debug("💾 Dungeon Master")
+            Logger.views.debug("session = \(session.id, privacy: .public)")
+            Logger.views.debug(
+                "dungeon ← \(String(describing: Unmanaged.passUnretained(dungeon).toOpaque()), privacy: .public)",
+            )
+            Logger.views.debug("url ← \(dungeon.configuration?.fileURL?.filePath ?? "—")")
             session.dungeon = dungeon
 
             // In the AppKit world, Dungeon (as an NSDocument subclass) would have an undoManager already;
             // but in SwiftUI we have to obtain it from the Environment (where it's placed because we use Document).
             // Registering undo actions with it is also how SwiftUI knows the document has unsaved changes.
-            print("undoManager = \(String(describing: undoManager))")
+            Logger.views.debug("undoManager = \(String(describing: undoManager), privacy: .public)")
             dungeon.undoManager = undoManager
         }
         .onChange(of: undoManager) { _, _ in
             // Also make sure we update the Dungeon if the undoManager changes.
-            print("undoManager ← \(String(describing: undoManager))")
+            Logger.views.debug("undoManager ← \(String(describing: undoManager), privacy: .public)")
             dungeon.undoManager = undoManager
         }
         .onDisappear {

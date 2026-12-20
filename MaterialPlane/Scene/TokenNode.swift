@@ -9,6 +9,7 @@ import CoreImage
 import CoreImage.CIFilterBuiltins
 import FifthEdition
 import OrderedCollections
+import OSLog
 import SpriteKit
 
 /// Node rendering a token.
@@ -169,7 +170,7 @@ final class TokenNode: SKNode {
               let outputCGImage = CIContext().createCGImage(outputImage,
                                                             from: outputImage.extent)
         else {
-            print("Failed to generate outline texture")
+            Logger.scene.error("Failed to generate outline texture")
             return nil
         }
 
@@ -184,25 +185,25 @@ final class TokenNode: SKNode {
     /// - Returns: `true` if the node was updated.
     func update(from token: Token) -> Bool {
         guard token != self.token else { return false }
-        print("🧌 \(token.creature?.name ?? token.asset?.name ?? key.uuidString)")
+        Logger.scene.debug("🧌 \(token.creature?.name ?? token.asset?.name ?? self.key.uuidString)")
 
         var didChange = false
 
         if !size.isAlmostEqual(to: token.size) {
             size = token.size
-            print("size ← \(size)")
+            Logger.scene.debug("size ← \(String(describing: self.size), privacy: .public)")
             didChange = true
         }
 
         if !position.isAlmostEqual(to: token.position) {
             position = token.position
-            print("position ← \(position)")
+            Logger.scene.debug("position ← \(String(describing: self.position), privacy: .public)")
             didChange = true
         }
 
         if !zRotation.isAlmostEqual(to: token.rotation) {
             zRotation = token.rotation
-            print("zRotation ← \(zRotation)")
+            Logger.scene.debug("zRotation ← \(self.zRotation, privacy: .public)")
             didChange = true
         }
 

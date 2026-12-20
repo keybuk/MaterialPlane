@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import OSLog
 import Subprocess
 
 extension GitHubRelease {
@@ -128,7 +129,7 @@ extension GitHubRelease {
             } catch CocoaError.fileNoSuchFile {
                 // No such file is what we want, anything else is probably a problem.
             } catch {
-                print("Failed to remove cached ZIP from \(cacheURL): \(error.localizedDescription)")
+                Logger.model.error("Failed to remove cached ZIP from \(cacheURL): \(error.localizedDescription)")
             }
         }
     }

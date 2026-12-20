@@ -7,6 +7,7 @@
 
 import Foundation
 import OrderedCollections
+import OSLog
 import SwiftUI
 
 extension Dungeon {
@@ -134,7 +135,7 @@ extension Dungeon {
             do {
                 return try AssetStage.shared.stage(resolvedAsset)
             } catch {
-                print("Failed to stage \(asset.name): \(error.localizedDescription)")
+                Logger.document.error("Failed to stage \(asset.name): \(error.localizedDescription)")
             }
         }
 
