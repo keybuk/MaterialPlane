@@ -7,6 +7,7 @@
 
 import FifthEdition
 import Foundation
+import OSLog
 import SwiftData
 
 /// Creature imported from 5etools content.
@@ -34,7 +35,9 @@ final class CreatureIndex {
         do {
             data = try JSONEncoder().encode(creature)
         } catch {
-            print("Creature \(creature.name) (\(creature.source)) could not be encoded: \(error.localizedDescription)")
+            Logger.model.error(
+                "Creature \(creature.name) (\(creature.source, privacy: .public)) could not be encoded: \(error.localizedDescription, privacy: .public)",
+            )
             return nil
         }
     }

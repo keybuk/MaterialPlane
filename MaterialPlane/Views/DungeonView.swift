@@ -5,6 +5,7 @@
 //  Created by Scott James Remnant on 12/16/25.
 //
 
+import OSLog
 import SpriteKit
 import SwiftUI
 
@@ -57,10 +58,10 @@ struct DungeonView: NSViewRepresentable {
 
     func updateNSView(_ nsView: DungeonSceneView, context _: Context) {
         // This function is called every time any observable property accessed by this function is changed.
-        print("🪟 updateNSView")
+        Logger.views.debug("🪟 updateNSView")
 
         if nsView.scene.dungeon !== dungeon {
-            print("💾 Dungeon changed")
+            Logger.views.debug("💾 Dungeon changed")
 
             let scene = DungeonScene(dungeon: dungeon, role: role)
             nsView.presentScene(scene)

@@ -8,6 +8,7 @@
 import Carbon.HIToolbox.Events
 import FifthEdition
 import OrderedCollections
+import OSLog
 import SpriteKit
 
 /// View presenting a ``DungeonScene``, and handling its events.
@@ -96,9 +97,9 @@ final class DungeonSceneView: SKView {
         didSet {
             if editor?.tool != oldValue?.tool {
                 if let tool = editor?.tool {
-                    print("🔨 \(String(describing: tool).capitalized)")
+                    Logger.scene.debug("🔨 \(String(describing: tool).capitalized, privacy: .public)")
                 } else {
-                    print("🔨 Select")
+                    Logger.scene.debug("🔨 Select")
                 }
             }
         }
@@ -111,7 +112,9 @@ final class DungeonSceneView: SKView {
     // MARK: Keyboard
 
     override func keyDown(with event: NSEvent) {
-        print("⌨️ keyDown \(event.keyCode) \(event.modifierFlags)")
+        Logger.scene.debug(
+            "⌨️ keyDown \(event.keyCode, privacy: .public) \(String(describing: event.modifierFlags), privacy: .public)",
+        )
 
         let keyCode = Int(event.keyCode)
         let keyModifierFlags = event.keyModifierFlags.subtracting([.capsLock])
@@ -170,7 +173,9 @@ final class DungeonSceneView: SKView {
     }
 
     override func keyUp(with event: NSEvent) {
-        print("⌨️ keyUp \(event.keyCode) \(event.modifierFlags)")
+        Logger.scene.debug(
+            "⌨️ keyUp \(event.keyCode, privacy: .public) \(String(describing: event.modifierFlags), privacy: .public)",
+        )
 
         // Delegate to nodes that can handle key events.
         for node in scene["//*"].filter(\.acceptsFirstResponder) {
@@ -182,7 +187,7 @@ final class DungeonSceneView: SKView {
     }
 
     override func flagsChanged(with event: NSEvent) {
-        print("⌨️ flagsChanged \(event.modifierFlags)")
+        Logger.scene.debug("⌨️ flagsChanged \(String(describing: event.modifierFlags), privacy: .public)")
 
         // Delegate to the responder that received `mouseDown(with:)`.
         mouseResponder?.flagsChanged(with: event)
@@ -202,7 +207,7 @@ final class DungeonSceneView: SKView {
     // MARK: Mouse
 
     override func mouseDown(with event: NSEvent) {
-        print("🖱️ mouseDown \(event.locationInWindow)")
+        Logger.scene.debug("🖱️ mouseDown \(String(describing: event.locationInWindow), privacy: .public)")
 
         // Find the top-most node that handles events, SKScene.nodes(at:) already filters out those that are invisible,
         // or fallback to the scene as the default responder.
@@ -215,14 +220,14 @@ final class DungeonSceneView: SKView {
     }
 
     override func mouseDragged(with event: NSEvent) {
-        print("🖱️ mouseDragged \(event.locationInWindow)")
+        Logger.scene.debug("🖱️ mouseDragged \(String(describing: event.locationInWindow), privacy: .public)")
 
         // Delegate to the responder that received `mouseDown(with:)`.
         mouseResponder?.mouseDragged(with: event)
     }
 
     override func mouseUp(with event: NSEvent) {
-        print("🖱️ mouseUp \(event.locationInWindow)")
+        Logger.scene.debug("🖱️ mouseUp \(String(describing: event.locationInWindow), privacy: .public)")
 
         // Clear the tool that was in effect.
         if mouseResponder != nil {
@@ -235,7 +240,7 @@ final class DungeonSceneView: SKView {
     }
 
     override func mouseCancelled(with event: NSEvent) {
-        print("🖱️ mouseCancelled \(event.locationInWindow)")
+        Logger.scene.debug("🖱️ mouseCancelled \(String(describing: event.locationInWindow), privacy: .public)")
 
         // When Escape is pressed outside of a mouse event, clear any tool in effect.
         if mouseResponder == nil {
@@ -250,7 +255,9 @@ final class DungeonSceneView: SKView {
     // MARK: Trackpad
 
     override func scrollWheel(with event: NSEvent) {
-        print("🖲️ scrollWheel \(event.scrollingDeltaX), \(event.scrollingDeltaY)")
+        Logger.scene.debug(
+            "🖲️ scrollWheel \(event.scrollingDeltaX, privacy: .public), \(event.scrollingDeltaY, privacy: .public)",
+        )
 
         // Translate scrolling deltas (which move towards the bottom right) to the correct macOS feel for panning by
         // inverting the X delta, to get the new location for the camera.
@@ -263,7 +270,7 @@ final class DungeonSceneView: SKView {
     }
 
     override func magnify(with event: NSEvent) {
-        print("🖲️ magnify \(event.magnification)")
+        Logger.scene.debug("🖲️ magnify \(event.magnification, privacy: .public)")
 
         // Magnification is a multiplier where positive values mean zoom in and negative values mean zoom out, while the
         // camera uses a scale where a larger magnification is a smaller camera scale.
@@ -290,11 +297,11 @@ final class DungeonSceneView: SKView {
     @IBAction
     func copy(_: Any) {
         guard scene.role == .dungeonMaster else { return }
-        print("📋 Copy")
+        Logger.scene.debug("📋 Copy")
         do {
             try writeSelectionToPasteboard()
         } catch {
-            print("Failed to write to pasteboard: \(error.localizedDescription)")
+            Logger.scene.error("Failed to write to pasteboard: \(error.localizedDescription, privacy: .public)")
         }
     }
 
@@ -303,7 +310,7 @@ final class DungeonSceneView: SKView {
     @IBAction
     func cut(_: Any) {
         guard scene.role == .dungeonMaster else { return }
-        print("📋 Cut")
+        Logger.scene.debug("📋 Cut")
         do {
             try writeSelectionToPasteboard()
             scene.dungeon.removeTokens(
@@ -311,7 +318,7 @@ final class DungeonSceneView: SKView {
                 actionName: String(localized: "Cut", comment: "Undo action name for cutting the selected tokens."),
             )
         } catch {
-            print("Failed to write to pasteboard: \(error.localizedDescription)")
+            Logger.scene.error("Failed to write to pasteboard: \(error.localizedDescription, privacy: .public)")
         }
     }
 
@@ -320,7 +327,7 @@ final class DungeonSceneView: SKView {
     @IBAction
     func paste(_: Any) {
         guard scene.role == .dungeonMaster else { return }
-        print("📋 Paste")
+        Logger.scene.debug("📋 Paste")
         guard let pasteboardItems = NSPasteboard.general.pasteboardItems else {
             return
         }
@@ -335,7 +342,7 @@ final class DungeonSceneView: SKView {
                 actionName: String(localized: "Paste", comment: "Undo action name for pasting tokens."),
             )
         } catch {
-            print("Failed to read from pasteboard: \(error.localizedDescription)")
+            Logger.scene.error("Failed to read from pasteboard: \(error.localizedDescription, privacy: .public)")
         }
     }
 
@@ -344,7 +351,7 @@ final class DungeonSceneView: SKView {
     @IBAction
     func delete(_: Any) {
         guard scene.role == .dungeonMaster else { return }
-        print("📋 Delete")
+        Logger.scene.debug("📋 Delete")
         scene.dungeon.removeTokens(
             scene.dungeon.selection,
             actionName: String(localized: "Delete", comment: "Undo action name for deleting the selected tokens."),
@@ -353,7 +360,7 @@ final class DungeonSceneView: SKView {
 
     override func selectAll(_: Any?) {
         guard scene.role == .dungeonMaster else { return }
-        print("📋 Select All")
+        Logger.scene.debug("📋 Select All")
         scene.dungeon.select(scene.dungeon.tokens.keys)
     }
 
@@ -364,13 +371,15 @@ final class DungeonSceneView: SKView {
 
     override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
         guard scene.role == .dungeonMaster else { return [] }
-        print("🫳🏻 draggingEntered")
+        Logger.scene.debug("🫳🏻 draggingEntered")
 
         let draggingLocation = convert(sender.draggingLocation, from: nil)
         let draggingLocationInScene = scene.convertPoint(fromView: draggingLocation)
 
-        print("draggingLocation [view] = \(draggingLocation)")
-        print("draggingLocation [scene] = \(draggingLocationInScene)")
+        Logger.scene.debug("draggingLocation [view] = \(String(describing: draggingLocation), privacy: .public)")
+        Logger.scene.debug(
+            "draggingLocation [scene] = \(String(describing: draggingLocationInScene), privacy: .public)",
+        )
 
         // When SwiftUI initiates the drag, it's from the entire CreatureRow, and it positions the image relatively
         // within that box; so if you drag from the far right of the row, the image is offset by quite a long way
@@ -389,23 +398,25 @@ final class DungeonSceneView: SKView {
             do {
                 creature = try JSONDecoder().decode(Creature.self, from: data)
             } catch {
-                print("Decoding Creature from pasteboard failed: \(error.localizedDescription)")
+                Logger.scene.error(
+                    "Decoding Creature from pasteboard failed: \(error.localizedDescription, privacy: .public)",
+                )
                 return
             }
 
             let size = self.scene.dungeon.gridSize * CGFloat(creature.gridSquares)
             let cameraSize = self.scene.convert(size, to: self.scene.cameraNode)
 
-            print("size [scene] = \(size)")
-            print("size [view] = \(cameraSize)")
+            Logger.scene.debug("size [scene] = \(String(describing: size), privacy: .public)")
+            Logger.scene.debug("size [view] = \(String(describing: cameraSize), privacy: .public)")
 
             // Use camera size so the dragging image reflects the scale factor.
-            print("draggingFrame = \(draggingItem.draggingFrame)")
+            Logger.scene.debug("draggingFrame = \(String(describing: draggingItem.draggingFrame), privacy: .public)")
             draggingItem.setDraggingFrame(
                 CGRect(origin: draggingLocation, size: cameraSize),
                 contents: creature.tokenImage,
             )
-            print("draggingFrame ← \(draggingItem.draggingFrame)")
+            Logger.scene.debug("draggingFrame ← \(String(describing: draggingItem.draggingFrame), privacy: .public)")
 
             // Make a shadow by using the token as the mask of a crop node.
             let texture = SKTexture(image: creature.tokenImage)
@@ -424,14 +435,16 @@ final class DungeonSceneView: SKView {
 
     override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation {
         guard scene.role == .dungeonMaster else { return [] }
-        print("🫳🏻 draggingUpdated")
+        Logger.scene.debug("🫳🏻 draggingUpdated")
 
-        print("draggingLocation [view] = \(sender.draggingLocation)")
+        Logger.scene.debug("draggingLocation [view] = \(String(describing: sender.draggingLocation), privacy: .public)")
 
         // As discussed above, thanks to SwiftUI, the image is offset from draggingLocation (the mouse cursor).
         // Since we want the image to drop where it seems to be, we need to get its actual dragging frame.
         sender.enumerateDraggingItems(for: self, classes: [NSPasteboardItem.self]) { draggingItem, _, _ in
-            print("draggingFrame [view] = \(draggingItem.draggingFrame)")
+            Logger.scene.debug(
+                "draggingFrame [view] = \(String(describing: draggingItem.draggingFrame), privacy: .public)",
+            )
 
             if let shadowNode = self.scene.childNode(withName: self.shadowNodeName) as? ShadowNode {
                 if NSEvent.modifierFlags.contains(.option) {
@@ -443,7 +456,7 @@ final class DungeonSceneView: SKView {
                     )
                     .snapTo(self.scene.dungeon.gridSize)
                 }
-                print("position ← \(shadowNode.position)")
+                Logger.scene.debug("position ← \(String(describing: shadowNode.position), privacy: .public)")
             }
         }
 
@@ -452,7 +465,7 @@ final class DungeonSceneView: SKView {
 
     override func draggingExited(_: any NSDraggingInfo?) {
         guard scene.role == .dungeonMaster else { return }
-        print("🫳🏻 draggingExited")
+        Logger.scene.debug("🫳🏻 draggingExited")
 
         if let node = scene.childNode(withName: shadowNodeName) {
             node.removeFromParent()
@@ -461,7 +474,7 @@ final class DungeonSceneView: SKView {
 
     override func prepareForDragOperation(_ sender: any NSDraggingInfo) -> Bool {
         guard scene.role == .dungeonMaster else { return false }
-        print("🫳🏻 prepareForDragOperation")
+        Logger.scene.debug("🫳🏻 prepareForDragOperation")
 
         // Animate the image falling onto its shadow.
         sender.animatesToDestination = true
@@ -470,9 +483,9 @@ final class DungeonSceneView: SKView {
 
     override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
         guard scene.role == .dungeonMaster else { return false }
-        print("🫳🏻 performDragOperation")
+        Logger.scene.debug("🫳🏻 performDragOperation")
 
-        print("draggingLocation [view] = \(sender.draggingLocation)")
+        Logger.scene.debug("draggingLocation [view] = \(String(describing: sender.draggingLocation), privacy: .public)")
 
         // Because we set animatesToDestination to true in prepareForDragOperation, setting the dragging frame
         // here actually does animate the image going to it. So we can have it fall onto its snapped to grid
@@ -486,11 +499,15 @@ final class DungeonSceneView: SKView {
             do {
                 creature = try JSONDecoder().decode(Creature.self, from: data)
             } catch {
-                print("Decoding Creature from pasteboard failed: \(error.localizedDescription)")
+                Logger.scene.error(
+                    "Decoding Creature from pasteboard failed: \(error.localizedDescription, privacy: .public)",
+                )
                 return
             }
 
-            print("draggingFrame [view] = \(draggingItem.draggingFrame)")
+            Logger.scene.debug(
+                "draggingFrame [view] = \(String(describing: draggingItem.draggingFrame), privacy: .public)",
+            )
 
             let dropPosition = if NSEvent.modifierFlags.contains(.option) {
                 self.scene.convertPoint(fromView: draggingItem.draggingFrame.mid)
@@ -499,14 +516,16 @@ final class DungeonSceneView: SKView {
                        bounds: self.scene.dungeon.gridSize * CGFloat(creature.gridSquares))
                     .snapTo(self.scene.dungeon.gridSize)
             }
-            print("dropPosition ← \(dropPosition)")
+            Logger.scene.debug("dropPosition ← \(String(describing: dropPosition), privacy: .public)")
 
             draggingItem.setDraggingFrame(
                 CGRect(origin: self.scene.convertPoint(toView: dropPosition),
                        bounds: draggingItem.draggingFrame.size),
                 contents: draggingItem.imageComponents?.first?.contents,
             )
-            print("draggingFrame [view] ← \(draggingItem.draggingFrame)")
+            Logger.scene.debug(
+                "draggingFrame [view] ← \(String(describing: draggingItem.draggingFrame), privacy: .public)",
+            )
 
             self.scene.dungeon.addToken(forCreature: creature, at: dropPosition)
             dropped = true
@@ -517,7 +536,7 @@ final class DungeonSceneView: SKView {
 
     override func concludeDragOperation(_: any NSDraggingInfo?) {
         guard scene.role == .dungeonMaster else { return }
-        print("🫳🏻 concludeDragOperation")
+        Logger.scene.debug("🫳🏻 concludeDragOperation")
 
         if let node = scene.childNode(withName: shadowNodeName) {
             node.removeFromParent()

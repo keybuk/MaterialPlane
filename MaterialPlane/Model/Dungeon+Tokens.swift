@@ -9,6 +9,7 @@ import CoreGraphics
 import FifthEdition
 import Foundation
 import OrderedCollections
+import OSLog
 
 extension Dungeon {
     /// Add token for a creature.
@@ -66,7 +67,7 @@ extension Dungeon {
     /// offset centers the tokens within `targetRect`.
     private func offsetPositioning(_ tokens: [Token], within targetRect: CGRect) -> CGSize {
         // Use the original positions of tokens if they would all fit within the target rect.
-        print("targetRect = \(targetRect)")
+        Logger.document.debug("targetRect = \(String(describing: targetRect), privacy: .public)")
         if tokens.allSatisfy({ targetRect.contains($0.frame) }) {
             return .zero
         }
@@ -81,15 +82,15 @@ extension Dungeon {
         let tokensPoint = firstToken.position.snapTo(gridSize)
         let tokensOffset = tokensPoint - tokensRect.mid
 
-        print("tokensRect ← \(tokensRect)")
-        print("tokensPoint ← \(tokensPoint)")
+        Logger.document.debug("tokensRect ← \(String(describing: tokensRect), privacy: .public)")
+        Logger.document.debug("tokensPoint ← \(String(describing: tokensPoint), privacy: .public)")
 
         // Now we take that same offset relative to the target rect, and snap it to the grid. The difference between
         // the two points is the offset to apply to all the tokens to get pleasingly centered positioning, while
         // maintaining relative positions to each other and the grid.
         let targetPoint = (targetRect.mid + tokensOffset).snapTo(gridSize)
 
-        print("targetPoint ← \(targetPoint)")
+        Logger.document.debug("targetPoint ← \(String(describing: targetPoint), privacy: .public)")
 
         return targetPoint - tokensPoint
     }
@@ -123,7 +124,10 @@ extension Dungeon {
         for (key, token) in zip(keys, tokens) {
             self.tokens.updateValue(forKey: key, default: token) { token in
                 if let offset {
-                    print("\(token.position) → \(token.position + offset)")
+                    let position = token.position
+                    Logger.document.debug(
+                        "\(String(describing: position), privacy: .public) → \(String(describing: position + offset), privacy: .public)",
+                    )
                     token.position += offset
                 }
             }

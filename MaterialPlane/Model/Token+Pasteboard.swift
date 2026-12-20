@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import OSLog
 
 extension Token {
     /// Returns a pasteboard item representing this token.
@@ -14,7 +15,7 @@ extension Token {
     /// - Throws: An error if the token can't be encoded.
     func pasteboardItem(imageURL: URL?) throws -> NSPasteboardItem? {
         guard let imageURL, let tokenImageData = try? Data(contentsOf: imageURL) else {
-            print("Failed to read token image for pasteboard")
+            Logger.document.error("Failed to read token image for pasteboard")
             return nil
         }
 
@@ -22,7 +23,7 @@ extension Token {
         guard try item.setData(JSONEncoder().encode(self), forType: .token),
               item.setData(tokenImageData, forType: .tokenImage)
         else {
-            print("Failed to set pasteboard data")
+            Logger.document.error("Failed to set pasteboard data")
             return nil
         }
         return item
@@ -39,13 +40,13 @@ extension NSPasteboardItem {
             guard let tokenData = data(forType: .token),
                   let tokenImageData = data(forType: .tokenImage)
             else {
-                print("Pasteboard is missing data")
+                Logger.document.error("Pasteboard is missing data")
                 return nil
             }
 
             var token = try JSONDecoder().decode(Token.self, from: tokenData)
             guard let asset = token.asset else {
-                print("Pasteboard token is missing its asset")
+                Logger.document.error("Pasteboard token is missing its asset")
                 return nil
             }
 

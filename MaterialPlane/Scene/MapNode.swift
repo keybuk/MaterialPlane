@@ -7,6 +7,7 @@
 
 import AVFoundation
 import Foundation
+import OSLog
 import SpriteKit
 
 /// Node rendering a map.
@@ -117,13 +118,13 @@ final class MapNode: SKNode {
             guard let track = try? await AVURLAsset(url: url).loadTracks(withMediaType: .video).first,
                   let (naturalSize, preferredTransform) = try? await track.load(.naturalSize, .preferredTransform)
             else {
-                print("Failed to load video size from map")
+                Logger.scene.error("Failed to load video size from map")
                 return
             }
 
             let size = naturalSize.applying(preferredTransform)
             self?.videoNode?.size = CGSize(width: abs(size.width), height: abs(size.height))
-            print("videoSize ← \(self?.videoNode?.size ?? .zero)")
+            Logger.scene.debug("videoSize ← \(String(describing: self?.videoNode?.size ?? .zero), privacy: .public)")
 
             // Forget the map the node was last updated from, so that the next `update(from:)` lays the node out
             // with the size of the video rather than finding nothing has changed.
@@ -139,7 +140,7 @@ final class MapNode: SKNode {
             preconditionFailure("update(from:) called while MapNode not in scene")
         }
         guard map != self.map else { return false }
-        print("🗺️ \(map.asset?.name ?? key.uuidString)")
+        Logger.scene.debug("🗺️ \(map.asset?.name ?? self.key.uuidString)")
 
         // Save the camera's position in node coordinates so we can adjust later; except on the initial update,
         // or if the map is off-screen.
@@ -154,13 +155,13 @@ final class MapNode: SKNode {
 
         if !position.isAlmostEqual(to: map.position) {
             position = map.position
-            print("position ← \(position)")
+            Logger.scene.debug("position ← \(String(describing: self.position), privacy: .public)")
             didChange = true
         }
 
         if !zRotation.isAlmostEqual(to: map.rotation) {
             zRotation = map.rotation
-            print("zRotation ← \(zRotation)")
+            Logger.scene.debug("zRotation ← \(self.zRotation, privacy: .public)")
             didChange = true
         }
 
@@ -171,7 +172,7 @@ final class MapNode: SKNode {
             if !scale.isAlmostEqual(to: newScale, tolerance: 1e-6) {
                 scaleChange = newScale / scale
                 scale = newScale
-                print("scale ← \(scale)")
+                Logger.scene.debug("scale ← \(String(describing: self.scale), privacy: .public)")
                 didChange = true
             }
 
@@ -183,7 +184,7 @@ final class MapNode: SKNode {
             if !anchorPoint.isAlmostEqual(to: newAnchorPoint, tolerance: 1e-6) {
                 anchorPointChange = anchorPoint - newAnchorPoint
                 anchorPoint = newAnchorPoint
-                print("anchorPoint ← \(anchorPoint)")
+                Logger.scene.debug("anchorPoint ← \(String(describing: self.anchorPoint), privacy: .public)")
                 didChange = true
             }
 

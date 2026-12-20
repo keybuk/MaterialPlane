@@ -5,6 +5,7 @@
 //  Created by Scott James Remnant on 12/15/25.
 //
 
+import OSLog
 import SwiftUI
 
 /// Player View of a dungeon, shown to the players on the table.
@@ -45,10 +46,12 @@ struct PlayerView: View {
         .focusedSceneValue(session)
         .focusedSceneValue(\.playerCamera, $dungeon.cameras.player)
         .onChange(of: ObjectIdentifier(dungeon), initial: true) { _, _ in
-            print("💾 Player")
-            print("session = \(session.id)")
-            print("dungeon = \(Unmanaged.passUnretained(dungeon).toOpaque())")
-            print("url = \(dungeon.configuration?.fileURL?.filePath ?? "—")")
+            Logger.views.debug("💾 Player")
+            Logger.views.debug("session = \(session.id, privacy: .public)")
+            Logger.views.debug(
+                "dungeon = \(String(describing: Unmanaged.passUnretained(dungeon).toOpaque()), privacy: .public)",
+            )
+            Logger.views.debug("url = \(dungeon.configuration?.fileURL?.filePath ?? "—")")
         }
     }
 }

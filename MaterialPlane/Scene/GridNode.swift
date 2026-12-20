@@ -5,6 +5,7 @@
 //  Created by Scott James Remnant on 12/21/25.
 //
 
+import OSLog
 import SpriteKit
 
 /// Rendered grid for playing on.
@@ -269,13 +270,13 @@ extension GridNode: RedrawableNode {
             return
         }
 
-        print("🔳 draw")
+        Logger.scene.debug("🔳 draw")
         if let rect {
-            print("rect ← \(rect)")
+            Logger.scene.debug("rect ← \(String(describing: rect), privacy: .public)")
         }
-        print("position ← \(position)")
-        print("gridSize ← \(gridSize)")
-        print("bounds ← \(bounds)")
+        Logger.scene.debug("position ← \(String(describing: self.position), privacy: .public)")
+        Logger.scene.debug("gridSize ← \(String(describing: gridSize), privacy: .public)")
+        Logger.scene.debug("bounds ← \(String(describing: bounds), privacy: .public)")
 
         // Draw the grid, adjusting line width based on camera scale.
         // If the grid square would be too small, just draw as a single box, to avoid overwhelming the screen.

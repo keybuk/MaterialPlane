@@ -6,6 +6,7 @@
 //
 
 import OrderedCollections
+import OSLog
 import SwiftUI
 
 /// Commands in the Edit menu that act on the selection.
@@ -24,7 +25,7 @@ struct PasteboardCommands: Commands {
         CommandGroup(after: .pasteboard) {
             Button {
                 guard let dungeon, editor != nil else { return }
-                print("📋 Deselect All")
+                Logger.views.debug("📋 Deselect All")
                 dungeon.select([])
             } label: {
                 Label("Deselect All", systemImage: "text.page.slash")
@@ -37,7 +38,7 @@ struct PasteboardCommands: Commands {
 
             Button {
                 guard let dungeon, editor != nil else { return }
-                print("📋 Invert Selection")
+                Logger.views.debug("📋 Invert Selection")
                 dungeon.select(
                     dungeon.tokens.keys
                         .subtracting(dungeon.selection),
@@ -53,7 +54,7 @@ struct PasteboardCommands: Commands {
 
             Button {
                 guard let dungeon, editor != nil else { return }
-                print("📋 Duplicate")
+                Logger.views.debug("📋 Duplicate")
                 let tokens = dungeon.selection.compactMap { key in
                     dungeon.tokens[key]
                 }
