@@ -14,12 +14,14 @@ struct CreatureList: View {
 
     let searchText: String
     let searchClassic: Bool
+    @Binding var selection: CreatureIndex?
 
     @Query private var creatureIndexes: [CreatureIndex]
 
-    init(searchText: String, searchClassic: Bool) {
+    init(searchText: String, searchClassic: Bool, selection: Binding<CreatureIndex?> = .constant(nil)) {
         self.searchText = searchText
         self.searchClassic = searchClassic
+        _selection = selection
 
         let searchPredicate = #Predicate<CreatureIndex> {
             if !searchText.isEmpty {
@@ -53,9 +55,10 @@ struct CreatureList: View {
     }
 
     var body: some View {
-        List {
+        List(selection: $selection) {
             ForEach(creatureIndexes) { creatureIndex in
                 CreatureRow(creature: creatureIndex.creature)
+                    .tag(creatureIndex)
                     .draggable(creatureIndex.creature) {
                         Image(nsImage: creatureIndex.creature.tokenImage)
                             .resizable()

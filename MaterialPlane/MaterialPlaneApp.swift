@@ -84,6 +84,12 @@ struct MaterialPlaneApp: App {
         .windowToolbarStyle(.unified(showsTitle: false))
         .commandsRemoved()
 
+        Window("Library", id: "library") {
+            LibraryView()
+        }
+        .defaultSize(width: 1000, height: 700)
+        .modelContainer(Self.modelContainer)
+
         Window("Activity", id: "activity") {
             ActivitiesView(activities: activities)
                 .windowFullScreenBehavior(.disabled)
