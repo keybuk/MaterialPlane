@@ -6,6 +6,7 @@
 //
 
 import CoreGraphics
+import FifthEdition
 import Foundation
 import OrderedCollections
 import Testing
@@ -113,5 +114,48 @@ struct DungeonSelectTests {
         undoManager.undo()
         undoManager.redo()
         #expect(dungeon.selection == [keys[0]])
+    }
+}
+
+@MainActor
+struct DungeonSelectedCreaturesTests {
+    @Test
+    func `selectedCreatures is the creatures of the selected tokens, sorted by name`() {
+        let dungeon = Dungeon()
+        let keys = dungeon.addTokens([
+            Token(creature: Creature.preview("Goblin Warrior", source: "XMM")),
+            Token(creature: Creature.preview("Adult Red Dragon", source: "XMM")),
+            Token(creature: Creature.preview("Adult Red Dragon", source: "MM")),
+        ])
+
+        dungeon.select([keys[0], keys[1]])
+        #expect(dungeon.selectedCreatures == [
+            Creature.preview("Adult Red Dragon", source: "XMM"),
+            Creature.preview("Goblin Warrior", source: "XMM"),
+        ])
+    }
+
+    @Test
+    func `selectedCreatures lists each creature once`() {
+        let dungeon = Dungeon()
+        let keys = dungeon.addTokens([
+            Token(creature: Creature.preview("Goblin Warrior", source: "XMM")),
+            Token(creature: Creature.preview("Goblin Warrior", source: "XMM")),
+        ])
+
+        dungeon.select(keys)
+        #expect(dungeon.selectedCreatures == [Creature.preview("Goblin Warrior", source: "XMM")])
+    }
+
+    @Test
+    func `selectedCreatures skips tokens without a creature`() {
+        let dungeon = Dungeon()
+        let keys = dungeon.addTokens([
+            Token(),
+            Token(creature: Creature.preview("Goblin Warrior", source: "XMM")),
+        ])
+
+        dungeon.select(keys)
+        #expect(dungeon.selectedCreatures == [Creature.preview("Goblin Warrior", source: "XMM")])
     }
 }

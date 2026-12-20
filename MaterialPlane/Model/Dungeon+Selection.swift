@@ -5,10 +5,20 @@
 //  Created by Scott James Remnant on 12/18/25.
 //
 
+import Algorithms
+import FifthEdition
 import Foundation
 import OrderedCollections
 
 extension Dungeon {
+    /// Creatures of the selected tokens, each only once, sorted by name.
+    var selectedCreatures: [Creature] {
+        selection
+            .compactMap { tokens[$0]?.creature }
+            .uniqued()
+            .sorted { $0.name < $1.name }
+    }
+
     /// Modify the selection.
     /// - Parameter selection: Keys to select.
     /// - Returns: Original selection.
