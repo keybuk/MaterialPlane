@@ -1,5 +1,5 @@
 //
-//  GitHub+CodableTests.swift
+//  GitHubRelease+CodableTests.swift
 //  MaterialPlaneTests
 //
 //  Created by Scott James Remnant on 12/27/25.

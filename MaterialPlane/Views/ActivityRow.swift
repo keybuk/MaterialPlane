@@ -40,7 +40,7 @@ struct ActivityRow: View {
     }
 }
 
-struct ActivityProgress: View {
+private struct ActivityProgress: View {
     let activity: Activity
 
     var body: some View {

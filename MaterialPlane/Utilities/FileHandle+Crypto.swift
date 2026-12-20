@@ -18,11 +18,3 @@ extension FileHandle {
         return hasher.finalize()
     }
 }
-
-extension SHA256.Digest {
-    var digestString: String {
-        "sha256:" + Data(self).map { byte in
-            String(format: "%02x", byte)
-        }.joined()
-    }
-}
