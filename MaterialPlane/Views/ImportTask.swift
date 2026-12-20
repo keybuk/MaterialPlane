@@ -37,7 +37,7 @@ struct ImportTaskModifier: ViewModifier {
         content
             .task {
                 guard !importChecked else { return }
-                guard ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] != "1" else { return }
+                guard !ProcessInfo.processInfo.isRunningForPreviews else { return }
 
                 let importer = Importer(modelContainer: modelContext.container, activities: activities)
                 self.importer = importer
