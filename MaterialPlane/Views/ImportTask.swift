@@ -39,9 +39,10 @@ struct ImportTaskModifier: ViewModifier {
                 guard !importChecked else { return }
                 guard ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] != "1" else { return }
 
-                importer = Importer(modelContainer: modelContext.container, activities: activities)
+                let importer = Importer(modelContainer: modelContext.container, activities: activities)
+                self.importer = importer
                 do {
-                    (currentName, latestName) = try await importer!.checkForUpdate()
+                    (currentName, latestName) = try await importer.checkForUpdate()
                     updateAvailable = latestName != nil
                 } catch {
                     importError = error

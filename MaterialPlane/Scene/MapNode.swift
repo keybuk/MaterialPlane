@@ -69,16 +69,18 @@ final class MapNode: SKNode {
             playerLooper = AVPlayerLooper(player: queuePlayer, templateItem: AVPlayerItem(url: url))
             self.queuePlayer = queuePlayer
 
-            videoNode = SKVideoNode(avPlayer: queuePlayer)
-            videoNode!.name = "map"
+            let videoNode = SKVideoNode(avPlayer: queuePlayer)
+            videoNode.name = "map"
+            self.videoNode = videoNode
 
             spriteNode = nil
         } else if contentType.isSubtype(of: .image) {
             guard let texture = SKTexture(contentsOf: url) else {
                 preconditionFailure("Failed to load image data from map")
             }
-            spriteNode = SKSpriteNode(texture: texture)
-            spriteNode!.name = "map"
+            let spriteNode = SKSpriteNode(texture: texture)
+            spriteNode.name = "map"
+            self.spriteNode = spriteNode
 
             queuePlayer = nil
             videoNode = nil

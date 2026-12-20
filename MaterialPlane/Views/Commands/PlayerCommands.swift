@@ -14,7 +14,8 @@ struct PlayerCommands: Commands {
     var body: some Commands {
         CommandGroup(after: .singleWindowList) {
             Button {
-                openWindow(id: "player", value: session!.id)
+                guard let session else { return }
+                openWindow(id: "player", value: session.id)
             } label: {
                 Label("Player Window", systemImage: "macwindow")
             }

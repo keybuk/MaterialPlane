@@ -389,7 +389,7 @@ final class DungeonScene: SKScene {
     func gridNode(for mapNode: MapNode? = nil) -> GridNode? {
         cameraNode
             .children
-            .first { $0 is GridNode && ($0 as! GridNode).mapNode == mapNode } as? GridNode
+            .first { ($0 as? GridNode)?.mapNode == mapNode } as? GridNode
     }
 
     // MARK: Selection
@@ -405,8 +405,9 @@ final class DungeonScene: SKScene {
             selectionNode?.removeFromParent()
             selectionNode = nil
         } else if selectionNode == nil {
-            selectionNode = SelectionNode()
-            cameraNode.addChild(selectionNode!)
+            let newSelectionNode = SelectionNode()
+            cameraNode.addChild(newSelectionNode)
+            selectionNode = newSelectionNode
         }
 
         selectionNode?.rect = selectedFrame ?? .zero
@@ -426,11 +427,12 @@ final class DungeonScene: SKScene {
     private var lastDragMovement: CGSize?
 
     override func mouseDown(with event: NSEvent) {
-        mouseDownLocation = event.location(in: self)
-        mouseDownKey = node(at: mouseDownLocation!, withType: TokenNode.self)?.key
+        let location = event.location(in: self)
+        mouseDownLocation = location
+        mouseDownKey = node(at: location, withType: TokenNode.self)?.key
 
         let operation = SelectNode.Operation(modifierFlags: event.modifierFlags)
-        let selectionNode = node(at: mouseDownLocation!, withType: SelectionNode.self)
+        let selectionNode = node(at: location, withType: SelectionNode.self)
 
         if operation != .replace || (selectionNode == nil && mouseDownKey == nil)
             || cameraNode.childNode(withType: SelectNode.self) != nil
