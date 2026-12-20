@@ -1,11 +1,11 @@
 //
-//  CGRectTests.swift
+//  CGRect+MathTests.swift
 //  MaterialPlaneTests
 //
-//  Created by Scott James Remnant on 1/4/26.
+//  Created by Scott James Remnant on 12/20/26.
 //
 
-import AppKit
+import CoreGraphics
 import Foundation
 import Testing
 @testable import MaterialPlane
@@ -83,91 +83,7 @@ struct CGRectGridTests {
     }
 }
 
-struct CGRectTests {
-    @Test
-    func `CGRect with bounds defaults to center anchor`() {
-        let size = CGSize(width: 30, height: 20)
-        let rect = CGRect(bounds: size)
-
-        #expect(rect.size == size)
-        #expect(rect.origin == CGPoint(x: -15, y: -10))
-    }
-
-    @Test
-    func `CGRect with bounds and center`() {
-        let size = CGSize(width: 30, height: 20)
-        let rect = CGRect(bounds: size, anchorPoint: .center)
-
-        #expect(rect.size == size)
-        #expect(rect.origin == CGPoint(x: -15, y: -10))
-    }
-
-    @Test
-    func `CGRect with bounds and bottomLeft`() {
-        let size = CGSize(width: 30, height: 20)
-        let rect = CGRect(bounds: size, anchorPoint: .bottomLeft)
-
-        #expect(rect.size == size)
-        #expect(rect.origin == CGPoint(x: 0, y: 0))
-    }
-
-    @Test
-    func `CGRect with bounds and bottomRight`() {
-        let size = CGSize(width: 30, height: 20)
-        let rect = CGRect(bounds: size, anchorPoint: .bottomRight)
-
-        #expect(rect.size == size)
-        #expect(rect.origin == CGPoint(x: -30, y: 0))
-    }
-
-    @Test
-    func `CGRect with bounds and topLeft`() {
-        let size = CGSize(width: 30, height: 20)
-        let rect = CGRect(bounds: size, anchorPoint: .topLeft)
-
-        #expect(rect.size == size)
-        #expect(rect.origin == CGPoint(x: 0, y: -20))
-    }
-
-    @Test
-    func `CGRect with bounds and topRight`() {
-        let size = CGSize(width: 30, height: 20)
-        let rect = CGRect(bounds: size, anchorPoint: .topRight)
-
-        #expect(rect.size == size)
-        #expect(rect.origin == CGPoint(x: -30, y: -20))
-    }
-
-    @Test
-    func `CGRect with bounds, origin, and center`() {
-        let size = CGSize(width: 30, height: 20)
-        let rect = CGRect(origin: CGPoint(x: 100, y: 200),
-                          bounds: size,
-                          anchorPoint: .center)
-
-        #expect(rect.size == size)
-        #expect(rect.origin == CGPoint(x: 85, y: 190))
-    }
-
-    @Test
-    func `CGRect with bounds, origin, and bottomLeft`() {
-        let size = CGSize(width: 30, height: 20)
-        let rect = CGRect(origin: CGPoint(x: 100, y: 200),
-                          bounds: size,
-                          anchorPoint: .bottomLeft)
-
-        #expect(rect.size == size)
-        #expect(rect.origin == CGPoint(x: 100, y: 200))
-    }
-
-    @Test
-    func `insetBy(_:)`() {
-        let rect = CGRect(x: -50, y: -50, width: 100, height: 100)
-        let insets = NSEdgeInsets(top: 5, left: 10, bottom: 15, right: 20)
-
-        #expect(rect.insetBy(insets) == CGRect(x: -40, y: -35, width: 70, height: 80))
-    }
-
+struct CGRectMathTests {
     @Test
     func `isAlmostEqual(to:)`() {
         #expect(CGRect(origin: CGPoint(x: 10, y: 5),
@@ -183,25 +99,6 @@ struct CGRectTests {
                 .isAlmostEqual(to: CGRect(origin: CGPoint(x: 10.01, y: 5.01),
                                           size: CGSize(width: 15.01, height: 10.01)),
                                tolerance: 0.1) == true)
-    }
-
-    @Test
-    func `rotated(by:)`() {
-        let angledSide: CGFloat = 20 * 2.squareRoot()
-        #expect(CGRect(bounds: .square(20))
-            .rotated(by: .pi / 4)
-            .isAlmostEqual(to: CGRect(origin: CGPoint(x: -angledSide / 2, y: -angledSide / 2),
-                                      size: .square(angledSide))))
-    }
-
-    @Test
-    func `rotated(by:) with origin`() {
-        let angledSide: CGFloat = 20 * 2.squareRoot()
-        #expect(CGRect(origin: CGPoint(x: 100, y: 150),
-                       bounds: .square(20))
-                .rotated(by: .pi / 4)
-                .isAlmostEqual(to: CGRect(origin: CGPoint(x: 100 - angledSide / 2, y: 150 - angledSide / 2),
-                                          size: .square(angledSide))))
     }
 
     @Test

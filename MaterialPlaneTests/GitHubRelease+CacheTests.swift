@@ -1,23 +1,31 @@
 //
-//  GitHubTests.swift
+//  GitHubRelease+CacheTests.swift
 //  MaterialPlaneTests
 //
-//  Created by Scott James Remnant on 12/27/25.
+//  Created by Scott James Remnant on 12/20/26.
 //
 
 import Foundation
 import Testing
 @testable import MaterialPlane
 
-struct GitHubAssetTests {
-    @Test
-    func `cache URL`() async throws {
-        let release = try #require(await GitHubRelease.releasesFrom(url: Resource["5etools-src", extension: "json"])
-            .first)
-        #expect(release.assets[0].cacheURL == URL.cachesDirectory.appending(
-            path: release.assets[0].name,
-            directoryHint: .notDirectory,
-        ))
+struct GitHubReleaseCacheTests {
+    private func releaseFor(_ name: String) async throws -> GitHubRelease {
+        var release = try #require(await GitHubRelease.releasesFrom(url: Resource[name, extension: "json"]).first)
+        let uniqueName = UUID().uuidString
+        for idx in release.assets.indices {
+            let pathExtension = release.assets[idx].browserDownloadURL.pathExtension
+            release.assets[idx].name = "\(uniqueName)-\(name).\(pathExtension)"
+            release.assets[idx].browserDownloadURL = try Resource[name, extension: pathExtension]
+        }
+        return release
+    }
+
+    private func cleanup(release: GitHubRelease) {
+        for asset in release.assets {
+            try? FileManager.default.removeItem(at: asset.cacheURL)
+        }
+        try? FileManager.default.removeItem(at: release.recombinedURL)
     }
 
     @Test
@@ -61,26 +69,6 @@ struct GitHubAssetTests {
 
         #expect(assets[2].name == "5etools-img.zip")
         #expect(assets[2].contentType == "application/zip")
-    }
-}
-
-struct GitHubReleaseCacheTests {
-    private func releaseFor(_ name: String) async throws -> GitHubRelease {
-        var release = try #require(await GitHubRelease.releasesFrom(url: Resource[name, extension: "json"]).first)
-        let uniqueName = UUID().uuidString
-        for idx in release.assets.indices {
-            let pathExtension = release.assets[idx].browserDownloadURL.pathExtension
-            release.assets[idx].name = "\(uniqueName)-\(name).\(pathExtension)"
-            release.assets[idx].browserDownloadURL = try Resource[name, extension: pathExtension]
-        }
-        return release
-    }
-
-    private func cleanup(release: GitHubRelease) {
-        for asset in release.assets {
-            try? FileManager.default.removeItem(at: asset.cacheURL)
-        }
-        try? FileManager.default.removeItem(at: release.recombinedURL)
     }
 
     @Test
@@ -204,39 +192,5 @@ struct GitHubReleaseCacheTests {
         #expect(throws: NSError.self) {
             try release.recombinedURL.checkResourceIsReachable()
         }
-    }
-}
-
-struct GitHubReleasesTests {
-    @Test
-    func `urlFor(owner:name:)`() throws {
-        let url = GitHubRelease.urlFor(owner: "octocat", name: "Hello-World")
-        #expect(try url == #require(URL(string: "https://api.github.com/repos/octocat/Hello-World/releases")))
-    }
-
-    @Test
-    func `releasesFrom(url:) returns releases`() async throws {
-        let releases = try await GitHubRelease.releasesFrom(url: Resource["releases", extension: "json"])
-        let release = try #require(releases.first, "Missing release")
-        #expect(release.name == "v1.0.0")
-
-        let asset = try #require(release.assets.first, "Missing asset")
-        #expect(asset.name == "example.zip")
-    }
-
-    @Test
-    func `latest returns latest release`() async throws {
-        let releases = try await GitHubRelease.releasesFrom(url: Resource["releases", extension: "json"])
-        let release = try #require(releases.latest)
-        #expect(release.name == "v1.0.0")
-    }
-
-    @Test
-    func `[name:] returns release from collection`() async throws {
-        let releases = try await GitHubRelease.releasesFrom(url: Resource["releases", extension: "json"])
-        let release = try #require(releases[name: "v1.0.0"])
-        #expect(release.name == "v1.0.0")
-
-        #expect(releases[name: "v2.0.0"] == nil)
     }
 }

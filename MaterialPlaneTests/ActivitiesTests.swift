@@ -1,5 +1,5 @@
 //
-//  ActivityTests.swift
+//  ActivitiesTests.swift
 //  MaterialPlaneTests
 //
 //  Created by Scott James Remnant on 4/14/26.
@@ -9,7 +9,7 @@ import IdentifiedCollections
 import Testing
 @testable import MaterialPlane
 
-struct ActivityTests {
+struct ActivitiesTests {
     @Test
     func `append(title:systemImage:) creates an activity with nil progreess`() async {
         let activities = await Activities()
