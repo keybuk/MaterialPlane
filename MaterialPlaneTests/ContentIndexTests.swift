@@ -20,9 +20,9 @@ struct ContentIndexActorTests {
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
         let imageRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
         let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
                                                      imageRelease: imageRelease))
@@ -43,9 +43,9 @@ struct ContentIndexActorTests {
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
         let imageRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
         let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
                                                      imageRelease: imageRelease))
@@ -66,9 +66,9 @@ struct ContentIndexActorTests {
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
         let imageRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
         let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
                                                      imageRelease: imageRelease))
@@ -97,9 +97,9 @@ struct ContentIndexActorTests {
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
         let imageRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
         let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
                                                      imageRelease: imageRelease))
@@ -119,9 +119,9 @@ struct ContentIndexActorTests {
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
         let imageRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
         let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
                                                      imageRelease: imageRelease))
@@ -151,9 +151,9 @@ struct ContentIndexActorTests {
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
         let imageRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
         let contentIndexActor = ContentIndexActor(modelContainer: modelContainer)
         try await contentIndexActor.fetchContentFor(sourceRelease: sourceRelease, imageRelease: imageRelease)
@@ -169,9 +169,9 @@ struct ContentIndexActorTests {
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
         let imageRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
         let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
                                                      imageRelease: imageRelease))
@@ -193,9 +193,9 @@ struct ContentIndexActorTests {
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
         let imageRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
         let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
                                                      imageRelease: imageRelease))
@@ -219,9 +219,9 @@ struct ContentIndexActorTests {
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
         let imageRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
         let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
                                                      imageRelease: imageRelease))
@@ -245,9 +245,9 @@ struct ContentIndexActorTests {
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
         let imageRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
         let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
                                                      imageRelease: imageRelease))
@@ -268,9 +268,9 @@ struct ContentIndexActorTests {
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
         let imageRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
         let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
                                                      imageRelease: imageRelease))
@@ -290,9 +290,9 @@ struct ContentIndexActorTests {
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
         let imageRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
         let creature = Creature(
             name: "Goblin Warrior",
@@ -317,9 +317,9 @@ struct ContentIndexActorTests {
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
         let imageRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
         let contentIndexActor = ContentIndexActor(modelContainer: modelContainer)
         try await contentIndexActor.fetchContentFor(sourceRelease: sourceRelease, imageRelease: imageRelease)
@@ -347,9 +347,9 @@ struct ContentIndexActorTests {
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let sourceRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
         let imageRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
         let contentIndexActor = ContentIndexActor(modelContainer: modelContainer)
         try await contentIndexActor.fetchContentFor(sourceRelease: sourceRelease, imageRelease: imageRelease)
@@ -377,9 +377,9 @@ struct ContentIndexActorTests {
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         var sourceRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
         var imageRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
         let name = UUID().uuidString
 
@@ -439,9 +439,9 @@ struct ContentIndexActorTests {
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         var sourceRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
         var imageRelease = try #require(await GitHubRelease
-            .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+            .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
         let name = UUID().uuidString
 

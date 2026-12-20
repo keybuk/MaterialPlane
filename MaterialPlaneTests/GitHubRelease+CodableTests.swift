@@ -17,7 +17,7 @@ struct GitHubCodableTests {
 
         let releases = try decoder.decode(
             [GitHubRelease].self,
-            from: Data(contentsOf: Resource["releases", extension: "json"]),
+            from: Data(contentsOf: URL.resource("releases", extension: "json")),
         )
         let release = try #require(releases.first, "Missing release")
         #expect(release.name == "v1.0.0")
@@ -34,7 +34,7 @@ struct GitHubCodableTests {
 
         let expectedValue = try decoder.decode(
             [GitHubRelease].self,
-            from: Data(contentsOf: Resource["releases", extension: "json"]),
+            from: Data(contentsOf: URL.resource("releases", extension: "json")),
         )
 
         let encodedJson = try #require(String(data: JSONEncoder().encode(expectedValue), encoding: .utf8))

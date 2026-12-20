@@ -20,10 +20,10 @@ struct DungeonDocumentApplyTests {
         let dungeon = Dungeon()
         dungeon.gridSize = .square(25)
         dungeon.maps = try [
-            Dungeon.Key(): Map(asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"])),
+            Dungeon.Key(): Map(asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp"))),
         ]
         dungeon.tokens = try [
-            Dungeon.Key(): Token(asset: .url(Resource["token-goblin-1024", extension: "webp"])),
+            Dungeon.Key(): Token(asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
         ]
         dungeon.selection = dungeon.tokens.keys
 
@@ -86,9 +86,9 @@ struct DungeonDocumentApplyTests {
         let package = try TemporaryPackage(
             dungeon: JSONEncoder().encode(Dungeon.Snapshot()),
             maps: JSONEncoder().encode(maps),
-            mapFiles: ["camp.webp": Resource["map-winter-camp-day-23x16", extension: "webp"]],
+            mapFiles: ["camp.webp": URL.resource("map-winter-camp-day-23x16", extension: "webp")],
             tokens: JSONEncoder().encode(tokens),
-            tokenFiles: ["1__#$!@%!#__camp.webp": Resource["token-goblin-1024", extension: "webp"]],
+            tokenFiles: ["1__#$!@%!#__camp.webp": URL.resource("token-goblin-1024", extension: "webp")],
         )
 
         let dungeon = Dungeon()
@@ -131,7 +131,7 @@ struct DungeonDocumentSnapshotTests {
     /// Returns an asset for a new file of its own, so that assets with the same filename are different files.
     private func makeAsset(filename: String) throws -> Asset {
         try AssetStage.shared.stage(
-            Data(contentsOf: Resource["token-goblin-1024", extension: "webp"]),
+            Data(contentsOf: URL.resource("token-goblin-1024", extension: "webp")),
             filename: filename,
         )
     }
@@ -147,14 +147,14 @@ struct DungeonDocumentSnapshotTests {
         dungeon.maps = try [
             Dungeon.Key(): Map(
                 position: CGPoint(x: 100, y: 200),
-                asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
+                asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp")),
             ),
         ]
         dungeon.tokens = try [
             Dungeon.Key(): Token(
                 position: CGPoint(x: 50, y: 50),
                 size: CGSize(width: 100, height: 100),
-                asset: .url(Resource["token-goblin-1024", extension: "webp"]),
+                asset: .url(URL.resource("token-goblin-1024", extension: "webp")),
             ),
         ]
         dungeon.selection = dungeon.tokens.keys
@@ -176,13 +176,13 @@ struct DungeonDocumentSnapshotTests {
         #expect(snapshot.tokens.values[0].asset == .filename("token-goblin-1024.webp"))
 
         #expect(try snapshot.assetURLs == [
-            "map-winter-camp-day-23x16.webp": Resource["map-winter-camp-day-23x16", extension: "webp"],
-            "token-goblin-1024.webp": Resource["token-goblin-1024", extension: "webp"],
+            "map-winter-camp-day-23x16.webp": URL.resource("map-winter-camp-day-23x16", extension: "webp"),
+            "token-goblin-1024.webp": URL.resource("token-goblin-1024", extension: "webp"),
         ])
 
         // The dungeon keeps the assets it had.
-        #expect(try dungeon.maps.values[0].asset == .url(Resource["map-winter-camp-day-23x16", extension: "webp"]))
-        #expect(try dungeon.tokens.values[0].asset == .url(Resource["token-goblin-1024", extension: "webp"]))
+        #expect(try dungeon.maps.values[0].asset == .url(URL.resource("map-winter-camp-day-23x16", extension: "webp")))
+        #expect(try dungeon.tokens.values[0].asset == .url(URL.resource("token-goblin-1024", extension: "webp")))
     }
 
     @Test
@@ -311,7 +311,7 @@ struct DungeonDocumentSnapshotTests {
     @Test
     func `snapshot(contentType:) shares a filename between assets for the same file`() async throws {
         let dungeon = Dungeon()
-        let url = try Resource["token-goblin-1024", extension: "webp"]
+        let url = try URL.resource("token-goblin-1024", extension: "webp")
         dungeon.tokens = [
             Dungeon.Key(): Token(position: CGPoint(x: 50, y: 50), asset: .url(url)),
             Dungeon.Key(): Token(position: CGPoint(x: 100, y: 50), asset: .url(url)),

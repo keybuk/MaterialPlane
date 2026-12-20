@@ -13,12 +13,12 @@ import Testing
 struct NSImageTests {
     @Test
     func `pngRepresentation is not nil`() throws {
-        #expect(try NSImage(contentsOf: Resource["token-goblin-1024", extension: "webp"])?.pngRepresentation != nil)
+        #expect(try NSImage(contentsOf: URL.resource("token-goblin-1024", extension: "webp"))?.pngRepresentation != nil)
     }
 
     @Test
     func `pngRepresentation returns data of an image of the same size`() throws {
-        let data = try #require(NSImage(contentsOf: Resource["token-goblin-1024", extension: "webp"])?
+        let data = try #require(NSImage(contentsOf: URL.resource("token-goblin-1024", extension: "webp"))?
             .pngRepresentation)
         let image = NSImage(data: data)
         #expect(image != nil)

@@ -12,7 +12,7 @@ import Testing
 struct GitHubAssetCacheTests {
     @Test
     func `cache URL`() async throws {
-        let release = try #require(await GitHubRelease.releasesFrom(url: Resource["5etools-src", extension: "json"])
+        let release = try #require(await GitHubRelease.releasesFrom(url: URL.resource("5etools-src", extension: "json"))
             .first)
         #expect(release.assets[0].cacheURL == URL.cachesDirectory.appending(
             path: release.assets[0].name,

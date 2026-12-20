@@ -16,7 +16,7 @@ struct DungeonAssetDidWriteTests {
     /// Returns an asset for a new file of its own, so that assets with the same filename are different files.
     private func makeAsset(filename: String) throws -> Asset {
         try AssetStage.shared.stage(
-            Data(contentsOf: Resource["token-goblin-1024", extension: "webp"]),
+            Data(contentsOf: URL.resource("token-goblin-1024", extension: "webp")),
             filename: filename,
         )
     }
@@ -99,7 +99,7 @@ struct DungeonAssetResolveTests {
     @Test
     func `resolve(_:) finds a file in the package that was read`() throws {
         let package = try TemporaryPackage(
-            assetFiles: ["token.webp": Resource["token-goblin-1024", extension: "webp"]],
+            assetFiles: ["token.webp": URL.resource("token-goblin-1024", extension: "webp")],
         )
 
         let dungeon = Dungeon()
@@ -112,14 +112,14 @@ struct DungeonAssetResolveTests {
     @Test
     func `resolve(_:) returns an asset with a URL as it is`() throws {
         let package = try TemporaryPackage(
-            assetFiles: ["token-goblin-1024.webp": Resource["map-winter-camp-day-23x16", extension: "webp"]],
+            assetFiles: ["token-goblin-1024.webp": URL.resource("map-winter-camp-day-23x16", extension: "webp")],
         )
 
         let dungeon = Dungeon()
         dungeon.readSourceURL = package.url
 
         // The file in the package with the same name is a different one.
-        let asset = try Asset.url(Resource["token-goblin-1024", extension: "webp"])
+        let asset = try Asset.url(URL.resource("token-goblin-1024", extension: "webp"))
         #expect(dungeon.resolve(asset) == asset)
     }
 
@@ -140,8 +140,8 @@ struct DungeonAssetStageTests {
     private func makeSavedDungeon() throws -> (Dungeon, TemporaryPackage) {
         let package = try TemporaryPackage(
             assetFiles: [
-                "map.webp": Resource["map-winter-camp-day-23x16", extension: "webp"],
-                "token~2.webp": Resource["token-goblin-1024", extension: "webp"],
+                "map.webp": URL.resource("map-winter-camp-day-23x16", extension: "webp"),
+                "token~2.webp": URL.resource("token-goblin-1024", extension: "webp"),
             ],
         )
 
@@ -181,7 +181,7 @@ struct DungeonAssetStageTests {
     @Test
     func `removeTokens(_:) leaves assets that have a URL`() throws {
         let dungeon = Dungeon()
-        let asset = try Asset.url(Resource["token-goblin-1024", extension: "webp"])
+        let asset = try Asset.url(URL.resource("token-goblin-1024", extension: "webp"))
         dungeon.tokens = [Dungeon.Key(): Token(asset: asset)]
 
         let removedTokens = dungeon.removeTokens(dungeon.tokens.keys)

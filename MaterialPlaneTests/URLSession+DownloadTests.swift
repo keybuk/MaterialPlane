@@ -22,7 +22,7 @@ struct URLSessionDownloadTests {
         )
         defer { try? FileManager.default.removeItem(at: targetDirectory) }
 
-        let sourceURL = try Resource["example", extension: "zip"]
+        let sourceURL = try URL.resource("example", extension: "zip")
         let targetURL = targetDirectory.appending(component: sourceURL.lastPathComponent, directoryHint: .notDirectory)
 
         let response = try await URLSession.shared.download(from: sourceURL, into: targetURL)
@@ -45,10 +45,10 @@ struct URLSessionDownloadTests {
         defer { try? FileManager.default.removeItem(at: targetDirectory) }
 
         // Place a copy of the wrong resource at the target URL.
-        let sourceURL = try Resource["example", extension: "zip"]
+        let sourceURL = try URL.resource("example", extension: "zip")
         let targetURL = targetDirectory.appending(component: sourceURL.lastPathComponent, directoryHint: .notDirectory)
 
-        try FileManager.default.copyItem(at: Resource["bad_example", extension: "zip"], to: targetURL)
+        try FileManager.default.copyItem(at: URL.resource("bad_example", extension: "zip"), to: targetURL)
 
         let response = try await URLSession.shared.download(from: sourceURL, into: targetURL)
         #expect(response != nil)
@@ -68,7 +68,7 @@ struct URLSessionDownloadTests {
         defer { try? FileManager.default.removeItem(at: targetDirectory) }
 
         // Download from a URL that doesn't exist.
-        let sourceURL = try Resource["example", extension: "zip"]
+        let sourceURL = try URL.resource("example", extension: "zip")
         let downloadURL = targetDirectory.appending(component: UUID().uuidString, directoryHint: .notDirectory)
         let targetURL = targetDirectory.appending(component: sourceURL.lastPathComponent, directoryHint: .notDirectory)
 
@@ -88,7 +88,7 @@ struct URLSessionDownloadTests {
         )
         defer { try? FileManager.default.removeItem(at: targetDirectory) }
 
-        let sourceURL = try Resource["example", extension: "zip"]
+        let sourceURL = try URL.resource("example", extension: "zip")
         let targetURL = targetDirectory.appending(component: sourceURL.lastPathComponent, directoryHint: .notDirectory)
 
         var progressReports: [(Int64, Int64)] = []
@@ -113,7 +113,7 @@ struct URLSessionDownloadTests {
         )
         defer { try? FileManager.default.removeItem(at: targetDirectory) }
 
-        let sourceURL = try Resource["example", extension: "zip"]
+        let sourceURL = try URL.resource("example", extension: "zip")
         let targetURL = targetDirectory.appending(component: sourceURL.lastPathComponent, directoryHint: .notDirectory)
 
         let response = try await URLSession.shared.download(from: sourceURL,
@@ -139,8 +139,8 @@ struct URLSessionDownloadTests {
 
         // Place a copy of the resource with the correct digest at the target URL, and then give the wrong resource so
         // we can see if we skipped downloading.
-        let sourceURL = try Resource["example", extension: "zip"]
-        let downloadURL = try Resource["bad_example", extension: "zip"]
+        let sourceURL = try URL.resource("example", extension: "zip")
+        let downloadURL = try URL.resource("bad_example", extension: "zip")
         let targetURL = targetDirectory.appending(component: sourceURL.lastPathComponent, directoryHint: .notDirectory)
 
         try FileManager.default.copyItem(at: sourceURL, to: targetURL)
@@ -165,10 +165,10 @@ struct URLSessionDownloadTests {
         defer { try? FileManager.default.removeItem(at: targetDirectory) }
 
         // Place a copy of the wrong resource at the target URL.
-        let sourceURL = try Resource["example", extension: "zip"]
+        let sourceURL = try URL.resource("example", extension: "zip")
         let targetURL = targetDirectory.appending(component: sourceURL.lastPathComponent, directoryHint: .notDirectory)
 
-        try FileManager.default.copyItem(at: Resource["bad_example", extension: "zip"], to: targetURL)
+        try FileManager.default.copyItem(at: URL.resource("bad_example", extension: "zip"), to: targetURL)
 
         let response = try await URLSession.shared.download(from: sourceURL,
                                                             into: targetURL,
@@ -190,10 +190,10 @@ struct URLSessionDownloadTests {
         defer { try? FileManager.default.removeItem(at: targetDirectory) }
 
         // Place a copy of the wrong resource at the target URL.
-        let sourceURL = try Resource["example", extension: "zip"]
+        let sourceURL = try URL.resource("example", extension: "zip")
         let targetURL = targetDirectory.appending(component: sourceURL.lastPathComponent, directoryHint: .notDirectory)
 
-        try FileManager.default.copyItem(at: Resource["bad_example", extension: "zip"], to: targetURL)
+        try FileManager.default.copyItem(at: URL.resource("bad_example", extension: "zip"), to: targetURL)
 
         var progressReports: [(Int64, Int64)] = []
         var validationReport: Int?
@@ -228,8 +228,8 @@ struct URLSessionDownloadTests {
         defer { try? FileManager.default.removeItem(at: targetDirectory) }
 
         // Use the wrong resource when downloading.
-        let sourceURL = try Resource["example", extension: "zip"]
-        let downloadURL = try Resource["bad_example", extension: "zip"]
+        let sourceURL = try URL.resource("example", extension: "zip")
+        let downloadURL = try URL.resource("bad_example", extension: "zip")
         let targetURL = targetDirectory.appending(component: sourceURL.lastPathComponent, directoryHint: .notDirectory)
 
         await #expect(throws: URLSession.DownloadError.digestMismatch) {

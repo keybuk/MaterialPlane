@@ -14,7 +14,7 @@ import Testing
 struct TokenFromURLTests {
     @Test
     func `init(fromSecurityScopedResource:) stages asset`() throws {
-        let url = try Resource.securityScopedBookmark(for: Resource["token-goblin-1024", extension: "webp"])
+        let url = try URL.resource("token-goblin-1024", extension: "webp").securityScopedBookmark()
         let token = try Token(fromSecurityScopedResource: url)
         #expect(token.asset != nil)
         #expect(try #require(token.asset).name == url.lastPathComponent)
@@ -26,7 +26,7 @@ struct TokenFromURLTests {
 
     @Test
     func `init(fromSecurityScopedResource:) sets default properties`() throws {
-        let url = try Resource.securityScopedBookmark(for: Resource["token-goblin-1024", extension: "webp"])
+        let url = try URL.resource("token-goblin-1024", extension: "webp").securityScopedBookmark()
         let token = try Token(fromSecurityScopedResource: url)
         #expect(token.position == .zero)
         #expect(token.size == .zero)

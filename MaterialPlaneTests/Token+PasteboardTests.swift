@@ -16,7 +16,7 @@ import Testing
 struct TokenPasteboardTests {
     @Test
     func `pasteboardItem(imageURL:) returns item with token and image`() throws {
-        let url = try Resource.securityScopedBookmark(for: Resource["token-goblin-1024", extension: "webp"])
+        let url = try URL.resource("token-goblin-1024", extension: "webp").securityScopedBookmark()
         var token = try Token(fromSecurityScopedResource: url)
         token.position = CGPoint(x: 100, y: 150)
         token.size = .square(50)
@@ -81,7 +81,7 @@ struct TokenPasteboardTests {
             asset: .filename("token-\(UUID().uuidString).webp"),
         )
 
-        let imageURL = try Resource["token-goblin-1024", extension: "webp"]
+        let imageURL = try URL.resource("token-goblin-1024", extension: "webp")
         let pasteboardItem = try #require(try token.pasteboardItem(imageURL: imageURL))
         #expect(try pasteboardItem.data(forType: .tokenImage) == Data(contentsOf: imageURL))
 

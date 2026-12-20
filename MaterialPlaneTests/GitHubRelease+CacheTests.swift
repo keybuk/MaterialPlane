@@ -11,12 +11,12 @@ import Testing
 
 struct GitHubReleaseCacheTests {
     private func releaseFor(_ name: String) async throws -> GitHubRelease {
-        var release = try #require(await GitHubRelease.releasesFrom(url: Resource[name, extension: "json"]).first)
+        var release = try #require(await GitHubRelease.releasesFrom(url: URL.resource(name, extension: "json")).first)
         let uniqueName = UUID().uuidString
         for idx in release.assets.indices {
             let pathExtension = release.assets[idx].browserDownloadURL.pathExtension
             release.assets[idx].name = "\(uniqueName)-\(name).\(pathExtension)"
-            release.assets[idx].browserDownloadURL = try Resource[name, extension: pathExtension]
+            release.assets[idx].browserDownloadURL = try URL.resource(name, extension: pathExtension)
         }
         return release
     }
@@ -30,7 +30,7 @@ struct GitHubReleaseCacheTests {
 
     @Test
     func `recombined URL`() async throws {
-        let release = try #require(await GitHubRelease.releasesFrom(url: Resource["5etools-src", extension: "json"])
+        let release = try #require(await GitHubRelease.releasesFrom(url: URL.resource("5etools-src", extension: "json"))
             .first)
         let baseName = release.zipAssets[0].cacheURL
             .deletingPathExtension()
@@ -43,7 +43,7 @@ struct GitHubReleaseCacheTests {
 
     @Test
     func `zipAssets returns ZIP assets from release`() async throws {
-        let release = try #require(await GitHubRelease.releasesFrom(url: Resource["5etools-src", extension: "json"])
+        let release = try #require(await GitHubRelease.releasesFrom(url: URL.resource("5etools-src", extension: "json"))
             .first)
 
         let assets = release.zipAssets
@@ -55,7 +55,7 @@ struct GitHubReleaseCacheTests {
 
     @Test
     func `zipPartAssets returns ZIP part assets from release`() async throws {
-        let release = try #require(await GitHubRelease.releasesFrom(url: Resource["5etools-img", extension: "json"])
+        let release = try #require(await GitHubRelease.releasesFrom(url: URL.resource("5etools-img", extension: "json"))
             .first)
 
         let assets = release.zipPartAssets
@@ -111,7 +111,7 @@ struct GitHubReleaseCacheTests {
     func `downloadIntoCache(activities:) throws error if downloading failed`() async throws {
         let activities = await Activities()
         var release = try await releaseFor("5etools-src")
-        release.assets[0].browserDownloadURL = try Resource["5etools-src", extension: "zip"]
+        release.assets[0].browserDownloadURL = try URL.resource("5etools-src", extension: "zip")
             .deletingLastPathComponent()
             .appending(path: "5etools-src.xyz", directoryHint: .notDirectory)
         defer { cleanup(release: release) }
@@ -126,7 +126,7 @@ struct GitHubReleaseCacheTests {
     func `downloadIntoCache(activities:) throws error if digest did not match`() async throws {
         let activities = await Activities()
         var release = try await releaseFor("5etools-src")
-        release.assets[0].browserDownloadURL = try Resource["5etools-img", extension: "zip"]
+        release.assets[0].browserDownloadURL = try URL.resource("5etools-img", extension: "zip")
         defer { cleanup(release: release) }
 
         await #expect(throws: URLSession.DownloadError.digestMismatch) {
@@ -177,7 +177,7 @@ struct GitHubReleaseCacheTests {
         }
 
         // Create a recombined ZIP.
-        try FileManager.default.copyItem(at: Resource["5etools-src", extension: "zip"],
+        try FileManager.default.copyItem(at: URL.resource("5etools-src", extension: "zip"),
                                          to: release.recombinedURL)
 
         release.removeFromCache()

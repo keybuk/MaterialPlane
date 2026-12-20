@@ -182,8 +182,8 @@ struct DungeonSnapshotInitTests {
 
         let package = try TemporaryPackage(
             assetFiles: [
-                "map.webp": Resource["map-winter-camp-day-23x16", extension: "webp"],
-                "token.webp": Resource["token-goblin-1024", extension: "webp"],
+                "map.webp": URL.resource("map-winter-camp-day-23x16", extension: "webp"),
+                "token.webp": URL.resource("token-goblin-1024", extension: "webp"),
             ],
             cameras: JSONEncoder().encode(snapshot.cameras),
             dungeon: JSONEncoder().encode(snapshot),
@@ -215,7 +215,7 @@ struct DungeonSnapshotInitTests {
             .replacing(#""source":"XMM""#, with: #""source":"XMM","action":[{"name":"Scimitar","entries":[{}]}]"#)
 
         let package = try TemporaryPackage(
-            assetFiles: ["token.webp": Resource["token-goblin-1024", extension: "webp"]],
+            assetFiles: ["token.webp": URL.resource("token-goblin-1024", extension: "webp")],
             dungeon: JSONEncoder().encode(Dungeon.Snapshot()),
             maps: JSONEncoder().encode(maps),
             tokens: Data(tokensJSON.utf8),
@@ -242,9 +242,9 @@ struct DungeonSnapshotInitTests {
         let package = try TemporaryPackage(
             dungeon: JSONEncoder().encode(Dungeon.Snapshot()),
             maps: JSONEncoder().encode(maps),
-            mapFiles: ["camp.webp": Resource["map-winter-camp-day-23x16", extension: "webp"]],
+            mapFiles: ["camp.webp": URL.resource("map-winter-camp-day-23x16", extension: "webp")],
             tokens: JSONEncoder().encode(tokens),
-            tokenFiles: ["1__#$!@%!#__camp.webp": Resource["token-goblin-1024", extension: "webp"]],
+            tokenFiles: ["1__#$!@%!#__camp.webp": URL.resource("token-goblin-1024", extension: "webp")],
         )
 
         let value = try Dungeon.Snapshot(contentsOf: package.url)
@@ -410,14 +410,14 @@ struct DungeonSnapshotWriteTests {
         dungeon.maps = try [
             Dungeon.Key(): Map(
                 position: CGPoint(x: 100, y: 200),
-                asset: .url(Resource["map-winter-camp-day-23x16", extension: "webp"]),
+                asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp")),
             ),
         ]
         dungeon.tokens = try [
             Dungeon.Key(): Token(
                 position: CGPoint(x: 50, y: 50),
                 size: CGSize(width: 100, height: 100),
-                asset: .url(Resource["token-goblin-1024", extension: "webp"]),
+                asset: .url(URL.resource("token-goblin-1024", extension: "webp")),
             ),
         ]
         dungeon.selection = dungeon.tokens.keys
@@ -499,12 +499,12 @@ struct DungeonSnapshotWriteTests {
 
         let token = dungeon.tokens.values[0]
         let package = try TemporaryPackage(
-            assetFiles: [#require(token.asset).name: Resource["map-winter-camp-day-23x16", extension: "webp"]],
+            assetFiles: [#require(token.asset).name: URL.resource("map-winter-camp-day-23x16", extension: "webp")],
         )
         try snapshot.write(to: package.url)
 
         #expect(try Data(contentsOf: package.url(.assetsDir, #require(token.asset).name))
-            == Data(contentsOf: Resource["map-winter-camp-day-23x16", extension: "webp"]))
+            == Data(contentsOf: URL.resource("map-winter-camp-day-23x16", extension: "webp")))
     }
 
     @Test
