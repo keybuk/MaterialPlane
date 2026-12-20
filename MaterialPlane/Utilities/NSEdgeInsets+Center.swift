@@ -5,16 +5,7 @@
 //  Created by Scott James Remnant on 1/4/26.
 //
 
-public import Foundation
-
-extension NSEdgeInsets: @retroactive Equatable {
-    public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.top == rhs.top
-            && lhs.left == rhs.left
-            && lhs.bottom == rhs.bottom
-            && lhs.right == rhs.right
-    }
-}
+import Foundation
 
 extension NSEdgeInsets {
     /// An edge insets structure whose top, left, bottom, and right fields all have a value of 0.

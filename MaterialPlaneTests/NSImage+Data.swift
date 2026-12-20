@@ -1,6 +1,6 @@
 //
 //  NSImage+Data.swift
-//  MaterialPlane
+//  MaterialPlaneTests
 //
 //  Created by Scott James Remnant on 3/20/26.
 //
