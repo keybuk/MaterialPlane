@@ -8,9 +8,15 @@
 import AppKit
 import SwiftUI
 
+/// Window controller for a borderless window filling a display.
 final class ScreenWindowController: NSWindowController {
+    /// Display the window fills.
     let screen: NSScreen
 
+    /// Create a window controller.
+    /// - Parameters:
+    ///   - screen: Display the window fills.
+    ///   - content: Content of the window.
     init(on screen: NSScreen, @ViewBuilder content: () -> some View) {
         let window = NSWindow(
             contentRect: screen.frame,

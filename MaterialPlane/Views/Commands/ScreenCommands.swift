@@ -7,7 +7,10 @@
 
 import SwiftUI
 
+/// Commands in the Window menu that show the Player View full screen on another display.
 struct ScreenCommands: Commands {
+    /// Dungeon of the focused scene.
+    /// Session of the focused scene.
     @FocusedValue(Dungeon.self) private var dungeon
     @FocusedValue(Session.self) private var session
 

@@ -9,11 +9,16 @@ import IdentifiedCollections
 import SwiftData
 import SwiftUI
 
+/// Material Plane, an in-person virtual table top.
 @main
 struct MaterialPlaneApp: App {
+    /// Action that dismisses a window.
+    /// Action that opens a window.
     @Environment(\.dismissWindow) private var dismissWindow
     @Environment(\.openWindow) private var openWindow
 
+    /// Activities in progress, such as imports.
+    /// Whether the check for a 5etools update has been made.
     @State private var activities = Activities()
     @State private var importChecked = false
 
@@ -33,6 +38,7 @@ struct MaterialPlaneApp: App {
         }
     }()
 
+    /// Initialize the app.
     init() {
         // Staged assets only need to last as long as the app is running. Removing those of previous runs happens
         // away from the main actor; the task only waits for it.

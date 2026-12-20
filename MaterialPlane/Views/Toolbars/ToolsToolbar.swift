@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// Toolbar picker of the editing tool.
 struct ToolsToolbar: ToolbarContent {
     /// Editor modified by the toolbar buttons.
     @Binding private var editor: Editor

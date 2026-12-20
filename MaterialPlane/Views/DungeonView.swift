@@ -8,6 +8,7 @@
 import SpriteKit
 import SwiftUI
 
+/// View hosting a ``DungeonSceneView`` in SwiftUI.
 struct DungeonView: NSViewRepresentable {
     /// Dungeon to display.
     private let dungeon: Dungeon
@@ -15,7 +16,7 @@ struct DungeonView: NSViewRepresentable {
     /// Editor for `dungeon`.
     @Binding private var editor: Editor?
 
-    /// Role of player view is for.
+    /// Role the view is for.
     private var role: Dungeon.Role {
         if editor != nil {
             .dungeonMaster
@@ -87,8 +88,11 @@ extension DungeonView {
     /// and `updateNSView`, and since it's a class type, can be used as a delegate by `DungeonScene` to update
     /// bindings and observables.
     class Coordinator {
+        /// Editor settings, or `nil` in the Player View.
         @Binding var editor: Editor?
 
+        /// Create a coordinator.
+        /// - Parameter editor: Binding to the editor settings.
         init(editor: Binding<Editor?>) {
             _editor = editor
         }
@@ -96,6 +100,10 @@ extension DungeonView {
 }
 
 extension DungeonView.Coordinator: DungeonSceneViewDelegate {
+    /// Set the editor settings.
+    /// - Parameters:
+    ///   - tool: Editing tool to select, or `nil` for the selection tool.
+    ///   - effect: Area of effect to select, or `nil` to keep the current one.
     func setEditor(tool: Editor.Tool? = nil, effect: Effect? = nil) {
         editor?.tool = tool
         if let effect {

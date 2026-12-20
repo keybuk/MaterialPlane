@@ -9,15 +9,19 @@ import FifthEdition
 import FifthEditionUI
 import SwiftUI
 
+/// View showing a creature's stat block.
 struct CreatureView: View {
     /// Creature to display.
     private let creature: Creature
 
+    /// Reference that was tapped, shown in a popover.
+    /// Roll that was tapped, shown in a popover.
+    /// Where the popover for a tapped reference or roll is attached.
     @State private var tappedReference: MarkupReference?
     @State private var tappedRoll: MarkupRoll?
     @State private var anchor: PopoverAttachmentAnchor = .rect(.bounds)
 
-    /// Initialize an creature view.
+    /// Initialize a creature view.
     ///
     /// - Parameter creature: Creature to display.
     init(creature: Creature) {

@@ -9,18 +9,27 @@ import OrderedCollections
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// Dungeon Master's view of a dungeon, with the creature list and inspector.
 struct DungeonMasterView: View {
+    /// Action that dismisses a window.
+    /// Undo manager of the document.
     @Environment(\.dismissWindow) private var dismissWindow
     @Environment(\.undoManager) private var undoManager
 
     /// Dungeon to display.
     @Bindable private var dungeon: Dungeon
 
+    /// Session linking this view to its Player Views, kept when the scene is restored.
+    /// Editor settings.
+    /// Whether the inspector is shown.
+    /// Visibility of the creature list sidebar.
     @SceneStorage("DungeonMasterView.session") private var session = Session()
     @State private var editor = Editor()
     @State private var showInspector: Bool = true
     @State private var showSidebar: NavigationSplitViewVisibility = .all
 
+    /// Text to search the creature list for.
+    /// Whether the creature list searches classic sources instead of modern.
     @State private var creatureSearchText: String = ""
     @State private var creatureSearchClassic = false
 

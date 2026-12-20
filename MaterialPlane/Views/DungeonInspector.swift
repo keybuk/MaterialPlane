@@ -8,6 +8,7 @@
 import FifthEdition
 import SwiftUI
 
+/// Inspector showing the creatures of the selected tokens.
 struct DungeonInspector: View {
     /// Dungeon to inspect.
     private let dungeon: Dungeon

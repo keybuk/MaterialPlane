@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// Toolbar buttons that move, rotate and zoom a camera.
 struct CameraToolbar: ToolbarContent {
     /// Camera modified by the toolbar buttons.
     @Binding private var camera: Camera
@@ -20,7 +21,7 @@ struct CameraToolbar: ToolbarContent {
 
     var body: some ToolbarContent {
         // .primaryAction is placed on the right of the view, and is hidden to make room for .principal and
-        // .secondaryAction
+        // .secondaryAction.
         ToolbarItemGroup(placement: .primaryAction) {
             Button {
                 camera.zoomOut()

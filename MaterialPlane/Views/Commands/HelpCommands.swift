@@ -7,7 +7,9 @@
 
 import SwiftUI
 
+/// Commands in the Help menu.
 struct HelpCommands: Commands {
+    /// Action that opens a URL.
     @Environment(\.openURL) private var openURL
 
     var body: some Commands {

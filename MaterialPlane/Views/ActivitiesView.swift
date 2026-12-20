@@ -8,6 +8,7 @@
 import IdentifiedCollections
 import SwiftUI
 
+/// View listing the activities in progress.
 struct ActivitiesView: View {
     /// Activities to display.
     private let activities: Activities

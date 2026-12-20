@@ -7,7 +7,10 @@
 
 import SwiftUI
 
+/// Commands in the Window menu that open the Player View.
 struct PlayerCommands: Commands {
+    /// Action that opens a window.
+    /// Session of the focused scene.
     @Environment(\.openWindow) private var openWindow
     @FocusedValue(Session.self) private var session
 

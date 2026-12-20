@@ -7,8 +7,9 @@
 
 import SwiftUI
 
+/// Row showing one activity and its progress.
 struct ActivityRow: View {
-    /// Activities to display.
+    /// Activity to display.
     private let activity: Activity
 
     /// Initialize an activity view.
@@ -40,7 +41,9 @@ struct ActivityRow: View {
     }
 }
 
+/// Progress view for an activity, determinate once its progress is known.
 private struct ActivityProgress: View {
+    /// Activity whose progress is shown.
     let activity: Activity
 
     var body: some View {

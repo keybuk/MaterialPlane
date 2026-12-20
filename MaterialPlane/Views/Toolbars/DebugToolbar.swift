@@ -8,6 +8,7 @@
 #if DEBUG
 import SwiftUI
 
+/// Toolbar menu of a camera's debugging overlays.
 struct DebugToolbar: ToolbarContent {
     /// Camera modified by the toolbar buttons.
     @Binding private var camera: Camera

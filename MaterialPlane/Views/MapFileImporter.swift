@@ -8,10 +8,12 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// Modifier that presents a file importer for maps.
 struct MapFileImporterModifier: ViewModifier {
     /// Dungeon to import into.
     private let dungeon: Dungeon
 
+    /// Whether the file importer is shown.
     @State private var showMapFileImporter: Bool = false
 
     /// Initialize a map file importer.
@@ -48,11 +50,15 @@ struct MapFileImporterModifier: ViewModifier {
 }
 
 extension View {
+    /// Present a file importer for maps when the `showMapFileImporter` focused value is set.
+    /// - Parameter dungeon: Dungeon to import maps into.
+    /// - Returns: View that presents the file importer.
     func mapFileImporter(dungeon: Dungeon) -> some View {
         modifier(MapFileImporterModifier(dungeon: dungeon))
     }
 }
 
 extension FocusedValues {
+    /// Binding to whether the focused scene shows its map file importer.
     @Entry var showMapFileImporter: Binding<Bool>?
 }
