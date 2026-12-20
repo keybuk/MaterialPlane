@@ -9,9 +9,9 @@ import AppKit
 import SwiftUI
 
 final class ScreenWindowController: NSWindowController {
-    private(set) var screen: NSScreen!
+    let screen: NSScreen
 
-    convenience init(on screen: NSScreen, @ViewBuilder content: () -> some View) {
+    init(on screen: NSScreen, @ViewBuilder content: () -> some View) {
         let window = NSWindow(
             contentRect: screen.frame,
             styleMask: [.borderless],
@@ -30,7 +30,12 @@ final class ScreenWindowController: NSWindowController {
         window.contentView = NSHostingView(rootView: content().ignoresSafeArea())
         window.setFrame(screen.frame, display: true)
 
-        self.init(window: window)
         self.screen = screen
+        super.init(window: window)
+    }
+
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
+        preconditionFailure("init(coder:) has not been implemented")
     }
 }

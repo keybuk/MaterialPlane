@@ -101,15 +101,16 @@ final class TokenNode: SKNode {
 
             self.outlineNode?.removeFromParent()
 
-            self.outlineNode = SKSpriteNode(
+            let outlineNode = SKSpriteNode(
                 texture: SKTexture(cgImage: outlineImage),
                 color: outlineColor,
                 size: outlineSize,
             )
-            self.outlineNode!.name = "outline"
-            self.outlineNode!.colorBlendFactor = 1
+            outlineNode.name = "outline"
+            outlineNode.colorBlendFactor = 1
 
-            self.addChild(self.outlineNode!)
+            self.addChild(outlineNode)
+            self.outlineNode = outlineNode
         }
     }
 

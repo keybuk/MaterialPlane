@@ -99,12 +99,12 @@ struct DungeonMasterView: View {
             // In the AppKit world, Dungeon (as an NSDocument subclass) would have an undoManager already;
             // but in SwiftUI we have to obtain it from the Environment (where it's placed because we use Document).
             // Registering undo actions with it is also how SwiftUI knows the document has unsaved changes.
-            print("undoManager = \(Unmanaged.passUnretained(undoManager!).toOpaque())")
+            print("undoManager = \(String(describing: undoManager))")
             dungeon.undoManager = undoManager
         }
         .onChange(of: undoManager) { _, _ in
             // Also make sure we update the Dungeon if the undoManager changes.
-            print("undoManager ← \(Unmanaged.passUnretained(undoManager!).toOpaque())")
+            print("undoManager ← \(String(describing: undoManager))")
             dungeon.undoManager = undoManager
         }
         .onDisappear {
