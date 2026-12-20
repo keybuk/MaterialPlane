@@ -32,7 +32,7 @@ private final class MockURLProtocol: URLProtocol {
         case .resource:
             responses[sourceURL] = try (
                 UTType.json,
-                Data(contentsOf: Resource["5etools-src", extension: "json"]),
+                Data(contentsOf: URL.resource("5etools-src", extension: "json")),
             )
         case let .release(release):
             responses[sourceURL] = try (
@@ -48,7 +48,7 @@ private final class MockURLProtocol: URLProtocol {
         case .resource:
             responses[imageURL] = try (
                 UTType.json,
-                Data(contentsOf: Resource["5etools-img", extension: "json"]),
+                Data(contentsOf: URL.resource("5etools-img", extension: "json")),
             )
         case let .release(release):
             responses[imageURL] = try (
@@ -132,9 +132,9 @@ struct ImporterTests {
                                           urlSession: MockURLProtocol.urlSession())
 
             let sourceRelease = try #require(await GitHubRelease
-                .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+                .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
             let imageRelease = try #require(await GitHubRelease
-                .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+                .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
             try await MainActor.run {
                 let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
@@ -165,9 +165,9 @@ struct ImporterTests {
                                           urlSession: MockURLProtocol.urlSession())
 
             let sourceRelease = try #require(await GitHubRelease
-                .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+                .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
             let imageRelease = try #require(await GitHubRelease
-                .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+                .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
             try await MainActor.run {
                 let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
@@ -197,9 +197,9 @@ struct ImporterTests {
                                           urlSession: MockURLProtocol.urlSession())
 
             let sourceRelease = try #require(await GitHubRelease
-                .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+                .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
             let imageRelease = try #require(await GitHubRelease
-                .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+                .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
             try await MainActor.run {
                 let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
@@ -236,9 +236,9 @@ struct ImporterTests {
                                           urlSession: MockURLProtocol.urlSession())
 
             let sourceRelease = try #require(await GitHubRelease
-                .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+                .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
             let imageRelease = try #require(await GitHubRelease
-                .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+                .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
             try await MainActor.run {
                 let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
@@ -273,9 +273,9 @@ struct ImporterTests {
                                           urlSession: MockURLProtocol.urlSession())
 
             let sourceRelease = try #require(await GitHubRelease
-                .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+                .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
             let imageRelease = try #require(await GitHubRelease
-                .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+                .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
             try await MainActor.run {
                 let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
@@ -311,9 +311,9 @@ struct ImporterTests {
                                           urlSession: MockURLProtocol.urlSession())
 
             let sourceRelease = try #require(await GitHubRelease
-                .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+                .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
             let imageRelease = try #require(await GitHubRelease
-                .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+                .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
             try await MainActor.run {
                 let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
@@ -350,9 +350,9 @@ struct ImporterTests {
                                           urlSession: MockURLProtocol.urlSession())
 
             let sourceRelease = try #require(await GitHubRelease
-                .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+                .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
             let imageRelease = try #require(await GitHubRelease
-                .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+                .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
             try await MainActor.run {
                 let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
@@ -383,9 +383,9 @@ struct ImporterTests {
                                           urlSession: MockURLProtocol.urlSession())
 
             let sourceRelease = try #require(await GitHubRelease
-                .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+                .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
             var imageRelease = try #require(await GitHubRelease
-                .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+                .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
             try await MainActor.run {
                 let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
@@ -421,9 +421,9 @@ struct ImporterTests {
                                     urlSession: MockURLProtocol.urlSession())
 
             let sourceRelease = try #require(await GitHubRelease
-                .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+                .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
             let imageRelease = try #require(await GitHubRelease
-                .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+                .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
             let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
                                                          imageRelease: imageRelease))
@@ -466,9 +466,9 @@ struct ImporterTests {
         private var releases: (GitHubRelease, GitHubRelease) {
             get async throws {
                 var sourceRelease = try #require(await GitHubRelease
-                    .releasesFrom(url: Resource["5etools-src", extension: "json"]).first)
+                    .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
                 var imageRelease = try #require(await GitHubRelease
-                    .releasesFrom(url: Resource["5etools-img", extension: "json"]).first)
+                    .releasesFrom(url: URL.resource("5etools-img", extension: "json")).first)
 
                 let name = UUID().uuidString
 
@@ -476,14 +476,20 @@ struct ImporterTests {
                 for idx in sourceRelease.assets.indices {
                     let pathExtension = sourceRelease.assets[idx].browserDownloadURL.pathExtension
                     sourceRelease.assets[idx].name = "src-\(name).\(pathExtension)"
-                    sourceRelease.assets[idx].browserDownloadURL = try Resource["5etools-src", extension: pathExtension]
+                    sourceRelease.assets[idx].browserDownloadURL = try URL.resource(
+                        "5etools-src",
+                        extension: pathExtension,
+                    )
                 }
 
                 imageRelease.name = name
                 for idx in imageRelease.assets.indices {
                     let pathExtension = imageRelease.assets[idx].browserDownloadURL.pathExtension
                     imageRelease.assets[idx].name = "img-\(name).\(pathExtension)"
-                    imageRelease.assets[idx].browserDownloadURL = try Resource["5etools-img", extension: pathExtension]
+                    imageRelease.assets[idx].browserDownloadURL = try URL.resource(
+                        "5etools-img",
+                        extension: pathExtension,
+                    )
                 }
 
                 try MockURLProtocol.setResponses(source: .release(sourceRelease), image: .release(imageRelease))

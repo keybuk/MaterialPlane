@@ -38,7 +38,7 @@ struct AssetStageTests {
 
     @Test
     func `stage(_:) copies the file into the stage directory`() throws {
-        let url = try Resource["token-goblin-1024", extension: "webp"]
+        let url = try URL.resource("token-goblin-1024", extension: "webp")
         let stagedURL = try fileURL(of: stage.stage(.url(url)))
 
         #expect(stagedURL != url)
@@ -49,7 +49,7 @@ struct AssetStageTests {
 
     @Test
     func `stage(_:) copies a security scoped file`() throws {
-        let url = try Resource.securityScopedBookmark(for: Resource["token-goblin-1024", extension: "webp"])
+        let url = try URL.resource("token-goblin-1024", extension: "webp").securityScopedBookmark()
         let stagedURL = try fileURL(of: stage.stage(.url(url)))
 
         #expect(stagedURL.isDescendant(of: stage.directory))
@@ -58,7 +58,7 @@ struct AssetStageTests {
 
     @Test
     func `stage(_:) copies a file again once its staged copy is gone`() throws {
-        let url = try Resource["token-goblin-1024", extension: "webp"]
+        let url = try URL.resource("token-goblin-1024", extension: "webp")
         let asset = try stage.stage(.url(url))
         stage.removeDirectory()
         let otherAsset = try stage.stage(.url(url))
@@ -80,7 +80,7 @@ struct AssetStageTests {
 
     @Test
     func `stage(_:) removes the number from the name of the file`() throws {
-        let url = try Resource["token-goblin-1024", extension: "webp"]
+        let url = try URL.resource("token-goblin-1024", extension: "webp")
         let numberedAsset = try stage.stage(.url(url), filename: "Goblin~2.webp")
         let asset = try stage.stage(numberedAsset)
 
@@ -91,14 +91,14 @@ struct AssetStageTests {
 
     @Test
     func `stage(_:) returns an asset that's already staged`() throws {
-        let asset = try stage.stage(.url(Resource["token-goblin-1024", extension: "webp"]))
+        let asset = try stage.stage(.url(URL.resource("token-goblin-1024", extension: "webp")))
 
         #expect(try stage.stage(asset) == asset)
     }
 
     @Test
     func `stage(_:) shares the copy of a file staged before`() throws {
-        let url = try Resource["token-goblin-1024", extension: "webp"]
+        let url = try URL.resource("token-goblin-1024", extension: "webp")
 
         #expect(try stage.stage(.url(url)) == stage.stage(.url(url)))
     }
@@ -112,7 +112,7 @@ struct AssetStageTests {
 
     @Test
     func `stage(_:filename:) uses the filename as given`() throws {
-        let url = try Resource["token-goblin-1024", extension: "webp"]
+        let url = try URL.resource("token-goblin-1024", extension: "webp")
         let stagedURL = try fileURL(of: stage.stage(.url(url), filename: "Goblin~2.webp"))
 
         #expect(stagedURL.isDescendant(of: stage.directory))
@@ -122,7 +122,7 @@ struct AssetStageTests {
 
     @Test
     func `stage(_:filename:) returns an asset that's already staged under the filename`() throws {
-        let url = try Resource["token-goblin-1024", extension: "webp"]
+        let url = try URL.resource("token-goblin-1024", extension: "webp")
         let asset = try stage.stage(.url(url), filename: "Goblin~2.webp")
 
         #expect(try stage.stage(asset, filename: "Goblin~2.webp") == asset)
@@ -130,7 +130,7 @@ struct AssetStageTests {
 
     @Test
     func `stage(_:filename:) stages a file again under another filename`() throws {
-        let url = try Resource["token-goblin-1024", extension: "webp"]
+        let url = try URL.resource("token-goblin-1024", extension: "webp")
         let asset = try stage.stage(.url(url))
         let otherAsset = try stage.stage(.url(url), filename: "Goblin~2.webp")
 
