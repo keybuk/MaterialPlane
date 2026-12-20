@@ -9,7 +9,9 @@ import FifthEdition
 import SwiftData
 import SwiftUI
 
+/// List of imported creatures, filtered by a search.
 struct CreatureList: View {
+    /// Model context holding the imported content.
     @Environment(\.modelContext) private var modelContext
 
     /// Text to search for.
@@ -18,6 +20,7 @@ struct CreatureList: View {
     /// Whether classic sources should be searched instead of modern.
     private let searchClassic: Bool
 
+    /// Creatures matching the search.
     @Query private var creatureIndexes: [CreatureIndex]
 
     /// Initialize a creature list.

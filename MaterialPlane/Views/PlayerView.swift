@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// Player View of a dungeon, shown to the players on the table.
 struct PlayerView: View {
     /// Session connecting to dungeon master's view.
     private let session: Session
@@ -14,7 +15,7 @@ struct PlayerView: View {
     /// Dungeon to display.
     @Bindable private var dungeon: Dungeon
 
-    /// Initialize a player's view view.
+    /// Initialize a Player View.
     ///
     /// - Parameters:
     ///   - session: Session connecting to dungeon master's view.

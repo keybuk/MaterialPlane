@@ -8,7 +8,11 @@
 import OrderedCollections
 import SwiftUI
 
+/// Commands in the Edit menu that act on the selection.
 struct PasteboardCommands: Commands {
+    /// Camera of the focused Dungeon Master view.
+    /// Editor settings of the focused scene.
+    /// Dungeon of the focused scene.
     @FocusedBinding(\.dungeonMasterCamera) private var dungeonMasterCamera
     @FocusedBinding(\.editor) private var editor
     @FocusedValue(Dungeon.self) private var dungeon

@@ -7,7 +7,11 @@
 
 import SwiftUI
 
+/// Commands in the View menu that move, rotate and zoom the cameras.
 struct CameraCommands: Commands {
+    /// Camera of the focused Dungeon Master view.
+    /// Camera of the focused Player View.
+    /// Dungeon of the focused scene.
     @FocusedBinding(\.dungeonMasterCamera) private var dungeonMasterCamera
     @FocusedBinding(\.playerCamera) private var playerCamera
     @FocusedValue(Dungeon.self) private var dungeon

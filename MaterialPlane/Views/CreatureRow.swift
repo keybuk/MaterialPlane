@@ -9,11 +9,12 @@ import FifthEdition
 import FifthEditionUI
 import SwiftUI
 
+/// Row showing a creature's token, name, size, type and challenge rating.
 struct CreatureRow: View {
     /// Creature to display.
     private let creature: Creature
 
-    /// Initialize an creature view.
+    /// Initialize a creature row.
     ///
     /// - Parameter creature: Creature to display.
     init(creature: Creature) {

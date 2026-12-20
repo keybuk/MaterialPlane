@@ -7,7 +7,11 @@
 
 import SwiftUI
 
+/// Commands in the Insert menu that add maps, tokens and effects.
 struct InsertCommands: Commands {
+    /// Editor settings of the focused scene.
+    /// Whether the focused scene shows its map file importer.
+    /// Whether the focused scene shows its token file importer.
     @FocusedBinding(\.editor) private var editor
     @FocusedBinding(\.showMapFileImporter) private var showMapFileImporter
     @FocusedBinding(\.showTokenFileImporter) private var showTokenFileImporter

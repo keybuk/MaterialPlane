@@ -8,6 +8,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// Modifier that presents a file importer for tokens.
 struct TokenFileImporterModifier: ViewModifier {
     /// Dungeon to import into.
     private let dungeon: Dungeon
@@ -15,6 +16,7 @@ struct TokenFileImporterModifier: ViewModifier {
     /// Camera to use for positioning.
     private let camera: Camera
 
+    /// Whether the file importer is shown.
     @State private var showTokenFileImporter: Bool = false
 
     /// Initialize a token file importer.
@@ -56,11 +58,17 @@ struct TokenFileImporterModifier: ViewModifier {
 }
 
 extension View {
+    /// Present a file importer for tokens when the `showTokenFileImporter` focused value is set.
+    /// - Parameters:
+    ///   - dungeon: Dungeon to import tokens into.
+    ///   - camera: Camera to use for positioning.
+    /// - Returns: View that presents the file importer.
     func tokenFileImporter(dungeon: Dungeon, camera: Camera) -> some View {
         modifier(TokenFileImporterModifier(dungeon: dungeon, camera: camera))
     }
 }
 
 extension FocusedValues {
+    /// Binding to whether the focused scene shows its token file importer.
     @Entry var showTokenFileImporter: Binding<Bool>?
 }

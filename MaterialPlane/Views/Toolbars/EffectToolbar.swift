@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// Toolbar picker of the area of effect.
 struct EffectToolbar: ToolbarContent {
     /// Editor modified by the toolbar buttons.
     @Binding private var editor: Editor
@@ -19,7 +20,7 @@ struct EffectToolbar: ToolbarContent {
     }
 
     var body: some ToolbarContent {
-        // .secondaryAction is placed in the middle of the view to the left of .primaryAction and .principal
+        // .secondaryAction is placed in the middle of the view to the left of .primaryAction and .principal.
         ToolbarItemGroup(placement: .secondaryAction) {
             Picker("Area of Effect", selection: $editor.effect) {
                 effectLabel("Sphere", systemImage: "circle", effect: .sphere, help: "Add a Sphere area effect")

@@ -7,7 +7,9 @@
 
 import SwiftUI
 
+/// Commands in the Tools menu that choose the editing tool.
 struct ToolsCommands: Commands {
+    /// Editor settings of the focused scene.
     @FocusedBinding(\.editor) private var editor
 
     var body: some Commands {
@@ -48,6 +50,9 @@ struct ToolsCommands: Commands {
         }
     }
 
+    /// Returns a binding to whether a tool is selected.
+    /// - Parameter tool: Tool, or `nil` for the selection tool.
+    /// - Returns: Binding that is `true` when the tool is selected, and selects it when set.
     private func binding(tool: Editor.Tool?) -> Binding<Bool> {
         Binding {
             editor?.tool == tool
