@@ -1,5 +1,5 @@
 //
-//  CreatureTests.swift
+//  Creature+TokenTests.swift
 //  MaterialPlaneTests
 //
 //  Created by Scott James Remnant on 3/20/26.
