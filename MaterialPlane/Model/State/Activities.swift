@@ -8,17 +8,19 @@
 import Foundation
 import IdentifiedCollections
 
+/// Long-running activities shown to the user, such as imports.
 @MainActor
 @Observable
 final class Activities {
+    /// Activities in progress, in the order they began.
     var current: IdentifiedArrayOf<Activity> = []
 
     /// Begin a new activity.
     /// - Parameters:
     ///   - title: Display title for the activity.
     ///   - systemImage: System image to associate with the activity.
-    ///   - total: Expected total for progress reporting, or `nil` for an activity of interderminate time.
-    /// - Returns: `Activity` added to the array.
+    ///   - total: Expected total for progress reporting, or `nil` for an activity of indeterminate time.
+    /// - Returns: ``Activity`` added to the array.
     func append(title: String, systemImage: String, total: Double? = nil) -> Activity {
         let activity = Activity(title: title,
                                 systemImage: systemImage,
@@ -28,6 +30,8 @@ final class Activities {
         return activity
     }
 
+    /// Update an activity in progress.
+    /// - Parameter activity: Updated activity, with the same identifier as the one it replaces.
     func update(_ activity: Activity) {
         if let index = current.index(id: activity.id) {
             current[index] = activity
@@ -36,6 +40,8 @@ final class Activities {
         }
     }
 
+    /// Remove a finished activity.
+    /// - Parameter activity: Activity to remove.
     func remove(_ activity: Activity) {
         current.remove(activity)
     }

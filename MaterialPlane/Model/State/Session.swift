@@ -10,7 +10,7 @@ import SwiftUI
 /// Session linking Dungeon Master and Player views.
 ///
 /// Session conforms to `Identifiable` so that the identifier is a valid value to `WindowGroup` and `openWindow`, and so
-/// that the instance persists across view updaes.
+/// that the instance persists across view updates.
 ///
 /// Session conforms to `RawRepresentable` so that the identifier can be persistent with `@SceneStorage`, so that a
 /// restored `DungeonMasterView` remains linked to restored `PlayerView` windows.
@@ -21,13 +21,17 @@ import SwiftUI
 final class Session: Identifiable {
     typealias ID = UUID
 
+    /// Active sessions, by identifier.
     private static var sessions: [Session.ID: Weak<Session>] = [:]
 
+    /// Identifier of the session.
     let id: ID
 
     /// Current Dungeon instance for the session.
     weak var dungeon: Dungeon?
 
+    /// Create a session.
+    /// - Parameter id: Identifier of the session.
     init(id: ID = UUID()) {
         self.id = id
         Self.sessions[self.id] = Weak(self)

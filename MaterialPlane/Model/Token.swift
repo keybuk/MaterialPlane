@@ -9,6 +9,7 @@ import CoreGraphics
 import FifthEdition
 import Foundation
 
+/// Token for a creature or object placed in a dungeon.
 struct Token: Equatable {
     /// Position of the token center point.
     var position = CGPoint.zero

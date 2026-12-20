@@ -66,6 +66,9 @@ extension Collection<GitHubRelease> {
         .first
     }
 
+    /// Published release with the given name.
+    /// - Parameter name: Name of the release.
+    /// - Returns: The release, or `nil` if there is no published release with that name.
     subscript(name name: String) -> Element? {
         first { release in
             release.name == name && !release.isDraft && !release.isPrerelease

@@ -9,7 +9,7 @@ import Foundation
 import SwiftData
 
 extension ContentIndex {
-    /// Fetch descriptor for all rule indexes.
+    /// Fetch descriptor for all content indexes.
     /// - Returns: FetchDescriptor.
     static func fetchDescriptorForAll() -> FetchDescriptor<ContentIndex> {
         FetchDescriptor<ContentIndex>(
@@ -19,9 +19,9 @@ extension ContentIndex {
         )
     }
 
-    /// Fetch descriptor for the given rule index name.
+    /// Fetch descriptor for the given content index name.
     /// - Parameters:
-    ///   - name: name of the rule index.
+    ///   - name: name of the content index.
     /// - Returns: FetchDescriptor.
     ///
     /// Content of that name imported in an older format is not returned.
@@ -36,9 +36,9 @@ extension ContentIndex {
         return descriptor
     }
 
-    /// Fetch descriptor for the given rule index name, imported in an older format.
+    /// Fetch descriptor for the given content index name, imported in an older format.
     /// - Parameters:
-    ///   - name: name of the rule index.
+    ///   - name: name of the content index.
     /// - Returns: FetchDescriptor.
     static func fetchDescriptorForOlderFormat(of name: String) -> FetchDescriptor<ContentIndex> {
         // Predicates can't reference static properties, so capture the format as a local value.
@@ -51,7 +51,7 @@ extension ContentIndex {
         return descriptor
     }
 
-    /// Fetch descriptor for the current imported rule index.
+    /// Fetch descriptor for the current imported content index.
     /// - Returns: FetchDescriptor.
     ///
     /// Content imported in an older format is not current.
@@ -69,7 +69,7 @@ extension ContentIndex {
         return descriptor
     }
 
-    /// Fetch descriptor for rule indexes that haven't been imported.
+    /// Fetch descriptor for content indexes that haven't been imported.
     /// - Returns: FetchDescriptor.
     static func fetchDescriptorForUnimported() -> FetchDescriptor<ContentIndex> {
         FetchDescriptor<ContentIndex>(

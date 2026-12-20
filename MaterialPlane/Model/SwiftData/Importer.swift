@@ -12,8 +12,13 @@ import ZIPFoundation
 
 /// Actor for importing 5etools data into `ContentIndex`.
 final actor Importer {
+    /// Name of the repository of 5etools images.
     static let imagesRepository = "5etools-img"
+
+    /// Owner of the 5etools repositories.
     static let repositoryOwner = "5etools-mirror-3"
+
+    /// Name of the repository of the 5etools source.
     static let sourceRepository = "5etools-src"
 
     /// `Activities` to report progress to the UI.
@@ -25,6 +30,11 @@ final actor Importer {
     /// `URLSession` to use for checks and downloads.
     let urlSession: URLSession
 
+    /// Create an importer.
+    /// - Parameters:
+    ///   - modelContainer: Model container to import content into.
+    ///   - activities: `Activities` to report progress to.
+    ///   - urlSession: `URLSession` to use for checks and downloads.
     init(modelContainer: ModelContainer, activities: Activities, urlSession: URLSession = .shared) {
         contentIndexActor = ContentIndexActor(modelContainer: modelContainer)
         self.activities = activities
@@ -65,7 +75,7 @@ final actor Importer {
     }
 
     /// Check GitHub for the latest content release.
-    /// - Returns: Tuple of the releases for the source and image achives, or `nil` if no release could be found.
+    /// - Returns: Tuple of the releases for the source and image archives, or `nil` if no release could be found.
     private func latestReleaseFromGitHub() async throws -> (GitHubRelease, GitHubRelease)? {
         // Check for the latest release, and that it has a matching images release.
         if let sourceRelease = try await GitHubRelease.releasesFor(
@@ -236,9 +246,15 @@ final actor Importer {
 }
 
 extension Importer {
+    /// Error importing 5etools content.
     enum ImportError: Error {
+        /// A release or creature couldn't be encoded.
         case encodingError
+
+        /// A release doesn't have the expected ZIP assets.
         case missingAssets
+
+        /// An expected file is missing from the ZIP archive.
         case missingZipEntry(String)
     }
 }

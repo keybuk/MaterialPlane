@@ -9,6 +9,7 @@ import FifthEdition
 import Foundation
 import SwiftData
 
+/// Release of 5etools content, and the creatures imported from it.
 @Model
 final class ContentIndex {
     /// Format of the creatures imported by this version of the app.
@@ -17,13 +18,19 @@ final class ContentIndex {
     /// can't be read.
     static let currentFormat = 1
 
+    /// Name of the release.
     var name: String
+
+    /// Date the source release was created.
     var createdAt: Date
 
+    /// Source release, encoded as JSON.
     var sourceReleaseData: Data
+
+    /// Image release, encoded as JSON.
     var imageReleaseData: Data
 
-    /// Whether this content has bee imported.
+    /// Whether this content has been imported.
     var isImported: Bool = false
 
     /// Whether this content should be imported.
@@ -37,9 +44,14 @@ final class ContentIndex {
     /// Content imported in an older format can't be read, and doesn't count as imported.
     var format: Int = 0
 
+    /// Creatures imported from the release.
     @Relationship(deleteRule: .cascade)
     var creatureIndexes = [CreatureIndex]()
 
+    /// Create an index for a release.
+    /// - Parameters:
+    ///   - sourceRelease: Release of the 5etools source.
+    ///   - imageRelease: Release of the 5etools images.
     init?(sourceRelease: GitHubRelease, imageRelease: GitHubRelease) {
         guard let name = sourceRelease.name else {
             print("GitHubRelease is missing name")
@@ -61,6 +73,7 @@ final class ContentIndex {
 }
 
 extension ContentIndex {
+    /// Release of the 5etools source.
     @Transient
     var sourceRelease: GitHubRelease {
         get {
@@ -79,6 +92,7 @@ extension ContentIndex {
         }
     }
 
+    /// Release of the 5etools images.
     @Transient
     var imageRelease: GitHubRelease {
         get {

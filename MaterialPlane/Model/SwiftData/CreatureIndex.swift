@@ -9,16 +9,24 @@ import FifthEdition
 import Foundation
 import SwiftData
 
+/// Creature imported from 5etools content.
 @Model
 final class CreatureIndex {
+    /// Name of the creature.
     var name: String
+
+    /// Source the creature is from.
     var source: String
 
+    /// Creature, encoded as JSON.
     var data: Data
 
+    /// Content the creature was imported from.
     @Relationship(inverse: \ContentIndex.creatureIndexes)
     var contentIndex: ContentIndex?
 
+    /// Create an index for a creature.
+    /// - Parameter creature: Creature to index.
     init?(_ creature: Creature) {
         name = creature.name
         source = creature.source
@@ -33,6 +41,7 @@ final class CreatureIndex {
 }
 
 extension CreatureIndex {
+    /// Creature that is indexed.
     @Transient
     var creature: Creature {
         get {
