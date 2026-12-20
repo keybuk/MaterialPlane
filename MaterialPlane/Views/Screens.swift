@@ -33,8 +33,7 @@ final class Screens {
         }
     }
 
-    @MainActor
-    deinit {
+    isolated deinit {
         if let didChangeScreenParametersObserver {
             NotificationCenter.default.removeObserver(didChangeScreenParametersObserver)
         }
