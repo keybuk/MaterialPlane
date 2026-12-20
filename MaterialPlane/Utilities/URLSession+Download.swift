@@ -13,7 +13,9 @@ extension URLSession {
     enum DownloadError: Error {
         case digestMismatch
     }
+}
 
+extension URLSession {
     /// Retrieves the contents of a URL into a target file with digest verification and progress reporting.
     /// - Parameters:
     ///   - url: The URL to retrieve.

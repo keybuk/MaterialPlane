@@ -7,6 +7,7 @@
 
 #if DEBUG
 extension Camera {
+    /// Camera debugging overlays, in the order of the debug toolbar.
     enum DebugOptions {
         case sceneCenter
         case cameraCenter

@@ -48,11 +48,6 @@ struct GitHubRelease: Codable, Equatable {
 ///
 /// Usually a downloadable asset.
 struct GitHubAsset: Codable, Equatable {
-    enum State: String, Codable, Equatable {
-        case open
-        case uploaded
-    }
-
     var url: URL
     var browserDownloadURL: URL
 
@@ -71,6 +66,13 @@ struct GitHubAsset: Codable, Equatable {
     var updatedAt: Date
 
     var uploader: GitHubSimpleUser?
+}
+
+extension GitHubAsset {
+    enum State: String, Codable, Equatable {
+        case open
+        case uploaded
+    }
 }
 
 /// User on GitHub.
