@@ -106,7 +106,7 @@ final actor Importer {
         // Download the source archive, and then import its contents into the index.
         guard let sourceURL = try await sourceRelease.downloadIntoCache(activities: activities, urlSession: urlSession)
         else {
-            throw Error.missingAssets
+            throw ImportError.missingAssets
         }
         let sourceArchive = try Archive(url: sourceURL, accessMode: .read)
 
@@ -133,7 +133,7 @@ final actor Importer {
                 try await downloadedImageFirstPartURL
             }
             guard let imageFirstPartURL else {
-                throw Error.missingAssets
+                throw ImportError.missingAssets
             }
             let imageURL = try await imageRelease.recombineArchive(imageFirstPartURL, activities: activities)
             let imageArchive = try Archive(url: imageURL, accessMode: .read)
@@ -162,7 +162,7 @@ final actor Importer {
         defer { await activities.remove(activity) }
 
         guard let bestiaryIndexEntry = archive[Bestiary.jsonIndexPath] else {
-            throw Error.missingZipEntry(Bestiary.jsonIndexPath)
+            throw ImportError.missingZipEntry(Bestiary.jsonIndexPath)
         }
         let bestiaryIndex = try archive.extract(bestiaryIndexEntry, as: Index.self)
 
@@ -174,14 +174,14 @@ final actor Importer {
         for (_, bestiaryPath) in bestiaryIndex.entries {
             let bestiaryEntryPath = "\(Bestiary.jsonBasePath)/\(bestiaryPath)"
             guard let bestiaryEntry = archive[bestiaryEntryPath] else {
-                throw Error.missingZipEntry(bestiaryEntryPath)
+                throw ImportError.missingZipEntry(bestiaryEntryPath)
             }
 
             // TODO: Don't fail entire import for a single creature, or even whole book.
             let bestiary = try archive.extract(bestiaryEntry, as: Bestiary.self)
             for creature in bestiary.creature {
                 guard await contentIndexActor.importCreature(creature) else {
-                    throw Error.encodingError
+                    throw ImportError.encodingError
                 }
                 creatures.append(creature)
             }
@@ -236,7 +236,7 @@ final actor Importer {
 }
 
 extension Importer {
-    enum Error: Swift.Error {
+    enum ImportError: Error {
         case encodingError
         case missingAssets
         case missingZipEntry(String)
