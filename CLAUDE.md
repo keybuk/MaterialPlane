@@ -305,6 +305,8 @@ indentation, `#if` not indented, 120 character max width, imports grouped by acc
   own beyond initializers, standard conformances and helpers about their own data; a format style's `String` and
   attributed versions; types that are read together; and a private helper type used only by its file, which stays
   private there.
+- The file that declares a protocol may also hold the empty conformances of other types to it
+  (`Dictionary+Updatable.swift`), rather than a two-line file for each.
 - A file that extends a type is `Type+Feature.swift`, including nested
   types, conformances and Foundation types (`Dungeon+Maps.swift`, `Map+Codable.swift`, `CGRect+Insets.swift`). Tests
   are `<source file>Tests.swift`, one test file for each source file.
