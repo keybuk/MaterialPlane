@@ -1,0 +1,312 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ (Player View)" : {
+      "comment" : "Title of a Player View window. The argument is the file name of the dungeon."
+    },
+    "%@ %@" : {
+      "comment" : "Caption of a creature in the sidebar list. The first argument is its size, the second is its type, such as \"Huge Dragon\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "%@ of %@" : {
+      "comment" : "Progress of a download in the Activity window. The first argument is the size downloaded so far, the second is the total size.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "5.5e" : {
+      "comment" : "Option in the Edition picker of the sidebar filter menu, for creatures from the 2024 rules."
+    },
+    "5e" : {
+      "comment" : "Option in the Edition picker of the sidebar filter menu, for creatures from the 2014 rules."
+    },
+    "5eTools %@ is available." : {
+      "comment" : "Message of the dialog offering to download 5eTools content. The argument is the name of the latest release."
+    },
+    "5eTools hasn't finished importing. Open the dungeon again once it has." : {
+      "comment" : "Error message shown when a dungeon can't be opened because its creatures need 5eTools content that is still to be imported."
+    },
+    "Activity" : {
+      "comment" : "Title of the window showing the progress of downloads and imports."
+    },
+    "Actual Size" : {
+      "comment" : "View menu item, and toolbar button and its help, that scales the Dungeon Master's view so the grid is at its physical size on the display."
+    },
+    "Actual Size Player View" : {
+      "comment" : "View menu item that scales the Player View so the grid is at its physical size on the display."
+    },
+    "Add a Cone area effect" : {
+      "comment" : "Toolbar help for the Cone button."
+    },
+    "Add a Cube area effect" : {
+      "comment" : "Toolbar help for the Cube button."
+    },
+    "Add a Cylinder area effect" : {
+      "comment" : "Toolbar help for the Cylinder button."
+    },
+    "Add a Line area effect" : {
+      "comment" : "Toolbar help for the Line button."
+    },
+    "Add a Line of Sight area effect" : {
+      "comment" : "Toolbar help for the Line of Sight button."
+    },
+    "Add a Sphere area effect" : {
+      "comment" : "Toolbar help for the Sphere button."
+    },
+    "Add an Emanation area effect" : {
+      "comment" : "Toolbar help for the Emanation button."
+    },
+    "Add Maps" : {
+      "comment" : "Undo action name for adding maps."
+    },
+    "Add Token" : {
+      "comment" : "Undo action name for adding a creature token."
+    },
+    "Add Tokens" : {
+      "comment" : "Undo action name for adding tokens."
+    },
+    "Area of Effect" : {
+      "comment" : "Toolbar help for the Effect tool, and label of the toolbar picker that chooses the shape of the area of effect."
+    },
+    "Ask Again Later" : {
+      "comment" : "Button in the dialog offering to download 5eTools content, that closes it and asks again another time."
+    },
+    "Cleaning up" : {
+      "comment" : "Title in the Activity window while old content and downloaded files are removed after an import."
+    },
+    "Cone" : {
+      "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
+    },
+    "CR %@" : {
+      "comment" : "Challenge rating of a creature in the sidebar list. CR is the abbreviation of Challenge Rating, and the argument is the rating."
+    },
+    "Create Rooms" : {
+      "comment" : "Toolbar help for the Room tool."
+    },
+    "Cube" : {
+      "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
+    },
+    "Cut" : {
+      "comment" : "Undo action name for cutting the selected tokens."
+    },
+    "Cylinder" : {
+      "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
+    },
+    "Debug" : {
+      "comment" : "Label of the toolbar menu of debugging options, only in debug builds."
+    },
+    "Delete" : {
+      "comment" : "Undo action name for deleting the selected tokens."
+    },
+    "Deselect All" : {
+      "comment" : "Edit menu item that clears the selection."
+    },
+    "Dice can't be rolled" : {
+      "comment" : "Message in the popover shown after clicking a roll in a creature's stat block, when there are no dice to roll for it."
+    },
+    "Download 5eTools?" : {
+      "comment" : "Title of the dialog offering to download 5eTools content."
+    },
+    "Downloading %@" : {
+      "comment" : "Title in the Activity window while a file is downloaded. The argument is the name of the file."
+    },
+    "Duplicate" : {
+      "comment" : "Edit menu item, and its undo action name, for duplicating the selected tokens."
+    },
+    "Edition" : {
+      "comment" : "Label of the picker in the sidebar filter menu that chooses between creatures from the 5e and 5.5e rules."
+    },
+    "Effect" : {
+      "comment" : "Tools menu item, and toolbar button, that choose the tool for adding areas of effect."
+    },
+    "Emanation" : {
+      "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
+    },
+    "Extracting Images" : {
+      "comment" : "Title in the Activity window while creature images are extracted from the downloaded 5eTools content."
+    },
+    "Filter" : {
+      "comment" : "Label of the toolbar menu that filters the creatures in the sidebar."
+    },
+    "Grid" : {
+      "comment" : "Tools menu item, and toolbar button, that choose the tool for scaling a map to the grid."
+    },
+    "Import Error" : {
+      "comment" : "Title of the alert shown when downloading or importing 5eTools content fails."
+    },
+    "Import Map" : {
+      "comment" : "Undo action name for importing a map from a file."
+    },
+    "Import Token" : {
+      "comment" : "Undo action name for importing a token from a file."
+    },
+    "Importing Monsters" : {
+      "comment" : "Title in the Activity window while creatures are imported from the downloaded 5eTools content."
+    },
+    "Insert" : {
+      "comment" : "Title of the menu in the menu bar for adding maps, tokens and areas of effect to a dungeon."
+    },
+    "Invert Selection" : {
+      "comment" : "Edit menu item that selects the tokens that aren't selected, and deselects those that are."
+    },
+    "Line" : {
+      "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
+    },
+    "Line of Sight" : {
+      "comment" : "Insert menu item, and toolbar button, that choose a line of sight as the area of effect to add."
+    },
+    "Map..." : {
+      "comment" : "Insert menu item that opens a file dialog to choose an image or video of a map."
+    },
+    "Measure" : {
+      "comment" : "Tools menu item, and toolbar button, that choose the tool for measuring distances."
+    },
+    "Measure Distances" : {
+      "comment" : "Toolbar help for the Measure tool."
+    },
+    "Move" : {
+      "comment" : "Undo action name for moving the selected tokens."
+    },
+    "No" : {
+      "comment" : "Button in the dialog offering to download 5eTools content, that declines the release."
+    },
+    "OK" : {
+      "comment" : "Button that closes the Import Error alert."
+    },
+    "Paste" : {
+      "comment" : "Undo action name for pasting tokens."
+    },
+    "Player Screen on %@" : {
+      "comment" : "Window menu item that shows the Player View full screen on a display. The argument is the name of the display."
+    },
+    "Player Window" : {
+      "comment" : "Window menu item that opens the Player View in a window."
+    },
+    "Recombining %@" : {
+      "comment" : "Title in the Activity window while a download that came in several parts is joined into one file. The argument is the name of the file."
+    },
+    "Remove Maps" : {
+      "comment" : "Undo action name for removing maps."
+    },
+    "Remove Tokens" : {
+      "comment" : "Undo action name for removing tokens."
+    },
+    "Report a Problem..." : {
+      "comment" : "Help menu item that opens a web page for reporting a problem with the app."
+    },
+    "Room" : {
+      "comment" : "Tools menu item, and toolbar button, that choose the tool for creating rooms."
+    },
+    "Rotate Left" : {
+      "comment" : "View menu item that rotates the Dungeon Master's view to the left."
+    },
+    "Rotate Player View Left" : {
+      "comment" : "View menu item that rotates the Player View to the left."
+    },
+    "Rotate Player View Right" : {
+      "comment" : "View menu item that rotates the Player View to the right."
+    },
+    "Rotate Right" : {
+      "comment" : "View menu item that rotates the Dungeon Master's view to the right."
+    },
+    "Scale Map" : {
+      "comment" : "Undo action name for changing the scale of a map."
+    },
+    "Scale Map to Grid" : {
+      "comment" : "Toolbar help for the Grid tool."
+    },
+    "Select" : {
+      "comment" : "Tools menu item, and toolbar button, that choose the tool for selecting tokens."
+    },
+    "Select Tokens" : {
+      "comment" : "Toolbar help for the Select tool."
+    },
+    "Selection" : {
+      "comment" : "Undo action name for changing the selection."
+    },
+    "Show Camera Center" : {
+      "comment" : "Item in the Debug toolbar menu that marks the center of the camera, only in debug builds."
+    },
+    "Show Inspector" : {
+      "comment" : "Toolbar button that shows or hides the inspector."
+    },
+    "Show Map Bounds" : {
+      "comment" : "Item in the Debug toolbar menu that outlines the bounds of maps, only in debug builds."
+    },
+    "Show Scene Center" : {
+      "comment" : "Item in the Debug toolbar menu that marks the center of the scene, only in debug builds."
+    },
+    "Show Token Bounds" : {
+      "comment" : "Item in the Debug toolbar menu that outlines the bounds of tokens, only in debug builds."
+    },
+    "Sphere" : {
+      "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
+    },
+    "The creature %@ (%@) isn't in the imported 5eTools content." : {
+      "comment" : "Error message shown when a dungeon can't be opened because one of its creatures is missing. The first argument is the name of the creature, the second is the abbreviation of its source book.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The creature %1$@ (%2$@) isn't in the imported 5eTools content."
+          }
+        }
+      }
+    },
+    "Token..." : {
+      "comment" : "Insert menu item that opens a file dialog to choose an image for a token."
+    },
+    "Tools" : {
+      "comment" : "Title of the menu in the menu bar for choosing the editing tool, and label of the toolbar picker that does the same."
+    },
+    "Untitled" : {
+      "comment" : "File name of a dungeon that hasn't been saved."
+    },
+    "Validating archive" : {
+      "comment" : "Caption in the Activity window while a downloaded file is checked."
+    },
+    "Yes" : {
+      "comment" : "Button in the dialog offering to download 5eTools content, that starts the download."
+    },
+    "You have %@." : {
+      "comment" : "Message of the dialog offering to download 5eTools content. The argument is the name of the release already imported."
+    },
+    "Zoom In" : {
+      "comment" : "View menu item, and toolbar button and its help, that zoom in the Dungeon Master's view."
+    },
+    "Zoom Out" : {
+      "comment" : "View menu item, and toolbar button and its help, that zoom out the Dungeon Master's view."
+    },
+    "Zoom Player View In" : {
+      "comment" : "View menu item that zooms in the Player View."
+    },
+    "Zoom Player View Out" : {
+      "comment" : "View menu item that zooms out the Player View."
+    },
+    "Zoom Player View to Fit" : {
+      "comment" : "View menu item that scales the Player View to fit all of the maps and tokens."
+    },
+    "Zoom Player View to Selection" : {
+      "comment" : "View menu item that scales the Player View to fit the selected tokens."
+    },
+    "Zoom to Fit" : {
+      "comment" : "View menu item that scales the Dungeon Master's view to fit all of the maps and tokens."
+    },
+    "Zoom to Selection" : {
+      "comment" : "View menu item that scales the Dungeon Master's view to fit the selected tokens."
+    }
+  },
+  "version" : "1.0"
+}
