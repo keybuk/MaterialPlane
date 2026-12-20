@@ -6,23 +6,27 @@
 //
 
 import AppKit
-@preconcurrency import SnapshotTesting
+import SnapshotTesting
 import SpriteKit
 import Testing
 @testable import MaterialPlane
 
 extension Snapshotting where Value == CGImage, Format == NSImage {
-    static let image: Snapshotting = Snapshotting<NSImage, NSImage>
-        .image
-        .pullback { cgImage in
-            NSImage(cgImage: cgImage, size: NSSize(width: cgImage.width, height: cgImage.height))
-        }
+    static var image: Snapshotting {
+        Snapshotting<NSImage, NSImage>
+            .image
+            .pullback { cgImage in
+                NSImage(cgImage: cgImage, size: NSSize(width: cgImage.width, height: cgImage.height))
+            }
+    }
 }
 
 extension Snapshotting where Value == SKTexture, Format == NSImage {
-    static let image: Snapshotting = Snapshotting<CGImage, NSImage>
-        .image
-        .pullback { texture in texture.cgImage() }
+    static var image: Snapshotting {
+        Snapshotting<CGImage, NSImage>
+            .image
+            .pullback { texture in texture.cgImage() }
+    }
 }
 
 func assertSnapshot<Value>(of value: @autoclosure () throws -> Value,
