@@ -408,7 +408,7 @@ struct DungeonSetMapTests {
         dungeon.setMap(keys[0], grid: CGRect(origin: CGPoint(x: 100, y: 150),
                                              size: .square(75)))
         #expect(undoManager.canUndo)
-        #expect(undoManager.undoActionName == "Grid")
+        #expect(undoManager.undoActionName == "Scale Map")
     }
 
     @Test
@@ -446,7 +446,7 @@ struct DungeonSetMapTests {
                                              size: .square(75)))
         undoManager.undo()
         #expect(undoManager.canRedo)
-        #expect(undoManager.redoActionName == "Grid")
+        #expect(undoManager.redoActionName == "Scale Map")
     }
 
     @Test
