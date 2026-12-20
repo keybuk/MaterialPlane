@@ -9,7 +9,7 @@ import CoreGraphics
 
 extension CGSize {
     /// Returns this size rounded to an integral value using the specified rounding rule.
-    /// - Parameter rule: The orunding rule to use.
+    /// - Parameter rule: The rounding rule to use.
     /// - Returns: The integral size found by rounding using `rule`.
     func rounded(_ rule: FloatingPointRoundingRule) -> Self {
         Self(width: width.rounded(rule),
@@ -51,7 +51,7 @@ extension CGSize {
              height: height.truncatingRemainder(dividingBy: value))
     }
 
-    /// Compare two sizes for near quality.
+    /// Compare two sizes for near equality.
     /// - Parameters:
     ///   - other: Size to compare to.
     ///   - tolerance: Tolerance for comparison.

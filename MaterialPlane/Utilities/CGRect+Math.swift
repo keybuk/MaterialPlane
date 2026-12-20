@@ -17,7 +17,7 @@ extension CGRect {
         return (mid - offset).rounded(toMultipleOf: gridSize) + offset
     }
 
-    /// Compare two rects for near quality.
+    /// Compare two rects for near equality.
     /// - Parameters:
     ///   - other: Rect to compare to.
     ///   - tolerance: Tolerance for comparison.

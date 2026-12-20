@@ -8,7 +8,7 @@
 import Foundation
 
 extension FloatingPoint {
-    /// Compare two value for near quality.
+    /// Compare two values for near equality.
     /// - Parameters:
     ///   - other: Value to compare to.
     ///   - tolerance: Tolerance for comparison.

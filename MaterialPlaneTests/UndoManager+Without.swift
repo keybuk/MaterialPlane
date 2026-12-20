@@ -8,7 +8,7 @@
 import Foundation
 
 extension UndoManager {
-    /// Perform actions with undo registraction disabled.
+    /// Perform actions with undo registration disabled.
     /// - Parameter action: Actions to perform.
     /// - Returns: Return value from `action`.
     func withoutUndoRegistration<T, E>(_ action: () throws(E) -> T) throws(E) -> T {
