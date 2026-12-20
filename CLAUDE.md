@@ -472,7 +472,6 @@ indentation, `#if` not indented, 120 character max width, imports grouped by acc
   ```
 - Use `#require` to unwrap (never `!` in tests), `#expect` to assert, and `@Test(arguments:)` for tables.
 - Generic helpers get unit tests.
-- Use values of 1,000 or more in tests of anything formatted or coded, to catch grouping separators leaking in.
 - Tests that need external data are gated on an environment variable and skip when the data is missing.
 - Never force an implicitly unwrapped optional that tests commonly leave unset (`Map()` and `Token()` without an
   asset): a crash in one test fails every test running with it.
