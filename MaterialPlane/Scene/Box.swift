@@ -11,7 +11,7 @@ import CoreGraphics
 ///
 /// Box describes a rectangular shape, drawn from a reference ``anchor`` with bounds of ``bounds``,
 /// rotated ``zRotation`` radians around the anchor point.
-struct Box: Codable, Equatable {
+struct Box: Equatable {
     /// An empty box.
     static let zero = Box()
 
