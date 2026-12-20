@@ -17,22 +17,12 @@ struct CreatureView: View {
     @State private var anchor: PopoverAttachmentAnchor = .rect(.bounds)
 
     var body: some View {
-        Group {
-            switch creature.edition {
-            case .modern:
-                VStack(alignment: .leading) {
-                    CreatureStats(creature: creature)
-                    CreatureEntries(creature: creature)
-                }
-                .tint(.statBlock)
-            case .legacy:
-                VStack(alignment: .leading) {
-                    LegacyCreatureStats(creature: creature)
-                    LegacyCreatureEntries(creature: creature)
-                }
-                .tint(.legacyStatBlock)
-            }
+        VStack(alignment: .leading) {
+            // TODO: Remove edition: once creature.inferredEdition works.
+            CreatureStats(creature: creature, edition: creature.edition)
+            CreatureEntries(creature: creature, edition: creature.edition)
         }
+        .tint(creature.edition == .modern ? .statBlock : .legacyStatBlock)
         .padding()
         .textSelection(.enabled)
         .onOpenReference(perform: { reference, location in
@@ -50,7 +40,7 @@ struct CreatureView: View {
         })
         .popover(item: $tappedRoll, attachmentAnchor: anchor) { roll in
             if let dice = creature.dice(for: roll) {
-                if case let .hitPoints(notation, given) = roll {
+                if case let .hitPoints(_, given) = roll {
                     DiceView(dice, value: given)
                         .padding()
                 } else {
