@@ -14,6 +14,16 @@ struct OriginTests {
     static let repository = GitHubRepository(owner: "octocat", name: "Hello-World")
 
     @Test
+    func `isImmutable is true only of a repository at a release`() throws {
+        let url = try #require(URL(string: "http://127.0.0.1:5050"))
+        #expect(Origin.repository(Self.repository, images: Self.images, tag: "v2.42.0").isImmutable)
+        #expect(!Origin.homebrewRepository(Self.repository, branch: "master").isImmutable)
+        #expect(!Origin.homebrewFile(url).isImmutable)
+        #expect(!Origin.folder(url).isImmutable)
+        #expect(!Origin.site(url).isImmutable)
+    }
+
+    @Test
     func `dataURL(path:) of a folder is inside the folder`() {
         let folderURL = URL(filePath: "/Users/Shared/5etools", directoryHint: .isDirectory)
         let url = Origin.folder(folderURL).dataURL(path: "data/books.json")

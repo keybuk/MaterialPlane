@@ -29,6 +29,13 @@ enum Origin: Equatable, Hashable, Sendable {
 }
 
 extension Origin {
+    /// Whether the files of the origin can never change, so that one already fetched needn't be asked about again.
+    ///
+    /// Only a repository read at a release is known not to change.
+    var isImmutable: Bool {
+        if case .repository = self { true } else { false }
+    }
+
     /// Returns the URL of a data file.
     /// - Parameter path: Path of the file from the root of the origin, such as `data/books.json`.
     /// - Returns: URL of the file, or `nil` for a single Homebrew file, which has no other files.
