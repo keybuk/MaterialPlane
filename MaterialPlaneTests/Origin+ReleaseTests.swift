@@ -1,0 +1,71 @@
+//
+//  Origin+ReleaseTests.swift
+//  MaterialPlaneTests
+//
+//  Created by Scott James Remnant on 12/24/26.
+//
+
+import Foundation
+import Testing
+@testable import MaterialPlane
+
+struct OriginReleaseTests {
+    static let images = GitHubRepository(owner: "5etools-mirror-3", name: "5etools-img")
+    static let repository = GitHubRepository(owner: "5etools-mirror-3", name: "5etools-src")
+
+    @Test
+    func `init(repository:images:releases:imageReleases:) is at the latest release`() async throws {
+        let releases = try await GitHubRelease.releasesFrom(url: URL.resource("5etools-src", extension: "json"))
+        let imageReleases = try await GitHubRelease.releasesFrom(url: URL.resource("5etools-img", extension: "json"))
+
+        let origin = Origin(
+            repository: Self.repository,
+            images: Self.images,
+            releases: releases,
+            imageReleases: imageReleases,
+        )
+        #expect(origin == .repository(Self.repository, images: Self.images, tag: "v1"))
+    }
+
+    @Test
+    func `init(repository:images:releases:imageReleases:) fails without images at the same tag`() async throws {
+        let releases = try await GitHubRelease.releasesFrom(url: URL.resource("5etools-src", extension: "json"))
+        let imageReleases = try await GitHubRelease.releasesFrom(url: URL.resource("releases", extension: "json"))
+
+        let origin = Origin(
+            repository: Self.repository,
+            images: Self.images,
+            releases: releases,
+            imageReleases: imageReleases,
+        )
+        #expect(origin == nil)
+    }
+
+    @Test
+    func `updated(releases:imageReleases:) is at the latest release`() async throws {
+        let releases = try await GitHubRelease.releasesFrom(url: URL.resource("5etools-src", extension: "json"))
+        let imageReleases = try await GitHubRelease.releasesFrom(url: URL.resource("5etools-img", extension: "json"))
+
+        let origin = Origin.repository(Self.repository, images: Self.images, tag: "v0")
+        let updated = origin.updated(releases: releases, imageReleases: imageReleases)
+        #expect(updated == .repository(Self.repository, images: Self.images, tag: "v1"))
+    }
+
+    @Test
+    func `updated(releases:imageReleases:) is nil when already at the latest release`() async throws {
+        let releases = try await GitHubRelease.releasesFrom(url: URL.resource("5etools-src", extension: "json"))
+        let imageReleases = try await GitHubRelease.releasesFrom(url: URL.resource("5etools-img", extension: "json"))
+
+        let origin = Origin.repository(Self.repository, images: Self.images, tag: "v1")
+        #expect(origin.updated(releases: releases, imageReleases: imageReleases) == nil)
+    }
+
+    @Test
+    func `updated(releases:imageReleases:) is nil for an origin that isn't at a release`() async throws {
+        let releases = try await GitHubRelease.releasesFrom(url: URL.resource("5etools-src", extension: "json"))
+        let imageReleases = try await GitHubRelease.releasesFrom(url: URL.resource("5etools-img", extension: "json"))
+
+        let origin = Origin.homebrewRepository(Self.repository, branch: "master")
+        #expect(origin.updated(releases: releases, imageReleases: imageReleases) == nil)
+    }
+}
