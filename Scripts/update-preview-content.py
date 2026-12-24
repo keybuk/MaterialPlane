@@ -12,7 +12,8 @@ and any creatures given as SOURCE:Name (e.g. "XMM:Adult Red Dragon") are added.
 The bestiary index is rewritten to list only the sources present in the subset.
 
 Creatures are copied verbatim, so the subset parses exactly as real 5etools data
-does. Creatures that use "_copy" are not resolved; add their base creature too.
+does. A creature that uses "_copy" brings the creature it copies into the
+subset, and the creature templates that the creatures apply are written too.
 """
 
 import json
@@ -21,6 +22,7 @@ from pathlib import Path
 
 PREVIEW_DATA = Path(__file__).resolve().parent.parent / "MaterialPlane" / "Preview Content" / "5etools.bundle"
 BESTIARY = Path("data") / "bestiary"
+TEMPLATES = BESTIARY / "template.json"
 
 
 def load(path):
@@ -33,6 +35,18 @@ def save(path, data):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent="\t", ensure_ascii=False)
         f.write("\n")
+
+
+def templates_in(value):
+    """Yield the (source, name) of every template named anywhere in a creature or template."""
+    if isinstance(value, dict):
+        for template in value.get("_templates", []):
+            yield template["source"], template["name"]
+        for child in value.values():
+            yield from templates_in(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from templates_in(child)
 
 
 def main(argv):
@@ -57,28 +71,64 @@ def main(argv):
         if name not in wanted.setdefault(source, []):
             wanted[source].append(name)
 
-    preview_index = {}
-    for source, names in sorted(wanted.items()):
-        if source not in source_index:
-            sys.exit(f"Unknown source {source!r}")
+    # Creatures of each source in <5etools-src>, by name.
+    by_source = {}
 
+    def creatures(source):
+        if source not in by_source:
+            if source not in source_index:
+                sys.exit(f"Unknown source {source!r}")
+            bestiary = load(source_root / BESTIARY / source_index[source])
+            by_source[source] = {m["name"]: m for m in bestiary["monster"] if m.get("source") == source}
+        return by_source[source]
+
+    # A copy needs the creature it copies, which may be a copy itself, and may be in another source.
+    pending = [(source, name) for source, names in wanted.items() for name in names]
+    while pending:
+        source, name = pending.pop()
+        if name not in creatures(source):
+            sys.exit(f"Not found in {source}: {name}")
+
+        copy = creatures(source)[name].get("_copy")
+        if copy and copy["name"] not in wanted.setdefault(copy["source"], []):
+            wanted[copy["source"]].append(copy["name"])
+            pending.append((copy["source"], copy["name"]))
+
+    preview_index = {}
+    wanted_templates = set()
+    for source, names in sorted(wanted.items()):
         filename = source_index[source]
         bestiary = load(source_root / BESTIARY / filename)
-        by_name = {m["name"]: m for m in bestiary["monster"] if m.get("source") == source}
-
-        missing = [name for name in names if name not in by_name]
-        if missing:
-            sys.exit(f"Not found in {source}: {', '.join(missing)}")
 
         subset = dict(bestiary)
-        subset["monster"] = [by_name[name] for name in sorted(names)]
+        subset["monster"] = [creatures(source)[name] for name in sorted(names)]
         save(PREVIEW_DATA / BESTIARY / filename, subset)
         preview_index[source] = filename
+        wanted_templates.update(templates_in(subset["monster"]))
 
         print(f"{source}: {len(names)} creatures")
 
     save(preview_index_path, preview_index)
 
+    # A template may be a copy of another template in the same file.
+    templates = load(source_root / TEMPLATES)
+    by_uid = {(t["source"], t["name"]): t for t in templates["monsterTemplate"]}
+    pending = list(wanted_templates)
+    while pending:
+        uid = pending.pop()
+        if uid not in by_uid:
+            sys.exit(f"Template not found in {uid[0]}: {uid[1]}")
+
+        copy = by_uid[uid].get("_copy")
+        if copy and (copy["source"], copy["name"]) not in wanted_templates:
+            wanted_templates.add((copy["source"], copy["name"]))
+            pending.append((copy["source"], copy["name"]))
+
+    subset = {key: value for key, value in templates.items() if key != "legendaryGroupTemplate"}
+    subset["monsterTemplate"] = [t for t in templates["monsterTemplate"] if (t["source"], t["name"]) in wanted_templates]
+    save(PREVIEW_DATA / TEMPLATES, subset)
+
+    print(f"{len(wanted_templates)} templates")
 
 if __name__ == "__main__":
     main(sys.argv)

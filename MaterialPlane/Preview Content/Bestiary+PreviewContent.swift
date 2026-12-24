@@ -6,10 +6,47 @@
 //
 
 import FifthEdition
+import Foundation
 
 extension Bestiary {
     /// Bestiaries in the preview content, keyed by source.
-    static let previews: [String: Bestiary] = Index(previewContentPath: jsonIndexPath).entries.mapValues { path in
-        Bestiary(previewContentPath: "\(jsonBasePath)/\(path)")
-    }
+    ///
+    /// Creatures that are copies are resolved from the other bestiaries and the creature templates in the preview
+    /// content. Each creature is followed by its versions, which may come from another source.
+    static let previews: [String: Bestiary] = {
+        let templates = CreatureTemplates(previewContentPath: CreatureTemplates.jsonPath)
+        var configuration = CopyDecodingConfiguration<Creature>(
+            templates: Dictionary(templates.template.map { ($0.uid, $0) }, uniquingKeysWith: { first, _ in first }),
+        )
+
+        // A bestiary whose creatures copy those of another is decoded again once the other has been.
+        var previews: [String: Bestiary] = [:]
+        var pending = Index(previewContentPath: jsonIndexPath).entries
+        while !pending.isEmpty {
+            let decoded = pending.compactMapValues { path -> Bestiary? in
+                do {
+                    let data = try Data(contentsOf: URL.previewContent.appending(path: "\(jsonBasePath)/\(path)"))
+                    return try JSONDecoder().decode(Bestiary.self, from: data, configuration: configuration)
+                } catch is UnresolvedCopiesError {
+                    return nil
+                } catch {
+                    preconditionFailure("\(path) could not be decoded as Bestiary: \(error)")
+                }
+            }
+            if decoded.isEmpty {
+                preconditionFailure(
+                    "\(pending.keys.sorted()) copy creatures or apply templates that aren't in the preview content; "
+                        + "add them with Scripts/update-preview-content.py",
+                )
+            }
+
+            for creature in decoded.values.flatMap(\.creature) {
+                configuration.parents[creature.uid] = creature
+            }
+            previews.merge(decoded) { _, decoded in decoded }
+            pending = pending.filter { decoded[$0.key] == nil }
+        }
+
+        return previews
+    }()
 }
