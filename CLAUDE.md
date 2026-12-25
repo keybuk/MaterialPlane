@@ -162,7 +162,8 @@ updates), then commits the final change to the model.
 
 - **MaterialPlane/**: the app
   - `Model/`: `Dungeon` and its extensions, `Map`, `Token`, `Camera`, `Effect`, `Asset`, `AssetStage`
-    - `Content/`: where 5etools and Homebrew content is read from (`Origin`), and the `Cache` of its files.
+    - `Content/`: where 5etools and Homebrew content is read from (`Origin`), the `Cache` of its files, and the
+      `Catalog` of each `Source` it offers, built from its indexes.
     - `GitHub/`: downloading 5eTools releases. `State/`: SwiftUI state (`Editor`, `Activity`, `Session`).
     - `SwiftData/`: `ContentIndex`, `CreatureIndex` and the `Importer` that index imported FifthEdition data.
   - `Scene/`: `DungeonScene`, `DungeonSceneView`, nodes (`MapNode`, `TokenNode`, `GridNode`, ...); `Debug/` nodes.

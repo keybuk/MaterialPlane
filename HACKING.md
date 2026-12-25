@@ -55,7 +55,8 @@ Example flow:
 
 - **MaterialPlane/**: The application
   - `Model/`: The `Dungeon` data model and related components.
-     - `Content/`: Where 5etools and Homebrew content is read from, and the cache of files fetched from there.
+     - `Content/`: Where 5etools and Homebrew content is read from, the cache of files fetched from there, and the
+       catalog of sources it offers.
      - `GitHub/`: GitHub API model and support for downloading assets into the caches directory.
      - `State/`: Model types for SwiftUI state.
      - `SwiftData/`: SwiftData model types that import and cache `FithEdition` data.
