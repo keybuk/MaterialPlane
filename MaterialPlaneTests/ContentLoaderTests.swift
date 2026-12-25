@@ -142,4 +142,86 @@ struct ContentLoaderTests {
         )
         #expect(manager.fractionCompleted == 1)
     }
+
+    @Test
+    func `load(_:sources:templates:parents:progress:) returns the content of the file of each source`() async throws {
+        let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
+
+        let contents = try await loader.load(
+            .creatures,
+            sources: ["MM", "XMM"],
+            parents: { _ in [:] },
+            progress: progress(),
+        )
+        #expect(contents.keys.sorted() == ["MM", "XMM"])
+        #expect(contents["MM"]?.contains { $0.name == "Goblin" } == true)
+        #expect(contents["XMM"]?.contains { $0.name == "Goblin Warrior" } == true)
+    }
+
+    @Test
+    func `load(_:sources:templates:parents:progress:) reads the file of a source for the parents in it`() async throws {
+        let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
+        let templates = try await loader.load(.creatureTemplates, sources: ["PHB"], progress: progress())
+        let drow = try #require(templates["PHB"]?.first)
+
+        let contents = try await loader.load(
+            .creatures,
+            sources: ["TftYP"],
+            templates: [drow.uid: drow],
+            parents: { _ in [:] },
+            progress: progress(),
+        )
+        #expect(contents.keys.sorted() == ["MM", "TftYP"])
+        #expect(contents["TftYP"]?.map(\.name) == ["Ashdra"])
+        #expect(contents["MM"]?.contains { $0.name == "Mage" } == true)
+    }
+
+    @Test
+    func `load(_:sources:templates:parents:progress:) takes parents that are already known`() async throws {
+        let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
+        let templates = try await loader.load(.creatureTemplates, sources: ["PHB"], progress: progress())
+        let drow = try #require(templates["PHB"]?.first)
+        let creatures = try #require(Bestiary.previews["MM"]?.creature)
+
+        let contents = try await loader.load(
+            .creatures,
+            sources: ["TftYP"],
+            templates: [drow.uid: drow],
+            parents: { sources in
+                #expect(sources == ["MM"])
+                return Dictionary(creatures.map { ($0.uid, $0) }, uniquingKeysWith: { first, _ in first })
+            },
+            progress: progress(),
+        )
+        #expect(contents.keys.sorted() == ["TftYP"])
+        #expect(contents["TftYP"]?.map(\.name) == ["Ashdra"])
+    }
+
+    @Test
+    func `load(_:sources:templates:parents:progress:) throws for a template that can't be found`() async throws {
+        let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
+
+        let error = try await #require(throws: ContentLoaderError.self) {
+            try await loader.load(.creatures, sources: ["TftYP"], parents: { _ in [:] }, progress: progress())
+        }
+        #expect(error.path == "\(Bestiary.jsonBasePath)/bestiary-tftyp.json")
+        #expect(error.underlyingError is UnresolvedCopiesError)
+    }
+
+    @Test
+    func `load(_:sources:templates:parents:progress:) completes its progress`() async throws {
+        let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
+        let templates = try await loader.load(.creatureTemplates, sources: ["PHB"], progress: progress())
+        let drow = try #require(templates["PHB"]?.first)
+
+        let manager = ProgressManager(totalCount: 1)
+        _ = try await loader.load(
+            .creatures,
+            sources: ["TftYP"],
+            templates: [drow.uid: drow],
+            parents: { _ in [:] },
+            progress: manager.subprogress(assigningCount: 1),
+        )
+        #expect(manager.fractionCompleted == 1)
+    }
 }
