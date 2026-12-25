@@ -12,7 +12,7 @@ import Foundation
 ///
 /// A source is the unit the user adds to the library. It describes the source as its catalog lists it, before any of
 /// its content has been read.
-struct Source: Equatable, Hashable, Sendable {
+struct Source: Codable, Equatable, Hashable, Sendable {
     /// Name of the source.
     var name: String
 
@@ -37,7 +37,7 @@ struct Source: Equatable, Hashable, Sendable {
 
 extension Source {
     /// Kinds of source, used for grouping.
-    enum Kind: Equatable, Hashable, Sendable {
+    enum Kind: Codable, Equatable, Hashable, Sendable {
         /// Adventure, in a group of adventures.
         case adventure(Adventure.Group)
 

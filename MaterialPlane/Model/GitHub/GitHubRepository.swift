@@ -8,7 +8,7 @@
 import Foundation
 
 /// Repository on GitHub.
-struct GitHubRepository: Equatable, Hashable, Sendable {
+struct GitHubRepository: Codable, Equatable, Hashable, Sendable {
     /// Account that owns the repository.
     var owner: String
 
