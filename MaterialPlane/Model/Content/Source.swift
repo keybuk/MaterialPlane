@@ -30,6 +30,9 @@ struct Source: Equatable, Hashable, Sendable {
 
     /// Number of each kind of content the source holds, where its catalog can say without reading it.
     var counts: [Entity: Int] = [:]
+
+    /// Path of the one file that holds the source, for Homebrew.
+    var path: String?
 }
 
 extension Source {
