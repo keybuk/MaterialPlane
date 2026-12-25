@@ -1,0 +1,179 @@
+//
+//  Librarian.swift
+//  MaterialPlane
+//
+//  Created by Scott James Remnant on 12/24/26.
+//
+
+import FifthEdition
+import Foundation
+import SwiftData
+
+/// Background model actor that is the only writer of the store of imported content.
+///
+/// An import stages each of its sources and their content, then commits them all in one save, or discards them. What
+/// crosses into and out of the librarian is always a value or an identifier, never a model.
+///
+/// A model actor works on the thread of whatever created it, so create the librarian from another actor's isolation
+/// and never from the main actor.
+@ModelActor
+final actor Librarian {
+    /// Returns the index of an origin, adding the origin to the store if it isn't there.
+    /// - Parameter origin: Origin whose catalog is being added.
+    /// - Returns: Identifier of the index of the origin.
+    /// - Throws: An error when the store can't be read or saved.
+    func index(of origin: Origin) throws -> PersistentIdentifier {
+        // Origins are few and are kept encoded, so they are compared here and not by the store.
+        let originIndexes = try modelContext.fetch(FetchDescriptor<OriginIndex>())
+        if let originIndex = try originIndexes.first(where: { try $0.origin == origin }) {
+            return originIndex.persistentModelID
+        }
+
+        let originIndex = try OriginIndex(origin)
+        modelContext.insert(originIndex)
+        try modelContext.save()
+        return originIndex.persistentModelID
+    }
+
+    /// Stages a source that is being imported.
+    /// - Parameters:
+    ///   - source: Source to import, as its catalog lists it.
+    ///   - version: Version of the catalog, for an origin that has one.
+    ///   - isRequired: Whether the source is imported because another requires it.
+    ///   - requirements: Identifiers of the sources this one requires.
+    ///   - originID: Identifier of the index of the origin it is imported from.
+    /// - Returns: Identifier of the staged index of the source.
+    /// - Throws: An error when the origin isn't in the store, or the store can't be saved.
+    func stage(
+        _ source: Source,
+        version: String?,
+        isRequired: Bool,
+        requirements: [String],
+        from originID: PersistentIdentifier,
+    ) throws -> PersistentIdentifier {
+        let originIndex: OriginIndex = try model(originID)
+
+        let sourceIndex = try SourceIndex(source, version: version, isRequired: isRequired, requirements: requirements)
+        originIndex.sourceIndexes.append(sourceIndex)
+        try modelContext.save()
+        return sourceIndex.persistentModelID
+    }
+
+    /// Stages content of a source that is being imported.
+    /// - Parameters:
+    ///   - contents: Content of one kind to import.
+    ///   - entity: Kind of content it is.
+    ///   - sourceID: Identifier of the staged index of the source it is imported with.
+    /// - Throws: An error when the source isn't in the store, or the content can't be encoded.
+    func stage(
+        _ contents: [some PublishedContent & Encodable & Sendable],
+        entity: Entity,
+        for sourceID: PersistentIdentifier,
+    ) throws {
+        let sourceIndex: SourceIndex = try model(sourceID)
+
+        try sourceIndex.entityIndexes.append(contentsOf: contents.map { try EntityIndex($0, entity: entity) })
+    }
+
+    /// Records the kinds of content of a staged source that couldn't be imported.
+    /// - Parameters:
+    ///   - entities: Kinds of content the source holds that were left out.
+    ///   - sourceID: Identifier of the staged index of the source.
+    /// - Throws: An error when the source isn't in the store.
+    func skip(_ entities: Set<Entity>, for sourceID: PersistentIdentifier) throws {
+        let sourceIndex: SourceIndex = try model(sourceID)
+
+        sourceIndex.skippedEntities.formUnion(entities)
+    }
+
+    /// Commits staged sources, which become the imported ones in a single save.
+    ///
+    /// A source identifier is imported from one origin at a time, so each source replaces any imported before with
+    /// its identifier, whichever origin that came from.
+    /// - Parameter sourceIDs: Identifiers of the staged indexes of the sources.
+    /// - Throws: An error when a source isn't in the store, or the store can't be saved. Nothing is committed then.
+    func commit(_ sourceIDs: [PersistentIdentifier]) throws {
+        do {
+            for sourceID in sourceIDs {
+                let sourceIndex: SourceIndex = try model(sourceID)
+
+                let identifier = sourceIndex.identifier
+                for replaced in try modelContext.fetch(SourceIndex.fetchDescriptorForImported(identifier: identifier)) {
+                    modelContext.delete(replaced)
+                }
+                sourceIndex.isImported = true
+            }
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            throw error
+        }
+    }
+
+    /// Discards staged sources and their content, leaving what was imported before as it was.
+    /// - Parameter sourceIDs: Identifiers of the staged indexes of the sources.
+    /// - Throws: An error when the store can't be saved.
+    func discard(_ sourceIDs: [PersistentIdentifier]) throws {
+        let staged = try modelContext.fetch(SourceIndex.fetchDescriptorForStaged())
+        for sourceIndex in staged where sourceIDs.contains(sourceIndex.persistentModelID) {
+            modelContext.delete(sourceIndex)
+        }
+        try modelContext.save()
+    }
+
+    /// Removes an imported source and its content.
+    /// - Parameter identifier: Source identifier.
+    /// - Throws: An error when the store can't be read or saved.
+    func remove(_ identifier: String) throws {
+        for sourceIndex in try modelContext.fetch(SourceIndex.fetchDescriptorForImported(identifier: identifier)) {
+            modelContext.delete(sourceIndex)
+        }
+        try modelContext.save()
+    }
+
+    /// Returns the imported content of a kind from the given sources, to copy from.
+    /// - Parameters:
+    ///   - entity: Kind of content.
+    ///   - sources: Identifiers of the sources to read.
+    ///   - type: Type of the content.
+    /// - Returns: Content of those sources, by the identifier used to refer to it.
+    /// - Throws: An error when the store can't be read, or the content can't be decoded.
+    func parents<Content: PublishedContent & Decodable & Sendable>(
+        of entity: Entity,
+        in sources: Set<String>,
+        as type: Content.Type = Content.self,
+    ) throws -> [UID: Content] {
+        try modelContext.fetch(EntityIndex.fetchDescriptor(entity: entity))
+            .filter { sources.contains($0.source) }
+            .reduce(into: [UID: Content]()) { parents, entityIndex in
+                let content = try entityIndex.content(as: type)
+                parents[content.uid] = content
+            }
+    }
+
+    /// Returns the imported sources that require a source, to warn of before it is removed.
+    /// - Parameter identifier: Source identifier.
+    /// - Returns: Identifiers of the imported sources whose requirements name it, sorted.
+    /// - Throws: An error when the store can't be read.
+    func dependents(of identifier: String) throws -> [String] {
+        try modelContext.fetch(SourceIndex.fetchDescriptorForImported())
+            .filter { $0.requirements.contains(identifier) }
+            .map(\.identifier)
+            .sorted()
+    }
+
+    /// Returns the model with an identifier.
+    ///
+    /// The actor's own subscript goes on returning a model after it has been deleted, and reading that one traps,
+    /// so the model is fetched from the store.
+    /// - Parameter id: Identifier of the model.
+    /// - Returns: Model fetched from the store, of the type the caller asks for.
+    /// - Throws: ``LibrarianError/missing(_:)`` when the model has been deleted, or an error when the store can't be
+    ///   read.
+    private func model<Model: PersistentModel>(_ id: PersistentIdentifier) throws -> Model {
+        var descriptor = FetchDescriptor<Model>(predicate: #Predicate { $0.persistentModelID == id })
+        descriptor.fetchLimit = 1
+        guard let model = try modelContext.fetch(descriptor).first else { throw LibrarianError.missing(id) }
+        return model
+    }
+}

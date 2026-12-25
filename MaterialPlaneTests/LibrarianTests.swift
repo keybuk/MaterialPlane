@@ -1,0 +1,258 @@
+//
+//  LibrarianTests.swift
+//  MaterialPlaneTests
+//
+//  Created by Scott James Remnant on 12/24/26.
+//
+
+import FifthEdition
+import Foundation
+import SwiftData
+import Testing
+@testable import MaterialPlane
+
+struct LibrarianTests {
+    static let origin = Origin.site(URL(filePath: "/5etools"))
+    static let mm = Source(name: "Monster Manual (2014)", identifier: "MM", kind: .book(.core))
+    static let xmm = Source(name: "Monster Manual (2025)", identifier: "XMM", kind: .book(.core))
+
+    /// Returns an empty store in memory.
+    static func modelContainer() throws -> ModelContainer {
+        try ModelContainer(for: OriginIndex.self,
+                           SourceIndex.self,
+                           EntityIndex.self,
+                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    }
+
+    @Test
+    func `index(of:) adds an origin once`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        #expect(try await librarian.index(of: Self.origin) == originID)
+
+        let otherID = try await librarian.index(of: .site(URL(filePath: "/other")))
+        #expect(otherID != originID)
+
+        let originIndexes = try ModelContext(modelContainer).fetch(FetchDescriptor<OriginIndex>())
+        #expect(originIndexes.count == 2)
+    }
+
+    @Test
+    func `stage(_:version:isRequired:requirements:from:) stages a source of the origin`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        _ = try await librarian.stage(
+            Self.xmm,
+            version: "2.42.0",
+            isRequired: false,
+            requirements: ["XPHB"],
+            from: originID,
+        )
+
+        let modelContext = ModelContext(modelContainer)
+        #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).isEmpty)
+
+        let sourceIndex = try #require(modelContext.fetch(SourceIndex.fetchDescriptorForStaged()).first)
+        #expect(sourceIndex.identifier == "XMM")
+        #expect(sourceIndex.version == "2.42.0")
+        #expect(sourceIndex.requirements == ["XPHB"])
+        #expect(try sourceIndex.originIndex?.origin == Self.origin)
+    }
+
+    @Test
+    func `commit(_:) imports staged sources with their content`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        let sourceID = try await librarian.stage(
+            Self.xmm,
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.stage(
+            [Creature.preview("Goblin Warrior", source: "XMM"), Creature.preview("Goblin Boss", source: "XMM")],
+            entity: .monster,
+            for: sourceID,
+        )
+        try await librarian.skip([.spell], for: sourceID)
+
+        let modelContext = ModelContext(modelContainer)
+        #expect(try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .monster)).isEmpty)
+
+        try await librarian.commit([sourceID])
+
+        let entityIndexes = try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .monster))
+        #expect(entityIndexes.map(\.name) == ["Goblin Boss", "Goblin Warrior"])
+
+        let sourceIndex = try #require(modelContext.fetch(SourceIndex.fetchDescriptorForImported()).first)
+        #expect(sourceIndex.skippedEntities == [.spell])
+    }
+
+    @Test
+    func `commit(_:) replaces the source imported before`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        let firstID = try await librarian.stage(
+            Self.xmm,
+            version: "1",
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.stage([Creature.preview("Goblin Warrior", source: "XMM")], entity: .monster, for: firstID)
+        try await librarian.commit([firstID])
+
+        let otherID = try await librarian.index(of: .site(URL(filePath: "/other")))
+        let secondID = try await librarian.stage(
+            Self.xmm,
+            version: "2",
+            isRequired: false,
+            requirements: [],
+            from: otherID,
+        )
+        try await librarian.stage([Creature.preview("Goblin Boss", source: "XMM")], entity: .monster, for: secondID)
+
+        let modelContext = ModelContext(modelContainer)
+        #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.version) == ["1"])
+
+        try await librarian.commit([secondID])
+
+        #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.version) == ["2"])
+        #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForStaged()).isEmpty)
+        #expect(try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .monster)).map(\.name) == ["Goblin Boss"])
+        #expect(try modelContext.fetchCount(FetchDescriptor<EntityIndex>()) == 1)
+    }
+
+    @Test
+    func `discard(_:) removes staged sources and leaves the imported one`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        let firstID = try await librarian.stage(
+            Self.xmm,
+            version: "1",
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.stage([Creature.preview("Goblin Warrior", source: "XMM")], entity: .monster, for: firstID)
+        try await librarian.commit([firstID])
+
+        let secondID = try await librarian.stage(
+            Self.xmm,
+            version: "2",
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.stage([Creature.preview("Goblin Boss", source: "XMM")], entity: .monster, for: secondID)
+        try await librarian.discard([secondID, firstID])
+
+        let modelContext = ModelContext(modelContainer)
+        #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.version) == ["1"])
+        #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForStaged()).isEmpty)
+        #expect(try modelContext.fetchCount(FetchDescriptor<EntityIndex>()) == 1)
+    }
+
+    @Test
+    func `remove(_:) removes an imported source and its content`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        let sourceID = try await librarian.stage(
+            Self.xmm,
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.stage([Creature.preview("Goblin Warrior", source: "XMM")], entity: .monster, for: sourceID)
+        try await librarian.commit([sourceID])
+
+        try await librarian.remove("XMM")
+
+        let modelContext = ModelContext(modelContainer)
+        #expect(try modelContext.fetchCount(FetchDescriptor<SourceIndex>()) == 0)
+        #expect(try modelContext.fetchCount(FetchDescriptor<EntityIndex>()) == 0)
+        #expect(try modelContext.fetchCount(FetchDescriptor<OriginIndex>()) == 1)
+    }
+
+    @Test
+    func `parents(of:in:as:) is the imported content of the given sources`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        let xmmID = try await librarian.stage(
+            Self.xmm,
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        let mmID = try await librarian.stage(Self.mm, version: nil, isRequired: false, requirements: [], from: originID)
+        let goblin = Creature.preview("Goblin Warrior", source: "XMM")
+        let beholder = Creature.preview("Beholder", source: "MM")
+        try await librarian.stage([goblin], entity: .monster, for: xmmID)
+        try await librarian.stage([beholder], entity: .monster, for: mmID)
+        try await librarian.commit([xmmID, mmID])
+
+        let parents = try await librarian.parents(of: .monster, in: ["XMM"], as: Creature.self)
+        #expect(parents == [goblin.uid: goblin])
+    }
+
+    @Test
+    func `dependents(of:) is the imported sources that require a source`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        let xmmID = try await librarian.stage(
+            Self.xmm,
+            version: nil,
+            isRequired: false,
+            requirements: ["XPHB"],
+            from: originID,
+        )
+        let mmID = try await librarian.stage(Self.mm, version: nil, isRequired: false, requirements: [], from: originID)
+        try await librarian.commit([xmmID, mmID])
+
+        #expect(try await librarian.dependents(of: "XPHB") == ["XMM"])
+        #expect(try await librarian.dependents(of: "XMM").isEmpty)
+    }
+
+    @Test
+    func `stage(_:entity:for:) throws for a source no longer in the store`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        let sourceID = try await librarian.stage(
+            Self.xmm,
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.discard([sourceID])
+
+        await #expect(throws: LibrarianError.self) {
+            try await librarian.stage(
+                [Creature.preview("Goblin Warrior", source: "XMM")],
+                entity: .monster,
+                for: sourceID,
+            )
+        }
+    }
+}

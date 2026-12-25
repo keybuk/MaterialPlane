@@ -166,7 +166,7 @@ updates), then commits the final change to the model.
       `Catalog` of each `Source` it offers, built from its indexes.
     - `GitHub/`: downloading 5eTools releases. `State/`: SwiftUI state (`Editor`, `Activity`, `Session`).
     - `SwiftData/`: `ContentIndex`, `CreatureIndex` and the `Importer` that index imported FifthEdition data. The
-      store that replaces them is `OriginIndex`, `SourceIndex` and `EntityIndex`.
+      store that replaces them is `OriginIndex`, `SourceIndex` and `EntityIndex`, written only by `Librarian`.
   - `Scene/`: `DungeonScene`, `DungeonSceneView`, nodes (`MapNode`, `TokenNode`, `GridNode`, ...); `Debug/` nodes.
   - `Views/`: SwiftUI views, with `Commands/` (menu commands) and `Toolbars/`.
   - `Utilities/`: extensions of library types, one `Type+Feature.swift` file each.
