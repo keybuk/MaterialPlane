@@ -1,0 +1,47 @@
+//
+//  OriginIndex.swift
+//  MaterialPlane
+//
+//  Created by Scott James Remnant on 12/24/26.
+//
+
+import Foundation
+import SwiftData
+
+/// Origin whose catalog the user has added, and the sources imported from it.
+@Model
+final class OriginIndex {
+    /// Origin, encoded as JSON.
+    var originData: Data
+
+    /// Bookmark that keeps access to the folder or file of the origin, for one on this Mac.
+    var bookmarkData: Data?
+
+    /// Version of the catalog when it was last read, for an origin that has one.
+    var version: String?
+
+    /// Date the origin was last checked for changes.
+    var checkedAt: Date?
+
+    /// Sources imported from the origin, and those being imported.
+    @Relationship(deleteRule: .cascade)
+    var sourceIndexes = [SourceIndex]()
+
+    /// Create an index for an origin.
+    /// - Parameter origin: Origin to index.
+    /// - Throws: `EncodingError` when the origin can't be encoded.
+    init(_ origin: Origin) throws {
+        originData = try JSONEncoder().encode(origin)
+    }
+}
+
+extension OriginIndex {
+    /// Origin that is indexed.
+    /// - Throws: `DecodingError` when the origin can't be decoded.
+    @Transient
+    var origin: Origin {
+        get throws {
+            try JSONDecoder().decode(Origin.self, from: originData)
+        }
+    }
+}
