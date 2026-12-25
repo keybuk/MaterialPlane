@@ -1,0 +1,51 @@
+//
+//  SourceIndexTests.swift
+//  MaterialPlaneTests
+//
+//  Created by Scott James Remnant on 12/24/26.
+//
+
+import FifthEdition
+import Foundation
+import Testing
+@testable import MaterialPlane
+
+struct SourceIndexTests {
+    static let source = Source(
+        name: "Monster Manual (2025)",
+        identifier: "XMM",
+        kind: .book(.core),
+        published: Date(timeIntervalSinceReferenceDate: 0),
+        counts: [.monster: 503],
+    )
+
+    @Test
+    func `init copies the keys of the source and is staged in the current format`() throws {
+        let sourceIndex = try SourceIndex(Self.source, version: "2.42.0", isRequired: true, requirements: ["XPHB"])
+
+        #expect(sourceIndex.identifier == "XMM")
+        #expect(sourceIndex.name == "Monster Manual (2025)")
+        #expect(sourceIndex.published == Self.source.published)
+        #expect(sourceIndex.version == "2.42.0")
+        #expect(sourceIndex.format == SourceIndex.currentFormat)
+        #expect(!sourceIndex.isImported)
+        #expect(sourceIndex.isRequired)
+        #expect(sourceIndex.requirements == ["XPHB"])
+    }
+
+    @Test
+    func `source is the source it was created for`() throws {
+        let sourceIndex = try SourceIndex(Self.source)
+        #expect(try sourceIndex.source == Self.source)
+    }
+
+    @Test
+    func `skippedEntities are kept as their raw values`() throws {
+        let sourceIndex = try SourceIndex(Self.source)
+        #expect(sourceIndex.skippedEntities.isEmpty)
+
+        sourceIndex.skippedEntities = [.spell, .item]
+        #expect(sourceIndex.skippedEntityRawValues == ["item", "spell"])
+        #expect(sourceIndex.skippedEntities == [.item, .spell])
+    }
+}

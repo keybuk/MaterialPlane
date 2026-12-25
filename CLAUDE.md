@@ -165,7 +165,8 @@ updates), then commits the final change to the model.
     - `Content/`: where 5etools and Homebrew content is read from (`Origin`), the `Cache` of its files, and the
       `Catalog` of each `Source` it offers, built from its indexes.
     - `GitHub/`: downloading 5eTools releases. `State/`: SwiftUI state (`Editor`, `Activity`, `Session`).
-    - `SwiftData/`: `ContentIndex`, `CreatureIndex` and the `Importer` that index imported FifthEdition data.
+    - `SwiftData/`: `ContentIndex`, `CreatureIndex` and the `Importer` that index imported FifthEdition data. The
+      store that replaces them is `OriginIndex`, `SourceIndex` and `EntityIndex`.
   - `Scene/`: `DungeonScene`, `DungeonSceneView`, nodes (`MapNode`, `TokenNode`, `GridNode`, ...); `Debug/` nodes.
   - `Views/`: SwiftUI views, with `Commands/` (menu commands) and `Toolbars/`.
   - `Utilities/`: extensions of library types, one `Type+Feature.swift` file each.
@@ -252,6 +253,8 @@ Design rulings behind this, which also apply to new code:
   same name and source. If nothing is imported in the current format, opening fails asking to wait for the import; if
   the creature is missing, opening fails naming it. The document isn't marked as edited, so the new creatures are saved
   with its next edit. The reader gets the app's `ModelContainer` passed in, not through a shared global.
+- Renaming a SwiftData model makes SwiftData drop its rows without an error, unless a migration plan carries them
+  over. Adding a model, or a property with a default, to an existing store is safe.
 - Previews and tests use real 5eTools data: `MaterialPlane/Preview Content/5etools.bundle` is a verbatim subset of
   5eTools `data/` in its archive layout. Use `Creature.preview(_:source:)`, `Creature.previews`, `Bestiary.previews`
   and the `.contentIndex` preview trait. Refresh or extend it with
