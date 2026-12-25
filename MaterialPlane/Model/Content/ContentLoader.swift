@@ -270,6 +270,54 @@ actor ContentLoader {
         return contents
     }
 
+    /// Returns the metadata of the file of each source, for content that has one file for each source.
+    ///
+    /// The metadata of a file is where 5etools declares the other sources that its content depends on.
+    /// - Parameters:
+    ///   - location: Where the files are found.
+    ///   - sources: Identifiers of the sources whose metadata is wanted.
+    ///   - progress: Progress of the read, in files.
+    /// - Returns: Metadata by source identifier. A source that has no file, or whose file has no metadata, is left
+    ///   out, and so is every source when one file holds them all, since its metadata is not about any one of them.
+    /// - Throws: ``ContentLoaderError`` for the first file that can't be fetched, read or decoded.
+    func metadata(
+        at location: ContentFileLocation,
+        sources: Set<String>,
+        progress: consuming Subprogress,
+    ) async throws -> [String: Meta] {
+        guard case let .indexed(indexPath, basePath) = location else {
+            progress.start(totalCount: 1).complete(count: 1)
+            return [:]
+        }
+
+        // The number of files isn't known until the index has been read, which counts as one more. A file is decoded
+        // under its type, so the value is always of it.
+        let manager = progress.start(totalCount: nil)
+        let index = try await decode(Index.self, at: indexPath, progress: manager.subprogress(assigningCount: 1))
+            .value as! Index
+        let filenames = sources.sorted().compactMap { source in index.entries[source].map { (source, $0) } }
+        manager.setCounts { _, total in total = filenames.count + 1 }
+
+        // Start decoding every file before waiting for any, so that they are decoded at the same time.
+        var decodes: [(String, Task<any Sendable, any Error>)] = []
+        for (source, filename) in filenames {
+            try await decodes.append((source, decode(
+                Metadata.self,
+                at: "\(basePath)/\(filename)",
+                progress: manager.subprogress(assigningCount: 1),
+            )))
+        }
+
+        var metadata: [String: Meta] = [:]
+        for (source, decode) in decodes {
+            if let meta = try await (decode.value as! Metadata).meta {
+                metadata[source] = meta
+            }
+        }
+
+        return metadata
+    }
+
     /// Returns the paths of the files holding one kind of content.
     /// - Parameters:
     ///   - location: Where the files are found.
@@ -304,4 +352,14 @@ extension ContentLoader {
         /// Type the file was decoded as.
         var type: ObjectIdentifier
     }
+}
+
+/// Only the metadata of a file of content, whatever kind of content it holds.
+private struct Metadata: Decodable, Sendable {
+    enum CodingKeys: String, CodingKey {
+        case meta = "_meta"
+    }
+
+    /// Metadata of the file, when it has any.
+    var meta: Meta?
 }

@@ -224,4 +224,50 @@ struct ContentLoaderTests {
         )
         #expect(manager.fractionCompleted == 1)
     }
+
+    @Test
+    func `metadata(at:sources:progress:) returns the metadata of the file of each source`() async throws {
+        let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
+
+        let metadata = try await loader.metadata(
+            at: Self.bestiaries.location,
+            sources: ["MM", "TftYP"],
+            progress: progress(),
+        )
+        #expect(metadata.keys.sorted() == ["TftYP"])
+        #expect(metadata["TftYP"]?.dependencies == [.monster: ["MM", "MTF", "VGM"]])
+    }
+
+    @Test
+    func `metadata(at:sources:progress:) leaves out a source that has no file`() async throws {
+        let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
+
+        let metadata = try await loader.metadata(at: Self.bestiaries.location, sources: ["PHB"], progress: progress())
+        #expect(metadata.isEmpty)
+    }
+
+    @Test
+    func `metadata(at:sources:progress:) returns nothing for one file of every source`() async throws {
+        let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
+
+        let metadata = try await loader.metadata(
+            at: ContentFile<CreatureTemplates, CreatureTemplate>.creatureTemplates.location,
+            sources: ["PHB"],
+            progress: progress(),
+        )
+        #expect(metadata.isEmpty)
+    }
+
+    @Test
+    func `metadata(at:sources:progress:) completes its progress`() async throws {
+        let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
+
+        let manager = ProgressManager(totalCount: 1)
+        _ = try await loader.metadata(
+            at: Self.bestiaries.location,
+            sources: ["MM", "TftYP"],
+            progress: manager.subprogress(assigningCount: 1),
+        )
+        #expect(manager.fractionCompleted == 1)
+    }
 }
