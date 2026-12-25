@@ -11,7 +11,7 @@ import Foundation
 ///
 /// An origin is what the user gives the app, an address or something on this Mac. It only says where files are found;
 /// what they offer is learned by reading them.
-enum Origin: Equatable, Hashable, Sendable {
+enum Origin: Codable, Equatable, Hashable, Sendable {
     /// Copy of 5etools in a folder on this Mac.
     case folder(URL)
 

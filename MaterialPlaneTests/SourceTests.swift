@@ -67,4 +67,21 @@ struct SourceTests {
         let source = Source(unlistedSource: unlistedSource)
         #expect(source == Source(name: "Vecna Dossier", identifier: "VD", kind: .other))
     }
+
+    @Test(arguments: [
+        Source(
+            name: "Monster Manual (2025)",
+            identifier: "XMM",
+            kind: .book(.core),
+            published: Date(timeIntervalSinceReferenceDate: 0),
+            cover: .path("covers/XMM.webp"),
+            counts: [.monster: 503, .table: 16],
+        ),
+        Source(name: "Lost Mine of Phandelver", identifier: "LMoP", kind: .adventure(.supplement)),
+        Source(name: "Bestiary", identifier: "Beasts", kind: .other, path: "creature/Bestiary.json"),
+    ])
+    func `decodes as it was encoded`(source: Source) throws {
+        let data = try JSONEncoder().encode(source)
+        #expect(try JSONDecoder().decode(Source.self, from: data) == source)
+    }
 }

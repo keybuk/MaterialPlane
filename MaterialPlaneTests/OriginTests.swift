@@ -89,4 +89,20 @@ struct OriginTests {
         let url = Origin.site(siteURL).imageURL(path: "bestiary/tokens/MM/Goblin.webp")
         #expect(url?.absoluteString == "http://127.0.0.1:5050/img/bestiary/tokens/MM/Goblin.webp")
     }
+
+    @Test(arguments: [
+        Origin.folder(URL(filePath: "/Users/Shared/5etools")),
+        Origin.homebrewFile(URL(filePath: "/Users/Shared/Scarlet Citadel.json")),
+        Origin.homebrewRepository(GitHubRepository(owner: "octocat", name: "Hello-World"), branch: "master"),
+        Origin.repository(
+            GitHubRepository(owner: "octocat", name: "Hello-World"),
+            images: GitHubRepository(owner: "octocat", name: "Hello-Images"),
+            tag: "v2.42.0",
+        ),
+        Origin.site(URL(filePath: "/5etools")),
+    ])
+    func `decodes as it was encoded`(origin: Origin) throws {
+        let data = try JSONEncoder().encode(origin)
+        #expect(try JSONDecoder().decode(Origin.self, from: data) == origin)
+    }
 }
