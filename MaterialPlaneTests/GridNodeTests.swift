@@ -44,9 +44,9 @@ struct GridNodeDrawTests {
         let dungeon = Dungeon()
 
         try dungeon.addMaps([
-            Map(grid: CGRect(origin: CGPoint(x: 70, y: 0),
-                             size: .square(140)),
-                asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp"))),
+            Map(grid: CGRect(origin: CGPoint(x: 0, y: 0),
+                             size: .square(50)),
+                asset: .url(URL.resource("map-forest-cottage-32x18", extension: "png"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -67,9 +67,9 @@ struct GridNodeDrawTests {
         let dungeon = Dungeon()
 
         let keys = try dungeon.addMaps([
-            Map(grid: CGRect(origin: CGPoint(x: 28, y: 28),
-                             size: .square(56)),
-                asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp"))),
+            Map(grid: CGRect(origin: CGPoint(x: 0, y: 0),
+                             size: .square(50)),
+                asset: .url(URL.resource("map-forest-cottage-32x18", extension: "png"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -83,8 +83,8 @@ struct GridNodeDrawTests {
         let mapNode = try #require(scene.childNode(withName: keys[0].nodeName) as? MapNode)
         let gridNode = try #require(scene.gridNode(for: mapNode))
 
-        gridNode.rect = CGRect(origin: CGPoint(x: 70 - 28, y: 0 - 28),
-                               size: .square(20))
+        gridNode.rect = CGRect(origin: CGPoint(x: 25, y: 25),
+                               size: .square(25))
         scene.update(ProcessInfo.processInfo.systemUptime)
 
         // Snapshot the scene so we get the grid overlayed on the map, cropped to a reasonable size.
@@ -115,7 +115,7 @@ struct GridNodeInitTests {
     func `init(mapNode:) uses overlay color`() throws {
         let map = try Map(
             position: .zero,
-            asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp")),
+            asset: .url(URL.resource("map-forest-cottage-32x18", extension: "png")),
         )
         let mapNode = try MapNode(forKey: Dungeon.Key(), url: #require(map.asset).url)
         let gridNode = GridNode(mapNode: mapNode)
@@ -132,7 +132,7 @@ struct GridNodeMouseEventTests {
 
         let keys = try dungeon.addMaps([
             Map(position: .zero,
-                asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp"))),
+                asset: .url(URL.resource("map-forest-cottage-32x18", extension: "png"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -162,7 +162,7 @@ struct GridNodeMouseEventTests {
 
         let keys = try dungeon.addMaps([
             Map(position: .zero,
-                asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp"))),
+                asset: .url(URL.resource("map-forest-cottage-32x18", extension: "png"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -194,7 +194,7 @@ struct GridNodeMouseEventTests {
 
         let keys = try dungeon.addMaps([
             Map(position: .zero,
-                asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp"))),
+                asset: .url(URL.resource("map-forest-cottage-32x18", extension: "png"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -226,7 +226,7 @@ struct GridNodeMouseEventTests {
 
         let keys = try dungeon.addMaps([
             Map(position: .zero,
-                asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp"))),
+                asset: .url(URL.resource("map-forest-cottage-32x18", extension: "png"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -258,7 +258,7 @@ struct GridNodeMouseEventTests {
 
         let keys = try dungeon.addMaps([
             Map(position: .zero,
-                asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp"))),
+                asset: .url(URL.resource("map-forest-cottage-32x18", extension: "png"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -308,7 +308,7 @@ struct GridNodeMouseEventTests {
 
         let keys = try dungeon.addMaps([
             Map(position: .zero,
-                asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp"))),
+                asset: .url(URL.resource("map-forest-cottage-32x18", extension: "png"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -339,7 +339,7 @@ struct GridNodeMouseEventTests {
 
         let keys = try dungeon.addMaps([
             Map(position: .zero,
-                asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp"))),
+                asset: .url(URL.resource("map-forest-cottage-32x18", extension: "png"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -370,7 +370,7 @@ struct GridNodeMouseEventTests {
 
         let keys = try dungeon.addMaps([
             Map(position: .zero,
-                asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp"))),
+                asset: .url(URL.resource("map-forest-cottage-32x18", extension: "png"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -401,7 +401,7 @@ struct GridNodeMouseEventTests {
         let keys = try dungeon.addMaps([
             Map(grid: CGRect(origin: CGPoint(x: 28, y: 28),
                              size: .square(56)),
-                asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp"))),
+                asset: .url(URL.resource("map-forest-cottage-32x18", extension: "png"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -439,7 +439,7 @@ struct GridNodeUserInteractionTests {
 
         let keys = try dungeon.addMaps([
             Map(position: .zero,
-                asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp"))),
+                asset: .url(URL.resource("map-forest-cottage-32x18", extension: "png"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -462,7 +462,7 @@ struct GridNodeUserInteractionTests {
 
         let keys = try dungeon.addMaps([
             Map(position: .zero,
-                asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp"))),
+                asset: .url(URL.resource("map-forest-cottage-32x18", extension: "png"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -484,7 +484,7 @@ struct GridNodeUserInteractionTests {
 
         let keys = try dungeon.addMaps([
             Map(position: .zero,
-                asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp"))),
+                asset: .url(URL.resource("map-forest-cottage-32x18", extension: "png"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .player)

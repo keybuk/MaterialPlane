@@ -12,7 +12,7 @@ import Testing
 struct FileHandleDigestTests {
     @Test
     func `sha 256`() throws {
-        #expect(try FileHandle(forReadingFrom: URL.resource("map-winter-camp-day-23x16", extension: "webp"))
-            .sha256().digestString == "sha256:ed25f2600233282036bd5ae5e698257dbfed00176a127cf3f6244386584f7d94")
+        #expect(try FileHandle(forReadingFrom: URL.resource("map-forest-cottage-32x18", extension: "png"))
+            .sha256().digestString == "sha256:2cace650705c083471ff81e7e4e4958b9205df21d1050e051700c876bfb6af17")
     }
 }

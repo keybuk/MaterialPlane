@@ -14,7 +14,7 @@ import Testing
 struct MapFromURLTests {
     @Test
     func `init(fromSecurityScopedResource:) stages asset`() throws {
-        let url = try URL.resource("map-winter-camp-day-23x16", extension: "webp").securityScopedBookmark()
+        let url = try URL.resource("map-forest-cottage-32x18", extension: "png").securityScopedBookmark()
         let map = try Map(fromSecurityScopedResource: url)
         #expect(map.asset != nil)
         #expect(try #require(map.asset).name == url.lastPathComponent)
@@ -26,7 +26,7 @@ struct MapFromURLTests {
 
     @Test
     func `init(fromSecurityScopedResource:) sets default properties`() throws {
-        let url = try URL.resource("map-winter-camp-day-23x16", extension: "webp").securityScopedBookmark()
+        let url = try URL.resource("map-forest-cottage-32x18", extension: "png").securityScopedBookmark()
         let map = try Map(fromSecurityScopedResource: url)
         #expect(map.position == .zero)
         #expect(map.rotation == 0)

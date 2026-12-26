@@ -20,7 +20,7 @@ struct DungeonDocumentApplyTests {
         let dungeon = Dungeon()
         dungeon.gridSize = .square(25)
         dungeon.maps = try [
-            Dungeon.Key(): Map(asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp"))),
+            Dungeon.Key(): Map(asset: .url(URL.resource("map-forest-cottage-32x18", extension: "png"))),
         ]
         dungeon.tokens = try [
             Dungeon.Key(): Token(asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
@@ -86,7 +86,7 @@ struct DungeonDocumentApplyTests {
         let package = try TemporaryPackage(
             dungeon: JSONEncoder().encode(Dungeon.Snapshot()),
             maps: JSONEncoder().encode(maps),
-            mapFiles: ["camp.webp": URL.resource("map-winter-camp-day-23x16", extension: "webp")],
+            mapFiles: ["camp.webp": URL.resource("map-forest-cottage-32x18", extension: "png")],
             tokens: JSONEncoder().encode(tokens),
             tokenFiles: ["1__#$!@%!#__camp.webp": URL.resource("token-goblin-1024", extension: "webp")],
         )
@@ -147,7 +147,7 @@ struct DungeonDocumentSnapshotTests {
         dungeon.maps = try [
             Dungeon.Key(): Map(
                 position: CGPoint(x: 100, y: 200),
-                asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp")),
+                asset: .url(URL.resource("map-forest-cottage-32x18", extension: "png")),
             ),
         ]
         dungeon.tokens = try [
@@ -169,19 +169,19 @@ struct DungeonDocumentSnapshotTests {
         // Files keep the names of their originals, and are found where they are.
         #expect(snapshot.maps.keys == dungeon.maps.keys)
         #expect(snapshot.maps.values[0].position == dungeon.maps.values[0].position)
-        #expect(snapshot.maps.values[0].asset == .filename("map-winter-camp-day-23x16.webp"))
+        #expect(snapshot.maps.values[0].asset == .filename("map-forest-cottage-32x18.png"))
 
         #expect(snapshot.tokens.keys == dungeon.tokens.keys)
         #expect(snapshot.tokens.values[0].position == dungeon.tokens.values[0].position)
         #expect(snapshot.tokens.values[0].asset == .filename("token-goblin-1024.webp"))
 
         #expect(try snapshot.assetURLs == [
-            "map-winter-camp-day-23x16.webp": URL.resource("map-winter-camp-day-23x16", extension: "webp"),
+            "map-forest-cottage-32x18.png": URL.resource("map-forest-cottage-32x18", extension: "png"),
             "token-goblin-1024.webp": URL.resource("token-goblin-1024", extension: "webp"),
         ])
 
         // The dungeon keeps the assets it had.
-        #expect(try dungeon.maps.values[0].asset == .url(URL.resource("map-winter-camp-day-23x16", extension: "webp")))
+        #expect(try dungeon.maps.values[0].asset == .url(URL.resource("map-forest-cottage-32x18", extension: "png")))
         #expect(try dungeon.tokens.values[0].asset == .url(URL.resource("token-goblin-1024", extension: "webp")))
     }
 

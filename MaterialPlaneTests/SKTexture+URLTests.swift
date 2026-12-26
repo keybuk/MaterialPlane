@@ -13,9 +13,9 @@ import Testing
 struct SKTextureURLTests {
     @Test
     func `init(contentsOf:) works and maintains original image size`() throws {
-        let texture = try SKTexture(contentsOf: URL.resource("map-winter-camp-day-23x16", extension: "webp"))
+        let texture = try SKTexture(contentsOf: URL.resource("map-forest-cottage-32x18", extension: "png"))
         #expect(texture != nil)
-        #expect(texture?.size() == CGSize(width: 3220, height: 2240))
+        #expect(texture?.size() == CGSize(width: 1600, height: 900))
     }
 
     @Test

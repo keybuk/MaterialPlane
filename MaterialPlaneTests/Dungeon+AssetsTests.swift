@@ -112,7 +112,7 @@ struct DungeonAssetResolveTests {
     @Test
     func `resolve(_:) returns an asset with a URL as it is`() throws {
         let package = try TemporaryPackage(
-            assetFiles: ["token-goblin-1024.webp": URL.resource("map-winter-camp-day-23x16", extension: "webp")],
+            assetFiles: ["token-goblin-1024.webp": URL.resource("map-forest-cottage-32x18", extension: "png")],
         )
 
         let dungeon = Dungeon()
@@ -140,7 +140,7 @@ struct DungeonAssetStageTests {
     private func makeSavedDungeon() throws -> (Dungeon, TemporaryPackage) {
         let package = try TemporaryPackage(
             assetFiles: [
-                "map.webp": URL.resource("map-winter-camp-day-23x16", extension: "webp"),
+                "map.webp": URL.resource("map-forest-cottage-32x18", extension: "png"),
                 "token~2.webp": URL.resource("token-goblin-1024", extension: "webp"),
             ],
         )

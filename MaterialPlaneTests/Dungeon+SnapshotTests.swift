@@ -162,7 +162,7 @@ struct DungeonSnapshotInitTests {
         let maps: OrderedDictionary<Dungeon.Key, Map> = [
             Dungeon.Key(): Map(
                 position: CGPoint(x: 100, y: 200),
-                asset: .filename("map.webp"),
+                asset: .filename("map.png"),
             ),
         ]
 
@@ -182,7 +182,7 @@ struct DungeonSnapshotInitTests {
 
         let package = try TemporaryPackage(
             assetFiles: [
-                "map.webp": URL.resource("map-winter-camp-day-23x16", extension: "webp"),
+                "map.png": URL.resource("map-forest-cottage-32x18", extension: "png"),
                 "token.webp": URL.resource("token-goblin-1024", extension: "webp"),
             ],
             cameras: JSONEncoder().encode(snapshot.cameras),
@@ -242,7 +242,7 @@ struct DungeonSnapshotInitTests {
         let package = try TemporaryPackage(
             dungeon: JSONEncoder().encode(Dungeon.Snapshot()),
             maps: JSONEncoder().encode(maps),
-            mapFiles: ["camp.webp": URL.resource("map-winter-camp-day-23x16", extension: "webp")],
+            mapFiles: ["camp.webp": URL.resource("map-forest-cottage-32x18", extension: "png")],
             tokens: JSONEncoder().encode(tokens),
             tokenFiles: ["1__#$!@%!#__camp.webp": URL.resource("token-goblin-1024", extension: "webp")],
         )
@@ -410,7 +410,7 @@ struct DungeonSnapshotWriteTests {
         dungeon.maps = try [
             Dungeon.Key(): Map(
                 position: CGPoint(x: 100, y: 200),
-                asset: .url(URL.resource("map-winter-camp-day-23x16", extension: "webp")),
+                asset: .url(URL.resource("map-forest-cottage-32x18", extension: "png")),
             ),
         ]
         dungeon.tokens = try [
@@ -499,12 +499,12 @@ struct DungeonSnapshotWriteTests {
 
         let token = dungeon.tokens.values[0]
         let package = try TemporaryPackage(
-            assetFiles: [#require(token.asset).name: URL.resource("map-winter-camp-day-23x16", extension: "webp")],
+            assetFiles: [#require(token.asset).name: URL.resource("map-forest-cottage-32x18", extension: "png")],
         )
         try snapshot.write(to: package.url)
 
         #expect(try Data(contentsOf: package.url(.assetsDir, #require(token.asset).name))
-            == Data(contentsOf: URL.resource("map-winter-camp-day-23x16", extension: "webp")))
+            == Data(contentsOf: URL.resource("map-forest-cottage-32x18", extension: "png")))
     }
 
     @Test
