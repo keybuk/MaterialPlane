@@ -100,7 +100,8 @@ swiftformat --lint .
 - After a merge, GitHub may or may not restack the branches above by itself. Fetch, compare, and reset local branches
   to the remote before doing anything; its restack push does start CI, but the runs can take ten minutes to appear.
 - Scotty merges by rebase (`PUT pulls/N/merge` with `merge_method=rebase` when he asks you to); the repository has no
-  auto-merge.
+  auto-merge. A pull request in a stack refuses that with HTTP 403: use `PUT pulls/N/merge-async` with
+  `merge_method=rebase` and `sha=<head>`, which answers 202 and merges within a minute.
 
 ### Reviews
 
