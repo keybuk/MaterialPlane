@@ -76,14 +76,14 @@ struct ManifestTests {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
 
         let manifest = try await Manifest(
-            sources: ["TftYP"],
+            sources: ["$MP"],
             locations: [Self.bestiaries],
             loader: loader,
             progress: ProgressManager(totalCount: 1).subprogress(assigningCount: 1),
         )
-        #expect(manifest.sources == ["TftYP"])
-        #expect(manifest.requirements == ["TftYP": ["MM", "MTF", "VGM"], "MM": [], "MTF": [], "VGM": []])
-        #expect(manifest.requiredSources == ["MM", "MTF", "VGM"])
+        #expect(manifest.sources == ["$MP"])
+        #expect(manifest.requirements == ["$MP": ["MM"], "MM": []])
+        #expect(manifest.requiredSources == ["MM"])
     }
 
     @Test

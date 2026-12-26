@@ -3,8 +3,6 @@
 		"dependencies": {
 			"monster": [
 				"MM",
-				"VGM",
-				"MTF"
 			]
 		},
 		"internalCopies": [
@@ -12,22 +10,17 @@
 		],
 		"otherSources": {
 			"monster": {
-				"MM": "TftYP",
-				"VGM": "TftYP",
-				"MTF": "TftYP"
+				"MM": "$MP",
 			}
 		}
 	},
 	"monster": [
 		{
-			"name": "Ashdra",
+			"name": "Marty",
 			"isNpc": true,
 			"isNamedCreature": true,
-			"source": "TftYP",
-			"page": 158,
-			"referenceSources": [
-				"TftYP-DiT"
-			],
+			"source": "$MP",
+			"page": 10,
 			"_copy": {
 				"name": "Commoner",
 				"source": "MM",

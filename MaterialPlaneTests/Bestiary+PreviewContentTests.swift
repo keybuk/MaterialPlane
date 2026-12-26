@@ -34,8 +34,8 @@ struct BestiaryPreviewContentTests {
 
     @Test
     func `previews resolve copies from another bestiary with templates`() throws {
-        let bestiary = try #require(Bestiary.previews["TftYP"])
-        let copy = try #require(bestiary.creature.first { $0.name == "Ashdra" })
+        let bestiary = try #require(Bestiary.previews["$MP"])
+        let copy = try #require(bestiary.creature.first { $0.name == "Marty" })
         let parent = Creature.preview("Commoner", source: "MM")
         #expect(copy.hitPoints == parent.hitPoints)
         #expect(copy.languages != parent.languages)

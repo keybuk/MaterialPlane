@@ -166,13 +166,13 @@ struct ContentLoaderTests {
 
         let contents = try await loader.load(
             .creatures,
-            sources: ["TftYP"],
+            sources: ["$MP"],
             templates: [drow.uid: drow],
             parents: { _ in [:] },
             progress: progress(),
         )
-        #expect(contents.keys.sorted() == ["MM", "TftYP"])
-        #expect(contents["TftYP"]?.map(\.name) == ["Ashdra"])
+        #expect(contents.keys.sorted() == ["$MP", "MM"])
+        #expect(contents["$MP"]?.map(\.name) == ["Marty"])
         #expect(contents["MM"]?.contains { $0.name == "Mage" } == true)
     }
 
@@ -185,7 +185,7 @@ struct ContentLoaderTests {
 
         let contents = try await loader.load(
             .creatures,
-            sources: ["TftYP"],
+            sources: ["$MP"],
             templates: [drow.uid: drow],
             parents: { sources in
                 #expect(sources == ["MM"])
@@ -193,8 +193,8 @@ struct ContentLoaderTests {
             },
             progress: progress(),
         )
-        #expect(contents.keys.sorted() == ["TftYP"])
-        #expect(contents["TftYP"]?.map(\.name) == ["Ashdra"])
+        #expect(contents.keys.sorted() == ["$MP"])
+        #expect(contents["$MP"]?.map(\.name) == ["Marty"])
     }
 
     @Test
@@ -202,9 +202,9 @@ struct ContentLoaderTests {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
 
         let error = try await #require(throws: ContentLoaderError.self) {
-            try await loader.load(.creatures, sources: ["TftYP"], parents: { _ in [:] }, progress: progress())
+            try await loader.load(.creatures, sources: ["$MP"], parents: { _ in [:] }, progress: progress())
         }
-        #expect(error.path == "\(Bestiary.jsonBasePath)/bestiary-tftyp.json")
+        #expect(error.path == "\(Bestiary.jsonBasePath)/bestiary-$mp.json")
         #expect(error.underlyingError is UnresolvedCopiesError)
     }
 
@@ -217,7 +217,7 @@ struct ContentLoaderTests {
         let manager = ProgressManager(totalCount: 1)
         _ = try await loader.load(
             .creatures,
-            sources: ["TftYP"],
+            sources: ["$MP"],
             templates: [drow.uid: drow],
             parents: { _ in [:] },
             progress: manager.subprogress(assigningCount: 1),
@@ -231,11 +231,11 @@ struct ContentLoaderTests {
 
         let metadata = try await loader.metadata(
             at: Self.bestiaries.location,
-            sources: ["MM", "TftYP"],
+            sources: ["MM", "$MP"],
             progress: progress(),
         )
-        #expect(metadata.keys.sorted() == ["TftYP"])
-        #expect(metadata["TftYP"]?.dependencies == [.monster: ["MM", "MTF", "VGM"]])
+        #expect(metadata.keys.sorted() == ["$MP"])
+        #expect(metadata["$MP"]?.dependencies == [.monster: ["MM"]])
     }
 
     @Test
@@ -265,7 +265,7 @@ struct ContentLoaderTests {
         let manager = ProgressManager(totalCount: 1)
         _ = try await loader.metadata(
             at: Self.bestiaries.location,
-            sources: ["MM", "TftYP"],
+            sources: ["MM", "$MP"],
             progress: manager.subprogress(assigningCount: 1),
         )
         #expect(manager.fractionCompleted == 1)
