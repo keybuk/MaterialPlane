@@ -25,7 +25,7 @@ struct SearchIndexCodableTests {
 
         let searchIndex = try JSONDecoder().decode(SearchIndex.self, from: Data(json.utf8))
         #expect(searchIndex.records == [
-            SearchIndex.Record(entity: .monster, name: "Goblin Boss", page: 143, source: "XMM"),
+            SearchIndex.Record(entity: .creature, name: "Goblin Boss", page: 143, source: "XMM"),
             SearchIndex.Record(entity: .spell, name: "Fireball", page: 274, source: "XPHB"),
         ])
     }
@@ -62,8 +62,8 @@ struct SearchIndexCodableTests {
     }
 
     @Test(arguments: [
-        (1, Entity.monster),
-        (8, Entity.optionalfeature),
+        (1, Entity.creature),
+        (8, Entity.optionalFeature),
         (21, Entity.disease),
         (25, Entity.table),
         (56, Entity.vehicleUpgrade),

@@ -65,7 +65,7 @@ struct HomebrewIndexDataTests {
             ),
             "adventure/Adult Swim; Tigtone & The Never-Stopping Prophecy.json": HomebrewIndex.File(
                 added: Date(timeIntervalSince1970: 1_706_971_134),
-                entities: [.adventure, .monster],
+                entities: [.adventure, .creature],
                 modified: Date(timeIntervalSince1970: 1_791_576_245),
                 names: ["Tigtone & the Never-Stopping Prophecy"],
                 published: Date(timeIntervalSince1970: 1_604_361_600),

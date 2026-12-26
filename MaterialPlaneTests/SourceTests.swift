@@ -75,7 +75,7 @@ struct SourceTests {
             kind: .book(.core),
             published: Date(timeIntervalSinceReferenceDate: 0),
             cover: .path("covers/XMM.webp"),
-            counts: [.monster: 503, .table: 16],
+            counts: [.creature: 503, .table: 16],
         ),
         Source(name: "Lost Mine of Phandelver", identifier: "LMoP", kind: .adventure(.supplement)),
         Source(name: "Bestiary", identifier: "Beasts", kind: .other, path: "creature/Bestiary.json"),

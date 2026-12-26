@@ -16,7 +16,7 @@ struct SourceIndexTests {
         identifier: "XMM",
         kind: .book(.core),
         published: Date(timeIntervalSinceReferenceDate: 0),
-        counts: [.monster: 503],
+        counts: [.creature: 503],
     )
 
     @Test

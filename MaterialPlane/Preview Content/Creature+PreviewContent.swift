@@ -10,7 +10,7 @@ import FifthEdition
 extension Creature {
     /// Creatures in the preview content, sorted by name and then source.
     static let previews: [Creature] = Bestiary.previews.values
-        .flatMap(\.creature)
+        .flatMap(\.creatures)
         .sorted { ($0.name, $0.source) < ($1.name, $1.source) }
 
     /// Returns the creature in the preview content with the given name and source.

@@ -16,7 +16,7 @@ extension Bestiary {
     static let previews: [String: Bestiary] = {
         let templates = CreatureTemplates(previewContentPath: CreatureTemplates.jsonPath)
         var configuration = CopyDecodingConfiguration<Creature>(
-            templates: Dictionary(templates.template.map { ($0.uid, $0) }, uniquingKeysWith: { first, _ in first }),
+            templates: Dictionary(templates.templates.map { ($0.uid, $0) }, uniquingKeysWith: { first, _ in first }),
         )
 
         // A bestiary whose creatures copy those of another is decoded again once the other has been.
@@ -40,7 +40,7 @@ extension Bestiary {
                 )
             }
 
-            for creature in decoded.values.flatMap(\.creature) {
+            for creature in decoded.values.flatMap(\.creatures) {
                 configuration.parents[creature.uid] = creature
             }
             previews.merge(decoded) { _, decoded in decoded }

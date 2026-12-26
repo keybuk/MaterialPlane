@@ -45,7 +45,7 @@ extension Catalog {
         let counts = searchIndex.counts
 
         // Books and adventures are listed whether or not the index knows them.
-        let listed = (books.book.map(Source.init(book:)) + adventures.adventure.map(Source.init(adventure:)))
+        let listed = (books.books.map(Source.init(book:)) + adventures.adventures.map(Source.init(adventure:)))
             .reduce(into: [Source]()) { sources, source in
                 if !sources.contains(where: { $0.identifier == source.identifier }) {
                     sources.append(source)

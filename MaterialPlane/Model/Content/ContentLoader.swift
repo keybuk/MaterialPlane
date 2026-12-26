@@ -247,7 +247,7 @@ actor ContentLoader {
             }
 
             // Look for the parents in sources that haven't been looked in, first among what is already known.
-            let missingSources = Set(unresolved.values.flatMap(\.uids).map(\.source))
+            let missingSources = Set(unresolved.values.flatMap { $0.sources.values.joined() })
                 .subtracting(readSources)
                 .subtracting(knownSources)
             let knownParents: [UID: Content] = if missingSources.isEmpty {

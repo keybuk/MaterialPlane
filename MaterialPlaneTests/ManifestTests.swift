@@ -50,7 +50,7 @@ struct ManifestTests {
     @Test
     func `require(_:for:) adds the dependencies of every kind`() {
         var manifest = Manifest(sources: ["A"])
-        manifest.require(Meta(dependencies: [.monster: ["B"], .spell: ["C"]]), for: "A")
+        manifest.require(Meta(dependencies: [.creature: ["B"], .spell: ["C"]]), for: "A")
 
         #expect(manifest.requirements == ["A": ["B", "C"]])
     }
@@ -58,7 +58,7 @@ struct ManifestTests {
     @Test
     func `require(_:for:) adds the sources that hold content of the source`() {
         var manifest = Manifest(sources: ["A"])
-        manifest.require(Meta(otherSources: [.monster: ["B": "A"]]), for: "A")
+        manifest.require(Meta(otherSources: [.creature: ["B": "A"]]), for: "A")
 
         #expect(manifest.requirements == ["A": ["B"]])
     }
@@ -66,7 +66,7 @@ struct ManifestTests {
     @Test
     func `require(_:for:) leaves out the source itself`() {
         var manifest = Manifest(sources: ["A"])
-        manifest.require(Meta(dependencies: [.monster: ["A", "B"]]), for: "A")
+        manifest.require(Meta(dependencies: [.creature: ["A", "B"]]), for: "A")
 
         #expect(manifest.requirements == ["A": ["B"]])
     }

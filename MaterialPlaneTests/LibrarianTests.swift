@@ -78,17 +78,17 @@ struct LibrarianTests {
         )
         try await librarian.stage(
             [Creature.preview("Goblin Warrior", source: "XMM"), Creature.preview("Goblin Boss", source: "XMM")],
-            entity: .monster,
+            entity: .creature,
             for: sourceID,
         )
         try await librarian.skip([.spell], for: sourceID)
 
         let modelContext = ModelContext(modelContainer)
-        #expect(try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .monster)).isEmpty)
+        #expect(try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .creature)).isEmpty)
 
         try await librarian.commit([sourceID])
 
-        let entityIndexes = try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .monster))
+        let entityIndexes = try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .creature))
         #expect(entityIndexes.map(\.name) == ["Goblin Boss", "Goblin Warrior"])
 
         let sourceIndex = try #require(modelContext.fetch(SourceIndex.fetchDescriptorForImported()).first)
@@ -108,7 +108,7 @@ struct LibrarianTests {
             requirements: [],
             from: originID,
         )
-        try await librarian.stage([Creature.preview("Goblin Warrior", source: "XMM")], entity: .monster, for: firstID)
+        try await librarian.stage([Creature.preview("Goblin Warrior", source: "XMM")], entity: .creature, for: firstID)
         try await librarian.commit([firstID])
 
         let otherID = try await librarian.index(of: .site(URL(filePath: "/other")))
@@ -119,7 +119,7 @@ struct LibrarianTests {
             requirements: [],
             from: otherID,
         )
-        try await librarian.stage([Creature.preview("Goblin Boss", source: "XMM")], entity: .monster, for: secondID)
+        try await librarian.stage([Creature.preview("Goblin Boss", source: "XMM")], entity: .creature, for: secondID)
 
         let modelContext = ModelContext(modelContainer)
         #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.version) == ["1"])
@@ -128,7 +128,7 @@ struct LibrarianTests {
 
         #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.version) == ["2"])
         #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForStaged()).isEmpty)
-        #expect(try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .monster)).map(\.name) == ["Goblin Boss"])
+        #expect(try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .creature)).map(\.name) == ["Goblin Boss"])
         #expect(try modelContext.fetchCount(FetchDescriptor<EntityIndex>()) == 1)
     }
 
@@ -145,7 +145,7 @@ struct LibrarianTests {
             requirements: [],
             from: originID,
         )
-        try await librarian.stage([Creature.preview("Goblin Warrior", source: "XMM")], entity: .monster, for: firstID)
+        try await librarian.stage([Creature.preview("Goblin Warrior", source: "XMM")], entity: .creature, for: firstID)
         try await librarian.commit([firstID])
 
         let secondID = try await librarian.stage(
@@ -155,7 +155,7 @@ struct LibrarianTests {
             requirements: [],
             from: originID,
         )
-        try await librarian.stage([Creature.preview("Goblin Boss", source: "XMM")], entity: .monster, for: secondID)
+        try await librarian.stage([Creature.preview("Goblin Boss", source: "XMM")], entity: .creature, for: secondID)
         try await librarian.discard([secondID, firstID])
 
         let modelContext = ModelContext(modelContainer)
@@ -177,7 +177,7 @@ struct LibrarianTests {
             requirements: [],
             from: originID,
         )
-        try await librarian.stage([Creature.preview("Goblin Warrior", source: "XMM")], entity: .monster, for: sourceID)
+        try await librarian.stage([Creature.preview("Goblin Warrior", source: "XMM")], entity: .creature, for: sourceID)
         try await librarian.commit([sourceID])
 
         try await librarian.remove("XMM")
@@ -204,11 +204,11 @@ struct LibrarianTests {
         let mmID = try await librarian.stage(Self.mm, version: nil, isRequired: false, requirements: [], from: originID)
         let goblin = Creature.preview("Goblin Warrior", source: "XMM")
         let beholder = Creature.preview("Beholder", source: "MM")
-        try await librarian.stage([goblin], entity: .monster, for: xmmID)
-        try await librarian.stage([beholder], entity: .monster, for: mmID)
+        try await librarian.stage([goblin], entity: .creature, for: xmmID)
+        try await librarian.stage([beholder], entity: .creature, for: mmID)
         try await librarian.commit([xmmID, mmID])
 
-        let parents = try await librarian.parents(of: .monster, in: ["XMM"], as: Creature.self)
+        let parents = try await librarian.parents(of: .creature, in: ["XMM"], as: Creature.self)
         #expect(parents == [goblin.uid: goblin])
     }
 
@@ -250,7 +250,7 @@ struct LibrarianTests {
         await #expect(throws: LibrarianError.self) {
             try await librarian.stage(
                 [Creature.preview("Goblin Warrior", source: "XMM")],
-                entity: .monster,
+                entity: .creature,
                 for: sourceID,
             )
         }

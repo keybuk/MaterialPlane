@@ -63,7 +63,7 @@ struct CatalogHomebrewIndexTests {
         let homebrewIndex = HomebrewIndex(
             files: [
                 "adventure/Adventure.json": HomebrewIndex.File(entities: [.adventure, .book], sources: ["A"]),
-                "book/Book.json": HomebrewIndex.File(entities: [.book, .monster], sources: ["B", "C"]),
+                "book/Book.json": HomebrewIndex.File(entities: [.book, .creature], sources: ["B", "C"]),
             ],
             publications: [
                 HomebrewIndex.Publication(name: "Adventure", id: "A", source: "A"),

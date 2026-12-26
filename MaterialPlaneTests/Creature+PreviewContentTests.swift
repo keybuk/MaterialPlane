@@ -12,7 +12,7 @@ import Testing
 struct CreaturePreviewContentTests {
     @Test
     func `previews come from every bestiary`() {
-        let count = Bestiary.previews.values.reduce(0) { $0 + $1.creature.count }
+        let count = Bestiary.previews.values.reduce(0) { $0 + $1.creatures.count }
         #expect(Creature.previews.count == count)
     }
 
