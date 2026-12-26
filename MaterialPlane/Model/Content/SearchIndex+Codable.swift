@@ -53,18 +53,18 @@ extension SearchIndex.Record: DecodableWithConfiguration {
         // Categories are numbered by `Parser.CAT_ID_TO_PROP` in the `js/parser.js` of 5etools. A category with no
         // content of its own, or that is newer than this list, has no entity.
         entity = switch try container.decode(Int.self, forKey: .category) {
-        case 1: .monster
+        case 1: .creature
         case 2: .spell
         case 3: .background
         case 4: .item
         case 5: .class
         case 6: .condition
         case 7: .feat
-        case 8, 22, 23, 26, 27, 28, 29, 32, 33, 34, 37, 38, 39: .optionalfeature
+        case 8, 22, 23, 26, 27, 28, 29, 32, 33, 34, 37, 38, 39: .optionalFeature
         case 9: .psionic
-        case 10: .race
+        case 10: .species
         case 11: .reward
-        case 12: .variantrule
+        case 12: .rule
         case 13: .adventure
         case 14: .deity
         case 15: .object
@@ -83,7 +83,7 @@ extension SearchIndex.Record: DecodableWithConfiguration {
         case 43: .language
         case 44: .book
         case 46: .legendaryGroup
-        case 47: .charoption
+        case 47: .characterOption
         case 48: .recipe
         case 49: .status
         case 50: .skill

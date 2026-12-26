@@ -189,7 +189,7 @@ final actor Importer {
 
             // TODO: Don't fail entire import for a single creature, or even whole book.
             let bestiary = try archive.extract(bestiaryEntry, as: Bestiary.self)
-            for creature in bestiary.creature {
+            for creature in bestiary.creatures {
                 guard await contentIndexActor.importCreature(creature) else {
                     throw ImportError.encodingError
                 }

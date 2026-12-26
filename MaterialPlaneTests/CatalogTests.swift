@@ -41,7 +41,7 @@ struct CatalogTests {
             adventures: JSONDecoder().decode(Adventures.self, from: Data(Self.adventuresJSON.utf8)),
             unlistedSources: UnlistedSources(),
             searchIndex: SearchIndex(records: [
-                SearchIndex.Record(entity: .monster, name: "Vecna the Archlich", source: "VD"),
+                SearchIndex.Record(entity: .creature, name: "Vecna the Archlich", source: "VD"),
                 SearchIndex.Record(entity: .item, name: "Bag of Scolding", source: "HAT-LMI"),
             ]),
         )
@@ -81,12 +81,12 @@ struct CatalogTests {
             adventures: [],
             unlistedSources: UnlistedSources(),
             searchIndex: SearchIndex(records: [
-                SearchIndex.Record(entity: .monster, name: "Goblin Boss", page: 143, source: "XMM"),
-                SearchIndex.Record(entity: .monster, name: "Goblin Warrior", page: 142, source: "XMM"),
+                SearchIndex.Record(entity: .creature, name: "Goblin Boss", page: 143, source: "XMM"),
+                SearchIndex.Record(entity: .creature, name: "Goblin Warrior", page: 142, source: "XMM"),
             ]),
         )
 
-        #expect(catalog.sources.map(\.counts) == [[.monster: 2], [:]])
+        #expect(catalog.sources.map(\.counts) == [[.creature: 2], [:]])
     }
 
     @Test
@@ -98,8 +98,8 @@ struct CatalogTests {
             adventures: [],
             unlistedSources: UnlistedSources(),
             searchIndex: SearchIndex(records: [
-                SearchIndex.Record(entity: .monster, name: "Vecna the Archlich", source: "VD"),
-                SearchIndex.Record(entity: .monster, name: "Owlbear", source: "Unknown"),
+                SearchIndex.Record(entity: .creature, name: "Vecna the Archlich", source: "VD"),
+                SearchIndex.Record(entity: .creature, name: "Owlbear", source: "Unknown"),
             ]),
         )
 

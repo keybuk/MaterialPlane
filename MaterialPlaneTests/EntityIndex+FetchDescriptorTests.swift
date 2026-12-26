@@ -29,7 +29,7 @@ struct EntityIndexFetchDescriptorTests {
         modelContainer.mainContext.insert(sourceIndex)
         for name in ["Goblin Warrior", "Goblin Boss"] {
             try sourceIndex.entityIndexes
-                .append(EntityIndex(Creature.preview(name, source: "XMM"), entity: .monster))
+                .append(EntityIndex(Creature.preview(name, source: "XMM"), entity: .creature))
         }
         try modelContainer.mainContext.save()
 
@@ -40,7 +40,7 @@ struct EntityIndexFetchDescriptorTests {
     func `fetchDescriptor(entity:) is the imported content of that kind by name`() throws {
         let modelContainer = try Self.modelContainer(isImported: true)
 
-        let entityIndexes = try modelContainer.mainContext.fetch(EntityIndex.fetchDescriptor(entity: .monster))
+        let entityIndexes = try modelContainer.mainContext.fetch(EntityIndex.fetchDescriptor(entity: .creature))
         #expect(entityIndexes.map(\.name) == ["Goblin Boss", "Goblin Warrior"])
     }
 
@@ -56,7 +56,7 @@ struct EntityIndexFetchDescriptorTests {
     func `fetchDescriptor(entity:) is empty for a staged source`() throws {
         let modelContainer = try Self.modelContainer(isImported: false)
 
-        let entityIndexes = try modelContainer.mainContext.fetch(EntityIndex.fetchDescriptor(entity: .monster))
+        let entityIndexes = try modelContainer.mainContext.fetch(EntityIndex.fetchDescriptor(entity: .creature))
         #expect(entityIndexes.isEmpty)
     }
 
@@ -64,7 +64,7 @@ struct EntityIndexFetchDescriptorTests {
     func `fetchDescriptor(entity:) is empty for a source in an older format`() throws {
         let modelContainer = try Self.modelContainer(isImported: true, format: SourceIndex.currentFormat - 1)
 
-        let entityIndexes = try modelContainer.mainContext.fetch(EntityIndex.fetchDescriptor(entity: .monster))
+        let entityIndexes = try modelContainer.mainContext.fetch(EntityIndex.fetchDescriptor(entity: .creature))
         #expect(entityIndexes.isEmpty)
     }
 
@@ -73,7 +73,7 @@ struct EntityIndexFetchDescriptorTests {
         let modelContainer = try Self.modelContainer(isImported: true)
 
         let entityIndexes = try modelContainer.mainContext
-            .fetch(EntityIndex.fetchDescriptor(entity: .monster, name: "Goblin Boss", source: "XMM"))
+            .fetch(EntityIndex.fetchDescriptor(entity: .creature, name: "Goblin Boss", source: "XMM"))
         #expect(entityIndexes.map(\.name) == ["Goblin Boss"])
     }
 
@@ -82,7 +82,7 @@ struct EntityIndexFetchDescriptorTests {
         let modelContainer = try Self.modelContainer(isImported: true)
 
         let entityIndexes = try modelContainer.mainContext
-            .fetch(EntityIndex.fetchDescriptor(entity: .monster, name: "Goblin Boss", source: "MM"))
+            .fetch(EntityIndex.fetchDescriptor(entity: .creature, name: "Goblin Boss", source: "MM"))
         #expect(entityIndexes.isEmpty)
     }
 
@@ -91,7 +91,7 @@ struct EntityIndexFetchDescriptorTests {
         let modelContainer = try Self.modelContainer(isImported: false)
 
         let entityIndexes = try modelContainer.mainContext
-            .fetch(EntityIndex.fetchDescriptor(entity: .monster, name: "Goblin Boss", source: "XMM"))
+            .fetch(EntityIndex.fetchDescriptor(entity: .creature, name: "Goblin Boss", source: "XMM"))
         #expect(entityIndexes.isEmpty)
     }
 }

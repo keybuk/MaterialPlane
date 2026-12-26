@@ -10,7 +10,7 @@ import FifthEdition
 extension CopyingContentFile where File == Backgrounds, Content == Background {
     /// Backgrounds.
     static var backgrounds: Self {
-        Self(entity: .background, location: .shared(path: Backgrounds.jsonPath), contents: \.background)
+        Self(entity: .background, location: .shared(path: Backgrounds.jsonPath), contents: \.backgrounds)
     }
 }
 
@@ -18,9 +18,9 @@ extension CopyingContentFile where File == Bestiary, Content == Creature {
     /// Creatures, which may also apply the templates of ``ContentFile/creatureTemplates``.
     static var creatures: Self {
         Self(
-            entity: .monster,
+            entity: .creature,
             location: .indexed(indexPath: Bestiary.jsonIndexPath, basePath: Bestiary.jsonBasePath),
-            contents: \.creature,
+            contents: \.creatures,
         )
     }
 }
@@ -28,7 +28,7 @@ extension CopyingContentFile where File == Bestiary, Content == Creature {
 extension CopyingContentFile where File == Feats, Content == Feat {
     /// Feats.
     static var feats: Self {
-        Self(entity: .feat, location: .shared(path: Feats.jsonPath), contents: \.feat)
+        Self(entity: .feat, location: .shared(path: Feats.jsonPath), contents: \.feats)
     }
 }
 
@@ -38,7 +38,7 @@ extension CopyingContentFile where File == LegendaryGroups, Content == Legendary
         Self(
             entity: .legendaryGroup,
             location: .shared(path: LegendaryGroups.jsonPath),
-            contents: \.legendaryGroup,
+            contents: \.legendaryGroups,
         )
     }
 }

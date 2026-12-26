@@ -13,9 +13,9 @@ import Testing
 struct ContentLoaderTests {
     /// Creatures as they are read without resolving copies, to load from files that are found in an index.
     static let bestiaries = ContentFile<Bestiary, Creature>(
-        entity: .monster,
+        entity: .creature,
         location: .indexed(indexPath: Bestiary.jsonIndexPath, basePath: Bestiary.jsonBasePath),
-        contents: \.creature,
+        contents: \.creatures,
     )
 
     /// Cache of its own for each test, so that tests don't share fetched files.
@@ -181,7 +181,7 @@ struct ContentLoaderTests {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
         let templates = try await loader.load(.creatureTemplates, sources: ["PHB"], progress: progress())
         let drow = try #require(templates["PHB"]?.first)
-        let creatures = try #require(Bestiary.previews["MM"]?.creature)
+        let creatures = try #require(Bestiary.previews["MM"]?.creatures)
 
         let contents = try await loader.load(
             .creatures,
@@ -235,7 +235,7 @@ struct ContentLoaderTests {
             progress: progress(),
         )
         #expect(metadata.keys.sorted() == ["$MP"])
-        #expect(metadata["$MP"]?.dependencies == [.monster: ["MM"]])
+        #expect(metadata["$MP"]?.dependencies == [.creature: ["MM"]])
     }
 
     @Test
