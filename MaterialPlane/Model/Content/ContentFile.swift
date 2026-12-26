@@ -7,19 +7,14 @@
 
 import FifthEdition
 
-/// One kind of content, and the 5etools files that hold it.
+/// One kind of content, in the 5etools files of its container.
 ///
 /// This is all that ``ContentLoader`` needs to know to load a kind of content, so adding a kind to the importer is a
-/// constant in an extension and no new loading code. A file that holds several kinds has one of these for each.
+/// constant in an extension and no new loading code. FifthEdition says where the files of the container are found. A
+/// container that holds several kinds has one of these for each.
 ///
 /// Content that may be a copy of other content has a ``CopyingContentFile`` instead.
-struct ContentFile<File: Decodable & Sendable, Content: PublishedContent & Sendable>: Sendable {
-    /// Kind of content.
-    var entity: Entity
-
-    /// Where the files are found.
-    var location: ContentFileLocation
-
+struct ContentFile<File: ContentContainer & Decodable, Content: PublishedContent & Sendable>: Sendable {
     /// Content of a file.
     var contents: any KeyPath<File, [Content]> & Sendable
 }
