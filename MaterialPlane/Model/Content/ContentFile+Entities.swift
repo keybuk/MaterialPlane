@@ -91,13 +91,6 @@ extension ContentFile where File == Skills, Content == Skill.Rules {
     }
 }
 
-extension ContentFile where File == Spells, Content == Spell {
-    /// Spells.
-    static var spells: Self {
-        Self(contents: \.spells)
-    }
-}
-
 extension ContentFile where File == ConditionsAndDiseases, Content == Status.Rules {
     /// Rules for the statuses.
     static var statuses: Self {

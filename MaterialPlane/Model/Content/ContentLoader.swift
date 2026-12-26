@@ -169,9 +169,9 @@ actor ContentLoader {
     /// - Parameters:
     ///   - file: Kind of content, and the files that hold it.
     ///   - sources: Identifiers of the sources to load the content of.
-    ///   - templates: Templates that copies may apply, by identity.
-    ///   - parents: Returns the content already known of the sources it is given, by identity, such as that of
-    ///     sources imported earlier.
+    ///   - configuration: Configuration to start from, which holds the templates that copies may apply.
+    ///   - parents: Returns a container of the content already known of the sources it is given, such as that of
+    ///     sources imported earlier, or `nil` when nothing is known of them.
     ///   - progress: Progress of the load, in files.
     /// - Returns: Content by source identifier, with every copy resolved. As well as the sources asked for, this
     ///   holds each source whose file had to be read for the parents in it. A source the files hold nothing for is
@@ -182,12 +182,12 @@ actor ContentLoader {
     func load<File, Content>(
         _ file: CopyingContentFile<File, Content>,
         sources: Set<String>,
-        templates: [UID: Content.Template] = [:],
-        parents: @Sendable (Set<String>) async throws -> [UID: Content],
+        configuration: File.DecodingConfiguration = File.emptyConfiguration,
+        parents: @Sendable (Set<String>) async throws -> File?,
         progress: consuming Subprogress,
     ) async throws -> [String: [Content]] {
         let manager = progress.start(totalCount: nil)
-        var configuration = CopyDecodingConfiguration<Content>(templates: templates)
+        var configuration = configuration
         var contents: [String: [Content]] = [:]
 
         // Sources whose parents have been looked for, and whose files are read, so that neither is done twice.
@@ -234,11 +234,9 @@ actor ContentLoader {
             var unresolved: [String: UnresolvedCopiesError] = [:]
             for (path, decodedFile, error) in decoded {
                 if let decodedFile {
-                    for content in decodedFile[keyPath: file.contents] {
-                        configuration.parents[content.uid] = content
-                        if readSources.contains(content.source) {
-                            contents[content.source, default: []].append(content)
-                        }
+                    decodedFile.addParents(to: &configuration)
+                    for content in decodedFile[keyPath: file.contents] where readSources.contains(content.source) {
+                        contents[content.source, default: []].append(content)
                     }
                     pending[path] = nil
                 } else {
@@ -246,22 +244,22 @@ actor ContentLoader {
                 }
             }
 
-            // Look for the parents in sources that haven't been looked in, first among what is already known.
+            // Look for the parents in sources that haven't been looked in, first among what is already known. Every
+            // kind of content in a container is found in the same files, so their sources are looked in together.
             let missingSources = Set(unresolved.values.flatMap { $0.sources.values.joined() })
                 .subtracting(readSources)
                 .subtracting(knownSources)
-            let knownParents: [UID: Content] = if missingSources.isEmpty {
-                [:]
-            } else {
-                try await parents(missingSources)
+            var foundSources: Set<String> = []
+            if !missingSources.isEmpty, let known = try await parents(missingSources) {
+                known.addParents(to: &configuration)
+                foundSources = Set(File.collections.flatMap { $0.content(of: known) }.map(\.source))
             }
-            configuration.parents.merge(knownParents) { parent, _ in parent }
             knownSources.formUnion(missingSources)
-            pendingSources = missingSources.subtracting(knownParents.keys.map(\.source))
+            pendingSources = missingSources.subtracting(foundSources)
 
             // A round that resolves nothing and finds nowhere else to look can't be followed by a better one.
             if let (path, error) = unresolved.min(by: { $0.key < $1.key }),
-               unresolved.count == decoded.count, knownParents.isEmpty, pendingSources.isEmpty
+               unresolved.count == decoded.count, foundSources.isEmpty, pendingSources.isEmpty
             {
                 throw ContentLoaderError(path: path, underlyingError: error)
             }

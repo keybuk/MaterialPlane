@@ -140,13 +140,13 @@ struct ContentLoaderTests {
     }
 
     @Test
-    func `load(_:sources:templates:parents:progress:) returns the content of the file of each source`() async throws {
+    func `load(_:sources:configuration:parents:progress:) returns the content of each source`() async throws {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
 
         let contents = try await loader.load(
             .creatures,
             sources: ["MM", "XMM"],
-            parents: { _ in [:] },
+            parents: { _ in nil },
             progress: progress(),
         )
         #expect(contents.keys.sorted() == ["MM", "XMM"])
@@ -155,7 +155,7 @@ struct ContentLoaderTests {
     }
 
     @Test
-    func `load(_:sources:templates:parents:progress:) reads the file of a source for the parents in it`() async throws {
+    func `load(_:sources:configuration:parents:progress:) reads the file of a parent`() async throws {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
         let templates = try await loader.load(.creatureTemplates, sources: ["PHB"], progress: progress())
         let drow = try #require(templates["PHB"]?.first)
@@ -163,8 +163,8 @@ struct ContentLoaderTests {
         let contents = try await loader.load(
             .creatures,
             sources: ["$MP"],
-            templates: [drow.uid: drow],
-            parents: { _ in [:] },
+            configuration: CopyDecodingConfiguration(templates: [drow.uid: drow]),
+            parents: { _ in nil },
             progress: progress(),
         )
         #expect(contents.keys.sorted() == ["$MP", "MM"])
@@ -173,7 +173,7 @@ struct ContentLoaderTests {
     }
 
     @Test
-    func `load(_:sources:templates:parents:progress:) takes parents that are already known`() async throws {
+    func `load(_:sources:configuration:parents:progress:) takes parents that are already known`() async throws {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
         let templates = try await loader.load(.creatureTemplates, sources: ["PHB"], progress: progress())
         let drow = try #require(templates["PHB"]?.first)
@@ -182,10 +182,10 @@ struct ContentLoaderTests {
         let contents = try await loader.load(
             .creatures,
             sources: ["$MP"],
-            templates: [drow.uid: drow],
+            configuration: CopyDecodingConfiguration(templates: [drow.uid: drow]),
             parents: { sources in
                 #expect(sources == ["MM"])
-                return Dictionary(creatures.map { ($0.uid, $0) }, uniquingKeysWith: { first, _ in first })
+                return Bestiary(creatures)
             },
             progress: progress(),
         )
@@ -194,18 +194,59 @@ struct ContentLoaderTests {
     }
 
     @Test
-    func `load(_:sources:templates:parents:progress:) throws for a template that can't be found`() async throws {
+    func `load(_:sources:configuration:parents:progress:) reads the file of an unknown parent`() async throws {
+        let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
+        let templates = try await loader.load(.creatureTemplates, sources: ["PHB"], progress: progress())
+        let drow = try #require(templates["PHB"]?.first)
+
+        let contents = try await loader.load(
+            .creatures,
+            sources: ["$MP"],
+            configuration: CopyDecodingConfiguration(templates: [drow.uid: drow]),
+            parents: { _ in Bestiary([]) },
+            progress: progress(),
+        )
+        #expect(contents.keys.sorted() == ["$MP", "MM"])
+    }
+
+    @Test
+    func `load(_:sources:configuration:parents:progress:) loads a kind from a container of several`() async throws {
+        let siteURL = try #require(URL(string: "https://\(UUID().uuidString).example"))
+        let json = """
+        {
+            "item": [
+                { "name": "Crystal", "source": "PHB" }
+            ],
+            "itemGroup": [
+                { "name": "Arcane Focus", "source": "PHB" },
+                { "name": "Fancy Focus", "source": "DMG", "_copy": { "name": "Arcane Focus", "source": "PHB" } }
+            ]
+        }
+        """
+        StubURLProtocol.stub(
+            siteURL.appending(path: Items.jsonPath, directoryHint: .notDirectory),
+            .init(body: Data(json.utf8)),
+        )
+        let loader = ContentLoader(origin: .site(siteURL), cache: cache)
+
+        let contents = try await loader.load(.itemGroups, sources: ["DMG"], parents: { _ in nil }, progress: progress())
+        #expect(contents.keys.sorted() == ["DMG"])
+        #expect(contents["DMG"]?.map(\.name) == ["Fancy Focus"])
+    }
+
+    @Test
+    func `load(_:sources:configuration:parents:progress:) throws for a template that can't be found`() async throws {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
 
         let error = try await #require(throws: ContentLoaderError.self) {
-            try await loader.load(.creatures, sources: ["$MP"], parents: { _ in [:] }, progress: progress())
+            try await loader.load(.creatures, sources: ["$MP"], parents: { _ in nil }, progress: progress())
         }
         #expect(error.path == "\(Bestiary.jsonBasePath)/bestiary-$mp.json")
         #expect(error.underlyingError is UnresolvedCopiesError)
     }
 
     @Test
-    func `load(_:sources:templates:parents:progress:) completes its progress`() async throws {
+    func `load(_:sources:configuration:parents:progress:) completes its progress`() async throws {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
         let templates = try await loader.load(.creatureTemplates, sources: ["PHB"], progress: progress())
         let drow = try #require(templates["PHB"]?.first)
@@ -214,8 +255,8 @@ struct ContentLoaderTests {
         _ = try await loader.load(
             .creatures,
             sources: ["$MP"],
-            templates: [drow.uid: drow],
-            parents: { _ in [:] },
+            configuration: CopyDecodingConfiguration(templates: [drow.uid: drow]),
+            parents: { _ in nil },
             progress: manager.subprogress(assigningCount: 1),
         )
         #expect(manager.fractionCompleted == 1)
