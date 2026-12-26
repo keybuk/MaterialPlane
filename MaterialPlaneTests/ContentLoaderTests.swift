@@ -12,11 +12,7 @@ import Testing
 
 struct ContentLoaderTests {
     /// Creatures as they are read without resolving copies, to load from files that are found in an index.
-    static let bestiaries = ContentFile<Bestiary, Creature>(
-        entity: .creature,
-        location: .indexed(indexPath: Bestiary.jsonIndexPath, basePath: Bestiary.jsonBasePath),
-        contents: \.creatures,
-    )
+    static let bestiaries = ContentFile<Bestiary, Creature>(contents: \.creatures)
 
     /// Cache of its own for each test, so that tests don't share fetched files.
     private let cache = Cache(
@@ -230,7 +226,7 @@ struct ContentLoaderTests {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
 
         let metadata = try await loader.metadata(
-            at: Self.bestiaries.location,
+            at: Bestiary.location,
             sources: ["MM", "$MP"],
             progress: progress(),
         )
@@ -242,7 +238,7 @@ struct ContentLoaderTests {
     func `metadata(at:sources:progress:) leaves out a source that has no file`() async throws {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
 
-        let metadata = try await loader.metadata(at: Self.bestiaries.location, sources: ["PHB"], progress: progress())
+        let metadata = try await loader.metadata(at: Bestiary.location, sources: ["PHB"], progress: progress())
         #expect(metadata.isEmpty)
     }
 
@@ -251,7 +247,7 @@ struct ContentLoaderTests {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
 
         let metadata = try await loader.metadata(
-            at: ContentFile<CreatureTemplates, CreatureTemplate>.creatureTemplates.location,
+            at: CreatureTemplates.location,
             sources: ["PHB"],
             progress: progress(),
         )
@@ -264,7 +260,7 @@ struct ContentLoaderTests {
 
         let manager = ProgressManager(totalCount: 1)
         _ = try await loader.metadata(
-            at: Self.bestiaries.location,
+            at: Bestiary.location,
             sources: ["MM", "$MP"],
             progress: manager.subprogress(assigningCount: 1),
         )

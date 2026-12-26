@@ -54,7 +54,7 @@ struct Manifest: Equatable, Hashable, Sendable {
     /// - Throws: ``ContentLoaderError`` for the first file that can't be fetched, read or decoded.
     init(
         sources: Set<String>,
-        locations: [ContentFileLocation],
+        locations: [ContentLocation],
         loader: ContentLoader,
         progress: consuming Subprogress,
     ) async throws {

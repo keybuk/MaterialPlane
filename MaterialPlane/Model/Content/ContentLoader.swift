@@ -136,7 +136,7 @@ actor ContentLoader {
         // The number of files isn't known until they have been found, which counts as one more.
         let manager = progress.start(totalCount: nil)
         let paths = try await paths(
-            of: file.location,
+            of: File.location,
             sources: sources,
             progress: manager.subprogress(assigningCount: 1),
         )
@@ -201,7 +201,7 @@ actor ContentLoader {
             // Find the files of the sources added by the last round. Those of one file for every source are all
             // the same file.
             let paths = try await paths(
-                of: file.location,
+                of: File.location,
                 sources: pendingSources,
                 progress: manager.subprogress(assigningCount: 1),
             ).filter { !read.contains($0) }
@@ -281,7 +281,7 @@ actor ContentLoader {
     ///   out, and so is every source when one file holds them all, since its metadata is not about any one of them.
     /// - Throws: ``ContentLoaderError`` for the first file that can't be fetched, read or decoded.
     func metadata(
-        at location: ContentFileLocation,
+        at location: ContentLocation,
         sources: Set<String>,
         progress: consuming Subprogress,
     ) async throws -> [String: Meta] {
@@ -327,7 +327,7 @@ actor ContentLoader {
     ///   file is left out.
     /// - Throws: ``ContentLoaderError`` if the index of the files can't be fetched, read or decoded.
     private func paths(
-        of location: ContentFileLocation,
+        of location: ContentLocation,
         sources: Set<String>,
         progress: consuming Subprogress,
     ) async throws -> [String] {

@@ -11,12 +11,6 @@ import Testing
 @testable import MaterialPlane
 
 struct ManifestTests {
-    /// Where the bestiary of each source is found.
-    static let bestiaries = ContentFileLocation.indexed(
-        indexPath: Bestiary.jsonIndexPath,
-        basePath: Bestiary.jsonBasePath,
-    )
-
     /// Cache of its own for each test, so that tests don't share fetched files.
     private let cache = Cache(
         directory: URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory),
@@ -77,7 +71,7 @@ struct ManifestTests {
 
         let manifest = try await Manifest(
             sources: ["$MP"],
-            locations: [Self.bestiaries],
+            locations: [Bestiary.location],
             loader: loader,
             progress: ProgressManager(totalCount: 1).subprogress(assigningCount: 1),
         )
@@ -92,7 +86,7 @@ struct ManifestTests {
 
         let manifest = try await Manifest(
             sources: ["PHB"],
-            locations: [Self.bestiaries],
+            locations: [Bestiary.location],
             loader: loader,
             progress: ProgressManager(totalCount: 1).subprogress(assigningCount: 1),
         )
@@ -107,7 +101,7 @@ struct ManifestTests {
         let manager = ProgressManager(totalCount: 1)
         _ = try await Manifest(
             sources: ["TftYP"],
-            locations: [Self.bestiaries],
+            locations: [Bestiary.location],
             loader: loader,
             progress: manager.subprogress(assigningCount: 1),
         )
