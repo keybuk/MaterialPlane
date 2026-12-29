@@ -123,10 +123,32 @@ final actor Librarian {
     }
 
     /// Removes an imported source and its content.
+    ///
+    /// The magic items that other sources made from its mundane items are removed with them. Content that other
+    /// sources copied from it is kept, since each copy is whole.
     /// - Parameter identifier: Source identifier.
     /// - Throws: An error when the store can't be read or saved.
     func remove(_ identifier: String) throws {
-        for sourceIndex in try modelContext.fetch(SourceIndex.fetchDescriptorForImported(identifier: identifier)) {
+        let sourceIndexes = try modelContext.fetch(SourceIndex.fetchDescriptorForImported(identifier: identifier))
+
+        // Only an item that a magic variant made is removed, not one printed as the magic form of a mundane item.
+        let baseItems = Set(
+            sourceIndexes.flatMap(\.entityIndexes).filter { $0.entity == .baseItem }
+                .map { UID($0.name, source: $0.source) },
+        )
+        if !baseItems.isEmpty {
+            for entityIndex in try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .item)) {
+                // An item that can't be read is left for its own source to remove.
+                if let item = try? entityIndex.content(as: Item.self),
+                   let baseItem = item.classification?.baseItem,
+                   item.magicVariant != nil, baseItems.contains(baseItem)
+                {
+                    modelContext.delete(entityIndex)
+                }
+            }
+        }
+
+        for sourceIndex in sourceIndexes {
             modelContext.delete(sourceIndex)
         }
         try modelContext.save()
