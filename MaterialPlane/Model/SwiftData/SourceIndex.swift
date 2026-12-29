@@ -56,6 +56,10 @@ final class SourceIndex {
     @Relationship(deleteRule: .cascade)
     var entityIndexes = [EntityIndex]()
 
+    /// Maps imported from the text of the book or adventure of the source.
+    @Relationship(deleteRule: .cascade)
+    var mapIndexes = [MapIndex]()
+
     /// Origin the source was imported from.
     @Relationship(inverse: \OriginIndex.sourceIndexes)
     var originIndex: OriginIndex?

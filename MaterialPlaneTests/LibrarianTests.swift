@@ -21,6 +21,7 @@ struct LibrarianTests {
         try ModelContainer(for: OriginIndex.self,
                            SourceIndex.self,
                            EntityIndex.self,
+                           MapIndex.self,
                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
     }
 
@@ -115,6 +116,29 @@ struct LibrarianTests {
         let entityIndexes = try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .book))
         #expect(entityIndexes.map(\.name) == ["Monster Manual (2025)"])
         #expect(entityIndexes.first?.sourceIndex?.identifier == "XMM")
+    }
+
+    @Test
+    func `commit(_:) imports the maps of a staged source`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        let sourceID = try await librarian.stage(
+            Self.xmm,
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.stage([MapIndexTests.map, MapIndexTests.playerMap], chapter: 2, of: "XMM", for: sourceID)
+        try await librarian.commit([sourceID])
+
+        let mapIndexes = try ModelContext(modelContainer).fetch(FetchDescriptor<MapIndex>(sortBy: [.init(\.title)]))
+        #expect(mapIndexes.map(\.identifier) == ["00a", nil])
+        #expect(mapIndexes.map(\.chapter) == [2, 2])
+        #expect(mapIndexes.map(\.corpusIdentifier) == ["XMM", "XMM"])
+        #expect(mapIndexes.map(\.sourceIndex?.identifier) == ["XMM", "XMM"])
     }
 
     @Test
@@ -237,6 +261,27 @@ struct LibrarianTests {
         #expect(try modelContext.fetchCount(FetchDescriptor<SourceIndex>()) == 0)
         #expect(try modelContext.fetchCount(FetchDescriptor<EntityIndex>()) == 0)
         #expect(try modelContext.fetchCount(FetchDescriptor<OriginIndex>()) == 1)
+    }
+
+    @Test
+    func `remove(_:) removes the maps of a source`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        let sourceID = try await librarian.stage(
+            Self.xmm,
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.stage([MapIndexTests.map], chapter: 0, of: "XMM", for: sourceID)
+        try await librarian.commit([sourceID])
+
+        try await librarian.remove("XMM")
+
+        #expect(try ModelContext(modelContainer).fetchCount(FetchDescriptor<MapIndex>()) == 0)
     }
 
     @Test
