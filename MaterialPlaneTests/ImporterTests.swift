@@ -12,12 +12,60 @@ import Testing
 @testable import MaterialPlane
 
 struct ImporterTests {
-    /// Files of 5etools that hold content for every source, with little in them: the listing of one book, a mundane
-    /// item with a magic variant that it can have, and text that items share.
+    /// Files of 5etools that hold content for every source, with little in them: the listing of one book and its text,
+    /// a mundane item with a magic variant that it can have, and text that items share.
     static let files = [
         "data/actions.json": #"{"action": []}"#,
         "data/adventures.json": #"{"adventure": []}"#,
         "data/bestiary/legendarygroups.json": #"{"legendaryGroup": []}"#,
+        "data/book/book-xmm.json": """
+        {
+            "bookData": [
+                {
+                    "id": "XMM",
+                    "source": "XMM",
+                    "data": [
+                        {"type": "section", "name": "How to Use a Monster", "entries": ["Every monster is a font."]},
+                        {
+                            "type": "section",
+                            "name": "Monsters A to Z",
+                            "entries": [
+                                {
+                                    "type": "image",
+                                    "href": {"type": "internal", "path": "book/XMM/lair.webp"},
+                                    "title": "Map: Dragon's Lair",
+                                    "imageType": "map",
+                                    "id": "001",
+                                    "grid": {"type": "square", "size": 70},
+                                    "width": 2800,
+                                    "height": 2100
+                                },
+                                {
+                                    "type": "gallery",
+                                    "images": [
+                                        {
+                                            "type": "image",
+                                            "href": {"type": "internal", "path": "book/XMM/lair-player.webp"},
+                                            "title": "Player Version",
+                                            "imageType": "mapPlayer",
+                                            "mapParent": {"id": "001"},
+                                            "width": 2800,
+                                            "height": 2100
+                                        },
+                                        {
+                                            "type": "image",
+                                            "href": {"type": "internal", "path": "book/XMM/dragon.webp"},
+                                            "title": "A dragon, not a map"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+        """,
         "data/books.json": """
         {
             "book": [
@@ -27,7 +75,7 @@ struct ImporterTests {
                     "source": "XMM",
                     "group": "core",
                     "published": "2025-02-18",
-                    "contents": []
+                    "contents": [{"name": "How to Use a Monster"}, {"name": "Monsters A to Z"}]
                 }
             ]
         }
@@ -137,6 +185,7 @@ struct ImporterTests {
             for: OriginIndex.self,
             SourceIndex.self,
             EntityIndex.self,
+            MapIndex.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true),
         )
 
@@ -149,6 +198,10 @@ struct ImporterTests {
         )
         try fileManager.createDirectory(
             at: folderURL.appending(path: Spells.jsonBasePath, directoryHint: .isDirectory),
+            withIntermediateDirectories: true,
+        )
+        try fileManager.createDirectory(
+            at: dataURL.appending(path: "book", directoryHint: .isDirectory),
             withIntermediateDirectories: true,
         )
         for (path, json) in Self.files {
@@ -200,6 +253,28 @@ struct ImporterTests {
 
         let books = sourceIndex.entityIndexes.filter { $0.entity == .book }
         #expect(books.map(\.name) == ["Monster Manual (2025)"])
+    }
+
+    @Test
+    func `run(_:progress:) imports the maps in the text of a book`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        try await importer().run(Manifest(sources: ["XMM"]), progress: progress())
+
+        let modelContext = ModelContext(modelContainer)
+        let mapIndexes = try modelContext.fetch(FetchDescriptor<MapIndex>(sortBy: [.init(\.title)]))
+        #expect(mapIndexes.map(\.title) == ["Map: Dragon's Lair", "Player Version"])
+        #expect(mapIndexes.map(\.identifier) == ["001", nil])
+        #expect(mapIndexes.map(\.parentIdentifier) == [nil, "001"])
+        #expect(mapIndexes.map(\.isPlayerVersion) == [false, true])
+        #expect(mapIndexes.map(\.chapter) == [1, 1])
+        #expect(mapIndexes.map(\.corpusIdentifier) == ["XMM", "XMM"])
+        #expect(mapIndexes.map(\.sourceIndex?.identifier) == ["XMM", "XMM"])
+        #expect(try mapIndexes.first?.image.grid == Entry.Image.Grid(type: .square, size: 70))
+
+        // The text itself is read for its maps and not kept.
+        let book = try #require(modelContext.fetch(EntityIndex.fetchDescriptor(entity: .book)).first)
+        #expect(try book.content(as: Book.self).entries.isEmpty)
     }
 
     @Test

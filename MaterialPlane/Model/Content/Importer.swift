@@ -17,6 +17,8 @@ import SwiftData
 /// content in the store. If anything fails, or the task is cancelled, what was staged is discarded, and whatever was
 /// imported before is left as it was.
 ///
+/// The text of a book or an adventure isn't stored: it is read for the maps in it, which are staged with the source.
+///
 /// Content that copies from another source is stored as it was made, so it is only as new as what it copied. Each
 /// source imported from the catalog's origin that requires one of the batch therefore joins the batch, and is read
 /// again with it, as is whatever requires that source in turn. Magic items are made from the mundane items of any
@@ -28,8 +30,6 @@ actor Importer {
     /// Containers whose content can't be copies of other content.
     private static let containers: [any (ContentContainer & Decodable).Type] = [
         Actions.self,
-        Adventures.self,
-        Books.self,
         ConditionsAndDiseases.self,
         LootTables.self,
         Objects.self,
@@ -48,8 +48,9 @@ actor Importer {
     ]
 
     /// Number of steps in a batch: finding its sources, each container, the templates with the two containers that
-    /// apply them, the mundane items with the magic variants made from them, and the commit.
-    private static let stepCount = containers.count + copyableContainers.count + 7
+    /// apply them, the mundane items with the magic variants made from them, the books and adventures with their
+    /// maps, and the commit.
+    private static let stepCount = containers.count + copyableContainers.count + 10
 
     /// Catalog whose sources are imported.
     private let catalog: Catalog
@@ -339,6 +340,49 @@ actor Importer {
         try await entities.formUnion(stage(magicVariants, for: sourceIDs))
         try await stageMagicItems(of: magicVariants, from: baseItems, for: sourceIDs)
 
+        // The text of each book and adventure is in a file of its own, so those of the staged sources are kept to
+        // find it.
+        let books = try await loader.load(
+            Books.self,
+            sources: Set(sourceIDs.keys),
+            progress: manager.subprogress(assigningCount: 1),
+        ).flatMap(\.books).filter { sourceIDs[$0.source] != nil }
+        try await entities.formUnion(stage([Books(books)], for: sourceIDs))
+
+        let adventures = try await loader.load(
+            Adventures.self,
+            sources: Set(sourceIDs.keys),
+            progress: manager.subprogress(assigningCount: 1),
+        ).flatMap(\.adventures).filter { sourceIDs[$0.source] != nil }
+        try await entities.formUnion(stage([Adventures(adventures)], for: sourceIDs))
+
+        // A batch may have no book or adventure, so finding which texts to read counts as one more.
+        let textManager = manager.subprogress(assigningCount: 1)
+            .start(totalCount: books.count + adventures.count + 1)
+        textManager.complete(count: 1)
+        for book in books {
+            try Task.checkCancellation()
+
+            let text = try await loader.load(
+                Books.self,
+                at: Books.entriesPath(for: book),
+                configuration: [book],
+                progress: textManager.subprogress(assigningCount: 1),
+            )
+            try await stageMaps(of: text.books, for: sourceIDs)
+        }
+        for adventure in adventures {
+            try Task.checkCancellation()
+
+            let text = try await loader.load(
+                Adventures.self,
+                at: Adventures.entriesPath(for: adventure),
+                configuration: [adventure],
+                progress: textManager.subprogress(assigningCount: 1),
+            )
+            try await stageMaps(of: text.adventures, for: sourceIDs)
+        }
+
         return entities
     }
 
@@ -366,6 +410,31 @@ actor Importer {
         for (identifier, items) in Dictionary(grouping: items, by: \.source) {
             if let sourceID = sourceIDs[identifier] {
                 try await librarian.stage(items, entity: .item, for: sourceID)
+            }
+        }
+    }
+
+    /// Stage the maps in the text of books or adventures, each with the source of its book or adventure.
+    ///
+    /// A map is an image of the text that says it is one, wherever it is in a chapter.
+    /// - Parameters:
+    ///   - corpora: Books or adventures, with their text.
+    ///   - sourceIDs: Identifiers of the staged indexes of the sources, by source identifier.
+    /// - Throws: An error when the maps can't be staged.
+    private func stageMaps(
+        of corpora: [some PublishedCorpus],
+        for sourceIDs: [String: PersistentIdentifier],
+    ) async throws {
+        for corpus in corpora {
+            if let sourceID = sourceIDs[corpus.source] {
+                for (chapter, entry) in corpus.entries.enumerated() {
+                    let images = entry.flattened.compactMap { entry -> Entry.Image? in
+                        if case let .image(image) = entry, image.imageType != nil { image } else { nil }
+                    }
+                    if !images.isEmpty {
+                        try await librarian.stage(images, chapter: chapter, of: corpus.id, for: sourceID)
+                    }
+                }
             }
         }
     }
