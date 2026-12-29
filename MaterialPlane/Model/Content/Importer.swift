@@ -17,6 +17,10 @@ import SwiftData
 /// content in the store. If anything fails, or the task is cancelled, what was staged is discarded, and whatever was
 /// imported before is left as it was.
 ///
+/// Content that copies from another source is stored as it was made, so it is only as new as what it copied. Each
+/// source imported from the catalog's origin that requires one of the batch therefore joins the batch, and is read
+/// again with it, as is whatever requires that source in turn.
+///
 /// The importer doesn't ask for access to the folder of an origin: whoever runs it holds that, with
 /// ``Origin/accessing(_:)``, for as long as it runs.
 actor Importer {
@@ -66,7 +70,8 @@ actor Importer {
         loader = ContentLoader(origin: catalog.origin, cache: cache)
     }
 
-    /// Import the sources of a manifest, those it chose and all that they require, as one batch.
+    /// Import the sources of a manifest, those it chose and all that they require, as one batch with the imported
+    /// sources that require any of them.
     /// - Parameters:
     ///   - manifest: Sources to import, with the requirements of each.
     ///   - progress: Progress of the batch, in steps.
@@ -77,16 +82,12 @@ actor Importer {
         let manager = progress.start(totalCount: Self.stepCount)
         var sourceIDs: [String: PersistentIdentifier] = [:]
         do {
+            let originID = try await librarian.index(of: catalog.origin)
+            let batch = try await batchManifest(for: manifest, from: originID)
+
             // Stage every source before its content, so that a source the catalog lacks is found before any file is
             // fetched.
-            let originID = try await librarian.index(of: catalog.origin)
-            let requiredSources = manifest.requiredSources
-            let currentSources = try await librarian.currentSources(
-                among: requiredSources,
-                at: catalog.version,
-                from: originID,
-            )
-            for identifier in manifest.allSources.subtracting(currentSources).sorted() {
+            for identifier in batch.sources.sorted() {
                 guard let source = catalog.sources.first(where: { $0.identifier == identifier }) else {
                     throw ImporterError.unlisted(identifier)
                 }
@@ -94,14 +95,18 @@ actor Importer {
                 sourceIDs[identifier] = try await librarian.stage(
                     source,
                     version: catalog.version,
-                    isRequired: requiredSources.contains(identifier),
-                    requirements: manifest.requirements[identifier, default: []].sorted(),
+                    isRequired: !manifest.sources.contains(identifier),
+                    requirements: batch.requirements[identifier, default: []].sorted(),
                     from: originID,
                 )
             }
             manager.complete(count: 1)
 
-            let entities = try await stageContents(for: sourceIDs, parentSources: currentSources, manager: manager)
+            let entities = try await stageContents(
+                for: sourceIDs,
+                parentSources: batch.requiredSources,
+                manager: manager,
+            )
 
             // What the catalog counted for a source and wasn't loaded is of a kind that isn't imported.
             for (identifier, sourceID) in sourceIDs {
@@ -120,6 +125,41 @@ actor Importer {
             try? await librarian.discard(Array(sourceIDs.values))
             throw error
         }
+    }
+
+    /// Returns the sources that a batch reads, for those of a manifest.
+    ///
+    /// A source that was chosen is read. So is one that a source being read requires, unless it is already imported
+    /// with no update in the catalog. So is one imported from the origin that requires a source being read, since
+    /// its content may have been copied from that source, unless the catalog no longer lists it.
+    /// - Parameters:
+    ///   - manifest: Sources to import, with the requirements of each.
+    ///   - originID: Identifier of the index of the origin of the catalog.
+    /// - Returns: Manifest whose sources are all those to read, with the requirements of each. The sources it
+    ///   requires are those used from the store.
+    /// - Throws: An error when the store can't be read.
+    private func batchManifest(for manifest: Manifest, from originID: PersistentIdentifier) async throws -> Manifest {
+        // The sources are found in rounds, starting with those that were chosen, until a round adds none.
+        var batch = manifest
+        var pendingSources = manifest.sources
+        while !pendingSources.isEmpty {
+            let dependents = try await librarian.dependents(of: pendingSources, from: originID)
+                .filter { identifier in catalog.sources.contains { $0.identifier == identifier } }
+            try await batch.requirements.merge(librarian.requirements(of: dependents)) { requirements, _ in
+                requirements
+            }
+
+            let currentSources = try await librarian.currentSources(
+                among: batch.requiredSources.subtracting(dependents),
+                at: catalog.version,
+                from: originID,
+            )
+            pendingSources = batch.requiredSources.subtracting(currentSources).union(dependents)
+                .subtracting(batch.sources)
+            batch.sources.formUnion(pendingSources)
+        }
+
+        return batch
     }
 
     /// Load the files that a container has for sources, resolving the copies in them.

@@ -257,6 +257,58 @@ struct ImporterTests {
     }
 
     @Test
+    func `run(_:progress:) imports again the sources that require a source`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        var manifest = Manifest(sources: ["$MP"])
+        manifest.requirements = ["$MP": ["MM"], "MM": []]
+        try await importer().run(manifest, progress: progress())
+
+        try await importer(version: "2.43.0").run(Manifest(sources: ["MM"]), progress: progress())
+
+        let sourceIndexes = try ModelContext(modelContainer).fetch(SourceIndex.fetchDescriptorForImported())
+            .sorted { $0.identifier < $1.identifier }
+        #expect(sourceIndexes.map(\.identifier) == ["$MP", "MM"])
+        #expect(sourceIndexes.map(\.version) == ["2.43.0", "2.43.0"])
+        #expect(sourceIndexes.map(\.isRequired) == [false, false])
+        #expect(sourceIndexes.map(\.requirements) == [["MM"], []])
+        #expect(sourceIndexes.allSatisfy { !$0.entityIndexes.isEmpty })
+    }
+
+    @Test
+    func `run(_:progress:) imports what a source that requires a source requires`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        var manifest = Manifest(sources: ["$MP"])
+        manifest.requirements = ["$MP": ["MM", "XMM"], "MM": [], "XMM": []]
+        try await importer().run(manifest, progress: progress())
+
+        try await importer(version: "2.43.0").run(Manifest(sources: ["MM"]), progress: progress())
+
+        let sourceIndexes = try ModelContext(modelContainer).fetch(SourceIndex.fetchDescriptorForImported())
+            .sorted { $0.identifier < $1.identifier }
+        #expect(sourceIndexes.map(\.identifier) == ["$MP", "MM", "XMM"])
+        #expect(sourceIndexes.map(\.version) == ["2.43.0", "2.43.0", "2.43.0"])
+        #expect(sourceIndexes.map(\.isRequired) == [false, false, true])
+    }
+
+    @Test
+    func `run(_:progress:) leaves a source that requires a source when the catalog doesn't list it`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        var manifest = Manifest(sources: ["$MP"])
+        manifest.requirements = ["$MP": ["MM"], "MM": []]
+        try await importer().run(manifest, progress: progress())
+
+        try await importer(sources: [Self.mm], version: "2.43.0").run(Manifest(sources: ["MM"]), progress: progress())
+
+        let sourceIndexes = try ModelContext(modelContainer).fetch(SourceIndex.fetchDescriptorForImported())
+            .sorted { $0.identifier < $1.identifier }
+        #expect(sourceIndexes.map(\.identifier) == ["$MP", "MM"])
+        #expect(sourceIndexes.map(\.version) == ["2.42.0", "2.43.0"])
+    }
+
+    @Test
     func `run(_:progress:) throws for a parent whose source isn't in the batch`() async throws {
         defer { try? FileManager.default.removeItem(at: folderURL) }
 
