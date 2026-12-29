@@ -240,6 +240,42 @@ struct LibrarianTests {
     }
 
     @Test
+    func `remove(_:) removes the magic items made from the mundane items of a source`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        // A flame tongue is printed as a magic longsword, where a +1 longsword is made by a magic variant.
+        let decoder = JSONDecoder()
+        let longsword = try decoder.decode(Item.self, from: Data(#"{"name": "Longsword", "source": "PHB"}"#.utf8))
+        let flameTongue = try decoder.decode(Item.self, from: Data("""
+        {"name": "Flame Tongue Longsword", "source": "DMG", "baseItem": "longsword|phb"}
+        """.utf8))
+        let magicLongsword = try decoder.decode(Item.self, from: Data("""
+        {
+            "name": "+1 Longsword",
+            "source": "DMG",
+            "baseItem": "longsword|phb",
+            "_magicVariant": {"name": "+1 Weapon", "source": "DMG"}
+        }
+        """.utf8))
+
+        let originID = try await librarian.index(of: Self.origin)
+        let phb = Source(name: "Player's Handbook (2014)", identifier: "PHB", kind: .book(.core))
+        let dmg = Source(name: "Dungeon Master's Guide (2014)", identifier: "DMG", kind: .book(.core))
+        let phbID = try await librarian.stage(phb, version: nil, isRequired: false, requirements: [], from: originID)
+        let dmgID = try await librarian.stage(dmg, version: nil, isRequired: false, requirements: [], from: originID)
+        try await librarian.stage([longsword], entity: .baseItem, for: phbID)
+        try await librarian.stage([flameTongue, magicLongsword], entity: .item, for: dmgID)
+        try await librarian.commit([phbID, dmgID])
+
+        try await librarian.remove("PHB")
+
+        let modelContext = ModelContext(modelContainer)
+        #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.identifier) == ["DMG"])
+        #expect(try modelContext.fetch(FetchDescriptor<EntityIndex>()).map(\.name) == ["Flame Tongue Longsword"])
+    }
+
+    @Test
     func `currentSources(among:at:from:) is the imported sources with no update`() async throws {
         let librarian = try Librarian(modelContainer: Self.modelContainer())
 
