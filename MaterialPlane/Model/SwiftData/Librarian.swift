@@ -64,19 +64,12 @@ final actor Librarian {
     ///   - contents: Content of one kind to import.
     ///   - entity: Kind of content it is.
     ///   - sourceID: Identifier of the staged index of the source it is imported with.
-    /// - Throws: ``LibrarianError`` when the source isn't in the store or the content has no edition, or
-    ///   `EncodingError` when the content can't be encoded.
+    /// - Throws: ``LibrarianError`` when the source isn't in the store, or `EncodingError` when the content can't be
+    ///   encoded.
     func stage(_ contents: [any CodableContent], entity: Entity, for sourceID: PersistentIdentifier) throws {
         let sourceIndex: SourceIndex = try model(sourceID)
 
-        // Content is indexed with its edition, which a book or an adventure has in its own way.
-        try sourceIndex.entityIndexes.append(contentsOf: contents.map { content in
-            switch content {
-            case let content as any PublishedContent: try EntityIndex(content, entity: entity)
-            case let corpus as any PublishedCorpus: try EntityIndex(corpus, entity: entity)
-            default: throw LibrarianError.unsupported(entity)
-            }
-        })
+        try sourceIndex.entityIndexes.append(contentsOf: contents.map { try EntityIndex($0, entity: entity) })
     }
 
     /// Records the kinds of content of a staged source that couldn't be imported.

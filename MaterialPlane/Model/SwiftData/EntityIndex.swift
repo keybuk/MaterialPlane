@@ -24,8 +24,8 @@ final class EntityIndex {
     /// Source identifier the content comes from.
     var source: String
 
-    /// Edition of the rules the content belongs to.
-    var edition: Edition
+    /// Edition of the rules the content belongs to, or `nil` for content that isn't published for an edition.
+    var edition: Edition?
 
     /// Content, encoded as JSON.
     var data: Data
@@ -39,25 +39,18 @@ final class EntityIndex {
     ///   - content: Content to index.
     ///   - entity: Kind of content it is.
     /// - Throws: `EncodingError` when the content can't be encoded.
-    init(_ content: some PublishedContent, entity: Entity) throws {
+    init(_ content: some CodableContent, entity: Entity) throws {
         entityRawValue = entity.rawValue
         name = content.name
         source = content.source
-        edition = content.edition
         data = try JSONEncoder().encode(content)
-    }
 
-    /// Create an index for a book or an adventure.
-    /// - Parameters:
-    ///   - corpus: Book or adventure to index.
-    ///   - entity: Kind of content it is.
-    /// - Throws: `EncodingError` when the book or adventure can't be encoded.
-    init(_ corpus: some PublishedCorpus, entity: Entity) throws {
-        entityRawValue = entity.rawValue
-        name = corpus.name
-        source = corpus.source
-        edition = corpus.edition
-        data = try JSONEncoder().encode(corpus)
+        // Only what is published has an edition, and a book or an adventure has it in its own way.
+        edition = switch content {
+        case let content as any PublishedContent: content.edition
+        case let corpus as any PublishedCorpus: corpus.edition
+        default: nil
+        }
     }
 }
 

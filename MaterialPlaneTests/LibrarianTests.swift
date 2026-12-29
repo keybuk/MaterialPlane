@@ -330,7 +330,7 @@ struct LibrarianTests {
     }
 
     @Test
-    func `stage(_:entity:for:) throws for content it can't store`() async throws {
+    func `stage(_:entity:for:) stores content that has no edition`() async throws {
         let modelContainer = try Self.modelContainer()
         let librarian = Librarian(modelContainer: modelContainer)
 
@@ -343,13 +343,18 @@ struct LibrarianTests {
             from: originID,
         )
 
-        await #expect(throws: LibrarianError.self) {
-            try await librarian.stage([Trinket(name: "Bauble", source: "XMM")], entity: .item, for: sourceID)
-        }
+        let trinket = Trinket(name: "Bauble", source: "XMM")
+        try await librarian.stage([trinket], entity: .item, for: sourceID)
+        try await librarian.commit([sourceID])
+
+        let entityIndex = try #require(ModelContext(modelContainer).fetch(FetchDescriptor<EntityIndex>()).first)
+        #expect(entityIndex.name == "Bauble")
+        #expect(entityIndex.edition == nil)
+        #expect(try entityIndex.content(as: Trinket.self) == trinket)
     }
 }
 
-/// Content that has no edition, so can't be stored.
+/// Content that has no edition.
 private struct Trinket: CodableContent {
     static let entity: Entity = .item
 
