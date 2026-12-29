@@ -386,6 +386,50 @@ struct ImporterTests {
     }
 
     @Test
+    func `run(_:progress:) makes magic items from mundane items imported after`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        try await importer().run(Manifest(sources: ["DMG"]), progress: progress())
+        try await importer().run(Manifest(sources: ["PHB"]), progress: progress())
+
+        let modelContext = ModelContext(modelContainer)
+        let entityIndex = try #require(modelContext.fetch(EntityIndex.fetchDescriptor(entity: .item)).first)
+        #expect(entityIndex.name == "+1 Longsword")
+        #expect(entityIndex.sourceIndex?.identifier == "DMG")
+
+        let sourceIndexes = try modelContext.fetch(SourceIndex.fetchDescriptorForImported())
+            .sorted { $0.identifier < $1.identifier }
+        #expect(sourceIndexes.map(\.identifier) == ["DMG", "PHB"])
+        #expect(sourceIndexes.map(\.isRequired) == [false, false])
+    }
+
+    @Test
+    func `run(_:progress:) makes magic items again when their mundane items have an update`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        try await importer().run(Manifest(sources: ["DMG", "PHB"]), progress: progress())
+        try await importer(version: "2.43.0").run(Manifest(sources: ["PHB"]), progress: progress())
+
+        let modelContext = ModelContext(modelContainer)
+        let entityIndexes = try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .item))
+        #expect(entityIndexes.map(\.name) == ["+1 Longsword"])
+        #expect(entityIndexes.map(\.sourceIndex?.version) == ["2.43.0"])
+    }
+
+    @Test
+    func `run(_:progress:) leaves magic variants when a source has no mundane items`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        try await importer().run(Manifest(sources: ["DMG"]), progress: progress())
+        try await importer(version: "2.43.0").run(Manifest(sources: ["XMM"]), progress: progress())
+
+        let sourceIndexes = try ModelContext(modelContainer).fetch(SourceIndex.fetchDescriptorForImported())
+            .sorted { $0.identifier < $1.identifier }
+        #expect(sourceIndexes.map(\.identifier) == ["DMG", "XMM"])
+        #expect(sourceIndexes.map(\.version) == ["2.42.0", "2.43.0"])
+    }
+
+    @Test
     func `run(_:progress:) makes no magic items from mundane items that aren't imported`() async throws {
         defer { try? FileManager.default.removeItem(at: folderURL) }
 
