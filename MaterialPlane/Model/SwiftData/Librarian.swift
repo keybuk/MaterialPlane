@@ -72,6 +72,27 @@ final actor Librarian {
         try sourceIndex.entityIndexes.append(contentsOf: contents.map { try EntityIndex($0, entity: entity) })
     }
 
+    /// Stages the maps of a chapter of the book or adventure of a source that is being imported.
+    /// - Parameters:
+    ///   - images: Images of the maps, from the text of the chapter.
+    ///   - chapter: Index of the chapter, in the contents of the book or adventure.
+    ///   - corpusIdentifier: Identifier of the book or adventure.
+    ///   - sourceID: Identifier of the staged index of the source it is imported with.
+    /// - Throws: ``LibrarianError`` when the source isn't in the store, or `EncodingError` when an image can't be
+    ///   encoded.
+    func stage(
+        _ images: [Entry.Image],
+        chapter: Int,
+        of corpusIdentifier: String,
+        for sourceID: PersistentIdentifier,
+    ) throws {
+        let sourceIndex: SourceIndex = try model(sourceID)
+
+        try sourceIndex.mapIndexes.append(contentsOf: images.map {
+            try MapIndex($0, chapter: chapter, corpusIdentifier: corpusIdentifier)
+        })
+    }
+
     /// Records the kinds of content of a staged source that couldn't be imported.
     /// - Parameters:
     ///   - entities: Kinds of content the source holds that were left out.
