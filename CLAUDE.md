@@ -164,9 +164,9 @@ updates), then commits the final change to the model.
 - **MaterialPlane/**: the app
   - `Model/`: `Dungeon` and its extensions, `Map`, `Token`, `Camera`, `Effect`, `Asset`, `AssetStage`
     - `Content/`: where 5etools and Homebrew content is read from (`Origin`), the `Cache` of its files, and the
-      `Catalog` of each `Source` it offers, built from its indexes. `ContentLoader` loads each kind of content,
-      which a `ContentFile` describes, or a `CopyingContentFile` when its content may be copies. A `Manifest` lists the
-      sources one batch imports, with the sources they require.
+      `Catalog` of each `Source` it offers, built from its indexes. `ContentLoader` loads the files of each
+      FifthEdition container, resolving the copies in those that may hold them. A `Manifest` lists the sources one
+      batch imports, with the sources they require.
     - `GitHub/`: downloading 5eTools releases. `State/`: SwiftUI state (`Editor`, `Activity`, `Session`).
     - `SwiftData/`: `ContentIndex`, `CreatureIndex` and the `ReleaseImporter` that index imported FifthEdition data. The
       store that replaces them is `OriginIndex`, `SourceIndex` and `EntityIndex`, written only by `Librarian`.
