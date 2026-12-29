@@ -1,0 +1,264 @@
+//
+//  Importer.swift
+//  MaterialPlane
+//
+//  Created by Scott James Remnant on 12/29/26.
+//
+
+import FifthEdition
+import Foundation
+import SwiftData
+
+/// Imports sources of a catalog into the store of imported content.
+///
+/// An importer is made for one catalog. Each ``Manifest`` it runs is one batch: every source of the batch is staged
+/// with its content, and the batch is committed in one save once all of it has loaded. If anything fails, or the
+/// task is cancelled, what was staged is discarded, and whatever was imported before is left as it was.
+///
+/// The importer doesn't ask for access to the folder of an origin: whoever runs it holds that, with
+/// ``Origin/accessing(_:)``, for as long as it runs.
+actor Importer {
+    /// Containers whose content can't be copies of other content.
+    private static let containers: [any (ContentContainer & Decodable).Type] = [
+        Actions.self,
+        Adventures.self,
+        BaseItems.self,
+        Books.self,
+        ConditionsAndDiseases.self,
+        LootTables.self,
+        Objects.self,
+        Rules.self,
+        Senses.self,
+        Skills.self,
+        TrapsAndHazards.self,
+        Vehicles.self,
+    ]
+
+    /// Containers whose content may be copies of other content, and applies no templates.
+    private static let copyableContainers: [any CopyableContentContainer.Type] = [
+        Decks.self,
+        Items.self,
+        MagicVariants.self,
+        Spells.self,
+    ]
+
+    /// Number of steps in a batch: staging its sources, each container, the templates with the two containers that
+    /// apply them, and the commit.
+    private static let stepCount = containers.count + copyableContainers.count + 5
+
+    /// Catalog whose sources are imported.
+    private let catalog: Catalog
+
+    /// Writer of the store.
+    private let librarian: Librarian
+
+    /// Loader of the content of the catalog's origin.
+    private let loader: ContentLoader
+
+    /// Create an importer.
+    /// - Parameters:
+    ///   - catalog: Catalog whose sources are imported.
+    ///   - librarian: Writer of the store to import into.
+    ///   - cache: Cache that files on the web are fetched through.
+    init(catalog: Catalog, librarian: Librarian, cache: Cache = .shared) {
+        self.catalog = catalog
+        self.librarian = librarian
+        loader = ContentLoader(origin: catalog.origin, cache: cache)
+    }
+
+    /// Import the sources of a manifest, those it chose and all that they require, as one batch.
+    /// - Parameters:
+    ///   - manifest: Sources to import, with the requirements of each.
+    ///   - progress: Progress of the batch, in steps.
+    /// - Throws: ``ImporterError`` when the catalog doesn't list a source, ``ContentLoaderError`` for the first file
+    ///   that can't be fetched, read or decoded, `CancellationError` when the task is cancelled, or an error when the
+    ///   store can't be saved. Nothing is imported then.
+    func run(_ manifest: Manifest, progress: consuming Subprogress) async throws {
+        let manager = progress.start(totalCount: Self.stepCount)
+        var sourceIDs: [String: PersistentIdentifier] = [:]
+        do {
+            // Stage every source before its content, so that a source the catalog lacks is found before any file is
+            // fetched.
+            let originID = try await librarian.index(of: catalog.origin)
+            let requiredSources = manifest.requiredSources
+            for identifier in manifest.allSources.sorted() {
+                guard let source = catalog.sources.first(where: { $0.identifier == identifier }) else {
+                    throw ImporterError.unlisted(identifier)
+                }
+
+                sourceIDs[identifier] = try await librarian.stage(
+                    source,
+                    version: catalog.version,
+                    isRequired: requiredSources.contains(identifier),
+                    requirements: manifest.requirements[identifier, default: []].sorted(),
+                    from: originID,
+                )
+            }
+            manager.complete(count: 1)
+
+            let entities = try await stageContents(for: sourceIDs, manager: manager)
+
+            // What the catalog counted for a source and wasn't loaded is of a kind that isn't imported.
+            for (identifier, sourceID) in sourceIDs {
+                let counts = catalog.sources.first { $0.identifier == identifier }?.counts ?? [:]
+                let skipped = Set(counts.keys).subtracting(entities)
+                if !skipped.isEmpty {
+                    try await librarian.skip(skipped, for: sourceID)
+                }
+            }
+
+            try Task.checkCancellation()
+            try await librarian.commit(Array(sourceIDs.values))
+            manager.complete(count: 1)
+        } catch {
+            // The error that ended the batch is the one worth reporting, not one from clearing up after it.
+            try? await librarian.discard(Array(sourceIDs.values))
+            throw error
+        }
+    }
+
+    /// Load the files that a container has for the staged sources, and stage their content.
+    /// - Parameters:
+    ///   - type: Type of the container.
+    ///   - sourceIDs: Identifiers of the staged indexes of the sources, by source identifier.
+    ///   - progress: Progress of the load, in files.
+    /// - Returns: Kinds of content that the container holds.
+    /// - Throws: ``ContentLoaderError`` for the first file that can't be fetched, read or decoded, `CancellationError`
+    ///   when the task is cancelled, or an error when the content can't be staged.
+    private func stage(
+        _ type: (some ContentContainer & Decodable).Type,
+        for sourceIDs: [String: PersistentIdentifier],
+        progress: consuming Subprogress,
+    ) async throws -> Set<Entity> {
+        try Task.checkCancellation()
+
+        let containers = try await loader.load(type, sources: Set(sourceIDs.keys), progress: progress)
+        return try await stage(containers, for: sourceIDs)
+    }
+
+    /// Stage the content of containers, each kind with the source it comes from.
+    /// - Parameters:
+    ///   - containers: Containers decoded from the files of the staged sources. Content of a source that isn't
+    ///     staged, which a file for every source holds, is left out.
+    ///   - sourceIDs: Identifiers of the staged indexes of the sources, by source identifier.
+    /// - Returns: Kinds of content that the containers hold.
+    /// - Throws: An error when the content can't be staged.
+    private func stage<Container: ContentContainer>(
+        _ containers: [Container],
+        for sourceIDs: [String: PersistentIdentifier],
+    ) async throws -> Set<Entity> {
+        for collection in Container.collections {
+            let contents = Dictionary(grouping: containers.flatMap(collection.content(of:))) { $0.source }
+            for (identifier, contents) in contents {
+                if let sourceID = sourceIDs[identifier] {
+                    try await librarian.stage(contents, entity: collection.entity, for: sourceID)
+                }
+            }
+        }
+
+        return Set(Container.collections.map(\.entity))
+    }
+
+    /// Load every container for the staged sources, and stage its content.
+    /// - Parameters:
+    ///   - sourceIDs: Identifiers of the staged indexes of the sources, by source identifier.
+    ///   - manager: Progress of the batch, which each container completes one step of.
+    /// - Returns: Kinds of content that the containers hold.
+    /// - Throws: ``ContentLoaderError`` for the first file that can't be fetched, read or decoded, `CancellationError`
+    ///   when the task is cancelled, or an error when the content can't be staged.
+    private func stageContents(
+        for sourceIDs: [String: PersistentIdentifier],
+        manager: ProgressManager,
+    ) async throws -> Set<Entity> {
+        var entities: Set<Entity> = []
+        for container in Self.containers {
+            try await entities.formUnion(
+                stage(container, for: sourceIDs, progress: manager.subprogress(assigningCount: 1)),
+            )
+        }
+        for container in Self.copyableContainers {
+            try await entities.formUnion(
+                stageResolvingCopies(container, for: sourceIDs, progress: manager.subprogress(assigningCount: 1)),
+            )
+        }
+
+        // Creatures and legendary groups may apply templates, which are in a file of their own.
+        let templates = try await loader.load(
+            CreatureTemplates.self,
+            sources: Set(sourceIDs.keys),
+            progress: manager.subprogress(assigningCount: 1),
+        )
+        try await entities.formUnion(stage(templates, for: sourceIDs))
+
+        let creatureTemplates = templates.flatMap(\.templates).map { ($0.uid, $0) }
+        try await entities.formUnion(stageResolvingCopies(
+            Bestiary.self,
+            configuration: CopyDecodingConfiguration(templates: Dictionary(creatureTemplates) { first, _ in first }),
+            for: sourceIDs,
+            progress: manager.subprogress(assigningCount: 1),
+        ))
+
+        let legendaryGroupTemplates = templates.flatMap(\.legendaryGroupTemplates).map { ($0.uid, $0) }
+        try await entities.formUnion(stageResolvingCopies(
+            LegendaryGroups.self,
+            configuration: CopyDecodingConfiguration(
+                templates: Dictionary(legendaryGroupTemplates) { first, _ in first },
+            ),
+            for: sourceIDs,
+            progress: manager.subprogress(assigningCount: 1),
+        ))
+
+        return entities
+    }
+
+    /// Load the files that a container has for the staged sources, resolving the copies in them, and stage their
+    /// content.
+    /// - Parameters:
+    ///   - type: Type of the container, whose copies apply no templates.
+    ///   - sourceIDs: Identifiers of the staged indexes of the sources, by source identifier.
+    ///   - progress: Progress of the load, in files.
+    /// - Returns: Kinds of content that the container holds.
+    /// - Throws: ``ContentLoaderError`` for the first file that can't be fetched, read or decoded, including one
+    ///   whose parents aren't in the batch, `CancellationError` when the task is cancelled, or an error when the
+    ///   content can't be staged.
+    private func stageResolvingCopies<Container: CopyableContentContainer>(
+        _ type: Container.Type,
+        for sourceIDs: [String: PersistentIdentifier],
+        progress: consuming Subprogress,
+    ) async throws -> Set<Entity> {
+        try await stageResolvingCopies(
+            type,
+            configuration: Container.emptyConfiguration,
+            for: sourceIDs,
+            progress: progress,
+        )
+    }
+
+    /// Load the files that a container has for the staged sources, resolving the copies in them, and stage their
+    /// content.
+    /// - Parameters:
+    ///   - type: Type of the container.
+    ///   - configuration: Configuration to start from, which holds the templates that copies may apply.
+    ///   - sourceIDs: Identifiers of the staged indexes of the sources, by source identifier.
+    ///   - progress: Progress of the load, in files.
+    /// - Returns: Kinds of content that the container holds.
+    /// - Throws: ``ContentLoaderError`` for the first file that can't be fetched, read or decoded, including one
+    ///   whose parents aren't in the batch, `CancellationError` when the task is cancelled, or an error when the
+    ///   content can't be staged.
+    private func stageResolvingCopies<Container: CopyableContentContainer>(
+        _ type: Container.Type,
+        configuration: Container.DecodingConfiguration,
+        for sourceIDs: [String: PersistentIdentifier],
+        progress: consuming Subprogress,
+    ) async throws -> Set<Entity> {
+        try Task.checkCancellation()
+
+        let containers = try await loader.loadResolvingCopies(
+            type,
+            sources: Set(sourceIDs.keys),
+            configuration: configuration,
+            progress: progress,
+        )
+        return try await stage(containers, for: sourceIDs)
+    }
+}
