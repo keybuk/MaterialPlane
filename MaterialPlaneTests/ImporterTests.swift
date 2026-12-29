@@ -350,6 +350,7 @@ struct ImporterTests {
 
         let item = try entityIndex.content(as: Item.self)
         #expect(item.classification?.baseItem == UID("Longsword", source: "PHB"))
+        #expect(item.magicVariant == UID("+1 Weapon", source: "DMG"))
         #expect(item.lootTables == [
             UID("Magic Item Table F", source: "DMG"),
             UID("Magic Item Table G", source: "DMG"),
