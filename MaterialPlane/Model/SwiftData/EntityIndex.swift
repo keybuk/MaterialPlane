@@ -39,7 +39,7 @@ final class EntityIndex {
     ///   - content: Content to index.
     ///   - entity: Kind of content it is.
     /// - Throws: `EncodingError` when the content can't be encoded.
-    init(_ content: some PublishedContent & Encodable, entity: Entity) throws {
+    init(_ content: some PublishedContent, entity: Entity) throws {
         entityRawValue = entity.rawValue
         name = content.name
         source = content.source
@@ -52,7 +52,7 @@ final class EntityIndex {
     ///   - corpus: Book or adventure to index.
     ///   - entity: Kind of content it is.
     /// - Throws: `EncodingError` when the book or adventure can't be encoded.
-    init(_ corpus: some PublishedCorpus & Encodable, entity: Entity) throws {
+    init(_ corpus: some PublishedCorpus, entity: Entity) throws {
         entityRawValue = entity.rawValue
         name = corpus.name
         source = corpus.source
