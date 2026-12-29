@@ -13,7 +13,7 @@ import Testing
 
 struct ImporterTests {
     /// Files of 5etools that hold content for every source, with little in them: the listing of one book, a mundane
-    /// item, and a magic variant that it can have.
+    /// item with a magic variant that it can have, and text that items share.
     static let files = [
         "data/actions.json": #"{"action": []}"#,
         "data/adventures.json": #"{"adventure": []}"#,
@@ -53,6 +53,21 @@ struct ImporterTests {
                     "dmg2": "1d10",
                     "sword": true,
                     "weapon": true
+                }
+            ],
+            "itemTypeAdditionalEntries": [
+                {
+                    "name": "Instrument",
+                    "source": "XGE",
+                    "appliesTo": "INS|PHB",
+                    "entries": ["Proficiency with a musical instrument indicates you are familiar with it."]
+                }
+            ],
+            "itemEntry": [
+                {
+                    "name": "Armor of Resistance",
+                    "source": "DMG",
+                    "entriesTemplate": ["You have resistance to {{item.resist}} damage while you wear this armor."]
                 }
             ]
         }
@@ -107,6 +122,7 @@ struct ImporterTests {
     static let mm = Source(name: "Monster Manual (2014)", identifier: "MM", kind: .book(.core))
     static let mp = Source(name: "Material Plane", identifier: "$MP", kind: .other)
     static let phb = Source(name: "Player's Handbook (2014)", identifier: "PHB", kind: .book(.core))
+    static let xge = Source(name: "Xanathar's Guide to Everything", identifier: "XGE", kind: .book(.supplement))
     static let xmm = Source(name: "Monster Manual (2025)", identifier: "XMM", kind: .book(.core))
 
     /// Folder of 5etools data, removed when the test is done with it.
@@ -146,7 +162,7 @@ struct ImporterTests {
     ///   - version: Version of the catalog.
     /// - Returns: Importer into the store of the tests.
     private func importer(
-        sources: [Source] = [Self.dmg, Self.mm, Self.mp, Self.phb, Self.xmm],
+        sources: [Source] = [Self.dmg, Self.mm, Self.mp, Self.phb, Self.xge, Self.xmm],
         version: String = "2.42.0",
     ) -> Importer {
         Importer(
@@ -286,6 +302,24 @@ struct ImporterTests {
             UID("Magic Item Table F", source: "DMG"),
             UID("Magic Item Table G", source: "DMG"),
         ])
+    }
+
+    @Test
+    func `run(_:progress:) imports the text that items share`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        try await importer().run(Manifest(sources: ["DMG", "XGE"]), progress: progress())
+
+        let modelContext = ModelContext(modelContainer)
+        let itemEntry = try #require(modelContext.fetch(EntityIndex.fetchDescriptor(entity: .itemEntry)).first)
+        #expect(itemEntry.name == "Armor of Resistance")
+        #expect(itemEntry.sourceIndex?.identifier == "DMG")
+        #expect(itemEntry.edition == nil)
+        #expect(try itemEntry.content(as: ItemEntry.self).entries.count == 1)
+
+        let additions = try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .itemTypeAdditionalEntries))
+        #expect(additions.map(\.name) == ["Instrument"])
+        #expect(additions.map(\.sourceIndex?.identifier) == ["XGE"])
     }
 
     @Test
