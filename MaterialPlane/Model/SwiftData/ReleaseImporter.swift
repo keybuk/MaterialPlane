@@ -1,5 +1,5 @@
 //
-//  Importer.swift
+//  ReleaseImporter.swift
 //  MaterialPlane
 //
 //  Created by Scott James Remnant on 4/8/26.
@@ -11,7 +11,7 @@ import SwiftData
 import ZIPFoundation
 
 /// Actor for importing 5etools data into `ContentIndex`.
-final actor Importer {
+final actor ReleaseImporter {
     /// Name of the repository of 5etools images.
     static let imagesRepository = "5etools-img"
 
@@ -79,14 +79,14 @@ final actor Importer {
     private func latestReleaseFromGitHub() async throws -> (GitHubRelease, GitHubRelease)? {
         // Check for the latest release, and that it has a matching images release.
         if let sourceRelease = try await GitHubRelease.releasesFor(
-               owner: Importer.repositoryOwner,
-               name: Importer.sourceRepository,
+               owner: ReleaseImporter.repositoryOwner,
+               name: ReleaseImporter.sourceRepository,
                urlSession: urlSession,
            ).latest,
            let releaseName = sourceRelease.name,
            let imageRelease = try await GitHubRelease.releasesFor(
-               owner: Importer.repositoryOwner,
-               name: Importer.imagesRepository,
+               owner: ReleaseImporter.repositoryOwner,
+               name: ReleaseImporter.imagesRepository,
                urlSession: urlSession,
            )[name: releaseName]
         {
@@ -245,7 +245,7 @@ final actor Importer {
     }
 }
 
-extension Importer {
+extension ReleaseImporter {
     /// Error importing 5etools content.
     enum ImportError: Error {
         /// A release or creature couldn't be encoded.

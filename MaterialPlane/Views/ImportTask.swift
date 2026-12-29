@@ -21,7 +21,7 @@ struct ImportTaskModifier: ViewModifier {
 
     /// Importer of the update.
     /// Error from the check or the import, shown in an alert.
-    @State private var importer: Importer?
+    @State private var importer: ReleaseImporter?
     @State private var importError: any Error?
 
     /// Name of the imported release.
@@ -54,7 +54,7 @@ struct ImportTaskModifier: ViewModifier {
                 guard !importChecked else { return }
                 guard !ProcessInfo.processInfo.isRunningForPreviews else { return }
 
-                let importer = Importer(modelContainer: modelContext.container, activities: activities)
+                let importer = ReleaseImporter(modelContainer: modelContext.container, activities: activities)
                 self.importer = importer
                 do {
                     (currentName, latestName) = try await importer.checkForUpdate()
