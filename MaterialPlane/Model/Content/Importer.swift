@@ -297,18 +297,8 @@ actor Importer {
         let baseItems = try await baseItems.flatMap(\.items).filter { sourceIDs[$0.source] != nil }
             + librarian.parents(of: .baseItem, in: importedSources, as: Item.self).compactMap { $0 as? Item }
 
-        // The tables of treasure that a magic item is in are listed apart from its variant.
-        let lootTables = magicVariants.map(\.lootTables).reduce(into: [UID: Set<UID>]()) { lootTables, tables in
-            lootTables.merge(tables) { $0.union($1) }
-        }
-        let items = magicVariants.flatMap(\.variants).filter { sourceIDs[$0.source] != nil }.flatMap { variant in
-            baseItems.compactMap(variant.item(from:)).map { item in
-                var item = item
-                item.lootTables.formUnion(lootTables[item.uid, default: []])
-                return item
-            }
-        }
-
+        // The containers hold the variants of every source, and only those of the staged ones are kept.
+        let items = magicVariants.flatMap { $0.items(from: baseItems) }
         for (identifier, items) in Dictionary(grouping: items, by: \.source) {
             if let sourceID = sourceIDs[identifier] {
                 try await librarian.stage(items, entity: .item, for: sourceID)
