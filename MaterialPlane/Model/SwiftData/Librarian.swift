@@ -210,6 +210,21 @@ final actor Librarian {
         )
     }
 
+    /// Returns the sources imported from an origin that hold content of a kind.
+    /// - Parameters:
+    ///   - entity: Kind of content.
+    ///   - originID: Identifier of the index of the origin.
+    /// - Returns: Identifiers of the sources imported from the origin that hold any.
+    /// - Throws: An error when the store can't be read.
+    func sources(holding entity: Entity, from originID: PersistentIdentifier) throws -> Set<String> {
+        try Set(
+            modelContext.fetch(EntityIndex.fetchDescriptor(entity: entity))
+                .compactMap(\.sourceIndex)
+                .filter { $0.originIndex?.persistentModelID == originID }
+                .map(\.identifier),
+        )
+    }
+
     /// Returns the sources that imported sources require, as recorded when each was imported.
     /// - Parameter identifiers: Source identifiers.
     /// - Returns: Identifiers of the sources that each of those that are imported requires, by its identifier.

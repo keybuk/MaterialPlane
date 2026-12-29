@@ -351,6 +351,28 @@ struct LibrarianTests {
     }
 
     @Test
+    func `sources(holding:from:) is the sources imported from an origin that hold a kind of content`() async throws {
+        let librarian = try Librarian(modelContainer: Self.modelContainer())
+
+        let originID = try await librarian.index(of: Self.origin)
+        let otherOriginID = try await librarian.index(of: .site(URL(filePath: "/other")))
+        let xmmID = try await librarian.stage(
+            Self.xmm,
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        let mmID = try await librarian.stage(Self.mm, version: nil, isRequired: false, requirements: [], from: originID)
+        try await librarian.stage([Creature.preview("Goblin Warrior", source: "XMM")], entity: .creature, for: xmmID)
+        try await librarian.commit([xmmID, mmID])
+
+        #expect(try await librarian.sources(holding: .creature, from: originID) == ["XMM"])
+        #expect(try await librarian.sources(holding: .spell, from: originID).isEmpty)
+        #expect(try await librarian.sources(holding: .creature, from: otherOriginID).isEmpty)
+    }
+
+    @Test
     func `requirements(of:) is what each imported source requires`() async throws {
         let librarian = try Librarian(modelContainer: Self.modelContainer())
 

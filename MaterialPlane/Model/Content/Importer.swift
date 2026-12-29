@@ -19,7 +19,8 @@ import SwiftData
 ///
 /// Content that copies from another source is stored as it was made, so it is only as new as what it copied. Each
 /// source imported from the catalog's origin that requires one of the batch therefore joins the batch, and is read
-/// again with it, as is whatever requires that source in turn.
+/// again with it, as is whatever requires that source in turn. Magic items are made from the mundane items of any
+/// source, so the sources imported from the origin that hold magic variants join a batch that has mundane items.
 ///
 /// The importer doesn't ask for access to the folder of an origin: whoever runs it holds that, with
 /// ``Origin/accessing(_:)``, for as long as it runs.
@@ -46,7 +47,7 @@ actor Importer {
         Spells.self,
     ]
 
-    /// Number of steps in a batch: staging its sources, each container, the templates with the two containers that
+    /// Number of steps in a batch: finding its sources, each container, the templates with the two containers that
     /// apply them, the mundane items with the magic variants made from them, and the commit.
     private static let stepCount = containers.count + copyableContainers.count + 7
 
@@ -83,10 +84,14 @@ actor Importer {
         var sourceIDs: [String: PersistentIdentifier] = [:]
         do {
             let originID = try await librarian.index(of: catalog.origin)
-            let batch = try await batchManifest(for: manifest, from: originID)
+            let batch = try await batchManifest(
+                for: manifest,
+                from: originID,
+                progress: manager.subprogress(assigningCount: 1),
+            )
 
-            // Stage every source before its content, so that a source the catalog lacks is found before any file is
-            // fetched.
+            // Stage every source before its content, so that a source the catalog lacks is found before the files
+            // of each container are fetched.
             for identifier in batch.sources.sorted() {
                 guard let source = catalog.sources.first(where: { $0.identifier == identifier }) else {
                     throw ImporterError.unlisted(identifier)
@@ -100,7 +105,6 @@ actor Importer {
                     from: originID,
                 )
             }
-            manager.complete(count: 1)
 
             let entities = try await stageContents(
                 for: sourceIDs,
@@ -131,20 +135,40 @@ actor Importer {
     ///
     /// A source that was chosen is read. So is one that a source being read requires, unless it is already imported
     /// with no update in the catalog. So is one imported from the origin that requires a source being read, since
-    /// its content may have been copied from that source, unless the catalog no longer lists it.
+    /// its content may have been copied from that source, and one imported from the origin that holds magic
+    /// variants when a source being read has mundane items, unless the catalog no longer lists it.
     /// - Parameters:
     ///   - manifest: Sources to import, with the requirements of each.
     ///   - originID: Identifier of the index of the origin of the catalog.
+    ///   - progress: Progress of the search, in rounds.
     /// - Returns: Manifest whose sources are all those to read, with the requirements of each. The sources it
     ///   requires are those used from the store.
-    /// - Throws: An error when the store can't be read.
-    private func batchManifest(for manifest: Manifest, from originID: PersistentIdentifier) async throws -> Manifest {
+    /// - Throws: ``ContentLoaderError`` when the file of mundane items can't be fetched, read or decoded, or an error
+    ///   when the store can't be read.
+    private func batchManifest(
+        for manifest: Manifest,
+        from originID: PersistentIdentifier,
+        progress: consuming Subprogress,
+    ) async throws -> Manifest {
         // The sources are found in rounds, starting with those that were chosen, until a round adds none.
+        let manager = progress.start(totalCount: nil)
         var batch = manifest
         var pendingSources = manifest.sources
         while !pendingSources.isEmpty {
-            let dependents = try await librarian.dependents(of: pendingSources, from: originID)
-                .filter { identifier in catalog.sources.contains { $0.identifier == identifier } }
+            var dependents = try await librarian.dependents(of: pendingSources, from: originID)
+
+            // The file of mundane items is kept by the loader, so it is only read once.
+            manager.setCounts { _, total in total = (total ?? 0) + 1 }
+            let baseItems = try await loader.load(
+                BaseItems.self,
+                sources: pendingSources,
+                progress: manager.subprogress(assigningCount: 1),
+            )
+            if baseItems.flatMap(\.items).contains(where: { pendingSources.contains($0.source) }) {
+                try await dependents.formUnion(librarian.sources(holding: .magicVariant, from: originID))
+            }
+
+            dependents = dependents.filter { identifier in catalog.sources.contains { $0.identifier == identifier } }
             try await batch.requirements.merge(librarian.requirements(of: dependents)) { requirements, _ in
                 requirements
             }
