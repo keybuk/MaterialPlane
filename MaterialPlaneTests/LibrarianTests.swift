@@ -262,6 +262,24 @@ struct LibrarianTests {
     }
 
     @Test
+    func `importedSources() is the sources that are imported`() async throws {
+        let librarian = try Librarian(modelContainer: Self.modelContainer())
+
+        let originID = try await librarian.index(of: Self.origin)
+        let xmmID = try await librarian.stage(
+            Self.xmm,
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        _ = try await librarian.stage(Self.mm, version: nil, isRequired: false, requirements: [], from: originID)
+        try await librarian.commit([xmmID])
+
+        #expect(try await librarian.importedSources() == ["XMM"])
+    }
+
+    @Test
     func `parents(of:in:as:) is the imported content of the given sources`() async throws {
         let modelContainer = try Self.modelContainer()
         let librarian = Librarian(modelContainer: modelContainer)
