@@ -94,6 +94,7 @@ final actor Librarian {
     ///
     /// A source identifier is imported from one origin at a time, so each source replaces any imported before with
     /// its identifier, whichever origin that came from.
+    /// A source that was imported for itself stays so, even when it is replaced by one staged as required.
     /// - Parameter sourceIDs: Identifiers of the staged indexes of the sources.
     /// - Throws: An error when a source isn't in the store, or the store can't be saved. Nothing is committed then.
     func commit(_ sourceIDs: [PersistentIdentifier]) throws {
@@ -103,6 +104,9 @@ final actor Librarian {
 
                 let identifier = sourceIndex.identifier
                 for replaced in try modelContext.fetch(SourceIndex.fetchDescriptorForImported(identifier: identifier)) {
+                    if !replaced.isRequired {
+                        sourceIndex.isRequired = false
+                    }
                     modelContext.delete(replaced)
                 }
                 sourceIndex.isImported = true
@@ -135,24 +139,51 @@ final actor Librarian {
         try modelContext.save()
     }
 
+    /// Returns which of the given sources are imported, and have no update in a catalog.
+    ///
+    /// A source imported from the origin of the catalog has an update when the catalog is of another version. One
+    /// imported from another origin has none there.
+    /// - Parameters:
+    ///   - identifiers: Source identifiers.
+    ///   - version: Version of the catalog, for an origin that has one.
+    ///   - originID: Identifier of the index of the origin of the catalog.
+    /// - Returns: Identifiers of those that are imported and have no update.
+    /// - Throws: An error when the store can't be read.
+    func currentSources(
+        among identifiers: Set<String>,
+        at version: String?,
+        from originID: PersistentIdentifier,
+    ) throws -> Set<String> {
+        try Set(
+            modelContext.fetch(SourceIndex.fetchDescriptorForImported())
+                .filter { identifiers.contains($0.identifier) }
+                .filter { $0.originIndex?.persistentModelID != originID || $0.version == version }
+                .map(\.identifier),
+        )
+    }
+
     /// Returns the imported content of a kind from the given sources, to copy from.
     /// - Parameters:
     ///   - entity: Kind of content.
     ///   - sources: Identifiers of the sources to read.
     ///   - type: Type of the content.
-    /// - Returns: Content of those sources, by the identifier used to refer to it.
-    /// - Throws: An error when the store can't be read, or the content can't be decoded.
-    func parents<Content: PublishedContent & Decodable & Sendable>(
+    /// - Returns: Content of those sources.
+    /// - Throws: ``LibrarianError/unsupported(_:)`` when content of that type can't be decoded, or an error when the
+    ///   store can't be read or the content can't be decoded.
+    func parents(
         of entity: Entity,
         in sources: Set<String>,
-        as type: Content.Type = Content.self,
-    ) throws -> [UID: Content] {
-        try modelContext.fetch(EntityIndex.fetchDescriptor(entity: entity))
-            .filter { sources.contains($0.source) }
-            .reduce(into: [UID: Content]()) { parents, entityIndex in
-                let content = try entityIndex.content(as: type)
-                parents[content.uid] = content
-            }
+        as type: any DecodableContent.Type,
+    ) throws -> [any DecodableContent] {
+        guard let type = type as? any(DecodableContent & Decodable).Type else {
+            throw LibrarianError.unsupported(entity)
+        }
+
+        return try modelContext.fetch(SourceIndex.fetchDescriptorForImported())
+            .filter { sources.contains($0.identifier) }
+            .flatMap(\.entityIndexes)
+            .filter { $0.entity == entity }
+            .map { try $0.content(as: type) }
     }
 
     /// Returns the imported sources that require a source, to warn of before it is removed.

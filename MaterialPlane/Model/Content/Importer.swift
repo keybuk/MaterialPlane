@@ -12,8 +12,10 @@ import SwiftData
 /// Imports sources of a catalog into the store of imported content.
 ///
 /// An importer is made for one catalog. Each ``Manifest`` it runs is one batch: every source of the batch is staged
-/// with its content, and the batch is committed in one save once all of it has loaded. If anything fails, or the
-/// task is cancelled, what was staged is discarded, and whatever was imported before is left as it was.
+/// with its content, and the batch is committed in one save once all of it has loaded. A source that the batch only
+/// requires, and is already imported with no update in the catalog, isn't read again: copies are resolved from its
+/// content in the store. If anything fails, or the task is cancelled, what was staged is discarded, and whatever was
+/// imported before is left as it was.
 ///
 /// The importer doesn't ask for access to the folder of an origin: whoever runs it holds that, with
 /// ``Origin/accessing(_:)``, for as long as it runs.
@@ -81,7 +83,12 @@ actor Importer {
             // fetched.
             let originID = try await librarian.index(of: catalog.origin)
             let requiredSources = manifest.requiredSources
-            for identifier in manifest.allSources.sorted() {
+            let currentSources = try await librarian.currentSources(
+                among: requiredSources,
+                at: catalog.version,
+                from: originID,
+            )
+            for identifier in manifest.allSources.subtracting(currentSources).sorted() {
                 guard let source = catalog.sources.first(where: { $0.identifier == identifier }) else {
                     throw ImporterError.unlisted(identifier)
                 }
@@ -96,7 +103,7 @@ actor Importer {
             }
             manager.complete(count: 1)
 
-            let entities = try await stageContents(for: sourceIDs, manager: manager)
+            let entities = try await stageContents(for: sourceIDs, parentSources: currentSources, manager: manager)
 
             // What the catalog counted for a source and wasn't loaded is of a kind that isn't imported.
             for (identifier, sourceID) in sourceIDs {
@@ -162,12 +169,14 @@ actor Importer {
     /// Load every container for the staged sources, and stage its content.
     /// - Parameters:
     ///   - sourceIDs: Identifiers of the staged indexes of the sources, by source identifier.
+    ///   - parentSources: Identifiers of the imported sources whose content copies may start from.
     ///   - manager: Progress of the batch, which each container completes one step of.
     /// - Returns: Kinds of content that the containers hold.
     /// - Throws: ``ContentLoaderError`` for the first file that can't be fetched, read or decoded, `CancellationError`
     ///   when the task is cancelled, or an error when the content can't be staged.
     private func stageContents(
         for sourceIDs: [String: PersistentIdentifier],
+        parentSources: Set<String>,
         manager: ProgressManager,
     ) async throws -> Set<Entity> {
         var entities: Set<Entity> = []
@@ -177,9 +186,12 @@ actor Importer {
             )
         }
         for container in Self.copyableContainers {
-            try await entities.formUnion(
-                stageResolvingCopies(container, for: sourceIDs, progress: manager.subprogress(assigningCount: 1)),
-            )
+            try await entities.formUnion(stageResolvingCopies(
+                container,
+                for: sourceIDs,
+                parentSources: parentSources,
+                progress: manager.subprogress(assigningCount: 1),
+            ))
         }
 
         // Creatures and legendary groups may apply templates, which are in a file of their own.
@@ -195,6 +207,7 @@ actor Importer {
             Bestiary.self,
             configuration: CopyDecodingConfiguration(templates: Dictionary(creatureTemplates) { first, _ in first }),
             for: sourceIDs,
+            parentSources: parentSources,
             progress: manager.subprogress(assigningCount: 1),
         ))
 
@@ -205,6 +218,7 @@ actor Importer {
                 templates: Dictionary(legendaryGroupTemplates) { first, _ in first },
             ),
             for: sourceIDs,
+            parentSources: parentSources,
             progress: manager.subprogress(assigningCount: 1),
         ))
 
@@ -216,20 +230,23 @@ actor Importer {
     /// - Parameters:
     ///   - type: Type of the container, whose copies apply no templates.
     ///   - sourceIDs: Identifiers of the staged indexes of the sources, by source identifier.
+    ///   - parentSources: Identifiers of the imported sources whose content copies may start from.
     ///   - progress: Progress of the load, in files.
     /// - Returns: Kinds of content that the container holds.
     /// - Throws: ``ContentLoaderError`` for the first file that can't be fetched, read or decoded, including one
-    ///   whose parents aren't in the batch, `CancellationError` when the task is cancelled, or an error when the
-    ///   content can't be staged.
+    ///   whose parents are in neither the batch nor those sources, `CancellationError` when the task is cancelled, or
+    ///   an error when the content can't be staged.
     private func stageResolvingCopies<Container: CopyableContentContainer>(
         _ type: Container.Type,
         for sourceIDs: [String: PersistentIdentifier],
+        parentSources: Set<String>,
         progress: consuming Subprogress,
     ) async throws -> Set<Entity> {
         try await stageResolvingCopies(
             type,
             configuration: Container.emptyConfiguration,
             for: sourceIDs,
+            parentSources: parentSources,
             progress: progress,
         )
     }
@@ -240,18 +257,29 @@ actor Importer {
     ///   - type: Type of the container.
     ///   - configuration: Configuration to start from, which holds the templates that copies may apply.
     ///   - sourceIDs: Identifiers of the staged indexes of the sources, by source identifier.
+    ///   - parentSources: Identifiers of the imported sources whose content copies may start from.
     ///   - progress: Progress of the load, in files.
     /// - Returns: Kinds of content that the container holds.
     /// - Throws: ``ContentLoaderError`` for the first file that can't be fetched, read or decoded, including one
-    ///   whose parents aren't in the batch, `CancellationError` when the task is cancelled, or an error when the
-    ///   content can't be staged.
+    ///   whose parents are in neither the batch nor those sources, `CancellationError` when the task is cancelled, or
+    ///   an error when the content can't be staged.
     private func stageResolvingCopies<Container: CopyableContentContainer>(
         _ type: Container.Type,
         configuration: Container.DecodingConfiguration,
         for sourceIDs: [String: PersistentIdentifier],
+        parentSources: Set<String>,
         progress: consuming Subprogress,
     ) async throws -> Set<Entity> {
         try Task.checkCancellation()
+
+        // Parents in sources that were imported before come from the store, rather than their files.
+        var configuration = configuration
+        if !parentSources.isEmpty {
+            for collection in Container.collections {
+                let parents = try await librarian.parents(of: collection.entity, in: parentSources, as: collection.type)
+                Container.addParents(parents, of: collection.entity, to: &configuration)
+            }
+        }
 
         let containers = try await loader.loadResolvingCopies(
             type,

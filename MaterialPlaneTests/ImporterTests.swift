@@ -92,11 +92,16 @@ struct ImporterTests {
     }
 
     /// Returns an importer of a catalog of the folder.
-    /// - Parameter sources: Sources that the catalog offers.
+    /// - Parameters:
+    ///   - sources: Sources that the catalog offers.
+    ///   - version: Version of the catalog.
     /// - Returns: Importer into the store of the tests.
-    private func importer(sources: [Source] = [Self.mm, Self.mp, Self.phb, Self.xmm]) -> Importer {
+    private func importer(
+        sources: [Source] = [Self.mm, Self.mp, Self.phb, Self.xmm],
+        version: String = "2.42.0",
+    ) -> Importer {
         Importer(
-            catalog: Catalog(origin: .folder(folderURL), sources: sources, version: "2.42.0"),
+            catalog: Catalog(origin: .folder(folderURL), sources: sources, version: version),
             librarian: Librarian(modelContainer: modelContainer),
         )
     }
@@ -146,6 +151,44 @@ struct ImporterTests {
         #expect(sourceIndexes.map(\.isRequired) == [false, true])
         #expect(sourceIndexes.map(\.requirements) == [["MM"], []])
         #expect(sourceIndexes.allSatisfy { !$0.entityIndexes.isEmpty })
+    }
+
+    @Test
+    func `run(_:progress:) copies from a required source that is already imported`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        try await importer().run(Manifest(sources: ["MM"]), progress: progress())
+
+        // The files of the source are gone, so its content can only come from the store.
+        try FileManager.default.removeItem(
+            at: folderURL.appending(path: "\(Bestiary.jsonBasePath)/bestiary-mm.json"),
+        )
+        var manifest = Manifest(sources: ["$MP"])
+        manifest.requirements = ["$MP": ["MM"], "MM": []]
+        try await importer().run(manifest, progress: progress())
+
+        let sourceIndexes = try ModelContext(modelContainer).fetch(SourceIndex.fetchDescriptorForImported())
+            .sorted { $0.identifier < $1.identifier }
+        #expect(sourceIndexes.map(\.identifier) == ["$MP", "MM"])
+        #expect(sourceIndexes.map(\.isRequired) == [false, false])
+        #expect(sourceIndexes.allSatisfy { !$0.entityIndexes.isEmpty })
+    }
+
+    @Test
+    func `run(_:progress:) imports a required source again when it has an update`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        try await importer().run(Manifest(sources: ["MM"]), progress: progress())
+
+        var manifest = Manifest(sources: ["$MP"])
+        manifest.requirements = ["$MP": ["MM"], "MM": []]
+        try await importer(version: "2.43.0").run(manifest, progress: progress())
+
+        let sourceIndexes = try ModelContext(modelContainer).fetch(SourceIndex.fetchDescriptorForImported())
+            .sorted { $0.identifier < $1.identifier }
+        #expect(sourceIndexes.map(\.identifier) == ["$MP", "MM"])
+        #expect(sourceIndexes.map(\.version) == ["2.43.0", "2.43.0"])
+        #expect(sourceIndexes.map(\.isRequired) == [false, false])
     }
 
     @Test

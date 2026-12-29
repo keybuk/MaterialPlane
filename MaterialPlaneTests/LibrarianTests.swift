@@ -154,6 +154,35 @@ struct LibrarianTests {
         #expect(try modelContext.fetchCount(FetchDescriptor<EntityIndex>()) == 1)
     }
 
+    @Test(arguments: [(false, false), (true, true)])
+    func `commit(_:) keeps a replaced source imported for itself`(wasRequired: Bool, isRequired: Bool) async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        let firstID = try await librarian.stage(
+            Self.xmm,
+            version: "1",
+            isRequired: wasRequired,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.commit([firstID])
+
+        let secondID = try await librarian.stage(
+            Self.xmm,
+            version: "2",
+            isRequired: true,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.commit([secondID])
+
+        let sourceIndexes = try ModelContext(modelContainer).fetch(SourceIndex.fetchDescriptorForImported())
+        #expect(sourceIndexes.map(\.version) == ["2"])
+        #expect(sourceIndexes.map(\.isRequired) == [isRequired])
+    }
+
     @Test
     func `discard(_:) removes staged sources and leaves the imported one`() async throws {
         let modelContainer = try Self.modelContainer()
@@ -211,6 +240,28 @@ struct LibrarianTests {
     }
 
     @Test
+    func `currentSources(among:at:from:) is the imported sources with no update`() async throws {
+        let librarian = try Librarian(modelContainer: Self.modelContainer())
+
+        let originID = try await librarian.index(of: Self.origin)
+        let otherOriginID = try await librarian.index(of: .site(URL(filePath: "/other")))
+        let xmmID = try await librarian.stage(
+            Self.xmm,
+            version: "2.42.0",
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        _ = try await librarian.stage(Self.mm, version: "2.42.0", isRequired: false, requirements: [], from: originID)
+        try await librarian.commit([xmmID])
+
+        let sources: Set = ["MM", "PHB", "XMM"]
+        #expect(try await librarian.currentSources(among: sources, at: "2.42.0", from: originID) == ["XMM"])
+        #expect(try await librarian.currentSources(among: sources, at: "2.43.0", from: originID).isEmpty)
+        #expect(try await librarian.currentSources(among: sources, at: "2.43.0", from: otherOriginID) == ["XMM"])
+    }
+
+    @Test
     func `parents(of:in:as:) is the imported content of the given sources`() async throws {
         let modelContainer = try Self.modelContainer()
         let librarian = Librarian(modelContainer: modelContainer)
@@ -231,7 +282,16 @@ struct LibrarianTests {
         try await librarian.commit([xmmID, mmID])
 
         let parents = try await librarian.parents(of: .creature, in: ["XMM"], as: Creature.self)
-        #expect(parents == [goblin.uid: goblin])
+        #expect(parents as? [Creature] == [goblin])
+    }
+
+    @Test
+    func `parents(of:in:as:) throws for content it can't decode`() async throws {
+        let librarian = try Librarian(modelContainer: Self.modelContainer())
+
+        await #expect(throws: LibrarianError.self) {
+            try await librarian.parents(of: .item, in: ["XMM"], as: Trinket.self)
+        }
     }
 
     @Test
@@ -298,7 +358,7 @@ struct LibrarianTests {
     }
 }
 
-/// Content that has no edition and can't be encoded, so can't be stored.
+/// Content that has no edition and can't be encoded or decoded, so can't be stored.
 private struct Trinket: DecodableContent {
     static let entity: Entity = .item
 
