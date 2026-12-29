@@ -91,7 +91,7 @@ extension SearchIndex.Record: DecodableWithConfiguration {
         case 52: .deck
         case 53: .card
         case 54: .itemMastery
-        case 55: .facility
+        case 55: .bastionFacility
         case 57: .crochetPattern
         default: nil
         }
