@@ -12,12 +12,12 @@ import ZIPFoundation
 
 /// Background model actor for ContentIndex.
 ///
-/// `ContentIndexActor` is used by `Importer` to perform background model updates on `ContentIndex`.
+/// `ContentIndexActor` is used by `ReleaseImporter` to perform background model updates on `ContentIndex`.
 ///
 /// It's necessary because `ModelActor` is weird and inherits the thread of the calling actor, while creating its own
-/// isolation. So if `Importer` were a `ModelActor` then `Importer` would run in its own isolation on the thread of
-/// `MainActor`, which would block the UI. By having both as actors, `Importer` creates both a new isolation and thread,
-/// and `ContentIndexActor` runs on that thread, just in its own isolation.
+/// isolation. So if `ReleaseImporter` were a `ModelActor` then `ReleaseImporter` would run in its own isolation on the
+/// thread of `MainActor`, which would block the UI. By having both as actors, `ReleaseImporter` creates both a new
+/// isolation and thread, and `ContentIndexActor` runs on that thread, just in its own isolation.
 @ModelActor
 final actor ContentIndexActor {
     /// The `ContentIndex` fetched for importing.

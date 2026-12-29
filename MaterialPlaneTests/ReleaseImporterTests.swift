@@ -1,5 +1,5 @@
 //
-//  ImporterTests.swift
+//  ReleaseImporterTests.swift
 //  MaterialPlaneTests
 //
 //  Created by Scott James Remnant on 4/9/26.
@@ -27,7 +27,10 @@ private final class MockURLProtocol: URLProtocol {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
 
-        let sourceURL = GitHubRelease.urlFor(owner: Importer.repositoryOwner, name: Importer.sourceRepository)
+        let sourceURL = GitHubRelease.urlFor(
+            owner: ReleaseImporter.repositoryOwner,
+            name: ReleaseImporter.sourceRepository,
+        )
         switch source {
         case .resource:
             responses[sourceURL] = try (
@@ -43,7 +46,10 @@ private final class MockURLProtocol: URLProtocol {
             break
         }
 
-        let imageURL = GitHubRelease.urlFor(owner: Importer.repositoryOwner, name: Importer.imagesRepository)
+        let imageURL = GitHubRelease.urlFor(
+            owner: ReleaseImporter.repositoryOwner,
+            name: ReleaseImporter.imagesRepository,
+        )
         switch image {
         case .resource:
             responses[imageURL] = try (
@@ -104,16 +110,16 @@ private final class MockURLProtocol: URLProtocol {
 }
 
 @Suite(.serialized)
-struct ImporterTests {
+struct ReleaseImporterTests {
     struct ImporterCheckForUpdateTests {
         @Test
         func `checkForUpdate() with nothing imported`() async throws {
             let modelContainer = try ModelContainer(for: ContentIndex.self,
                                                     CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-            let importer = await Importer(modelContainer: modelContainer,
-                                          activities: Activities(),
-                                          urlSession: MockURLProtocol.urlSession())
+            let importer = await ReleaseImporter(modelContainer: modelContainer,
+                                                 activities: Activities(),
+                                                 urlSession: MockURLProtocol.urlSession())
 
             try MockURLProtocol.setResponses()
 
@@ -127,9 +133,9 @@ struct ImporterTests {
             let modelContainer = try ModelContainer(for: ContentIndex.self,
                                                     CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-            let importer = await Importer(modelContainer: modelContainer,
-                                          activities: Activities(),
-                                          urlSession: MockURLProtocol.urlSession())
+            let importer = await ReleaseImporter(modelContainer: modelContainer,
+                                                 activities: Activities(),
+                                                 urlSession: MockURLProtocol.urlSession())
 
             let sourceRelease = try #require(await GitHubRelease
                 .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
@@ -160,9 +166,9 @@ struct ImporterTests {
             let modelContainer = try ModelContainer(for: ContentIndex.self,
                                                     CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-            let importer = await Importer(modelContainer: modelContainer,
-                                          activities: Activities(),
-                                          urlSession: MockURLProtocol.urlSession())
+            let importer = await ReleaseImporter(modelContainer: modelContainer,
+                                                 activities: Activities(),
+                                                 urlSession: MockURLProtocol.urlSession())
 
             let sourceRelease = try #require(await GitHubRelease
                 .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
@@ -192,9 +198,9 @@ struct ImporterTests {
             let modelContainer = try ModelContainer(for: ContentIndex.self,
                                                     CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-            let importer = await Importer(modelContainer: modelContainer,
-                                          activities: Activities(),
-                                          urlSession: MockURLProtocol.urlSession())
+            let importer = await ReleaseImporter(modelContainer: modelContainer,
+                                                 activities: Activities(),
+                                                 urlSession: MockURLProtocol.urlSession())
 
             let sourceRelease = try #require(await GitHubRelease
                 .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
@@ -231,9 +237,9 @@ struct ImporterTests {
             let modelContainer = try ModelContainer(for: ContentIndex.self,
                                                     CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-            let importer = await Importer(modelContainer: modelContainer,
-                                          activities: Activities(),
-                                          urlSession: MockURLProtocol.urlSession())
+            let importer = await ReleaseImporter(modelContainer: modelContainer,
+                                                 activities: Activities(),
+                                                 urlSession: MockURLProtocol.urlSession())
 
             let sourceRelease = try #require(await GitHubRelease
                 .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
@@ -268,9 +274,9 @@ struct ImporterTests {
             let modelContainer = try ModelContainer(for: ContentIndex.self,
                                                     CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-            let importer = await Importer(modelContainer: modelContainer,
-                                          activities: Activities(),
-                                          urlSession: MockURLProtocol.urlSession())
+            let importer = await ReleaseImporter(modelContainer: modelContainer,
+                                                 activities: Activities(),
+                                                 urlSession: MockURLProtocol.urlSession())
 
             let sourceRelease = try #require(await GitHubRelease
                 .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
@@ -306,9 +312,9 @@ struct ImporterTests {
             let modelContainer = try ModelContainer(for: ContentIndex.self,
                                                     CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-            let importer = await Importer(modelContainer: modelContainer,
-                                          activities: Activities(),
-                                          urlSession: MockURLProtocol.urlSession())
+            let importer = await ReleaseImporter(modelContainer: modelContainer,
+                                                 activities: Activities(),
+                                                 urlSession: MockURLProtocol.urlSession())
 
             let sourceRelease = try #require(await GitHubRelease
                 .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
@@ -345,9 +351,9 @@ struct ImporterTests {
             let modelContainer = try ModelContainer(for: ContentIndex.self,
                                                     CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-            let importer = await Importer(modelContainer: modelContainer,
-                                          activities: Activities(),
-                                          urlSession: MockURLProtocol.urlSession())
+            let importer = await ReleaseImporter(modelContainer: modelContainer,
+                                                 activities: Activities(),
+                                                 urlSession: MockURLProtocol.urlSession())
 
             let sourceRelease = try #require(await GitHubRelease
                 .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
@@ -378,9 +384,9 @@ struct ImporterTests {
             let modelContainer = try ModelContainer(for: ContentIndex.self,
                                                     CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-            let importer = await Importer(modelContainer: modelContainer,
-                                          activities: Activities(),
-                                          urlSession: MockURLProtocol.urlSession())
+            let importer = await ReleaseImporter(modelContainer: modelContainer,
+                                                 activities: Activities(),
+                                                 urlSession: MockURLProtocol.urlSession())
 
             let sourceRelease = try #require(await GitHubRelease
                 .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
@@ -416,9 +422,9 @@ struct ImporterTests {
             let modelContainer = try ModelContainer(for: ContentIndex.self,
                                                     CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-            let importer = Importer(modelContainer: modelContainer,
-                                    activities: Activities(),
-                                    urlSession: MockURLProtocol.urlSession())
+            let importer = ReleaseImporter(modelContainer: modelContainer,
+                                           activities: Activities(),
+                                           urlSession: MockURLProtocol.urlSession())
 
             let sourceRelease = try #require(await GitHubRelease
                 .releasesFrom(url: URL.resource("5etools-src", extension: "json")).first)
@@ -503,9 +509,9 @@ struct ImporterTests {
             let modelContainer = try ModelContainer(for: ContentIndex.self,
                                                     CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-            let importer = Importer(modelContainer: modelContainer,
-                                    activities: Activities(),
-                                    urlSession: MockURLProtocol.urlSession())
+            let importer = ReleaseImporter(modelContainer: modelContainer,
+                                           activities: Activities(),
+                                           urlSession: MockURLProtocol.urlSession())
             let (sourceRelease, imageRelease) = try await releases
 
             let contentIndex = try #require(ContentIndex(sourceRelease: sourceRelease,
@@ -549,9 +555,9 @@ struct ImporterTests {
             let modelContainer = try ModelContainer(for: ContentIndex.self,
                                                     CreatureIndex.self,
                                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-            let importer = Importer(modelContainer: modelContainer,
-                                    activities: Activities(),
-                                    urlSession: MockURLProtocol.urlSession())
+            let importer = ReleaseImporter(modelContainer: modelContainer,
+                                           activities: Activities(),
+                                           urlSession: MockURLProtocol.urlSession())
             let (sourceRelease, imageRelease) = try await releases
 
             try #require(await importer.checkForUpdate() == (nil, sourceRelease.name))
