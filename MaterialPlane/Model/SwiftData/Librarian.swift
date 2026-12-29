@@ -64,16 +64,16 @@ final actor Librarian {
     ///   - contents: Content of one kind to import.
     ///   - entity: Kind of content it is.
     ///   - sourceID: Identifier of the staged index of the source it is imported with.
-    /// - Throws: ``LibrarianError`` when the source isn't in the store or the content can't be stored, or
+    /// - Throws: ``LibrarianError`` when the source isn't in the store or the content has no edition, or
     ///   `EncodingError` when the content can't be encoded.
-    func stage(_ contents: [any DecodableContent], entity: Entity, for sourceID: PersistentIdentifier) throws {
+    func stage(_ contents: [any CodableContent], entity: Entity, for sourceID: PersistentIdentifier) throws {
         let sourceIndex: SourceIndex = try model(sourceID)
 
         // Content is indexed with its edition, which a book or an adventure has in its own way.
         try sourceIndex.entityIndexes.append(contentsOf: contents.map { content in
             switch content {
-            case let content as any PublishedContent & Encodable: try EntityIndex(content, entity: entity)
-            case let corpus as any PublishedCorpus & Encodable: try EntityIndex(corpus, entity: entity)
+            case let content as any PublishedContent: try EntityIndex(content, entity: entity)
+            case let corpus as any PublishedCorpus: try EntityIndex(corpus, entity: entity)
             default: throw LibrarianError.unsupported(entity)
             }
         })
@@ -168,18 +168,13 @@ final actor Librarian {
     ///   - sources: Identifiers of the sources to read.
     ///   - type: Type of the content.
     /// - Returns: Content of those sources.
-    /// - Throws: ``LibrarianError/unsupported(_:)`` when content of that type can't be decoded, or an error when the
-    ///   store can't be read or the content can't be decoded.
+    /// - Throws: An error when the store can't be read, or the content can't be decoded.
     func parents(
         of entity: Entity,
         in sources: Set<String>,
-        as type: any DecodableContent.Type,
-    ) throws -> [any DecodableContent] {
-        guard let type = type as? any(DecodableContent & Decodable).Type else {
-            throw LibrarianError.unsupported(entity)
-        }
-
-        return try modelContext.fetch(SourceIndex.fetchDescriptorForImported())
+        as type: any CodableContent.Type,
+    ) throws -> [any CodableContent] {
+        try modelContext.fetch(SourceIndex.fetchDescriptorForImported())
             .filter { sources.contains($0.identifier) }
             .flatMap(\.entityIndexes)
             .filter { $0.entity == entity }

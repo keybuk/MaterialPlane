@@ -286,15 +286,6 @@ struct LibrarianTests {
     }
 
     @Test
-    func `parents(of:in:as:) throws for content it can't decode`() async throws {
-        let librarian = try Librarian(modelContainer: Self.modelContainer())
-
-        await #expect(throws: LibrarianError.self) {
-            try await librarian.parents(of: .item, in: ["XMM"], as: Trinket.self)
-        }
-    }
-
-    @Test
     func `dependents(of:) is the imported sources that require a source`() async throws {
         let modelContainer = try Self.modelContainer()
         let librarian = Librarian(modelContainer: modelContainer)
@@ -358,8 +349,8 @@ struct LibrarianTests {
     }
 }
 
-/// Content that has no edition and can't be encoded or decoded, so can't be stored.
-private struct Trinket: DecodableContent {
+/// Content that has no edition, so can't be stored.
+private struct Trinket: CodableContent {
     static let entity: Entity = .item
 
     /// Name of the content.
