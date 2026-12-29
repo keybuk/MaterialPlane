@@ -120,6 +120,30 @@ actor ContentLoader {
         }
     }
 
+    /// Load one file of a container that is decoded with other content, such as the text of a book.
+    ///
+    /// The container isn't kept, so loading the file again decodes it again.
+    /// - Parameters:
+    ///   - type: Type of the container.
+    ///   - path: Path of the file from the root of the origin.
+    ///   - configuration: Content that the file is decoded with.
+    ///   - progress: Progress of the load, in files.
+    /// - Returns: Container decoded from the file.
+    /// - Throws: ``ContentLoaderError`` when the file can't be fetched, read or decoded.
+    func load<Container: DecodableWithConfiguration & Sendable>(
+        _ type: Container.Type,
+        at path: String,
+        configuration: Container.DecodingConfiguration,
+        progress: consuming Subprogress,
+    ) async throws -> Container where Container.DecodingConfiguration: Sendable {
+        let fileURL = try await fileURL(at: path, progress: progress)
+        do {
+            return try await Self.decode(type, from: fileURL, configuration: configuration)
+        } catch {
+            throw ContentLoaderError(path: path, underlyingError: error)
+        }
+    }
+
     /// Load the files of a container.
     ///
     /// A container whose content may be copies of other content is loaded with

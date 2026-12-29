@@ -46,6 +46,41 @@ struct ContentLoaderTests {
     }
 
     @Test
+    func `load(_:at:configuration:progress:) returns a file decoded with other content`() async throws {
+        let folderURL = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        let book = try EntityIndexTests.book()
+        let path = Books.entriesPath(for: book)
+        let fileURL = folderURL.appending(path: path, directoryHint: .notDirectory)
+        try FileManager.default.createDirectory(
+            at: fileURL.deletingLastPathComponent(),
+            withIntermediateDirectories: true,
+        )
+        let json = """
+        {"bookData": [{"id": "XMM", "source": "XMM", "data": ["Every monster is a font of adventure."]}]}
+        """
+        try Data(json.utf8).write(to: fileURL)
+        let loader = ContentLoader(origin: .folder(folderURL), cache: cache)
+
+        let books = try await loader.load(Books.self, at: path, configuration: [book], progress: progress())
+        #expect(books.books.map(\.name) == ["Monster Manual (2025)"])
+        #expect(books.books.first?.entries == [.string("Every monster is a font of adventure.")])
+    }
+
+    @Test
+    func `load(_:at:configuration:progress:) throws for a file that can't be read`() async throws {
+        let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
+        let book = try EntityIndexTests.book()
+        let path = Books.entriesPath(for: book)
+
+        let error = try await #require(throws: ContentLoaderError.self) {
+            try await loader.load(Books.self, at: path, configuration: [book], progress: progress())
+        }
+        #expect(error.path == path)
+    }
+
+    @Test
     func `load(_:sources:progress:) returns one file for every source`() async throws {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
 
