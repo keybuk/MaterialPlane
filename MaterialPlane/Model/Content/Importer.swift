@@ -47,10 +47,15 @@ actor Importer {
         Spells.self,
     ]
 
+    /// Containers of books or adventures, the text of each of which is read for its maps.
+    private static let corpusContainers: [any (PublishedCorpusContainer & Decodable).Type] = [
+        Adventures.self,
+        Books.self,
+    ]
+
     /// Number of steps in a batch: finding its sources, each container, the templates with the two containers that
-    /// apply them, the mundane items with the magic variants made from them, the books and adventures with their
-    /// maps, and the commit.
-    private static let stepCount = containers.count + copyableContainers.count + 10
+    /// apply them, the mundane items with the magic variants made from them, and the commit.
+    private static let stepCount = containers.count + copyableContainers.count + corpusContainers.count + 7
 
     /// Catalog whose sources are imported.
     private let catalog: Catalog
@@ -340,47 +345,10 @@ actor Importer {
         try await entities.formUnion(stage(magicVariants, for: sourceIDs))
         try await stageMagicItems(of: magicVariants, from: baseItems, for: sourceIDs)
 
-        // The text of each book and adventure is in a file of its own, so those of the staged sources are kept to
-        // find it.
-        let books = try await loader.load(
-            Books.self,
-            sources: Set(sourceIDs.keys),
-            progress: manager.subprogress(assigningCount: 1),
-        ).flatMap(\.books).filter { sourceIDs[$0.source] != nil }
-        try await entities.formUnion(stage([Books(books)], for: sourceIDs))
-
-        let adventures = try await loader.load(
-            Adventures.self,
-            sources: Set(sourceIDs.keys),
-            progress: manager.subprogress(assigningCount: 1),
-        ).flatMap(\.adventures).filter { sourceIDs[$0.source] != nil }
-        try await entities.formUnion(stage([Adventures(adventures)], for: sourceIDs))
-
-        // A batch may have no book or adventure, so finding which texts to read counts as one more.
-        let textManager = manager.subprogress(assigningCount: 1)
-            .start(totalCount: books.count + adventures.count + 1)
-        textManager.complete(count: 1)
-        for book in books {
-            try Task.checkCancellation()
-
-            let text = try await loader.load(
-                Books.self,
-                at: Books.entriesPath(for: book),
-                configuration: [book],
-                progress: textManager.subprogress(assigningCount: 1),
+        for container in Self.corpusContainers {
+            try await entities.formUnion(
+                stageWithMaps(container, for: sourceIDs, progress: manager.subprogress(assigningCount: 1)),
             )
-            try await stageMaps(of: text.books, for: sourceIDs)
-        }
-        for adventure in adventures {
-            try Task.checkCancellation()
-
-            let text = try await loader.load(
-                Adventures.self,
-                at: Adventures.entriesPath(for: adventure),
-                configuration: [adventure],
-                progress: textManager.subprogress(assigningCount: 1),
-            )
-            try await stageMaps(of: text.adventures, for: sourceIDs)
         }
 
         return entities
@@ -418,13 +386,15 @@ actor Importer {
     ///
     /// A map is an image of the text that says it is one, wherever it is in a chapter.
     /// - Parameters:
-    ///   - corpora: Books or adventures, with their text.
+    ///   - container: Container of books or adventures, with their text.
     ///   - sourceIDs: Identifiers of the staged indexes of the sources, by source identifier.
     /// - Throws: An error when the maps can't be staged.
-    private func stageMaps(
-        of corpora: [some PublishedCorpus],
+    private func stageMaps<Container: PublishedCorpusContainer>(
+        of container: Container,
         for sourceIDs: [String: PersistentIdentifier],
     ) async throws {
+        let corpora = Container.collections.flatMap { $0.content(of: container) }
+            .compactMap { $0 as? Container.Corpus }
         for corpus in corpora {
             if let sourceID = sourceIDs[corpus.source] {
                 for (chapter, entry) in corpus.entries.enumerated() {
@@ -492,5 +462,52 @@ actor Importer {
             progress: progress,
         )
         return try await stage(containers, for: sourceIDs)
+    }
+
+    /// Load the file that lists books or adventures, stage those of the staged sources, and stage the maps in the
+    /// text of each.
+    /// - Parameters:
+    ///   - type: Type of the container of books or adventures.
+    ///   - sourceIDs: Identifiers of the staged indexes of the sources, by source identifier.
+    ///   - progress: Progress of the load, of the listing and then of the texts.
+    /// - Returns: Kinds of content that the container holds.
+    /// - Throws: An error when the listing or a text can't be loaded, or the content or maps can't be staged.
+    private func stageWithMaps<Container: PublishedCorpusContainer & Decodable>(
+        _ type: Container.Type,
+        for sourceIDs: [String: PersistentIdentifier],
+        progress: consuming Subprogress,
+    ) async throws -> Set<Entity> {
+        let manager = progress.start(totalCount: 2)
+        let containers = try await loader.load(
+            type,
+            sources: Set(sourceIDs.keys),
+            progress: manager.subprogress(assigningCount: 1),
+        )
+        let entities = try await stage(containers, for: sourceIDs)
+
+        // The text of each book or adventure is in a file of its own, decoded with the container that lists it.
+        let corpora = containers.flatMap { container in
+            Container.collections.flatMap { $0.content(of: container) }
+                .compactMap { $0 as? Container.Corpus }
+                .filter { sourceIDs[$0.source] != nil }
+                .map { (container: container, corpus: $0) }
+        }
+
+        // A batch may have no book or adventure, so finding which texts to read counts as one more.
+        let textManager = manager.subprogress(assigningCount: 1).start(totalCount: corpora.count + 1)
+        textManager.complete(count: 1)
+        for (container, corpus) in corpora {
+            try Task.checkCancellation()
+
+            let text = try await loader.load(
+                type,
+                at: Container.entriesPath(for: corpus),
+                configuration: container,
+                progress: textManager.subprogress(assigningCount: 1),
+            )
+            try await stageMaps(of: text, for: sourceIDs)
+        }
+
+        return entities
     }
 }
