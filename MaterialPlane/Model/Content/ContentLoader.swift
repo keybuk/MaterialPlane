@@ -8,11 +8,11 @@
 import FifthEdition
 import Foundation
 
-/// Loads the content of an origin, one kind at a time.
+/// Loads the content of an origin, one container at a time.
 ///
-/// A loader is made for one batch of work and then dropped. While it lasts, each file is decoded once however many
-/// kinds of content are loaded from it, so the three kinds in the file of conditions and diseases cost one decode
-/// between them. Files on the web are fetched through a ``Cache``, and files on this Mac are read where they are.
+/// A loader is made for one batch of work and then dropped. While it lasts, a file is fetched and decoded once however
+/// often it is asked for. Files on the web are fetched through a ``Cache``, and files on this Mac are read where they
+/// are.
 ///
 /// The loader doesn't ask for access to the folder of an origin: whoever starts the batch holds it, with
 /// ``Origin/accessing(_:)``, for as long as the batch runs.
@@ -120,23 +120,27 @@ actor ContentLoader {
         }
     }
 
-    /// Load one kind of content.
+    /// Load the files of a container.
+    ///
+    /// A container whose content may be copies of other content is loaded with
+    /// ``loadResolvingCopies(_:sources:configuration:progress:)`` instead.
     /// - Parameters:
-    ///   - file: Kind of content, and the files that hold it.
-    ///   - sources: Identifiers of the sources to load the content of.
+    ///   - type: Type of the container.
+    ///   - sources: Identifiers of the sources to load the files of.
     ///   - progress: Progress of the load, in files.
-    /// - Returns: Content by source identifier, in the order of its files. A source the files hold nothing for is
-    ///   left out.
+    /// - Returns: Container decoded from each file, in the order of the source identifiers. A source that has no file
+    ///   is left out. One file for every source is returned whole, with the content of the sources that weren't asked
+    ///   for.
     /// - Throws: ``ContentLoaderError`` for the first file that can't be fetched, read or decoded.
-    func load<File, Content>(
-        _ file: ContentFile<File, Content>,
+    func load<Container: ContentContainer & Decodable>(
+        _ type: Container.Type,
         sources: Set<String>,
         progress: consuming Subprogress,
-    ) async throws -> [String: [Content]] {
+    ) async throws -> [Container] {
         // The number of files isn't known until they have been found, which counts as one more.
         let manager = progress.start(totalCount: nil)
         let paths = try await paths(
-            of: File.location,
+            of: Container.location,
             sources: sources,
             progress: manager.subprogress(assigningCount: 1),
         )
@@ -145,80 +149,68 @@ actor ContentLoader {
         // Start decoding every file before waiting for any, so that they are decoded at the same time.
         var decodes: [Task<any Sendable, any Error>] = []
         for path in paths {
-            try await decodes.append(decode(File.self, at: path, progress: manager.subprogress(assigningCount: 1)))
+            try await decodes.append(decode(type, at: path, progress: manager.subprogress(assigningCount: 1)))
         }
 
         // A file is decoded under its type, so the value is always of it.
-        var files: [File] = []
+        var containers: [Container] = []
         for decode in decodes {
-            try await files.append(decode.value as! File)
+            try await containers.append(decode.value as! Container)
         }
 
-        return files.reduce(into: [:]) { contents, decodedFile in
-            for content in decodedFile[keyPath: file.contents] where sources.contains(content.source) {
-                contents[content.source, default: []].append(content)
-            }
-        }
+        return containers
     }
 
-    /// Load one kind of content that may be copies of other content.
+    /// Load the files of a container whose content may be copies of other content.
     ///
-    /// A file whose content copies that of another source is decoded again once its parents are known. Parents are
-    /// asked for from `parents` first, and the file of a source it has nothing for is read from the origin, which
-    /// adds that source to what is returned.
+    /// A copy takes what it leaves out from its parent, which may be in the file of another source. Each file that
+    /// decodes adds its content to the configuration, and the files that needed more are decoded again with it, until
+    /// every one has decoded or none of those left can. Only the files of the sources asked for are read, so parents
+    /// from anywhere else are given in the configuration.
     /// - Parameters:
-    ///   - file: Kind of content, and the files that hold it.
-    ///   - sources: Identifiers of the sources to load the content of.
-    ///   - configuration: Configuration to start from, which holds the templates that copies may apply.
-    ///   - parents: Returns a container of the content already known of the sources it is given, such as that of
-    ///     sources imported earlier, or `nil` when nothing is known of them.
+    ///   - type: Type of the container.
+    ///   - sources: Identifiers of the sources to load the files of.
+    ///   - configuration: Configuration to start from, which holds the templates that copies may apply and the
+    ///     parents that are already known, such as those of sources imported earlier.
     ///   - progress: Progress of the load, in files.
-    /// - Returns: Content by source identifier, with every copy resolved. As well as the sources asked for, this
-    ///   holds each source whose file had to be read for the parents in it. A source the files hold nothing for is
-    ///   left out.
+    /// - Returns: Container decoded from each file with every copy resolved, in the order of the source identifiers.
+    ///   A source that has no file is left out. One file for every source is returned whole, with the content of the
+    ///   sources that weren't asked for.
     /// - Throws: ``ContentLoaderError`` for the first file that can't be fetched, read or decoded, including one
-    ///   whose parents or templates can't be found, where the underlying error is `UnresolvedCopiesError`. Rethrows
-    ///   the error of `parents`.
-    func load<File, Content>(
-        _ file: CopyingContentFile<File, Content>,
+    ///   whose parents or templates are in neither the files nor the configuration, where the underlying error is
+    ///   `UnresolvedCopiesError`.
+    func loadResolvingCopies<Container: CopyableContentContainer>(
+        _ type: Container.Type,
         sources: Set<String>,
-        configuration: File.DecodingConfiguration = File.emptyConfiguration,
-        parents: @Sendable (Set<String>) async throws -> File?,
+        configuration: Container.DecodingConfiguration = Container.emptyConfiguration,
         progress: consuming Subprogress,
-    ) async throws -> [String: [Content]] {
+    ) async throws -> [Container] {
+        // The number of files isn't known until they have been found, which counts as one more.
         let manager = progress.start(totalCount: nil)
-        var configuration = configuration
-        var contents: [String: [Content]] = [:]
+        let paths = try await paths(
+            of: Container.location,
+            sources: sources,
+            progress: manager.subprogress(assigningCount: 1),
+        )
+        manager.setCounts { _, total in total = paths.count + 1 }
 
-        // Sources whose parents have been looked for, and whose files are read, so that neither is done twice.
-        var knownSources: Set<String> = []
-        var readSources = sources
-
-        var pendingSources = sources
         var pending: [String: URL] = [:]
-        var read: Set<String> = []
-        repeat {
-            // Find the files of the sources added by the last round. Those of one file for every source are all
-            // the same file.
-            let paths = try await paths(
-                of: File.location,
-                sources: pendingSources,
-                progress: manager.subprogress(assigningCount: 1),
-            ).filter { !read.contains($0) }
-            manager.setCounts { _, total in total = (total ?? 0) + paths.count + 1 }
-            for path in paths {
-                pending[path] = try await fileURL(at: path, progress: manager.subprogress(assigningCount: 1))
-            }
-            read.formUnion(paths)
-            readSources.formUnion(pendingSources)
+        for path in paths {
+            pending[path] = try await fileURL(at: path, progress: manager.subprogress(assigningCount: 1))
+        }
 
+        var configuration = configuration
+        var containers: [String: Container] = [:]
+        while !pending.isEmpty {
             // Decode every file that is still to resolve its copies, with the parents known so far.
-            let decoded = try await withThrowingTaskGroup(of: (String, File?, UnresolvedCopiesError?).self) { group in
+            let decoded = try await withThrowingTaskGroup(
+                of: (String, Container?, UnresolvedCopiesError?).self,
+            ) { group in
                 for (path, fileURL) in pending {
                     group.addTask { [configuration] in
                         do {
-                            let file = try await Self.decode(File.self, from: fileURL, configuration: configuration)
-                            return (path, file, nil)
+                            let container = try await Self.decode(type, from: fileURL, configuration: configuration)
+                            return (path, container, nil)
                         } catch let error as UnresolvedCopiesError {
                             return (path, nil, error)
                         } catch {
@@ -227,45 +219,30 @@ actor ContentLoader {
                     }
                 }
 
-                return try await group.reduce(into: [(String, File?, UnresolvedCopiesError?)]()) { $0.append($1) }
+                return try await group.reduce(into: [(String, Container?, UnresolvedCopiesError?)]()) {
+                    $0.append($1)
+                }
             }.sorted { $0.0 < $1.0 }
 
-            // Keep the content of the files that resolved, which may be the parents the others lack.
+            // Keep the files that resolved, whose content may be the parents the others lack.
             var unresolved: [String: UnresolvedCopiesError] = [:]
-            for (path, decodedFile, error) in decoded {
-                if let decodedFile {
-                    decodedFile.addParents(to: &configuration)
-                    for content in decodedFile[keyPath: file.contents] where readSources.contains(content.source) {
-                        contents[content.source, default: []].append(content)
-                    }
+            for (path, container, error) in decoded {
+                if let container {
+                    container.addParents(to: &configuration)
+                    containers[path] = container
                     pending[path] = nil
                 } else {
                     unresolved[path] = error
                 }
             }
 
-            // Look for the parents in sources that haven't been looked in, first among what is already known. Every
-            // kind of content in a container is found in the same files, so their sources are looked in together.
-            let missingSources = Set(unresolved.values.flatMap { $0.sources.values.joined() })
-                .subtracting(readSources)
-                .subtracting(knownSources)
-            var foundSources: Set<String> = []
-            if !missingSources.isEmpty, let known = try await parents(missingSources) {
-                known.addParents(to: &configuration)
-                foundSources = Set(File.collections.flatMap { $0.content(of: known) }.map(\.source))
-            }
-            knownSources.formUnion(missingSources)
-            pendingSources = missingSources.subtracting(foundSources)
-
-            // A round that resolves nothing and finds nowhere else to look can't be followed by a better one.
-            if let (path, error) = unresolved.min(by: { $0.key < $1.key }),
-               unresolved.count == decoded.count, foundSources.isEmpty, pendingSources.isEmpty
-            {
+            // A round that resolves nothing can't be followed by a better one.
+            if let (path, error) = unresolved.min(by: { $0.key < $1.key }), unresolved.count == decoded.count {
                 throw ContentLoaderError(path: path, underlyingError: error)
             }
-        } while !pending.isEmpty
+        }
 
-        return contents
+        return paths.compactMap { containers[$0] }
     }
 
     /// Returns the metadata of the file of each source, for content that has one file for each source.
