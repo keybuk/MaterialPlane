@@ -324,6 +324,51 @@ struct LibrarianTests {
     }
 
     @Test
+    func `dependents(of:from:) is the sources imported from an origin that require any source`() async throws {
+        let librarian = try Librarian(modelContainer: Self.modelContainer())
+
+        let originID = try await librarian.index(of: Self.origin)
+        let otherOriginID = try await librarian.index(of: .site(URL(filePath: "/other")))
+        let xmmID = try await librarian.stage(
+            Self.xmm,
+            version: nil,
+            isRequired: false,
+            requirements: ["XPHB"],
+            from: originID,
+        )
+        let mmID = try await librarian.stage(
+            Self.mm,
+            version: nil,
+            isRequired: false,
+            requirements: ["PHB"],
+            from: otherOriginID,
+        )
+        try await librarian.commit([xmmID, mmID])
+
+        #expect(try await librarian.dependents(of: ["PHB", "XPHB"], from: originID) == ["XMM"])
+        #expect(try await librarian.dependents(of: ["PHB", "XPHB"], from: otherOriginID) == ["MM"])
+        #expect(try await librarian.dependents(of: ["XMM"], from: originID).isEmpty)
+    }
+
+    @Test
+    func `requirements(of:) is what each imported source requires`() async throws {
+        let librarian = try Librarian(modelContainer: Self.modelContainer())
+
+        let originID = try await librarian.index(of: Self.origin)
+        let xmmID = try await librarian.stage(
+            Self.xmm,
+            version: nil,
+            isRequired: false,
+            requirements: ["XDMG", "XPHB"],
+            from: originID,
+        )
+        let mmID = try await librarian.stage(Self.mm, version: nil, isRequired: false, requirements: [], from: originID)
+        try await librarian.commit([xmmID, mmID])
+
+        #expect(try await librarian.requirements(of: ["MM", "PHB", "XMM"]) == ["MM": [], "XMM": ["XDMG", "XPHB"]])
+    }
+
+    @Test
     func `stage(_:entity:for:) throws for a source no longer in the store`() async throws {
         let modelContainer = try Self.modelContainer()
         let librarian = Librarian(modelContainer: modelContainer)

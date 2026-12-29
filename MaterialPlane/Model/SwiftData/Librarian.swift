@@ -192,6 +192,34 @@ final actor Librarian {
             .sorted()
     }
 
+    /// Returns the sources imported from an origin that require any of the given sources, to read again with them.
+    ///
+    /// Only the files of the origin they were imported from can make them again, so those of other origins are left
+    /// out.
+    /// - Parameters:
+    ///   - identifiers: Source identifiers.
+    ///   - originID: Identifier of the index of the origin.
+    /// - Returns: Identifiers of the sources imported from the origin whose requirements name any of them.
+    /// - Throws: An error when the store can't be read.
+    func dependents(of identifiers: Set<String>, from originID: PersistentIdentifier) throws -> Set<String> {
+        try Set(
+            modelContext.fetch(SourceIndex.fetchDescriptorForImported())
+                .filter { $0.originIndex?.persistentModelID == originID }
+                .filter { !identifiers.isDisjoint(with: $0.requirements) }
+                .map(\.identifier),
+        )
+    }
+
+    /// Returns the sources that imported sources require, as recorded when each was imported.
+    /// - Parameter identifiers: Source identifiers.
+    /// - Returns: Identifiers of the sources that each of those that are imported requires, by its identifier.
+    /// - Throws: An error when the store can't be read.
+    func requirements(of identifiers: Set<String>) throws -> [String: Set<String>] {
+        try modelContext.fetch(SourceIndex.fetchDescriptorForImported())
+            .filter { identifiers.contains($0.identifier) }
+            .reduce(into: [:]) { $0[$1.identifier] = Set($1.requirements) }
+    }
+
     /// Returns the model with an identifier.
     ///
     /// The actor's own subscript goes on returning a model after it has been deleted, and reading that one traps,
