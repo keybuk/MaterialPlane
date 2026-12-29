@@ -155,7 +155,14 @@ final actor Librarian {
         )
     }
 
-    /// Returns the imported content of a kind from the given sources, to copy from.
+    /// Returns the sources that are imported.
+    /// - Returns: Identifiers of the imported sources.
+    /// - Throws: An error when the store can't be read.
+    func importedSources() throws -> Set<String> {
+        try Set(modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.identifier))
+    }
+
+    /// Returns the imported content of a kind from the given sources, to copy or make other content from.
     /// - Parameters:
     ///   - entity: Kind of content.
     ///   - sources: Identifiers of the sources to read.

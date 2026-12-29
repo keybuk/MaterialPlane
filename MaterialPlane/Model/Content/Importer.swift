@@ -24,7 +24,6 @@ actor Importer {
     private static let containers: [any (ContentContainer & Decodable).Type] = [
         Actions.self,
         Adventures.self,
-        BaseItems.self,
         Books.self,
         ConditionsAndDiseases.self,
         LootTables.self,
@@ -40,13 +39,12 @@ actor Importer {
     private static let copyableContainers: [any CopyableContentContainer.Type] = [
         Decks.self,
         Items.self,
-        MagicVariants.self,
         Spells.self,
     ]
 
     /// Number of steps in a batch: staging its sources, each container, the templates with the two containers that
-    /// apply them, and the commit.
-    private static let stepCount = containers.count + copyableContainers.count + 5
+    /// apply them, the mundane items with the magic variants made from them, and the commit.
+    private static let stepCount = containers.count + copyableContainers.count + 7
 
     /// Catalog whose sources are imported.
     private let catalog: Catalog
@@ -122,6 +120,43 @@ actor Importer {
             try? await librarian.discard(Array(sourceIDs.values))
             throw error
         }
+    }
+
+    /// Load the files that a container has for sources, resolving the copies in them.
+    /// - Parameters:
+    ///   - type: Type of the container.
+    ///   - configuration: Configuration to start from, which holds the templates that copies may apply.
+    ///   - sources: Identifiers of the sources to load.
+    ///   - parentSources: Identifiers of the imported sources whose content copies may start from.
+    ///   - progress: Progress of the load, in files.
+    /// - Returns: Containers decoded from the files.
+    /// - Throws: ``ContentLoaderError`` for the first file that can't be fetched, read or decoded, including one
+    ///   whose parents are in neither the batch nor those sources, `CancellationError` when the task is cancelled, or
+    ///   an error when the store can't be read.
+    private func loadResolvingCopies<Container: CopyableContentContainer>(
+        _ type: Container.Type,
+        configuration: Container.DecodingConfiguration,
+        sources: Set<String>,
+        parentSources: Set<String>,
+        progress: consuming Subprogress,
+    ) async throws -> [Container] {
+        try Task.checkCancellation()
+
+        // Parents in sources that were imported before come from the store, rather than their files.
+        var configuration = configuration
+        if !parentSources.isEmpty {
+            for collection in Container.collections {
+                let parents = try await librarian.parents(of: collection.entity, in: parentSources, as: collection.type)
+                Container.addParents(parents, of: collection.entity, to: &configuration)
+            }
+        }
+
+        return try await loader.loadResolvingCopies(
+            type,
+            sources: sources,
+            configuration: configuration,
+            progress: progress,
+        )
     }
 
     /// Load the files that a container has for the staged sources, and stage their content.
@@ -222,7 +257,63 @@ actor Importer {
             progress: manager.subprogress(assigningCount: 1),
         ))
 
+        // Magic items are made from mundane ones, so the containers of both are kept to make them from.
+        let baseItems = try await loader.load(
+            BaseItems.self,
+            sources: Set(sourceIDs.keys),
+            progress: manager.subprogress(assigningCount: 1),
+        )
+        try await entities.formUnion(stage(baseItems, for: sourceIDs))
+
+        let magicVariants = try await loadResolvingCopies(
+            MagicVariants.self,
+            configuration: MagicVariants.emptyConfiguration,
+            sources: Set(sourceIDs.keys),
+            parentSources: parentSources,
+            progress: manager.subprogress(assigningCount: 1),
+        )
+        try await entities.formUnion(stage(magicVariants, for: sourceIDs))
+        try await stageMagicItems(of: magicVariants, from: baseItems, for: sourceIDs)
+
         return entities
+    }
+
+    /// Stage the magic items that the magic variants of the staged sources make from mundane items.
+    ///
+    /// The mundane items are those of the staged sources, and of every source imported before. Each magic item is
+    /// staged with the source of its variant.
+    /// - Parameters:
+    ///   - magicVariants: Containers of magic variants decoded from the files of the staged sources.
+    ///   - baseItems: Containers of mundane items decoded from the files of the staged sources.
+    ///   - sourceIDs: Identifiers of the staged indexes of the sources, by source identifier.
+    /// - Throws: An error when the store can't be read, or the items can't be staged.
+    private func stageMagicItems(
+        of magicVariants: [MagicVariants],
+        from baseItems: [BaseItems],
+        for sourceIDs: [String: PersistentIdentifier],
+    ) async throws {
+        // Mundane items of sources that were imported before come from the store, rather than their files.
+        let importedSources = try await librarian.importedSources().subtracting(sourceIDs.keys)
+        let baseItems = try await baseItems.flatMap(\.items).filter { sourceIDs[$0.source] != nil }
+            + librarian.parents(of: .baseItem, in: importedSources, as: Item.self).compactMap { $0 as? Item }
+
+        // The tables of treasure that a magic item is in are listed apart from its variant.
+        let lootTables = magicVariants.map(\.lootTables).reduce(into: [UID: Set<UID>]()) { lootTables, tables in
+            lootTables.merge(tables) { $0.union($1) }
+        }
+        let items = magicVariants.flatMap(\.variants).filter { sourceIDs[$0.source] != nil }.flatMap { variant in
+            baseItems.compactMap(variant.item(from:)).map { item in
+                var item = item
+                item.lootTables.formUnion(lootTables[item.uid, default: []])
+                return item
+            }
+        }
+
+        for (identifier, items) in Dictionary(grouping: items, by: \.source) {
+            if let sourceID = sourceIDs[identifier] {
+                try await librarian.stage(items, entity: .item, for: sourceID)
+            }
+        }
     }
 
     /// Load the files that a container has for the staged sources, resolving the copies in them, and stage their
@@ -270,21 +361,11 @@ actor Importer {
         parentSources: Set<String>,
         progress: consuming Subprogress,
     ) async throws -> Set<Entity> {
-        try Task.checkCancellation()
-
-        // Parents in sources that were imported before come from the store, rather than their files.
-        var configuration = configuration
-        if !parentSources.isEmpty {
-            for collection in Container.collections {
-                let parents = try await librarian.parents(of: collection.entity, in: parentSources, as: collection.type)
-                Container.addParents(parents, of: collection.entity, to: &configuration)
-            }
-        }
-
-        let containers = try await loader.loadResolvingCopies(
+        let containers = try await loadResolvingCopies(
             type,
-            sources: Set(sourceIDs.keys),
             configuration: configuration,
+            sources: Set(sourceIDs.keys),
+            parentSources: parentSources,
             progress: progress,
         )
         return try await stage(containers, for: sourceIDs)

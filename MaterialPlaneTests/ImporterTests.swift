@@ -12,7 +12,8 @@ import Testing
 @testable import MaterialPlane
 
 struct ImporterTests {
-    /// Files of 5etools that hold content for every source, each with nothing in it but the listing of one book.
+    /// Files of 5etools that hold content for every source, with little in them: the listing of one book, a mundane
+    /// item, and a magic variant that it can have.
     static let files = [
         "data/actions.json": #"{"action": []}"#,
         "data/adventures.json": #"{"adventure": []}"#,
@@ -33,7 +34,29 @@ struct ImporterTests {
         """,
         "data/conditionsdiseases.json": #"{"condition": [], "disease": [], "status": []}"#,
         "data/decks.json": #"{"deck": [], "card": []}"#,
-        "data/items-base.json": #"{"baseitem": []}"#,
+        "data/items-base.json": """
+        {
+            "baseitem": [
+                {
+                    "name": "Longsword",
+                    "source": "PHB",
+                    "page": 149,
+                    "edition": "classic",
+                    "type": "M",
+                    "rarity": "none",
+                    "weight": 3,
+                    "value": 1500,
+                    "weaponCategory": "martial",
+                    "property": ["V"],
+                    "dmg1": "1d8",
+                    "dmgType": "S",
+                    "dmg2": "1d10",
+                    "sword": true,
+                    "weapon": true
+                }
+            ]
+        }
+        """,
         "data/items.json": #"{"item": [], "itemGroup": []}"#,
         "data/loot.json": """
         {
@@ -45,7 +68,32 @@ struct ImporterTests {
             "dragonMundaneItems": []
         }
         """,
-        "data/magicvariants.json": #"{"magicvariant": []}"#,
+        "data/magicvariants.json": """
+        {
+            "magicvariant": [
+                {
+                    "name": "+1 Weapon",
+                    "edition": "classic",
+                    "type": "GV|DMG",
+                    "requires": [{"weapon": true}],
+                    "excludes": {"net": true},
+                    "inherits": {
+                        "namePrefix": "+1 ",
+                        "source": "DMG",
+                        "page": 213,
+                        "tier": "major",
+                        "rarity": "uncommon",
+                        "bonusWeapon": "+1",
+                        "entries": [
+                            "You have a {=bonusWeapon} bonus to attack and damage rolls made with this magic weapon."
+                        ],
+                        "lootTables": ["Magic Item Table F"]
+                    }
+                }
+            ],
+            "linkedLootTables": {"DMG": {"+1 Longsword": ["Magic Item Table G"]}}
+        }
+        """,
         "data/objects.json": #"{"object": []}"#,
         "data/senses.json": #"{"sense": []}"#,
         "data/skills.json": #"{"skill": []}"#,
@@ -55,6 +103,7 @@ struct ImporterTests {
         "data/vehicles.json": #"{"vehicle": [], "vehicleUpgrade": []}"#,
     ]
 
+    static let dmg = Source(name: "Dungeon Master's Guide (2014)", identifier: "DMG", kind: .book(.core))
     static let mm = Source(name: "Monster Manual (2014)", identifier: "MM", kind: .book(.core))
     static let mp = Source(name: "Material Plane", identifier: "$MP", kind: .other)
     static let phb = Source(name: "Player's Handbook (2014)", identifier: "PHB", kind: .book(.core))
@@ -97,7 +146,7 @@ struct ImporterTests {
     ///   - version: Version of the catalog.
     /// - Returns: Importer into the store of the tests.
     private func importer(
-        sources: [Source] = [Self.mm, Self.mp, Self.phb, Self.xmm],
+        sources: [Source] = [Self.dmg, Self.mm, Self.mp, Self.phb, Self.xmm],
         version: String = "2.42.0",
     ) -> Importer {
         Importer(
@@ -214,6 +263,51 @@ struct ImporterTests {
 
         let templates = try ModelContext(modelContainer).fetch(EntityIndex.fetchDescriptor(entity: .creatureTemplate))
         #expect(templates.map(\.name) == ["Drow"])
+    }
+
+    @Test
+    func `run(_:progress:) imports the magic items that magic variants make`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        try await importer().run(Manifest(sources: ["DMG", "PHB"]), progress: progress())
+
+        let modelContext = ModelContext(modelContainer)
+        #expect(try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .baseItem)).map(\.name) == ["Longsword"])
+        #expect(try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .magicVariant)).map(\.name) == ["+1 Weapon"])
+
+        let entityIndex = try #require(modelContext.fetch(EntityIndex.fetchDescriptor(entity: .item)).first)
+        #expect(entityIndex.name == "+1 Longsword")
+        #expect(entityIndex.source == "DMG")
+        #expect(entityIndex.sourceIndex?.identifier == "DMG")
+
+        let item = try entityIndex.content(as: Item.self)
+        #expect(item.classification?.baseItem == UID("Longsword", source: "PHB"))
+        #expect(item.lootTables == [
+            UID("Magic Item Table F", source: "DMG"),
+            UID("Magic Item Table G", source: "DMG"),
+        ])
+    }
+
+    @Test
+    func `run(_:progress:) makes magic items from mundane items imported before`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        try await importer().run(Manifest(sources: ["PHB"]), progress: progress())
+        try await importer().run(Manifest(sources: ["DMG"]), progress: progress())
+
+        let entityIndexes = try ModelContext(modelContainer).fetch(EntityIndex.fetchDescriptor(entity: .item))
+        #expect(entityIndexes.map(\.name) == ["+1 Longsword"])
+    }
+
+    @Test
+    func `run(_:progress:) makes no magic items from mundane items that aren't imported`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        try await importer().run(Manifest(sources: ["DMG"]), progress: progress())
+
+        let modelContext = ModelContext(modelContainer)
+        #expect(try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .magicVariant)).map(\.name) == ["+1 Weapon"])
+        #expect(try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .item)).isEmpty)
     }
 
     @Test
