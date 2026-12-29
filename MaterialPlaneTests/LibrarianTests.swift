@@ -96,6 +96,28 @@ struct LibrarianTests {
     }
 
     @Test
+    func `commit(_:) imports the book of a staged source`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        let sourceID = try await librarian.stage(
+            Self.xmm,
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.stage([EntityIndexTests.book()], entity: .book, for: sourceID)
+        try await librarian.commit([sourceID])
+
+        let modelContext = ModelContext(modelContainer)
+        let entityIndexes = try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .book))
+        #expect(entityIndexes.map(\.name) == ["Monster Manual (2025)"])
+        #expect(entityIndexes.first?.sourceIndex?.identifier == "XMM")
+    }
+
+    @Test
     func `commit(_:) replaces the source imported before`() async throws {
         let modelContainer = try Self.modelContainer()
         let librarian = Librarian(modelContainer: modelContainer)
@@ -255,4 +277,34 @@ struct LibrarianTests {
             )
         }
     }
+
+    @Test
+    func `stage(_:entity:for:) throws for content it can't store`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        let sourceID = try await librarian.stage(
+            Self.xmm,
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+
+        await #expect(throws: LibrarianError.self) {
+            try await librarian.stage([Trinket(name: "Bauble", source: "XMM")], entity: .item, for: sourceID)
+        }
+    }
+}
+
+/// Content that has no edition and can't be encoded, so can't be stored.
+private struct Trinket: DecodableContent {
+    static let entity: Entity = .item
+
+    /// Name of the content.
+    var name: String
+
+    /// Source identifier this content comes from.
+    var source: String
 }

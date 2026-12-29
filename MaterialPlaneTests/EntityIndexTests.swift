@@ -11,6 +11,20 @@ import Testing
 @testable import MaterialPlane
 
 struct EntityIndexTests {
+    /// Returns a book to index.
+    /// - Returns: The listing of a book, without its text.
+    /// - Throws: An error if its date of publication can't be made.
+    static func book() throws -> Book {
+        let published = DateComponents(calendar: Calendar(identifier: .iso8601), year: 2025, month: 2, day: 18)
+        return try Book(
+            name: "Monster Manual (2025)",
+            id: "XMM",
+            source: "XMM",
+            group: .core,
+            published: #require(published.date),
+        )
+    }
+
     @Test
     func `init copies the keys of the content`() throws {
         let creature = Creature.preview("Goblin Warrior", source: "XMM")
@@ -23,11 +37,30 @@ struct EntityIndexTests {
     }
 
     @Test
+    func `init copies the keys of a book`() throws {
+        let book = try Self.book()
+
+        let entityIndex = try EntityIndex(book, entity: .book)
+        #expect(entityIndex.entity == .book)
+        #expect(entityIndex.name == "Monster Manual (2025)")
+        #expect(entityIndex.source == "XMM")
+        #expect(entityIndex.edition == book.edition)
+    }
+
+    @Test
     func `content(as:) is the content it was created for`() throws {
         let creature = Creature.preview("Goblin Warrior", source: "XMM")
 
         let entityIndex = try EntityIndex(creature, entity: .creature)
         #expect(try entityIndex.content(as: Creature.self) == creature)
+    }
+
+    @Test
+    func `content(as:) is the book it was created for`() throws {
+        let book = try Self.book()
+
+        let entityIndex = try EntityIndex(book, entity: .book)
+        #expect(try entityIndex.content(as: Book.self).id == "XMM")
     }
 
     @Test

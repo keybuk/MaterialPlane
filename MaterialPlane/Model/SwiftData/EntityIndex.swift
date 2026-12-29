@@ -46,6 +46,19 @@ final class EntityIndex {
         edition = content.edition
         data = try JSONEncoder().encode(content)
     }
+
+    /// Create an index for a book or an adventure.
+    /// - Parameters:
+    ///   - corpus: Book or adventure to index.
+    ///   - entity: Kind of content it is.
+    /// - Throws: `EncodingError` when the book or adventure can't be encoded.
+    init(_ corpus: some PublishedCorpus & Encodable, entity: Entity) throws {
+        entityRawValue = entity.rawValue
+        name = corpus.name
+        source = corpus.source
+        edition = corpus.edition
+        data = try JSONEncoder().encode(corpus)
+    }
 }
 
 extension EntityIndex {
