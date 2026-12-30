@@ -409,7 +409,7 @@
       "comment" : "Error shown when a server answers a request for a file of 5etools content with something other than the file. The argument is the HTTP status, such as 403 or 404."
     },
     "This catalog can't be read" : {
-      "comment" : "Heading in the Add Catalog sheet when the catalog at the location can't be read. The reason follows on the next line."
+      "comment" : "Heading shown in the Add Catalog sheet, and in the Library window for a catalog that is selected, when the catalog can't be read. The reason follows it."
     },
     "This isn't the address of a 5etools site or GitHub repository, or the path of a folder." : {
       "comment" : "Error shown in the Add Catalog sheet when what was typed as the location of a catalog can't be understood."

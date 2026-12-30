@@ -5,6 +5,7 @@
 //  Created by Scott James Remnant on 12/29/26.
 //
 
+import Foundation
 import SwiftData
 import SwiftUI
 
@@ -15,6 +16,9 @@ struct LibraryView: View {
 
     /// Whether the sheet that adds a catalog is shown.
     @State private var isAddingCatalog = false
+
+    /// Catalog of the selection as it was read, or the error that stopped it, or `nil` while it is being read.
+    @State private var result: Result<Catalog, any Error>?
 
     /// Catalog selected in the sidebar.
     @State private var selection: PersistentIdentifier?
@@ -49,16 +53,61 @@ struct LibraryView: View {
                         isAddingCatalog = true
                     }
                 }
+            } else if let originIndex = selectedOriginIndex {
+                switch result {
+                case let .success(catalog):
+                    CatalogView(catalog: catalog)
+                        .navigationTitle(originIndex.name)
+                case let .failure(error):
+                    ContentUnavailableView {
+                        Label("This catalog can't be read", systemImage: "exclamationmark.triangle")
+                    } description: {
+                        Text(error.localizedDescription)
+                    }
+                case nil:
+                    ProgressView()
+                }
             }
+        }
+        .task(id: selectedOriginIndex?.persistentModelID) {
+            await read()
         }
         .sheet(isPresented: $isAddingCatalog) {
             AddCatalogSheet(selection: $selection)
+        }
+    }
+
+    /// Catalog that is selected, once the store lists it.
+    ///
+    /// A catalog is selected as it is added, which may be a moment before the store lists it here.
+    private var selectedOriginIndex: OriginIndex? {
+        originIndexes.first { $0.persistentModelID == selection }
+    }
+
+    /// Reads the catalog that is selected, with the access the user gave to its folder.
+    private func read() async {
+        result = nil
+        guard let originIndex = selectedOriginIndex else { return }
+
+        do {
+            let origin = try originIndex.accessibleOrigin
+            let catalog = try await origin.accessing {
+                let progress = ProgressManager(totalCount: 1).subprogress(assigningCount: 1)
+                return try await ContentLoader(origin: origin).catalog(progress: progress)
+            }
+            result = .success(catalog)
+        } catch {
+            // A task that is cancelled is reading a catalog that is no longer selected.
+            if !Task.isCancelled {
+                result = .failure(error)
+            }
         }
     }
 }
 
 #Preview {
     LibraryView()
+        .environment(ImportProgress())
         .modelContainer(
             for: [OriginIndex.self, SourceIndex.self, EntityIndex.self, MapIndex.self],
             inMemory: true,
