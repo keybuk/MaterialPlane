@@ -16,9 +16,6 @@ struct CatalogView: View {
     /// Batches that are importing sources.
     @Environment(ImportProgress.self) private var importProgress
 
-    /// Context of the store that sources are imported into.
-    @Environment(\.modelContext) private var modelContext
-
     /// Columns of covers, as many as fit the width of the view.
     private static let columns = [GridItem(.adaptive(minimum: 150, maximum: 200), spacing: 20, alignment: .top)]
 
@@ -30,6 +27,9 @@ struct CatalogView: View {
 
     /// Loader of the cover images of the catalog.
     private let loader: ContentLoader
+
+    /// Source that the user is asked to confirm adding, or `nil` when none is.
+    @State private var addingSource: Source?
 
     /// Cover images that have been fetched, by source identifier.
     @State private var covers: [String: Image] = [:]
@@ -56,7 +56,7 @@ struct CatalogView: View {
                                     source: source,
                                     cover: covers[source.identifier],
                                     status: status(of: source),
-                                    add: { add(source) },
+                                    add: { addingSource = source },
                                     stop: { stop(source) },
                                 )
                                 .task {
@@ -74,6 +74,9 @@ struct CatalogView: View {
             }
             .padding()
         }
+        .sheet(item: $addingSource) { source in
+            AddSourceSheet(source: source, cover: covers[source.identifier], catalog: catalog)
+        }
     }
 
     /// Returns whether a source has been added, or is being.
@@ -86,16 +89,6 @@ struct CatalogView: View {
             .added
         } else {
             .available
-        }
-    }
-
-    /// Adds a source to the Library, as a batch of its own.
-    /// - Parameter source: Source to add.
-    private func add(_ source: Source) {
-        Task {
-            let librarian = await Librarian.detached(modelContainer: modelContext.container)
-            let importer = Importer(catalog: catalog, librarian: librarian)
-            importProgress.run(Manifest(sources: [source.identifier]), with: importer)
         }
     }
 
