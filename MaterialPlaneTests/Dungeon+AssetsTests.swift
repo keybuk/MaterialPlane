@@ -15,7 +15,7 @@ import Testing
 struct DungeonAssetDidWriteTests {
     /// Returns an asset for a new file of its own, so that assets with the same filename are different files.
     private func makeAsset(filename: String) throws -> Asset {
-        try AssetStage.shared.stage(
+        try Quartermaster.shared.stage(
             Data(contentsOf: URL.resource("token-goblin-1024", extension: "webp")),
             filename: filename,
         )
@@ -159,7 +159,7 @@ struct DungeonAssetStageTests {
         let removedMaps = dungeon.removeMaps(dungeon.maps.keys)
 
         let url = try #require(removedMaps.first?.asset?.url)
-        #expect(url.isDescendant(of: AssetStage.shared.directory))
+        #expect(url.isDescendant(of: Quartermaster.shared.directory))
         #expect(try Data(contentsOf: url) == Data(contentsOf: package.url(.assetsDir, "map.webp")))
     }
 
@@ -206,7 +206,7 @@ struct DungeonAssetStageTests {
         let removedTokens = dungeon.removeTokens(dungeon.tokens.keys)
 
         let url = try #require(removedTokens.first?.asset?.url)
-        #expect(url.isDescendant(of: AssetStage.shared.directory))
+        #expect(url.isDescendant(of: Quartermaster.shared.directory))
         #expect(url.lastPathComponent == "token.webp")
         #expect(try Data(contentsOf: url) == Data(contentsOf: package.url(.assetsDir, "token~2.webp")))
     }

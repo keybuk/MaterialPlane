@@ -94,14 +94,14 @@ struct DungeonDocumentApplyTests {
         let dungeon = Dungeon()
         try await dungeon.apply(snapshot: Dungeon.Snapshot(contentsOf: package.url), previous: nil)
 
-        // Both files have their original name again, and are kept apart by the stage.
+        // Both files have their original name again, and are kept apart by the quartermaster.
         let mapURL = try #require(dungeon.maps.values[0].asset?.url)
-        #expect(mapURL.isDescendant(of: AssetStage.shared.directory))
+        #expect(mapURL.isDescendant(of: Quartermaster.shared.directory))
         #expect(mapURL.lastPathComponent == "camp.webp")
         #expect(try Data(contentsOf: mapURL) == Data(contentsOf: package.url(.mapsDir, "camp.webp")))
 
         let tokenURL = try #require(dungeon.tokens.values[0].asset?.url)
-        #expect(tokenURL.isDescendant(of: AssetStage.shared.directory))
+        #expect(tokenURL.isDescendant(of: Quartermaster.shared.directory))
         #expect(tokenURL.lastPathComponent == "camp.webp")
         #expect(try Data(contentsOf: tokenURL)
             == Data(contentsOf: package.url(.tokensDir, "1__#$!@%!#__camp.webp")))
@@ -130,7 +130,7 @@ struct DungeonDocumentContentTypeTests {
 struct DungeonDocumentSnapshotTests {
     /// Returns an asset for a new file of its own, so that assets with the same filename are different files.
     private func makeAsset(filename: String) throws -> Asset {
-        try AssetStage.shared.stage(
+        try Quartermaster.shared.stage(
             Data(contentsOf: URL.resource("token-goblin-1024", extension: "webp")),
             filename: filename,
         )
@@ -248,8 +248,8 @@ struct DungeonDocumentSnapshotTests {
     func `snapshot(contentType:) numbers a file whose number another file has`() async throws {
         let dungeon = Dungeon()
         let assets = try [
-            AssetStage.shared.stage(makeAsset(filename: "Goblin.webp"), filename: "Goblin~2.webp"),
-            AssetStage.shared.stage(makeAsset(filename: "Goblin.webp"), filename: "Goblin~2.webp"),
+            Quartermaster.shared.stage(makeAsset(filename: "Goblin.webp"), filename: "Goblin~2.webp"),
+            Quartermaster.shared.stage(makeAsset(filename: "Goblin.webp"), filename: "Goblin~2.webp"),
         ]
         dungeon.tokens = OrderedDictionary(uniqueKeysWithValues: assets.map { (Dungeon.Key(), Token(asset: $0)) })
 
@@ -291,7 +291,10 @@ struct DungeonDocumentSnapshotTests {
     @Test
     func `snapshot(contentType:) numbers new files before a file numbered by an earlier save`() async throws {
         let dungeon = Dungeon()
-        let numberedAsset = try AssetStage.shared.stage(makeAsset(filename: "Goblin.webp"), filename: "Goblin~2.webp")
+        let numberedAsset = try Quartermaster.shared.stage(
+            makeAsset(filename: "Goblin.webp"),
+            filename: "Goblin~2.webp",
+        )
         dungeon.tokens = try [
             Dungeon.Key(): Token(asset: makeAsset(filename: "Goblin.webp")),
             Dungeon.Key(): Token(asset: makeAsset(filename: "Goblin.webp")),

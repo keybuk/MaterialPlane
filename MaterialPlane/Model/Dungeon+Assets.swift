@@ -84,7 +84,7 @@ extension Dungeon {
                 filenames[asset] = asset.name
             } else {
                 let filename = asset.name(avoiding: usedNames)
-                let numberedAsset = try AssetStage.shared.stage(asset, filename: filename)
+                let numberedAsset = try Quartermaster.shared.stage(asset, filename: filename)
                 for key in maps.keys where maps[key]?.asset == asset {
                     maps[key]?.asset = numberedAsset
                 }
@@ -133,7 +133,7 @@ extension Dungeon {
     func stage(_ asset: Asset) -> Asset {
         if case .filename = asset, let resolvedAsset = resolve(asset) {
             do {
-                return try AssetStage.shared.stage(resolvedAsset)
+                return try Quartermaster.shared.stage(resolvedAsset)
             } catch {
                 Logger.document.error("Failed to stage \(asset.name): \(error.localizedDescription)")
             }

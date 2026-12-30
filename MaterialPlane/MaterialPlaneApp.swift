@@ -42,16 +42,16 @@ struct MaterialPlaneApp: App {
     init() {
         // Staged assets only need to last as long as the app is running. Removing those of previous runs happens
         // away from the main actor; the task only waits for it.
-        let stage = AssetStage.shared
+        let quartermaster = Quartermaster.shared
         Task {
-            await stage.removeStaleDirectories()
+            await quartermaster.removeStaleDirectories()
         }
         NotificationCenter.default.addObserver(
             forName: NSApplication.willTerminateNotification,
             object: nil,
             queue: .main,
         ) { _ in
-            stage.removeDirectory()
+            quartermaster.removeDirectory()
         }
     }
 
