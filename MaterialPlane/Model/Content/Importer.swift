@@ -86,6 +86,22 @@ actor Importer {
         loader = ContentLoader(origin: catalog.origin, cache: cache)
     }
 
+    /// Returns the sources that a batch would read, for those of a manifest, without importing any.
+    ///
+    /// The sources beyond those of the manifest are the ones a batch imports again with it. Those it reads only to
+    /// make magic items are left out, since nothing else of theirs changes.
+    /// - Parameters:
+    ///   - manifest: Sources to import, with the requirements of each.
+    ///   - progress: Progress of the search, in rounds.
+    /// - Returns: Manifest whose sources are those to read, with the requirements of each. The sources it requires
+    ///   are those used from the store.
+    /// - Throws: ``ContentLoaderError`` when the file of mundane items can't be fetched, read or decoded, or an error
+    ///   when the store can't be read.
+    func batchManifest(for manifest: Manifest, progress: consuming Subprogress) async throws -> Manifest {
+        let originID = try await librarian.index(of: catalog.origin)
+        return try await batchManifest(for: manifest, from: originID, progress: progress).batch
+    }
+
     /// Returns the manifest that imports sources, with what each requires read from its files.
     /// - Parameters:
     ///   - sources: Identifiers of the sources chosen to import.
