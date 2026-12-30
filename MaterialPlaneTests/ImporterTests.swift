@@ -299,6 +299,29 @@ struct ImporterTests {
     }
 
     @Test
+    func `manifest(for:progress:) reads what a source requires`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        let manifest = try await importer().manifest(for: ["$MP"], progress: progress())
+        #expect(manifest.sources == ["$MP"])
+        #expect(manifest.requirements == ["$MP": ["MM"], "MM": []])
+    }
+
+    @Test
+    func `manifest(for:progress:) makes a manifest that imports a source with what it requires`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        let importer = importer()
+        let manifest = try await importer.manifest(for: ["$MP"], progress: progress())
+        try await importer.run(manifest, progress: progress())
+
+        let sourceIndexes = try ModelContext(modelContainer).fetch(SourceIndex.fetchDescriptorForImported())
+            .sorted { $0.identifier < $1.identifier }
+        #expect(sourceIndexes.map(\.identifier) == ["$MP", "MM"])
+        #expect(sourceIndexes.map(\.isRequired) == [false, true])
+    }
+
+    @Test
     func `run(_:progress:) imports a source with its content`() async throws {
         defer { try? FileManager.default.removeItem(at: folderURL) }
 

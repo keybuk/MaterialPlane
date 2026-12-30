@@ -55,6 +55,9 @@ actor Importer {
         Books.self,
     ]
 
+    /// Where the files that each source has of its own are found, which say what the source requires.
+    private static let requirementLocations = [Bestiary.location, Spells.location]
+
     /// Number of steps in a batch: each container, and each ``Step`` besides.
     private static let stepCount = containers.count + copyableContainers.count + corpusContainers.count + Step.count
 
@@ -81,6 +84,16 @@ actor Importer {
         self.curator = curator
         self.librarian = librarian
         loader = ContentLoader(origin: catalog.origin, cache: cache)
+    }
+
+    /// Returns the manifest that imports sources, with what each requires read from its files.
+    /// - Parameters:
+    ///   - sources: Identifiers of the sources chosen to import.
+    ///   - progress: Progress of reading the files.
+    /// - Returns: Manifest of the sources, with the requirements of each and of all that they require.
+    /// - Throws: ``ContentLoaderError`` for the first file that can't be fetched, read or decoded.
+    func manifest(for sources: Set<String>, progress: consuming Subprogress) async throws -> Manifest {
+        try await Manifest(sources: sources, locations: Self.requirementLocations, loader: loader, progress: progress)
     }
 
     /// Remove an imported source, with its content and the artwork that no other source has.
