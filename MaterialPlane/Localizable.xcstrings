@@ -403,6 +403,9 @@
     "Stop" : {
       "comment" : "Button beside the progress of a source being added to the Library, which stops adding it."
     },
+    "Suggested: Core Rulebooks" : {
+      "comment" : "Heading in the sheet that confirms adding a source, over the core rulebooks of the same edition that the Library lacks, each with a checkbox to add it as well."
+    },
     "Supplements" : {
       "comment" : "Heading of the section of a catalog in the Library that holds its books that supplement the core rules."
     },

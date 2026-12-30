@@ -13,7 +13,8 @@ import SwiftUI
 /// Sheet that confirms adding a source to the Library, listing the sources it can't be added without.
 ///
 /// What the source requires is read from its files as soon as the sheet is shown, so that the batch it begins has
-/// everything the source copies from.
+/// everything the source copies from. The sheet also suggests the core rulebooks of the edition of the source that
+/// the Library lacks, which are added with it unless they are unticked.
 struct AddSourceSheet: View {
     /// Action that dismisses the sheet.
     @Environment(\.dismiss) private var dismiss
@@ -39,10 +40,14 @@ struct AddSourceSheet: View {
     /// Source to add.
     private let source: Source
 
+    /// Suggested sources that the user unticked, by source identifier.
+    @State private var declinedSources: Set<String> = []
+
     /// Importer of the catalog, once it has been made.
     @State private var importer: Importer?
 
-    /// Manifest that adds the source or the error reading what it requires, `nil` until either is known.
+    /// Manifest of the source and those suggested with it, or the error reading what they require, `nil` until
+    /// either is known.
     @State private var result: Result<Manifest, any Error>?
 
     /// Sources that have been imported, from any catalog.
@@ -90,14 +95,27 @@ struct AddSourceSheet: View {
             }
 
             switch result {
-            case let .success(manifest):
-                let requiredSources = manifest.requiredSources.sorted()
-                if !requiredSources.isEmpty {
-                    VStack(alignment: .leading, spacing: 0) {
-                        heading("Required")
+            case .success:
+                if let manifest {
+                    let requiredSources = manifest.requiredSources.sorted()
+                    if !requiredSources.isEmpty {
+                        VStack(alignment: .leading, spacing: 0) {
+                            heading("Required")
 
-                        ForEach(requiredSources, id: \.self) { identifier in
-                            requirement(identifier)
+                            ForEach(requiredSources, id: \.self) { identifier in
+                                requirement(identifier)
+                                Divider()
+                            }
+                        }
+                    }
+                }
+
+                if !suggestedSources.isEmpty {
+                    VStack(alignment: .leading, spacing: 0) {
+                        heading("Suggested: Core Rulebooks")
+
+                        ForEach(suggestedSources) { source in
+                            suggestion(source)
                             Divider()
                         }
                     }
@@ -189,9 +207,44 @@ struct AddSourceSheet: View {
         sourceIndexes.contains { $0.identifier == identifier }
     }
 
-    /// Manifest that adds the source, or `nil` when what it requires hasn't been read.
+    /// Manifest that adds the source with the suggested sources that are ticked, or `nil` when what they require
+    /// hasn't been read.
     private var manifest: Manifest? {
-        if case let .success(manifest) = result { manifest } else { nil }
+        guard case var .success(manifest) = result else { return nil }
+
+        let suggestedSources = Set(suggestedSources.map(\.identifier)).subtracting(declinedSources)
+        manifest.sources = suggestedSources.union([source.identifier])
+        return manifest
+    }
+
+    /// Core rulebooks of the edition of the source that the Library lacks, in the order the catalog offers them.
+    ///
+    /// The source itself isn't suggested, and nor is one it requires, which is added anyway.
+    private var suggestedSources: [Source] {
+        guard case var .success(manifest) = result, let edition = source.edition else { return [] }
+
+        manifest.sources = [source.identifier]
+        return catalog.sources(in: .coreRulebooks).filter {
+            $0.edition == edition && !manifest.allSources.contains($0.identifier) && !isAdded($0.identifier)
+        }
+    }
+
+    /// Returns the row of a source that is suggested, with the checkbox that adds it.
+    /// - Parameter source: Source that is suggested.
+    /// - Returns: Checkbox with the name of the source, and what it holds.
+    private func suggestion(_ source: Source) -> some View {
+        HStack {
+            Toggle(isOn: isSuggested(source)) {
+                Text(verbatim: source.name)
+                    .bold()
+            }
+
+            Spacer()
+
+            Text(verbatim: source.summary())
+                .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 7)
     }
 
     /// Returns the sources of a manifest that the Library lacks and the catalog doesn't offer.
@@ -206,6 +259,22 @@ struct AddSourceSheet: View {
     /// - Returns: Identifiers of the source that was chosen, and of those it requires that haven't been imported.
     private func newSources(of manifest: Manifest) -> Set<String> {
         manifest.sources.union(manifest.requiredSources.filter { !isAdded($0) })
+    }
+
+    /// Returns whether a suggested source is ticked, to add it with the source.
+    /// - Parameter source: Source that is suggested.
+    /// - Returns: Binding that is `true` unless the user unticked the source.
+    private func isSuggested(_ source: Source) -> Binding<Bool> {
+        Binding(
+            get: { !declinedSources.contains(source.identifier) },
+            set: { isSuggested in
+                if isSuggested {
+                    declinedSources.remove(source.identifier)
+                } else {
+                    declinedSources.insert(source.identifier)
+                }
+            },
+        )
     }
 
     /// Number of sources that adding the source adds to the Library, or none until what it requires has been read.
@@ -226,14 +295,17 @@ struct AddSourceSheet: View {
         dismiss()
     }
 
-    /// Reads what the source requires, with the access the user gave to the folder of the catalog.
+    /// Reads what the source requires, and what the core rulebooks of its edition do, with the access the user gave
+    /// to the folder of the catalog.
     private func read() async {
         do {
             let librarian = await Librarian.detached(modelContainer: modelContext.container)
             let importer = Importer(catalog: catalog, librarian: librarian)
+            let coreRulebooks = catalog.sources(in: .coreRulebooks).filter { $0.edition == source.edition }
+            let sources = Set(coreRulebooks.map(\.identifier)).union([source.identifier])
             let manifest = try await catalog.origin.accessing {
                 let progress = ProgressManager(totalCount: 1).subprogress(assigningCount: 1)
-                return try await importer.manifest(for: [source.identifier], progress: progress)
+                return try await importer.manifest(for: sources, progress: progress)
             }
 
             self.importer = importer
