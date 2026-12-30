@@ -131,6 +131,38 @@ actor ContentLoader {
         }
     }
 
+    /// Load the catalog of what the origin offers, from the indexes of 5etools.
+    /// - Parameter progress: Progress of the load, in files.
+    /// - Returns: Catalog of the sources of the origin.
+    /// - Throws: ``ContentLoaderError`` for the first index that can't be fetched, read or decoded.
+    func catalog(progress: consuming Subprogress) async throws -> Catalog {
+        let manager = progress.start(totalCount: 4)
+
+        // Start decoding the larger indexes before waiting for any, so that they are decoded at the same time.
+        let changelog = try await decode(
+            Changelog.self,
+            at: Changelog.jsonPath,
+            progress: manager.subprogress(assigningCount: 1),
+        )
+        let searchIndex = try await decode(
+            SearchIndex.self,
+            at: SearchIndex.jsonPath,
+            progress: manager.subprogress(assigningCount: 1),
+        )
+        let books = try await load(Books.self, sources: [], progress: manager.subprogress(assigningCount: 1))
+        let adventures = try await load(Adventures.self, sources: [], progress: manager.subprogress(assigningCount: 1))
+
+        // A file is decoded under its type, so the value is always of it.
+        return try await Catalog(
+            origin: origin,
+            changelog: changelog.value as! Changelog,
+            books: Books(books.flatMap(\.books)),
+            adventures: Adventures(adventures.flatMap(\.adventures)),
+            unlistedSources: UnlistedSources(),
+            searchIndex: searchIndex.value as! SearchIndex,
+        )
+    }
+
     /// Returns the file on disk holding an image, fetching it if it is on the web.
     ///
     /// The file of a folder is used where it is, and may not exist. The file of anywhere else is in the cache, which
