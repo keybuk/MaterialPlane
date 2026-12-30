@@ -15,7 +15,7 @@ extension Map {
     /// `url` is expected to be security scoped from outside the sandbox. A copy of the file is staged for the map.
     init(fromSecurityScopedResource url: URL) throws {
         try self.init(
-            asset: AssetStage.shared.stage(.url(url)),
+            asset: Quartermaster.shared.stage(.url(url)),
         )
     }
 }

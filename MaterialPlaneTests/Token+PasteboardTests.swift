@@ -33,7 +33,7 @@ struct TokenPasteboardTests {
 
         // The pasted image is staged, so the token can be pasted into any dungeon.
         let pastedSource = try #require(pastedToken.asset?.url)
-        #expect(pastedSource.isDescendant(of: AssetStage.shared.directory))
+        #expect(pastedSource.isDescendant(of: Quartermaster.shared.directory))
         #expect(try Data(contentsOf: pastedSource).isEmpty == false)
     }
 
@@ -58,7 +58,7 @@ struct TokenPasteboardTests {
 
         // The pasted image is staged, so the token can be pasted into any dungeon.
         let pastedSource = try #require(pastedToken.asset?.url)
-        #expect(pastedSource.isDescendant(of: AssetStage.shared.directory))
+        #expect(pastedSource.isDescendant(of: Quartermaster.shared.directory))
         #expect(try Data(contentsOf: pastedSource).isEmpty == false)
     }
 

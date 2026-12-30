@@ -20,7 +20,7 @@ struct MapFromURLTests {
         #expect(try #require(map.asset).name == url.lastPathComponent)
 
         let source = try #require(map.asset?.url)
-        #expect(source.isDescendant(of: AssetStage.shared.directory))
+        #expect(source.isDescendant(of: Quartermaster.shared.directory))
         #expect(try Data(contentsOf: source) == Data(contentsOf: url))
     }
 

@@ -1,5 +1,5 @@
 //
-//  AssetStage.swift
+//  Quartermaster.swift
 //  MaterialPlane
 //
 //  Created by Scott James Remnant on 12/3/26.
@@ -8,20 +8,20 @@
 import Foundation
 import System
 
-/// Temporary directory holding the files of assets that aren't in a saved document yet.
+/// Keeps the files of assets that aren't in a saved document yet, in a temporary directory.
 ///
 /// Files are staged when imported from outside the sandbox, pasted, or removed from a document while undo could still
 /// bring them back. Saving a document copies the files it uses into its package.
 ///
-/// The stage keeps a record of the files it has copied, and gives out the copy already made when asked to stage the
-/// same file again, so that assets sharing a file go on sharing one once staged.
+/// The quartermaster keeps a record of the files it has copied, and gives out the copy already made when asked to
+/// stage the same file again, so that assets sharing a file go on sharing one once staged.
 @MainActor
-final class AssetStage {
+final class Quartermaster {
     /// Directory containing the stage directories of every run of the app.
     nonisolated static let root = URL.temporaryDirectory.appending(path: "Assets", directoryHint: .isDirectory)
 
-    /// Stage for this run of the app, shared by every document.
-    static let shared = AssetStage(directory: root.appending(path: UUID().uuidString, directoryHint: .isDirectory))
+    /// Quartermaster for this run of the app, shared by every document.
+    static let shared = Quartermaster(directory: root.appending(path: UUID().uuidString, directoryHint: .isDirectory))
 
     /// Directory that files are staged in.
     let directory: URL
@@ -29,7 +29,7 @@ final class AssetStage {
     /// Staged copies already made, by the file they were copied from.
     private var stagedURLs: [FileIdentifier: URL] = [:]
 
-    /// Create a stage.
+    /// Create a quartermaster.
     /// - Parameter directory: Directory that files are staged in, which is created when the first file is staged.
     init(directory: URL) {
         self.directory = directory
@@ -138,7 +138,7 @@ final class AssetStage {
     }
 }
 
-extension AssetStage {
+extension Quartermaster {
     /// Identity of a file on disk, which is different once the file has been replaced or modified.
     private struct FileIdentifier: Hashable {
         /// Device holding the file.

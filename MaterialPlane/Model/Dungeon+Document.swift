@@ -59,14 +59,14 @@ extension Dungeon: Document {
         maps = try snapshot.maps.mapValues { map in
             var map = map
             if let asset = map.asset, case .url = asset {
-                map.asset = try AssetStage.shared.stage(asset)
+                map.asset = try Quartermaster.shared.stage(asset)
             }
             return map
         }
         tokens = try snapshot.tokens.mapValues { token in
             var token = token
             if let asset = token.asset, case .url = asset {
-                token.asset = try AssetStage.shared.stage(asset)
+                token.asset = try Quartermaster.shared.stage(asset)
             }
             return token
         }

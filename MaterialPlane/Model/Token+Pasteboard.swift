@@ -50,7 +50,7 @@ extension NSPasteboardItem {
                 return nil
             }
 
-            token.asset = try AssetStage.shared.stage(tokenImageData, filename: asset.name)
+            token.asset = try Quartermaster.shared.stage(tokenImageData, filename: asset.name)
             return token
         }
     }

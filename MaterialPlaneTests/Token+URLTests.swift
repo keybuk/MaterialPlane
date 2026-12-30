@@ -20,7 +20,7 @@ struct TokenFromURLTests {
         #expect(try #require(token.asset).name == url.lastPathComponent)
 
         let source = try #require(token.asset?.url)
-        #expect(source.isDescendant(of: AssetStage.shared.directory))
+        #expect(source.isDescendant(of: Quartermaster.shared.directory))
         #expect(try Data(contentsOf: source) == Data(contentsOf: url))
     }
 
