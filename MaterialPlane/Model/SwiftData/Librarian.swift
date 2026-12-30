@@ -159,9 +159,11 @@ final actor Librarian {
     /// The magic items that other sources made from its mundane items are removed with them. Content that other
     /// sources copied from it is kept, since each copy is whole.
     /// - Parameter identifier: Source identifier.
+    /// - Returns: Paths of the artwork of the source that no other source has, to remove with it.
     /// - Throws: An error when the store can't be read or saved.
-    func remove(_ identifier: String) throws {
+    func remove(_ identifier: String) throws -> Set<String> {
         let sourceIndexes = try modelContext.fetch(SourceIndex.fetchDescriptorForImported(identifier: identifier))
+        let artworkPaths = sourceIndexes.reduce(into: Set<String>()) { $0.formUnion($1.artworkPaths) }
 
         // Only an item that a magic variant made is removed, not one printed as the magic form of a mundane item.
         let baseItems = Set(
@@ -184,6 +186,11 @@ final actor Librarian {
             modelContext.delete(sourceIndex)
         }
         try modelContext.save()
+
+        // A source that is staged has the artwork that it records too, once its batch commits.
+        return try modelContext.fetch(FetchDescriptor<SourceIndex>()).reduce(into: artworkPaths) {
+            $0.subtract($1.artworkPaths)
+        }
     }
 
     /// Returns which of the given sources are imported, and have no update in a catalog.
