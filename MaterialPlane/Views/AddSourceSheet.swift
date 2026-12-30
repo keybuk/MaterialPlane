@@ -14,7 +14,8 @@ import SwiftUI
 ///
 /// What the source requires is read from its files as soon as the sheet is shown, so that the batch it begins has
 /// everything the source copies from. The sheet also suggests the core rulebooks of the edition of the source that
-/// the Library lacks, which are added with it unless they are unticked.
+/// the Library lacks, which are added with it unless they are unticked, and lists the sources already in the
+/// Library that are imported again with it.
 struct AddSourceSheet: View {
     /// Action that dismisses the sheet.
     @Environment(\.dismiss) private var dismiss
@@ -39,6 +40,9 @@ struct AddSourceSheet: View {
 
     /// Source to add.
     private let source: Source
+
+    /// Sources that the batch would read for the manifest, `nil` until they have been found.
+    @State private var batch: Manifest?
 
     /// Suggested sources that the user unticked, by source identifier.
     @State private var declinedSources: Set<String> = []
@@ -120,6 +124,20 @@ struct AddSourceSheet: View {
                         }
                     }
                 }
+
+                if let manifest, let batch {
+                    let identifiers = againSources(of: batch, for: manifest)
+                    if !identifiers.isEmpty {
+                        VStack(alignment: .leading, spacing: 0) {
+                            heading("Imported Again")
+
+                            ForEach(identifiers, id: \.self) { identifier in
+                                again(identifier, in: batch, for: manifest)
+                                Divider()
+                            }
+                        }
+                    }
+                }
             case let .failure(error):
                 GroupBox {
                     VStack(alignment: .leading, spacing: 4) {
@@ -162,6 +180,9 @@ struct AddSourceSheet: View {
         .frame(width: 520)
         .task {
             await read()
+        }
+        .task(id: manifest) {
+            await findBatch()
         }
     }
 
@@ -261,6 +282,53 @@ struct AddSourceSheet: View {
         manifest.sources.union(manifest.requiredSources.filter { !isAdded($0) })
     }
 
+    /// Returns the sources already in the Library that a batch reads again.
+    /// - Parameters:
+    ///   - batch: Sources that the batch would read.
+    ///   - manifest: Manifest that adds the source.
+    /// - Returns: Identifiers of the sources, other than those chosen, in order.
+    private func againSources(of batch: Manifest, for manifest: Manifest) -> [String] {
+        batch.sources.subtracting(manifest.sources).filter(isAdded).sorted()
+    }
+
+    /// Returns the row of a source that is imported again.
+    /// - Parameters:
+    ///   - identifier: Source identifier.
+    ///   - batch: Sources that the batch would read.
+    ///   - manifest: Manifest that adds the source.
+    /// - Returns: Name of the source, with why it is imported again.
+    private func again(_ identifier: String, in batch: Manifest, for manifest: Manifest) -> some View {
+        HStack {
+            Text(verbatim: name(of: identifier))
+                .bold()
+
+            Spacer()
+
+            // A source is read again because it requires a source being read. Any other has a newer version in
+            // the catalog: one that is required, or one that makes magic items from the mundane items of a source.
+            let requirements = batch.requirements[identifier, default: []].intersection(batch.sources)
+            if !manifest.requiredSources.contains(identifier), !requirements.isEmpty {
+                Text("Requires \(requirements.map(name(of:)).sorted().formatted(.list(type: .and)))")
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("Has an update")
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 7)
+    }
+
+    /// Returns the name of a source, as the catalog lists it.
+    /// - Parameter identifier: Source identifier.
+    /// - Returns: Name of the source, or its identifier when the catalog doesn't offer it.
+    private func name(of identifier: String) -> String {
+        if let source = catalog.sources.first(where: { $0.identifier == identifier }) {
+            source.name
+        } else {
+            identifier
+        }
+    }
+
     /// Returns whether a suggested source is ticked, to add it with the source.
     /// - Parameter source: Source that is suggested.
     /// - Returns: Binding that is `true` unless the user unticked the source.
@@ -293,6 +361,18 @@ struct AddSourceSheet: View {
 
         importProgress.run(manifest, with: importer)
         dismiss()
+    }
+
+    /// Finds the sources that the batch would read, each time the sources to add change.
+    private func findBatch() async {
+        batch = nil
+        guard let importer, let manifest else { return }
+
+        // A search that fails leaves the list out: adding the source then fails for the same reason, and says so.
+        batch = try? await catalog.origin.accessing {
+            let progress = ProgressManager(totalCount: 1).subprogress(assigningCount: 1)
+            return try await importer.batchManifest(for: manifest, progress: progress)
+        }
     }
 
     /// Reads what the source requires, and what the core rulebooks of its edition do, with the access the user gave

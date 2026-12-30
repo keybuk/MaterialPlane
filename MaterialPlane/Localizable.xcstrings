@@ -268,6 +268,9 @@
     "Grid" : {
       "comment" : "Tools menu item, and toolbar button, that choose the tool for scaling a map to the grid."
     },
+    "Has an update" : {
+      "comment" : "Shown beside a source that is imported again in the sheet that confirms adding a source, when the catalog has a newer version of it."
+    },
     "Import Error" : {
       "comment" : "Title of the alert shown when downloading or importing 5eTools content fails."
     },
@@ -276,6 +279,9 @@
     },
     "Import Token" : {
       "comment" : "Undo action name for importing a token from a file."
+    },
+    "Imported Again" : {
+      "comment" : "Heading in the sheet that confirms adding a source, over the sources already in the Library that are read again when the source is added."
     },
     "Importing Monsters" : {
       "comment" : "Title in the Activity window while creatures are imported from the downloaded 5eTools content."
@@ -348,6 +354,9 @@
     },
     "Required" : {
       "comment" : "Heading in the sheet that confirms adding a source, over the list of the other sources it can't be added without."
+    },
+    "Requires %@" : {
+      "comment" : "Shown beside a source that is imported again in the sheet that confirms adding a source. The placeholder is a list of the names of the sources being added that it requires."
     },
     "Room" : {
       "comment" : "Tools menu item, and toolbar button, that choose the tool for creating rooms."
