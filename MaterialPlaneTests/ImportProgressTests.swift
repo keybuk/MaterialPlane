@@ -43,6 +43,33 @@ struct ImportProgressTests {
     }
 
     @Test
+    func `batch(importing:from:) finds the batch importing a source`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+        let importProgress = ImportProgress()
+        let url = try #require(URL(string: "http://127.0.0.1:5050"))
+
+        let batch = importProgress.run(Manifest(sources: ["XMM"]), with: importer())
+        #expect(importProgress.batch(importing: "XMM", from: batch.origin)?.id == batch.id)
+        #expect(importProgress.batch(importing: "XPHB", from: batch.origin) == nil)
+        #expect(importProgress.batch(importing: "XMM", from: .site(url)) == nil)
+
+        await batch.task.value
+        #expect(importProgress.batch(importing: "XMM", from: batch.origin) == nil)
+    }
+
+    @Test
+    func `batch(importing:from:) leaves out a batch that failed`() async {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+        let importProgress = ImportProgress()
+
+        let batch = importProgress.run(Manifest(sources: ["XMM"]), with: importer(sources: []))
+        await batch.task.value
+
+        #expect(importProgress.batches.map(\.id) == [batch.id])
+        #expect(importProgress.batch(importing: "XMM", from: batch.origin) == nil)
+    }
+
+    @Test
     func `run(_:with:) lists a batch while it runs`() async {
         defer { try? FileManager.default.removeItem(at: folderURL) }
         let importProgress = ImportProgress()

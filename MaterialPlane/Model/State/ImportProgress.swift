@@ -15,6 +15,17 @@ final class ImportProgress {
     /// Batches that are running, or that failed and haven't been dismissed, in the order they began.
     private(set) var batches: IdentifiedArrayOf<Batch> = []
 
+    /// Returns the batch that is importing a source, if one is.
+    ///
+    /// A batch that failed is no longer importing its sources.
+    /// - Parameters:
+    ///   - identifier: Source identifier.
+    ///   - origin: Where the source is imported from.
+    /// - Returns: Batch that is running with the source in its manifest, or `nil` if there is none.
+    func batch(importing identifier: String, from origin: Origin) -> Batch? {
+        batches.first { $0.error == nil && $0.origin == origin && $0.manifest.allSources.contains(identifier) }
+    }
+
     /// Stop a batch that is running.
     ///
     /// The batch imports nothing, and is removed once its importer has discarded what it staged.
