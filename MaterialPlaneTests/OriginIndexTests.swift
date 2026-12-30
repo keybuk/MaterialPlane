@@ -20,6 +20,7 @@ struct OriginIndexTests {
 
         let originIndex = try OriginIndex(origin)
         #expect(try originIndex.origin == origin)
+        #expect(originIndex.name == "Hello-World")
         #expect(originIndex.sourceIndexes.isEmpty)
     }
 }
