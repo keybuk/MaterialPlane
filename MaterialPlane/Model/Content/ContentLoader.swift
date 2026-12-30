@@ -15,7 +15,7 @@ import Foundation
 /// are.
 ///
 /// The loader doesn't ask for access to the folder of an origin: whoever starts the batch holds it, with
-/// ``Origin/accessing(_:)``, for as long as the batch runs.
+/// ``Origin/accessing(isolation:_:)``, for as long as the batch runs.
 actor ContentLoader {
     /// Cache that files on the web are fetched through.
     private let cache: Cache

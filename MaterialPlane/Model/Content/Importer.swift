@@ -29,7 +29,7 @@ import SwiftData
 /// source, so the sources imported from the origin that hold magic variants join a batch that has mundane items.
 ///
 /// The importer doesn't ask for access to the folder of an origin: whoever runs it holds that, with
-/// ``Origin/accessing(_:)``, for as long as it runs.
+/// ``Origin/accessing(isolation:_:)``, for as long as it runs.
 actor Importer {
     /// Containers whose content can't be copies of other content.
     private static let containers: [any (ContentContainer & Decodable).Type] = [

@@ -30,7 +30,7 @@ struct OriginBookmarkTests {
     }
 
     @Test
-    func `accessing(_:) returns what its closure returns`() async throws {
+    func `accessing(isolation:_:) returns what its closure returns`() async throws {
         let fileURL = try URL.resource("releases", extension: "json")
         let origin = try Origin.homebrewFile(fileURL.securityScopedBookmark())
         let data = try await origin.accessing {
@@ -40,10 +40,21 @@ struct OriginBookmarkTests {
     }
 
     @Test
-    func `accessing(_:) calls its closure for an origin on the web`() async throws {
+    func `accessing(isolation:_:) calls its closure for an origin on the web`() async throws {
         let url = try #require(URL(string: "http://127.0.0.1:5050"))
         let value = await Origin.site(url).accessing { 20 }
         #expect(value == 20)
+    }
+
+    @MainActor
+    @Test
+    func `accessing(isolation:_:) calls its closure on the actor of the caller`() async throws {
+        let url = try #require(URL(string: "http://127.0.0.1:5050"))
+        var count = 0
+        await Origin.site(url).accessing {
+            count += 1
+        }
+        #expect(count == 1)
     }
 
     @Test

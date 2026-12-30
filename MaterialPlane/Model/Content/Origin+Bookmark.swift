@@ -21,13 +21,18 @@ extension Origin {
     }
 
     /// Calls the given closure while the app has the access the user gave it to the folder or file of the origin.
-    /// - Parameter operation: Closure that reads the files of the origin.
+    /// - Parameters:
+    ///   - isolation: Actor that the closure runs on, which is that of the caller.
+    ///   - operation: Closure that reads the files of the origin.
     /// - Returns: The value `operation` returns.
     /// - Throws: The error `operation` throws.
     ///
     /// The app is sandboxed, so a folder or file found again from a bookmark can only be read inside this call. An
     /// origin that reads from the web needs no access, and `operation` is simply called.
-    func accessing<Value>(_ operation: () async throws -> Value) async rethrows -> Value {
+    func accessing<Value>(
+        isolation _: isolated (any Actor)? = #isolation,
+        _ operation: () async throws -> Value,
+    ) async rethrows -> Value {
         if let localURL, localURL.startAccessingSecurityScopedResource() {
             defer { localURL.stopAccessingSecurityScopedResource() }
             return try await operation()
