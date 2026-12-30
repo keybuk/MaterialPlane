@@ -411,14 +411,29 @@ actor Importer {
         }
 
         // A cover given by its URL has no path to be kept at, which only Homebrew does.
-        let coverPaths = catalog.sources.filter { sourceIDs[$0.identifier] != nil }.compactMap { source -> String? in
-            if case let .path(path) = source.cover { path } else { nil }
+        let coverPaths = catalog.sources.reduce(into: [String: Set<String>]()) { paths, source in
+            if case let .path(path) = source.cover {
+                paths[source.identifier] = [path]
+            }
         }
-        let paths = tokenPaths(of: bestiaries, for: sourceIDs)
-            + tokenPaths(of: objects, for: sourceIDs)
-            + tokenPaths(of: vehicles, for: sourceIDs)
-            + coverPaths
-        await stageArtwork(at: Set(paths), progress: manager.subprogress(assigningCount: 1))
+
+        // Each source records its artwork, so that it can be removed with the last source that has it.
+        let artworkPaths = [
+            tokenPaths(of: bestiaries),
+            tokenPaths(of: objects),
+            tokenPaths(of: vehicles),
+            coverPaths,
+        ].reduce(into: [String: Set<String>]()) { artworkPaths, paths in
+            artworkPaths.merge(paths) { $0.union($1) }
+        }
+        for (identifier, sourceID) in sourceIDs {
+            if let paths = artworkPaths[identifier] {
+                try await librarian.stage(artworkAt: paths, for: sourceID)
+            }
+        }
+
+        let stagedPaths = sourceIDs.keys.reduce(into: Set<String>()) { $0.formUnion(artworkPaths[$1, default: []]) }
+        await stageArtwork(at: stagedPaths, progress: manager.subprogress(assigningCount: 1))
 
         return entities
     }
@@ -581,19 +596,17 @@ actor Importer {
     }
 
     /// Returns the paths of the tokens of the content of containers.
-    /// - Parameters:
-    ///   - containers: Containers decoded from the files of the staged sources.
-    ///   - sourceIDs: Identifiers of the staged indexes of the sources, by source identifier.
-    /// - Returns: Paths of the tokens, from the root of the images of the origin, of the content of the staged
-    ///   sources that has one.
-    private func tokenPaths<Container: ContentContainer>(
-        of containers: [Container],
-        for sourceIDs: [String: PersistentIdentifier],
-    ) -> [String] {
+    /// - Parameter containers: Containers decoded from the files of the staged sources.
+    /// - Returns: Paths of the tokens of the content that has one, from the root of the images of the origin, by the
+    ///   identifier of the source of the content.
+    private func tokenPaths<Container: ContentContainer>(of containers: [Container]) -> [String: Set<String>] {
         Container.collections
             .flatMap { collection in containers.flatMap(collection.content(of:)) }
-            .filter { sourceIDs[$0.source] != nil }
-            .compactMap { ($0 as? any TokenProviding)?.tokenPath }
+            .reduce(into: [:]) { paths, content in
+                if let path = (content as? any TokenProviding)?.tokenPath {
+                    paths[content.source, default: []].insert(path)
+                }
+            }
     }
 }
 

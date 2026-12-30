@@ -93,6 +93,17 @@ final actor Librarian {
         })
     }
 
+    /// Records the artwork of a staged source, which is kept for as long as a source has it.
+    /// - Parameters:
+    ///   - paths: Paths of the artwork, from the root of the images of the origin.
+    ///   - sourceID: Identifier of the staged index of the source.
+    /// - Throws: An error when the source isn't in the store.
+    func stage(artworkAt paths: Set<String>, for sourceID: PersistentIdentifier) throws {
+        let sourceIndex: SourceIndex = try model(sourceID)
+
+        sourceIndex.artworkPaths.formUnion(paths)
+    }
+
     /// Records the kinds of content of a staged source that couldn't be imported.
     /// - Parameters:
     ///   - entities: Kinds of content the source holds that were left out.

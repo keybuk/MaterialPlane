@@ -7,6 +7,7 @@
 
 import FifthEdition
 import Foundation
+import SwiftData
 import Testing
 @testable import MaterialPlane
 
@@ -37,6 +38,21 @@ struct SourceIndexTests {
     func `source is the source it was created for`() throws {
         let sourceIndex = try SourceIndex(Self.source)
         #expect(try sourceIndex.source == Self.source)
+    }
+
+    @Test
+    func `artworkPaths are kept by the store`() throws {
+        let modelContainer = try LibrarianTests.modelContainer()
+        let sourceIndex = try SourceIndex(Self.source)
+        #expect(sourceIndex.artworkPaths.isEmpty)
+
+        sourceIndex.artworkPaths = ["covers/XMM.webp", "bestiary/tokens/XMM/Goblin Warrior.webp"]
+        let modelContext = ModelContext(modelContainer)
+        modelContext.insert(sourceIndex)
+        try modelContext.save()
+
+        let stored = try #require(try ModelContext(modelContainer).fetch(FetchDescriptor<SourceIndex>()).first)
+        #expect(stored.artworkPaths == ["bestiary/tokens/XMM/Goblin Warrior.webp", "covers/XMM.webp"])
     }
 
     @Test

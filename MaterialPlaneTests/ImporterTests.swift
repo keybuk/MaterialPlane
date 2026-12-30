@@ -371,6 +371,19 @@ struct ImporterTests {
     }
 
     @Test
+    func `run(_:progress:) records the artwork of a source`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        try await importer().run(Manifest(sources: ["XMM"]), progress: progress())
+
+        // Artwork that the origin doesn't have is recorded too, since it is tried again with the next import.
+        let modelContext = ModelContext(modelContainer)
+        let sourceIndex = try #require(modelContext.fetch(SourceIndex.fetchDescriptorForImported()).first)
+        #expect(sourceIndex.artworkPaths.isSuperset(of: Self.images.keys))
+        #expect(sourceIndex.artworkPaths.contains("bestiary/tokens/XMM/Goblin Boss.webp"))
+    }
+
+    @Test
     func `run(_:progress:) leaves artwork that is already kept`() async throws {
         defer { try? FileManager.default.removeItem(at: folderURL) }
         let tokenURL = artworkURL.appending(path: "bestiary/tokens/XMM/Goblin Warrior.webp")

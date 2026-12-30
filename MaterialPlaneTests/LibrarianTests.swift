@@ -82,6 +82,7 @@ struct LibrarianTests {
             entity: .creature,
             for: sourceID,
         )
+        try await librarian.stage(artworkAt: ["covers/XMM.webp"], for: sourceID)
         try await librarian.skip([.spell], for: sourceID)
 
         let modelContext = ModelContext(modelContainer)
@@ -93,6 +94,7 @@ struct LibrarianTests {
         #expect(entityIndexes.map(\.name) == ["Goblin Boss", "Goblin Warrior"])
 
         let sourceIndex = try #require(modelContext.fetch(SourceIndex.fetchDescriptorForImported()).first)
+        #expect(sourceIndex.artworkPaths == ["covers/XMM.webp"])
         #expect(sourceIndex.skippedEntities == [.spell])
     }
 
