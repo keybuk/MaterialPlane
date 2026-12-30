@@ -26,6 +26,7 @@ struct SourceTests {
             identifier: "LMoP",
             kind: .adventure(.supplement),
             published: adventure.published,
+            edition: .legacy,
             cover: .path("covers/LMoP.webp"),
         ))
     }
@@ -44,6 +45,7 @@ struct SourceTests {
             identifier: "XMM",
             kind: .book(.core),
             published: book.published,
+            edition: .modern,
             cover: .path("covers/XMM.webp"),
         ))
     }
