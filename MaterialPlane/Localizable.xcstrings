@@ -70,6 +70,9 @@
     "Actual Size Player View" : {
       "comment" : "View menu item that scales the Player View so the grid is at its physical size on the display."
     },
+    "Add a 5etools site, GitHub repository or folder. Then choose the books and adventures to import." : {
+      "comment" : "Text under the \"Your Library is empty\" heading of the Library window, saying how to begin."
+    },
     "Add a Cone area effect" : {
       "comment" : "Toolbar help for the Cone button."
     },
@@ -94,6 +97,9 @@
     "Add Catalog" : {
       "comment" : "Title of the sheet that adds a catalog of sources to the Library, and of the button in it that adds the catalog."
     },
+    "Add Catalog…" : {
+      "comment" : "Button in the Library window that opens the Add Catalog sheet."
+    },
     "Add Local…" : {
       "comment" : "Button in the Add Catalog sheet that picks a folder of 5etools on this Mac to add as a catalog."
     },
@@ -114,6 +120,9 @@
     },
     "Cancel" : {
       "comment" : "Button that closes the Add Catalog sheet without adding a catalog."
+    },
+    "Catalogs" : {
+      "comment" : "Heading in the sidebar of the Library window, above the catalogs that have been added."
     },
     "Cleaning up" : {
       "comment" : "Title in the Activity window while old content and downloaded files are removed after an import."
@@ -195,6 +204,9 @@
     },
     "Invert Selection" : {
       "comment" : "Edit menu item that selects the tokens that aren't selected, and deselects those that are."
+    },
+    "Library" : {
+      "comment" : "Title of the Library window, which lists the catalogs added and the sources they offer, and of its item in the Window menu."
     },
     "Line" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
@@ -335,6 +347,9 @@
     },
     "You have %@." : {
       "comment" : "Message of the dialog offering to download 5eTools content. The argument is the name of the release already imported."
+    },
+    "Your Library is empty" : {
+      "comment" : "Heading shown in the Library window when no catalog has been added."
     },
     "Zoom In" : {
       "comment" : "View menu item, and toolbar button and its help, that zoom in the Dungeon Master's view."

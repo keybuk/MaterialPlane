@@ -175,7 +175,7 @@ updates), then commits the final change to the model.
       `Session`).
     - `SwiftData/`: `ContentIndex`, `CreatureIndex` and the `ReleaseImporter` that index imported FifthEdition data. The
       store that replaces them is `OriginIndex`, `SourceIndex`, `EntityIndex` and `MapIndex`, written only by
-      `Librarian`.
+      `Librarian`. The app keeps it in a store of its own, which the Library window (`LibraryView`) shows.
   - `Scene/`: `DungeonScene`, `DungeonSceneView`, nodes (`MapNode`, `TokenNode`, `GridNode`, ...); `Debug/` nodes.
   - `Views/`: SwiftUI views, with `Commands/` (menu commands) and `Toolbars/`.
   - `Utilities/`: extensions of library types, one `Type+Feature.swift` file each.
