@@ -295,7 +295,7 @@ actor Importer {
     /// Fetch artwork and stage it with the curator.
     ///
     /// Artwork that is already kept is left as it is, so the tokens of a source that is imported again aren't fetched
-    /// again. Artwork that can't be fetched or staged is left out.
+    /// again. Artwork that can't be fetched or staged is left out, as is all that remains once the task is cancelled.
     /// - Parameters:
     ///   - paths: Paths of the artwork, from the root of the images of the origin.
     ///   - progress: Progress of the fetch, in images.
@@ -312,7 +312,8 @@ actor Importer {
                 group.addTask { [curator, loader] in
                     // Taken before it is known to be needed, so that artwork already kept counts as fetched.
                     let subprogress = manager.subprogress(assigningCount: 1)
-                    if await !curator.hasFile(at: path),
+                    if !Task.isCancelled,
+                       await !curator.hasFile(at: path),
                        let fileURL = try? await loader.imageFile(for: .path(path), progress: subprogress)
                     {
                         try? await curator.stage(fileURL, at: path)

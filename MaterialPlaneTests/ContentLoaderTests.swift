@@ -137,6 +137,20 @@ struct ContentLoaderTests {
     }
 
     @Test
+    func `imageFile(for:progress:) throws when the task is cancelled`() async {
+        let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
+        let task = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            let progress = ProgressManager(totalCount: 1).subprogress(assigningCount: 1)
+            return try await loader.imageFile(for: .path("covers/XMM.webp"), progress: progress)
+        }
+
+        await #expect(throws: CancellationError.self) {
+            try await task.value
+        }
+    }
+
+    @Test
     func `imageFile(for:progress:) fetches the image of a site`() async throws {
         let siteURL = try #require(URL(string: "https://\(UUID().uuidString).example"))
         let url = siteURL.appending(path: "img/covers/XMM.webp", directoryHint: .notDirectory)

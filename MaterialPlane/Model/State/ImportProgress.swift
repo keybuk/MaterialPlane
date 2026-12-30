@@ -47,10 +47,13 @@ final class ImportProgress {
                     try await importer.run(manifest, progress: manager.subprogress(assigningCount: 1))
                 }
                 batches.remove(id: id)
-            } catch is CancellationError {
-                batches.remove(id: id)
             } catch {
-                batches[id: id]?.error = error
+                // A batch that was stopped may end with the error of whatever it was doing at the time.
+                if Task.isCancelled {
+                    batches.remove(id: id)
+                } else {
+                    batches[id: id]?.error = error
+                }
             }
         }
 
