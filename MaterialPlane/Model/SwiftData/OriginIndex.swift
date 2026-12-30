@@ -14,6 +14,9 @@ final class OriginIndex {
     /// Origin, encoded as JSON.
     var originData: Data
 
+    /// Name that the catalog of the origin is listed under.
+    var name: String = ""
+
     /// Bookmark that keeps access to the folder or file of the origin, for one on this Mac.
     var bookmarkData: Data?
 
@@ -32,6 +35,7 @@ final class OriginIndex {
     /// - Throws: `EncodingError` when the origin can't be encoded.
     init(_ origin: Origin) throws {
         originData = try JSONEncoder().encode(origin)
+        name = origin.name
     }
 }
 
