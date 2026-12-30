@@ -11,6 +11,31 @@ import Testing
 @testable import MaterialPlane
 
 struct ContentLoaderTests {
+    /// Indexes of a small 5etools folder, by path.
+    private static let indexes = [
+        "data/adventures.json": """
+        {"adventure": [
+            {"name": "Lost Mine of Phandelver", "id": "LMoP", "source": "LMoP", "group": "supplement",
+             "published": "2014-07-15", "storyline": "Starter Set", "level": {"start": 1, "end": 5}, "contents": []}
+        ]}
+        """,
+        "data/books.json": """
+        {"book": [
+            {"name": "Monster Manual (2025)", "id": "XMM", "source": "XMM", "group": "core",
+             "published": "2025-02-18", "contents": []}
+        ]}
+        """,
+        "data/changelog.json": """
+        [{"ver": "2.42.0", "title": "Emplaced", "date": "2026-12-05", "txt": "- Added content"}]
+        """,
+        "search/index.json": """
+        {
+            "x": [{"id": 0, "c": 1, "u": "goblin%20boss_xmm", "p": 143, "s": 0, "h": 1, "n": "Goblin Boss"}],
+            "m": {"s": {"XMM": 0}}
+        }
+        """,
+    ]
+
     /// Cache of its own for each test, so that tests don't share fetched files.
     private let cache = Cache(
         directory: URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory),
@@ -43,6 +68,60 @@ struct ContentLoaderTests {
         let url = siteURL.appending(path: path, directoryHint: .notDirectory)
         try StubURLProtocol.stub(url, .init(body: Data(contentsOf: URL.previewContent.appending(path: path))))
         return url
+    }
+
+    /// Write indexes to a new folder.
+    /// - Parameter indexes: Indexes to write, by path.
+    /// - Returns: URL of the folder, for the test to remove.
+    /// - Throws: An error if the folder can't be written.
+    private func folder(of indexes: [String: String]) throws -> URL {
+        let folderURL = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        for (path, json) in indexes {
+            let fileURL = folderURL.appending(path: path, directoryHint: .notDirectory)
+            try FileManager.default.createDirectory(
+                at: fileURL.deletingLastPathComponent(),
+                withIntermediateDirectories: true,
+            )
+            try Data(json.utf8).write(to: fileURL)
+        }
+
+        return folderURL
+    }
+
+    @Test
+    func `catalog(progress:) returns the sources and version of the origin`() async throws {
+        let folderURL = try folder(of: Self.indexes)
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+        let loader = ContentLoader(origin: .folder(folderURL), cache: cache)
+
+        let catalog = try await loader.catalog(progress: progress())
+        #expect(catalog.origin == .folder(folderURL))
+        #expect(catalog.sources.map(\.identifier) == ["XMM", "LMoP"])
+        #expect(catalog.sources.first?.counts == [.creature: 1])
+        #expect(catalog.version == "2.42.0")
+    }
+
+    @Test
+    func `catalog(progress:) throws for an index that can't be read`() async throws {
+        let folderURL = try folder(of: Self.indexes.filter { $0.key != SearchIndex.jsonPath })
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+        let loader = ContentLoader(origin: .folder(folderURL), cache: cache)
+
+        let error = try await #require(throws: ContentLoaderError.self) {
+            try await loader.catalog(progress: progress())
+        }
+        #expect(error.path == SearchIndex.jsonPath)
+    }
+
+    @Test
+    func `catalog(progress:) completes its progress`() async throws {
+        let folderURL = try folder(of: Self.indexes)
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+        let loader = ContentLoader(origin: .folder(folderURL), cache: cache)
+
+        let manager = ProgressManager(totalCount: 1)
+        _ = try await loader.catalog(progress: manager.subprogress(assigningCount: 1))
+        #expect(manager.fractionCompleted == 1)
     }
 
     @Test
