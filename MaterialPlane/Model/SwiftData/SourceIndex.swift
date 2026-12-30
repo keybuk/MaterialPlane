@@ -52,6 +52,10 @@ final class SourceIndex {
     /// Raw values of the kinds of content the source holds that this version of the app couldn't import.
     var skippedEntityRawValues = [String]()
 
+    /// Paths of the artwork of the source, such as its cover and the tokens of its creatures, from the root of the
+    /// images of its origin.
+    var artworkPaths = Set<String>()
+
     /// Content imported from the source.
     @Relationship(deleteRule: .cascade)
     var entityIndexes = [EntityIndex]()
