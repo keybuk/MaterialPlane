@@ -199,7 +199,8 @@ It is its own `DocumentReader` and `DocumentWriter`, and `Dungeon.Snapshot` is t
   time a file is needed, which returns a `.url` asset or `nil` if the file is missing.
 - Imported and pasted files are staged by `Quartermaster` in an app-wide temporary directory. It keeps a record of
   what it has copied so that the same file is only staged once. Staging drops any number from the name of the file.
-  Creature tokens are used in place from Application Support.
+  A creature's token is staged from the artwork `Curator` keeps when the creature is added to a dungeon, so the
+  dungeon keeps it once the source is removed.
 - Files keep the names of their originals. When saved, a file whose name is already used by a different file is
   staged again under a numbered name ("Goblin.webp", "Goblin~2.webp"). A file in a saved document is never renamed, so
   it keeps its number even once it no longer needs it. Equal assets are the same file and share a filename; files

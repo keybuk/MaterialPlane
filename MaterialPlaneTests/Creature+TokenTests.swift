@@ -11,66 +11,6 @@ import Foundation
 import Testing
 @testable import MaterialPlane
 
-struct CreatureTokenAssetTests {
-    @Test
-    func `tokenAsset uses image at tokenPath in place`() throws {
-        // Tests run in parallel, so use a unique source here otherwise the token existing changes other tests.
-        let creature = Creature(
-            name: "Goblin Warrior",
-            source: UUID().uuidString,
-            hasToken: true,
-        )
-        let tokenURL = try #require(creature.tokenURL)
-        try #require(FileManager.default.fileExists(atPath: tokenURL.filePath) == false)
-
-        try FileManager.default.createDirectory(at: tokenURL.deletingLastPathComponent(),
-                                                withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: tokenURL.deletingLastPathComponent()) }
-
-        try FileManager.default.copyItem(at: URL.resource("token-goblin-1024", extension: "webp"), to: tokenURL)
-
-        let asset = creature.tokenAsset
-        #expect(asset.url == tokenURL.standardizedFileURL)
-        #expect(asset.name == "Goblin Warrior.webp")
-
-        // Tokens for the creature use the same file.
-        #expect(creature.tokenAsset == asset)
-    }
-
-    @Test
-    func `tokenAsset returns default image if file is missing`() throws {
-        let creature = Creature(
-            name: "Goblin Warrior",
-            source: "TEST",
-            hasToken: true,
-        )
-        let tokenURL = try #require(creature.tokenURL)
-        try #require(FileManager.default.fileExists(atPath: tokenURL.filePath) == false)
-
-        let asset = creature.tokenAsset
-        #expect(asset == .defaultToken)
-        #expect(asset.url != tokenURL)
-    }
-
-    @Test
-    func `tokenAsset returns default image if no tokenPath`() throws {
-        let creature = Creature(
-            name: "Goblin Warrior",
-            source: "TEST",
-        )
-        #expect(creature.tokenURL == nil)
-
-        let asset = creature.tokenAsset
-        #expect(asset == .defaultToken)
-        #expect(asset.name == "Token.png")
-
-        // The default image is used in place from the app bundle.
-        let source = try #require(asset.url)
-        #expect(source.isDescendant(of: Bundle.main.bundleURL))
-        #expect(try Data(contentsOf: source).isEmpty == false)
-    }
-}
-
 struct CreatureTokenImageTests {
     @Test
     func `tokenImage returns image at tokenPath`() throws {
