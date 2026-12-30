@@ -53,9 +53,8 @@ actor Importer {
         Books.self,
     ]
 
-    /// Number of steps in a batch: finding its sources, each container, the templates with the two containers that
-    /// apply them, the mundane items with the magic variants made from them, and the commit.
-    private static let stepCount = containers.count + copyableContainers.count + corpusContainers.count + 7
+    /// Number of steps in a batch: each container, and each ``Step`` besides.
+    private static let stepCount = containers.count + copyableContainers.count + corpusContainers.count + Step.count
 
     /// Catalog whose sources are imported.
     private let catalog: Catalog
@@ -509,5 +508,34 @@ actor Importer {
         }
 
         return entities
+    }
+}
+
+extension Importer {
+    /// Steps of a batch besides those of the lists of containers, in the order they are taken.
+    private enum Step: CaseIterable {
+        /// Finding the sources of the batch.
+        case sources
+
+        /// Loading the templates that creatures and legendary groups apply.
+        case templates
+
+        /// Staging the creatures.
+        case bestiary
+
+        /// Staging the legendary groups.
+        case legendaryGroups
+
+        /// Staging the mundane items.
+        case baseItems
+
+        /// Staging the magic variants, and the magic items made from the mundane items.
+        case magicVariants
+
+        /// Committing the batch.
+        case commit
+
+        /// Number of steps.
+        static let count = allCases.count
     }
 }
