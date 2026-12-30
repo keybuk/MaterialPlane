@@ -73,7 +73,7 @@ struct AddCatalogSheet: View {
                             Text("Version \(version)")
                         }
 
-                        Text("\(catalog.sources.count) sources")
+                        Text("^[\(catalog.sources.count) source](inflect: true)")
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(4)
