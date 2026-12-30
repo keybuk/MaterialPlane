@@ -41,10 +41,31 @@ extension Origin {
     ///   reads from the web.
     /// - Throws: An error if the bookmark can't be made.
     func bookmarkData() throws -> Data? {
-        if let localURL {
-            try localURL.bookmarkData(options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess])
+        guard let localURL else { return nil }
+
+        // Making the bookmark needs the access it is to carry, which the caller may not be holding.
+        let isAccessing = localURL.startAccessingSecurityScopedResource()
+        defer {
+            if isAccessing {
+                localURL.stopAccessingSecurityScopedResource()
+            }
+        }
+
+        return try localURL.bookmarkData(options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess])
+    }
+
+    /// Returns the origin as a bookmark finds it, with that bookmark.
+    ///
+    /// A bookmark may spell the location of a folder or file differently from the URL it was made from. An origin
+    /// that is kept with its bookmark is kept as this returns it, so that it equals what the bookmark later finds.
+    /// - Returns: Origin reading the folder or file as its bookmark finds it, and the bookmark. An origin that reads
+    ///   from the web is returned as it is, with no bookmark.
+    /// - Throws: An error if the bookmark can't be made, or the folder or file can't be found from it.
+    func bookmarked() throws -> (origin: Origin, bookmarkData: Data?) {
+        if let bookmarkData = try bookmarkData() {
+            try (resolving(bookmarkData: bookmarkData).origin, bookmarkData)
         } else {
-            nil
+            (self, nil)
         }
     }
 

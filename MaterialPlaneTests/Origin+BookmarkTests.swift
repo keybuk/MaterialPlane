@@ -53,6 +53,27 @@ struct OriginBookmarkTests {
     }
 
     @Test
+    func `bookmarked() returns a folder as its bookmark finds it`() throws {
+        let folderURL = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        let bookmarked = try Origin.folder(folderURL).bookmarked()
+        let bookmarkData = try #require(bookmarked.bookmarkData)
+        #expect(bookmarked.origin.localURL?.filePath == folderURL.filePath)
+        #expect(try bookmarked.origin.resolving(bookmarkData: bookmarkData).origin == bookmarked.origin)
+        #expect(try bookmarked.origin.bookmarked().origin == bookmarked.origin)
+    }
+
+    @Test
+    func `bookmarked() returns an origin on the web as it is`() throws {
+        let url = try #require(URL(string: "http://127.0.0.1:5050"))
+        let bookmarked = try Origin.site(url).bookmarked()
+        #expect(bookmarked.origin == .site(url))
+        #expect(bookmarked.bookmarkData == nil)
+    }
+
+    @Test
     func `resolving(bookmarkData:) finds a folder again`() throws {
         let folderURL = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: true)

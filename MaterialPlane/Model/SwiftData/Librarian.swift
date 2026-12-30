@@ -28,10 +28,16 @@ final actor Librarian {
     }
 
     /// Returns the index of an origin, adding the origin to the store if it isn't there.
+    ///
+    /// The origin of a folder or file on this Mac is kept as its bookmark finds it, with the bookmark, so that the
+    /// app can read it again in a later run.
     /// - Parameter origin: Origin whose catalog is being added.
     /// - Returns: Identifier of the index of the origin.
-    /// - Throws: An error when the store can't be read or saved.
+    /// - Throws: An error when the store can't be read or saved, or the folder or file of the origin can't be
+    ///   bookmarked.
     func index(of origin: Origin) throws -> PersistentIdentifier {
+        let (origin, bookmarkData) = try origin.bookmarked()
+
         // Origins are few and are kept encoded, so they are compared here and not by the store.
         let originIndexes = try modelContext.fetch(FetchDescriptor<OriginIndex>())
         if let originIndex = try originIndexes.first(where: { try $0.origin == origin }) {
@@ -39,6 +45,7 @@ final actor Librarian {
         }
 
         let originIndex = try OriginIndex(origin)
+        originIndex.bookmarkData = bookmarkData
         modelContext.insert(originIndex)
         try modelContext.save()
         return originIndex.persistentModelID
