@@ -15,6 +15,17 @@
         }
       }
     },
+    "%@ couldn't be read. %@" : {
+      "comment" : "Error shown when a file of 5etools content can't be fetched, read or decoded. The first argument is the path of the file, such as \"data/books.json\"; the second is a sentence giving the reason.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ couldn't be read. %2$@"
+          }
+        }
+      }
+    },
     "%@ of %@" : {
       "comment" : "Progress of a download in the Activity window. The first argument is the size downloaded so far, the second is the total size.",
       "localizations" : {
@@ -317,6 +328,9 @@
           }
         }
       }
+    },
+    "The server answered with status %lld." : {
+      "comment" : "Error shown when a server answers a request for a file of 5etools content with something other than the file. The argument is the HTTP status, such as 403 or 404."
     },
     "This catalog can't be read" : {
       "comment" : "Heading in the Add Catalog sheet when the catalog at the location can't be read. The reason follows on the next line."

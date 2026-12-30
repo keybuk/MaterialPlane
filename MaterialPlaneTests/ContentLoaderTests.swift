@@ -476,4 +476,14 @@ struct ContentLoaderTests {
         )
         #expect(manager.fractionCompleted == 1)
     }
+
+    @Test
+    func `errorDescription names the file and gives the reason`() throws {
+        let underlyingError = Cache.FetchError.unexpectedStatus(404)
+        let error = ContentLoaderError(path: "data/books.json", underlyingError: underlyingError)
+        let errorDescription = try #require(error.errorDescription)
+        #expect(errorDescription.contains("data/books.json"))
+        #expect(errorDescription.contains(underlyingError.localizedDescription))
+        #expect(error.localizedDescription == errorDescription)
+    }
 }

@@ -263,6 +263,15 @@ extension Cache {
     }
 }
 
+extension Cache.FetchError: LocalizedError {
+    var errorDescription: String? {
+        switch self {
+        case let .unexpectedStatus(statusCode):
+            String(localized: "The server answered with status \(statusCode).")
+        }
+    }
+}
+
 extension Cache {
     /// What a server said identifies the contents of a file, sent back to ask whether they have changed.
     private struct Validator: Codable, Sendable {

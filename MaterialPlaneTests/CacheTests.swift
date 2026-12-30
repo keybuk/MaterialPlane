@@ -222,4 +222,12 @@ struct CacheTests {
         await cache.removeFiles(unusedSince: Date.now - 60)
         #expect(FileManager.default.fileExists(atPath: fileURL.filePath))
     }
+
+    @Test
+    func `errorDescription of an unexpected status gives the status`() throws {
+        let error = Cache.FetchError.unexpectedStatus(403)
+        let errorDescription = try #require(error.errorDescription)
+        #expect(errorDescription.contains("403"))
+        #expect(error.localizedDescription == errorDescription)
+    }
 }
