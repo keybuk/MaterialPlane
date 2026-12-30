@@ -265,6 +265,12 @@
         }
       }
     },
+    "This isn't the address of a 5etools site or GitHub repository, or the path of a folder." : {
+      "comment" : "Error shown in the Add Catalog sheet when what was typed as the location of a catalog can't be understood."
+    },
+    "This repository has no release with a release of its images to match." : {
+      "comment" : "Error shown in the Add Catalog sheet when a GitHub repository of 5etools has no release, or its repository of images has none with the same tag."
+    },
     "Token..." : {
       "comment" : "Insert menu item that opens a file dialog to choose an image for a token."
     },
