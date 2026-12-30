@@ -19,8 +19,9 @@ import SwiftData
 ///
 /// The text of a book or an adventure isn't stored: it is read for the maps in it, which are staged with the source.
 ///
-/// The tokens of the creatures of a batch and the covers of its sources are fetched for a ``Curator`` to keep. Artwork
-/// that can't be fetched doesn't fail the batch, and is tried again the next time its source is imported.
+/// The tokens of the creatures, objects and vehicles of a batch and the covers of its sources are fetched for a
+/// ``Curator`` to keep. Artwork that can't be fetched doesn't fail the batch, and is tried again the next time its
+/// source is imported.
 ///
 /// Content that copies from another source is stored as it was made, so it is only as new as what it copied. Each
 /// source imported from the catalog's origin that requires one of the batch therefore joins the batch, and is read
@@ -35,12 +36,10 @@ actor Importer {
         Actions.self,
         ConditionsAndDiseases.self,
         LootTables.self,
-        Objects.self,
         Rules.self,
         Senses.self,
         Skills.self,
         TrapsAndHazards.self,
-        Vehicles.self,
     ]
 
     /// Containers whose content may be copies of other content, and applies no templates.
@@ -351,7 +350,7 @@ actor Importer {
         )
         try await entities.formUnion(stage(templates, for: sourceIDs))
 
-        // The creatures are kept to fetch their tokens.
+        // The creatures, objects and vehicles are kept to fetch their tokens.
         let creatureTemplates = templates.flatMap(\.templates).map { ($0.uid, $0) }
         let bestiaries = try await loadResolvingCopies(
             Bestiary.self,
@@ -361,6 +360,20 @@ actor Importer {
             progress: manager.subprogress(assigningCount: 1),
         )
         try await entities.formUnion(stage(bestiaries, for: sourceIDs))
+
+        let objects = try await loader.load(
+            Objects.self,
+            sources: Set(sourceIDs.keys),
+            progress: manager.subprogress(assigningCount: 1),
+        )
+        try await entities.formUnion(stage(objects, for: sourceIDs))
+
+        let vehicles = try await loader.load(
+            Vehicles.self,
+            sources: Set(sourceIDs.keys),
+            progress: manager.subprogress(assigningCount: 1),
+        )
+        try await entities.formUnion(stage(vehicles, for: sourceIDs))
 
         let legendaryGroupTemplates = templates.flatMap(\.legendaryGroupTemplates).map { ($0.uid, $0) }
         try await entities.formUnion(stageResolvingCopies(
@@ -398,11 +411,14 @@ actor Importer {
         }
 
         // A cover given by its URL has no path to be kept at, which only Homebrew does.
-        let tokenPaths = bestiaries.flatMap(\.creatures).filter { sourceIDs[$0.source] != nil }.compactMap(\.tokenPath)
         let coverPaths = catalog.sources.filter { sourceIDs[$0.identifier] != nil }.compactMap { source -> String? in
             if case let .path(path) = source.cover { path } else { nil }
         }
-        await stageArtwork(at: Set(tokenPaths + coverPaths), progress: manager.subprogress(assigningCount: 1))
+        let paths = tokenPaths(of: bestiaries, for: sourceIDs)
+            + tokenPaths(of: objects, for: sourceIDs)
+            + tokenPaths(of: vehicles, for: sourceIDs)
+            + coverPaths
+        await stageArtwork(at: Set(paths), progress: manager.subprogress(assigningCount: 1))
 
         return entities
     }
@@ -563,6 +579,22 @@ actor Importer {
 
         return entities
     }
+
+    /// Returns the paths of the tokens of the content of containers.
+    /// - Parameters:
+    ///   - containers: Containers decoded from the files of the staged sources.
+    ///   - sourceIDs: Identifiers of the staged indexes of the sources, by source identifier.
+    /// - Returns: Paths of the tokens, from the root of the images of the origin, of the content of the staged
+    ///   sources that has one.
+    private func tokenPaths<Container: ContentContainer>(
+        of containers: [Container],
+        for sourceIDs: [String: PersistentIdentifier],
+    ) -> [String] {
+        Container.collections
+            .flatMap { collection in containers.flatMap(collection.content(of:)) }
+            .filter { sourceIDs[$0.source] != nil }
+            .compactMap { ($0 as? any TokenProviding)?.tokenPath }
+    }
 }
 
 extension Importer {
@@ -577,6 +609,12 @@ extension Importer {
         /// Staging the creatures.
         case bestiary
 
+        /// Staging the objects.
+        case objects
+
+        /// Staging the vehicles.
+        case vehicles
+
         /// Staging the legendary groups.
         case legendaryGroups
 
@@ -586,7 +624,7 @@ extension Importer {
         /// Staging the magic variants, and the magic items made from the mundane items.
         case magicVariants
 
-        /// Fetching the tokens of creatures and the covers of sources.
+        /// Fetching the tokens of creatures, objects and vehicles, and the covers of sources.
         case artwork
 
         /// Committing the batch.

@@ -157,13 +157,46 @@ struct ImporterTests {
             "linkedLootTables": {"DMG": {"+1 Longsword": ["Magic Item Table G"]}}
         }
         """,
-        "data/objects.json": #"{"object": []}"#,
+        "data/objects.json": """
+        {
+            "object": [
+                {
+                    "name": "The Head",
+                    "source": "XMM",
+                    "size": ["L"],
+                    "objectType": "U",
+                    "ac": 17,
+                    "hp": 50,
+                    "immune": ["poison", "psychic"],
+                    "hasToken": true
+                }
+            ]
+        }
+        """,
         "data/senses.json": #"{"sense": []}"#,
         "data/skills.json": #"{"skill": []}"#,
         "data/spells/index.json": "{}",
         "data/trapshazards.json": #"{"trap": [], "hazard": []}"#,
         "data/variantrules.json": #"{"variantrule": []}"#,
-        "data/vehicles.json": #"{"vehicle": [], "vehicleUpgrade": []}"#,
+        "data/vehicles.json": """
+        {
+            "vehicle": [
+                {
+                    "name": "Astral Skiff",
+                    "source": "XMM",
+                    "vehicleType": "SHIP",
+                    "size": "H",
+                    "dimensions": ["30 ft.", "10 ft."],
+                    "terrain": ["air"],
+                    "capCrew": 3,
+                    "capPassenger": 12,
+                    "pace": 15,
+                    "hasToken": true
+                }
+            ],
+            "vehicleUpgrade": []
+        }
+        """,
     ]
 
     static let dmg = Source(name: "Dungeon Master's Guide (2014)", identifier: "DMG", kind: .book(.core))
@@ -178,10 +211,13 @@ struct ImporterTests {
         cover: .path("covers/XMM.webp"),
     )
 
-    /// Images of 5etools, by path from the root of the images: the token of one creature, and the cover of one book.
+    /// Images of 5etools, by path from the root of the images: the tokens of one creature, one object and one vehicle,
+    /// and the cover of one book.
     private static let images = [
         "bestiary/tokens/XMM/Goblin Warrior.webp": "Goblin Warrior",
         "covers/XMM.webp": "Monster Manual",
+        "objects/tokens/XMM/The Head.webp": "The Head",
+        "vehicles/tokens/XMM/Astral Skiff.webp": "Astral Skiff",
     ]
 
     /// Directory that the importers of the tests keep artwork in, removed with the folder.
@@ -320,6 +356,18 @@ struct ImporterTests {
             EntityIndex.fetchDescriptor(entity: .creature, name: "Goblin Boss", source: "XMM"),
         )
         #expect(goblinBoss.count == 1)
+    }
+
+    @Test
+    func `run(_:progress:) keeps the tokens of objects and vehicles`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        try await importer().run(Manifest(sources: ["XMM"]), progress: progress())
+
+        let objectTokenURL = artworkURL.appending(path: "objects/tokens/XMM/The Head.webp")
+        let vehicleTokenURL = artworkURL.appending(path: "vehicles/tokens/XMM/Astral Skiff.webp")
+        #expect(try Data(contentsOf: objectTokenURL) == Data("The Head".utf8))
+        #expect(try Data(contentsOf: vehicleTokenURL) == Data("Astral Skiff".utf8))
     }
 
     @Test
