@@ -220,27 +220,10 @@ struct ImporterTests {
         "vehicles/tokens/XMM/Astral Skiff.webp": "Astral Skiff",
     ]
 
-    /// Directory that the importers of the tests keep artwork in, removed with the folder.
-    private var artworkURL: URL {
-        folderURL.appending(path: "Artwork", directoryHint: .isDirectory)
-    }
-
-    /// Folder of 5etools data, removed when the test is done with it.
-    private let folderURL = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
-
-    /// Store in memory that the tests import into.
-    private let modelContainer: ModelContainer
-
-    /// Write a folder holding the bestiary of the preview content, and little of any other kind.
-    init() throws {
-        modelContainer = try ModelContainer(
-            for: OriginIndex.self,
-            SourceIndex.self,
-            EntityIndex.self,
-            MapIndex.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true),
-        )
-
+    /// Write the data of a folder: the bestiary of the preview content, and little of any other kind.
+    /// - Parameter folderURL: URL of the folder to write.
+    /// - Throws: An error if the folder can't be written.
+    static func writeData(to folderURL: URL) throws {
         let fileManager = FileManager.default
         let dataURL = folderURL.appending(path: "data", directoryHint: .isDirectory)
         try fileManager.createDirectory(at: dataURL, withIntermediateDirectories: true)
@@ -259,7 +242,32 @@ struct ImporterTests {
         for (path, json) in Self.files {
             try Data(json.utf8).write(to: folderURL.appending(path: path, directoryHint: .notDirectory))
         }
+    }
 
+    /// Directory that the importers of the tests keep artwork in, removed with the folder.
+    private var artworkURL: URL {
+        folderURL.appending(path: "Artwork", directoryHint: .isDirectory)
+    }
+
+    /// Folder of 5etools data, removed when the test is done with it.
+    private let folderURL = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+
+    /// Store in memory that the tests import into.
+    private let modelContainer: ModelContainer
+
+    /// Write a folder holding the data of the tests, and the images.
+    init() throws {
+        modelContainer = try ModelContainer(
+            for: OriginIndex.self,
+            SourceIndex.self,
+            EntityIndex.self,
+            MapIndex.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true),
+        )
+
+        try Self.writeData(to: folderURL)
+
+        let fileManager = FileManager.default
         let imagesURL = folderURL.appending(path: "img", directoryHint: .isDirectory)
         for (path, contents) in Self.images {
             let fileURL = imagesURL.appending(path: path, directoryHint: .notDirectory)

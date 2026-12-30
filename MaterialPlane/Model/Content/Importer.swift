@@ -59,7 +59,7 @@ actor Importer {
     private static let stepCount = containers.count + copyableContainers.count + corpusContainers.count + Step.count
 
     /// Catalog whose sources are imported.
-    private let catalog: Catalog
+    let catalog: Catalog
 
     /// Keeper of the artwork of imported sources.
     private let curator: Curator

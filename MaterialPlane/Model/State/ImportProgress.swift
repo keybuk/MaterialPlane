@@ -1,0 +1,79 @@
+//
+//  ImportProgress.swift
+//  MaterialPlane
+//
+//  Created by Scott James Remnant on 12/29/26.
+//
+
+import Foundation
+import IdentifiedCollections
+
+/// Batches of sources being imported, for views to show the progress of, and to stop.
+@MainActor
+@Observable
+final class ImportProgress {
+    /// Batches that are running, or that failed and haven't been dismissed, in the order they began.
+    private(set) var batches: IdentifiedArrayOf<Batch> = []
+
+    /// Stop a batch that is running.
+    ///
+    /// The batch imports nothing, and is removed once its importer has discarded what it staged.
+    /// - Parameter batch: Batch to stop.
+    func cancel(_ batch: Batch) {
+        batch.task.cancel()
+    }
+
+    /// Dismiss a batch that failed.
+    /// - Parameter batch: Batch to dismiss.
+    func dismiss(_ batch: Batch) {
+        batches.remove(id: batch.id)
+    }
+
+    /// Run a manifest as a batch, which is listed until it finishes, or once it fails, until it is dismissed.
+    /// - Parameters:
+    ///   - manifest: Sources to import.
+    ///   - importer: Importer of the catalog that offers the sources.
+    /// - Returns: Batch that began.
+    @discardableResult
+    func run(_ manifest: Manifest, with importer: Importer) -> Batch {
+        let id = UUID()
+        let manager = ProgressManager(totalCount: 1)
+        let task = Task {
+            do {
+                try await importer.run(manifest, progress: manager.subprogress(assigningCount: 1))
+                batches.remove(id: id)
+            } catch is CancellationError {
+                batches.remove(id: id)
+            } catch {
+                batches[id: id]?.error = error
+            }
+        }
+
+        let batch = Batch(id: id, manifest: manifest, origin: importer.catalog.origin, progress: manager, task: task)
+        batches.append(batch)
+        return batch
+    }
+}
+
+extension ImportProgress {
+    /// A batch of sources being imported.
+    struct Batch: Identifiable, Sendable {
+        /// Error that the import failed with, or `nil` while it is running.
+        var error: (any Error)?
+
+        /// Identifier of the batch.
+        let id: UUID
+
+        /// Sources being imported.
+        var manifest: Manifest
+
+        /// Where the sources are imported from.
+        var origin: Origin
+
+        /// Progress of the import.
+        var progress: ProgressManager
+
+        /// Task running the import, which is cancelled to stop it.
+        var task: Task<Void, Never>
+    }
+}
