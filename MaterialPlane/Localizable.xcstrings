@@ -130,6 +130,9 @@
     "Actual Size Player View" : {
       "comment" : "View menu item that scales the Player View so the grid is at its physical size on the display."
     },
+    "Add" : {
+      "comment" : "Button under a source in the Library that adds the source to the Library."
+    },
     "Add a 5etools site, GitHub repository or folder. Then choose the books and adventures to import." : {
       "comment" : "Text under the \"Your Library is empty\" heading of the Library window, saying how to begin."
     },
@@ -171,6 +174,9 @@
     },
     "Add Tokens" : {
       "comment" : "Undo action name for adding tokens."
+    },
+    "Added" : {
+      "comment" : "Label under a source in the Library that has been added to the Library."
     },
     "Area of Effect" : {
       "comment" : "Toolbar help for the Effect tool, and label of the toolbar picker that chooses the shape of the area of effect."
@@ -363,6 +369,9 @@
     },
     "Sphere" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
+    },
+    "Stop" : {
+      "comment" : "Button beside the progress of a source being added to the Library, which stops adding it."
     },
     "The address of a 5etools site or GitHub repository." : {
       "comment" : "Help text under the Location field of the Add Catalog sheet."
