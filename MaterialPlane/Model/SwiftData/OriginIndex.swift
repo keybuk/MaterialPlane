@@ -41,11 +41,31 @@ final class OriginIndex {
 
 extension OriginIndex {
     /// Origin that is indexed.
+    ///
+    /// The origin of a folder or file on this Mac is as it was indexed, which the app may not have access to in this
+    /// run; read it through ``accessibleOrigin``.
     /// - Throws: `DecodingError` when the origin can't be decoded.
     @Transient
     var origin: Origin {
         get throws {
             try JSONDecoder().decode(Origin.self, from: originData)
+        }
+    }
+
+    /// Origin that is indexed, with its folder or file found again from the bookmark.
+    ///
+    /// The origin carries the access the user gave to the folder or file, taken with ``Origin/accessing(_:)``. It
+    /// equals ``origin`` unless the folder or file has moved. An origin that reads from the web is returned as it is.
+    /// - Throws: `DecodingError` when the origin can't be decoded, or an error if its folder or file can't be found.
+    @Transient
+    var accessibleOrigin: Origin {
+        get throws {
+            let origin = try origin
+            if let bookmarkData {
+                return try origin.resolving(bookmarkData: bookmarkData).origin
+            } else {
+                return origin
+            }
         }
     }
 }

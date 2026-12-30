@@ -52,6 +52,27 @@ struct LibrarianTests {
     }
 
     @Test
+    func `index(of:) keeps a folder with its bookmark, and adds it once`() async throws {
+        let folderURL = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: .folder(folderURL))
+
+        let originIndexes = try ModelContext(modelContainer).fetch(FetchDescriptor<OriginIndex>())
+        let originIndex = try #require(originIndexes.first)
+        #expect(originIndexes.count == 1)
+        #expect(originIndex.bookmarkData != nil)
+        #expect(try originIndex.origin.localURL?.filePath == folderURL.filePath)
+        #expect(try originIndex.accessibleOrigin == originIndex.origin)
+
+        #expect(try await librarian.index(of: .folder(folderURL)) == originID)
+        #expect(try await librarian.index(of: originIndex.accessibleOrigin) == originID)
+    }
+
+    @Test
     func `stage(_:version:isRequired:requirements:from:) stages a source of the origin`() async throws {
         let modelContainer = try Self.modelContainer()
         let librarian = Librarian(modelContainer: modelContainer)
