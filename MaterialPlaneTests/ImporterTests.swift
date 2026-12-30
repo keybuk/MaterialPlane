@@ -299,6 +299,28 @@ struct ImporterTests {
     }
 
     @Test
+    func `batchManifest(for:progress:) adds the sources that require a source`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        var manifest = Manifest(sources: ["$MP"])
+        manifest.requirements = ["$MP": ["MM"], "MM": []]
+        try await importer().run(manifest, progress: progress())
+
+        let batch = try await importer().batchManifest(for: Manifest(sources: ["MM"]), progress: progress())
+        #expect(batch.sources == ["$MP", "MM"])
+        #expect(batch.requirements["$MP"] == ["MM"])
+    }
+
+    @Test
+    func `batchManifest(for:progress:) imports nothing`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        let batch = try await importer().batchManifest(for: Manifest(sources: ["MM"]), progress: progress())
+        #expect(batch.sources == ["MM"])
+        #expect(try ModelContext(modelContainer).fetch(FetchDescriptor<SourceIndex>()).isEmpty)
+    }
+
+    @Test
     func `manifest(for:progress:) reads what a source requires`() async throws {
         defer { try? FileManager.default.removeItem(at: folderURL) }
 
