@@ -104,7 +104,18 @@ actor ContentLoader {
     /// - Returns: URL of the file on disk.
     /// - Throws: ``ContentLoaderError`` if the origin has no such file, or it can't be fetched.
     private func fileURL(at path: String, progress: consuming Subprogress) async throws -> URL {
-        guard let url = origin.dataURL(path: path) else {
+        try await fileURL(for: origin.dataURL(path: path), at: path, progress: progress)
+    }
+
+    /// Returns the file on disk holding the contents of a URL, fetching it if it is on the web.
+    /// - Parameters:
+    ///   - url: URL of the file, or `nil` when the origin has no such file.
+    ///   - path: Path of the file, to report an error with.
+    ///   - progress: Progress of fetching the file.
+    /// - Returns: URL of the file on disk.
+    /// - Throws: ``ContentLoaderError`` if the origin has no such file, or it can't be fetched.
+    private func fileURL(for url: URL?, at path: String, progress: consuming Subprogress) async throws -> URL {
+        guard let url else {
             throw ContentLoaderError(path: path, underlyingError: CocoaError(.fileNoSuchFile))
         }
 
@@ -117,6 +128,24 @@ actor ContentLoader {
             return try await cache.file(for: url, isImmutable: origin.isImmutable, progress: progress)
         } catch {
             throw ContentLoaderError(path: path, underlyingError: error)
+        }
+    }
+
+    /// Returns the file on disk holding an image, fetching it if it is on the web.
+    ///
+    /// The file of a folder is used where it is, and may not exist. The file of anywhere else is in the cache, which
+    /// may remove it once it hasn't been asked for in a while, so copy it to keep it.
+    /// - Parameters:
+    ///   - href: Image, as a path from the root of the images of the origin, or the URL of an image anywhere.
+    ///   - progress: Progress of fetching the file.
+    /// - Returns: URL of the file on disk.
+    /// - Throws: ``ContentLoaderError`` if the origin has no such image, or it can't be fetched.
+    func imageFile(for href: MediaHref, progress: consuming Subprogress) async throws -> URL {
+        switch href {
+        case let .path(path):
+            try await fileURL(for: origin.imageURL(path: path), at: path, progress: progress)
+        case let .url(url):
+            try await fileURL(for: url, at: url.absoluteString, progress: progress)
         }
     }
 

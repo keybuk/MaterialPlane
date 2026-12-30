@@ -46,6 +46,64 @@ struct ContentLoaderTests {
     }
 
     @Test
+    func `imageFile(for:progress:) returns the image of a folder where it is`() async throws {
+        let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
+
+        let fileURL = try await loader.imageFile(
+            for: .path("bestiary/tokens/XMM/Goblin Warrior.webp"),
+            progress: progress(),
+        )
+        #expect(fileURL == URL.previewContent.appending(path: "img", directoryHint: .isDirectory)
+            .appending(path: "bestiary/tokens/XMM/Goblin Warrior.webp", directoryHint: .notDirectory))
+    }
+
+    @Test
+    func `imageFile(for:progress:) fetches the image of a site`() async throws {
+        let siteURL = try #require(URL(string: "https://\(UUID().uuidString).example"))
+        let url = siteURL.appending(path: "img/covers/XMM.webp", directoryHint: .notDirectory)
+        StubURLProtocol.stub(url, .init(body: Data("Cover".utf8)))
+        let loader = ContentLoader(origin: .site(siteURL), cache: cache)
+
+        let fileURL = try await loader.imageFile(for: .path("covers/XMM.webp"), progress: progress())
+        #expect(try Data(contentsOf: fileURL) == Data("Cover".utf8))
+        #expect(fileURL.lastPathComponent == "XMM.webp")
+    }
+
+    @Test
+    func `imageFile(for:progress:) fetches an image by its URL`() async throws {
+        let url = try #require(URL(string: "https://\(UUID().uuidString).example/art/Cover.webp"))
+        StubURLProtocol.stub(url, .init(body: Data("Cover".utf8)))
+        let loader = ContentLoader(origin: .homebrewFile(URL.previewContent), cache: cache)
+
+        let fileURL = try await loader.imageFile(for: .url(url), progress: progress())
+        #expect(try Data(contentsOf: fileURL) == Data("Cover".utf8))
+    }
+
+    @Test
+    func `imageFile(for:progress:) throws for an origin that has no images`() async throws {
+        let loader = ContentLoader(origin: .homebrewFile(URL.previewContent), cache: cache)
+
+        let error = try await #require(throws: ContentLoaderError.self) {
+            try await loader.imageFile(for: .path("covers/XMM.webp"), progress: progress())
+        }
+        #expect(error.path == "covers/XMM.webp")
+    }
+
+    @Test
+    func `imageFile(for:progress:) throws for an image that can't be fetched`() async throws {
+        let siteURL = try #require(URL(string: "https://\(UUID().uuidString).example"))
+        let url = siteURL.appending(path: "img/covers/XMM.webp", directoryHint: .notDirectory)
+        StubURLProtocol.stub(url, .init(statusCode: 404))
+        let loader = ContentLoader(origin: .site(siteURL), cache: cache)
+
+        let error = try await #require(throws: ContentLoaderError.self) {
+            try await loader.imageFile(for: .path("covers/XMM.webp"), progress: progress())
+        }
+        #expect(error.path == "covers/XMM.webp")
+        #expect(error.underlyingError as? Cache.FetchError == .unexpectedStatus(404))
+    }
+
+    @Test
     func `load(_:at:configuration:progress:) returns a file decoded with other content`() async throws {
         let folderURL = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         defer { try? FileManager.default.removeItem(at: folderURL) }
