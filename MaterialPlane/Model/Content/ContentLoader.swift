@@ -113,8 +113,12 @@ actor ContentLoader {
     ///   - path: Path of the file, to report an error with.
     ///   - progress: Progress of fetching the file.
     /// - Returns: URL of the file on disk.
-    /// - Throws: ``ContentLoaderError`` if the origin has no such file, or it can't be fetched.
+    /// - Throws: ``ContentLoaderError`` if the origin has no such file, or it can't be fetched, or
+    ///   `CancellationError` when the task is cancelled.
     private func fileURL(for url: URL?, at path: String, progress: consuming Subprogress) async throws -> URL {
+        // A load is many files, so one that is cancelled stops before the next of them.
+        try Task.checkCancellation()
+
         guard let url else {
             throw ContentLoaderError(path: path, underlyingError: CocoaError(.fileNoSuchFile))
         }
