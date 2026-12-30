@@ -67,6 +67,17 @@ actor Curator {
             )
     }
 
+    /// Remove artwork that is kept.
+    ///
+    /// Artwork that isn't kept, or that can't be removed, is passed over.
+    /// - Parameter paths: Paths of the artwork.
+    func remove(at paths: Set<String>) {
+        // Paths come from the data of an origin, which mustn't be able to remove anything else.
+        for path in paths where !path.split(separator: "/").contains("..") {
+            try? FileManager.default.removeItem(at: directory.appending(path: path, directoryHint: .notDirectory))
+        }
+    }
+
     /// Stage a copy of a file as artwork, replacing one staged before.
     /// - Parameters:
     ///   - fileURL: File to copy.

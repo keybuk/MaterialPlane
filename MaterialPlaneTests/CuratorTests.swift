@@ -148,4 +148,31 @@ struct CuratorTests {
         let hasFile = await curator.hasFile(at: Self.path)
         #expect(!hasFile)
     }
+
+    @Test
+    func `remove(at:) removes the kept artwork and leaves the rest`() async throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let curator = curator()
+        try await curator.stage(file("Goblin"), at: Self.path)
+        try await curator.stage(file("Monster Manual"), at: "covers/XMM.webp")
+        try await curator.commit()
+
+        await curator.remove(at: [Self.path, "bestiary/tokens/XMM/Goblin Boss.webp"])
+
+        #expect(!FileManager.default.fileExists(atPath: keptURL().filePath))
+        #expect(try Data(contentsOf: keptURL(at: "covers/XMM.webp")) == Data("Monster Manual".utf8))
+    }
+
+    @Test
+    func `remove(at:) leaves a file outside the directory`() async throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let curator = curator()
+        try await curator.stage(file("Goblin"), at: Self.path)
+        try await curator.commit()
+        let fileURL = try file("Outside")
+
+        await curator.remove(at: ["../Source/\(fileURL.lastPathComponent)"])
+
+        #expect(try Data(contentsOf: fileURL) == Data("Outside".utf8))
+    }
 }
