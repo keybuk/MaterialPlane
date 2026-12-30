@@ -22,6 +22,9 @@ struct MaterialPlaneApp: App {
     @State private var activities = Activities()
     @State private var importChecked = false
 
+    /// Batches of sources that the Library is importing.
+    @State private var importProgress = ImportProgress()
+
     /// Model container for the Library: the catalogs that the user has added, and the sources imported from them.
     ///
     /// It is a store of its own, beside that of the content imported from a release, and is in memory for previews
@@ -112,6 +115,7 @@ struct MaterialPlaneApp: App {
 
         Window("Library", id: "library") {
             LibraryView()
+                .environment(importProgress)
         }
         .defaultSize(width: 1100, height: 700)
         .modelContainer(Self.libraryContainer)
