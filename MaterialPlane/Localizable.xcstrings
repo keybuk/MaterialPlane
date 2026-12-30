@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    " · " : {
+      "comment" : "Separator between the numbers of kinds of content in the line summarizing a source in the Library, such as \"409 spells · 223 items\"."
+    },
     "%@ (Player View)" : {
       "comment" : "Title of a Player View window. The argument is the file name of the dungeon."
     },
@@ -71,6 +74,72 @@
     },
     "5eTools hasn't finished importing. Open the dungeon again once it has." : {
       "comment" : "Error message shown when a dungeon can't be opened because its creatures need 5eTools content that is still to be imported."
+    },
+    "^[%lld background](inflect: true)" : {
+      "comment" : "Number of backgrounds that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld bastion facility](inflect: true)" : {
+      "comment" : "Number of bastion facilities that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld class](inflect: true)" : {
+      "comment" : "Number of classes that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld condition](inflect: true)" : {
+      "comment" : "Number of conditions that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld creature](inflect: true)" : {
+      "comment" : "Number of creatures that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld deck](inflect: true)" : {
+      "comment" : "Number of decks that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld deity](inflect: true)" : {
+      "comment" : "Number of deities that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld feat](inflect: true)" : {
+      "comment" : "Number of feats that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld hazard](inflect: true)" : {
+      "comment" : "Number of hazards that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld item](inflect: true)" : {
+      "comment" : "Number of items that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld language](inflect: true)" : {
+      "comment" : "Number of languages that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld object](inflect: true)" : {
+      "comment" : "Number of objects that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld optional feature](inflect: true)" : {
+      "comment" : "Number of optional features that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld recipe](inflect: true)" : {
+      "comment" : "Number of recipes that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld reward](inflect: true)" : {
+      "comment" : "Number of rewards that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld rule](inflect: true)" : {
+      "comment" : "Number of rules that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld species](inflect: true)" : {
+      "comment" : "Number of species that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld spell](inflect: true)" : {
+      "comment" : "Number of spells that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld subclass](inflect: true)" : {
+      "comment" : "Number of subclasses that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld table](inflect: true)" : {
+      "comment" : "Number of tables that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld trap](inflect: true)" : {
+      "comment" : "Number of traps that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld vehicle](inflect: true)" : {
+      "comment" : "Number of vehicles that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
     },
     "Activity" : {
       "comment" : "Title of the window showing the progress of downloads and imports."
