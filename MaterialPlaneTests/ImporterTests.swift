@@ -171,7 +171,23 @@ struct ImporterTests {
     static let mp = Source(name: "Material Plane", identifier: "$MP", kind: .other)
     static let phb = Source(name: "Player's Handbook (2014)", identifier: "PHB", kind: .book(.core))
     static let xge = Source(name: "Xanathar's Guide to Everything", identifier: "XGE", kind: .book(.supplement))
-    static let xmm = Source(name: "Monster Manual (2025)", identifier: "XMM", kind: .book(.core))
+    static let xmm = Source(
+        name: "Monster Manual (2025)",
+        identifier: "XMM",
+        kind: .book(.core),
+        cover: .path("covers/XMM.webp"),
+    )
+
+    /// Images of 5etools, by path from the root of the images: the token of one creature, and the cover of one book.
+    private static let images = [
+        "bestiary/tokens/XMM/Goblin Warrior.webp": "Goblin Warrior",
+        "covers/XMM.webp": "Monster Manual",
+    ]
+
+    /// Directory that the importers of the tests keep artwork in, removed with the folder.
+    private var artworkURL: URL {
+        folderURL.appending(path: "Artwork", directoryHint: .isDirectory)
+    }
 
     /// Folder of 5etools data, removed when the test is done with it.
     private let folderURL = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
@@ -207,6 +223,13 @@ struct ImporterTests {
         for (path, json) in Self.files {
             try Data(json.utf8).write(to: folderURL.appending(path: path, directoryHint: .notDirectory))
         }
+
+        let imagesURL = folderURL.appending(path: "img", directoryHint: .isDirectory)
+        for (path, contents) in Self.images {
+            let fileURL = imagesURL.appending(path: path, directoryHint: .notDirectory)
+            try fileManager.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data(contents.utf8).write(to: fileURL)
+        }
     }
 
     /// Returns an importer of a catalog of the folder.
@@ -221,6 +244,7 @@ struct ImporterTests {
         Importer(
             catalog: Catalog(origin: .folder(folderURL), sources: sources, version: version),
             librarian: Librarian(modelContainer: modelContainer),
+            curator: Curator(directory: artworkURL),
         )
     }
 
@@ -275,6 +299,56 @@ struct ImporterTests {
         // The text itself is read for its maps and not kept.
         let book = try #require(modelContext.fetch(EntityIndex.fetchDescriptor(entity: .book)).first)
         #expect(try book.content(as: Book.self).entries.isEmpty)
+    }
+
+    @Test
+    func `run(_:progress:) keeps the tokens of creatures and the cover of a source`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        try await importer().run(Manifest(sources: ["XMM"]), progress: progress())
+
+        let tokenURL = artworkURL.appending(path: "bestiary/tokens/XMM/Goblin Warrior.webp")
+        let coverURL = artworkURL.appending(path: "covers/XMM.webp")
+        #expect(try Data(contentsOf: tokenURL) == Data("Goblin Warrior".utf8))
+        #expect(try Data(contentsOf: coverURL) == Data("Monster Manual".utf8))
+
+        // The origin has no token for the other creatures of the source, which doesn't stop them being imported.
+        let otherTokenURL = artworkURL.appending(path: "bestiary/tokens/XMM/Goblin Boss.webp")
+        #expect(!FileManager.default.fileExists(atPath: otherTokenURL.filePath))
+        let modelContext = ModelContext(modelContainer)
+        let goblinBoss = try modelContext.fetch(
+            EntityIndex.fetchDescriptor(entity: .creature, name: "Goblin Boss", source: "XMM"),
+        )
+        #expect(goblinBoss.count == 1)
+    }
+
+    @Test
+    func `run(_:progress:) leaves artwork that is already kept`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+        let tokenURL = artworkURL.appending(path: "bestiary/tokens/XMM/Goblin Warrior.webp")
+        try FileManager.default.createDirectory(
+            at: tokenURL.deletingLastPathComponent(),
+            withIntermediateDirectories: true,
+        )
+        try Data("Goblin".utf8).write(to: tokenURL)
+
+        try await importer().run(Manifest(sources: ["XMM"]), progress: progress())
+        #expect(try Data(contentsOf: tokenURL) == Data("Goblin".utf8))
+    }
+
+    @Test
+    func `run(_:progress:) imports nothing when its artwork can't be kept`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        // A file where the directory of the artwork goes means that nothing can be moved into it.
+        try Data().write(to: artworkURL)
+
+        await #expect(throws: CocoaError.self) {
+            try await importer().run(Manifest(sources: ["XMM"]), progress: progress())
+        }
+
+        let modelContext = ModelContext(modelContainer)
+        #expect(try modelContext.fetch(FetchDescriptor<SourceIndex>()).isEmpty)
     }
 
     @Test

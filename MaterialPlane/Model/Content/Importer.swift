@@ -19,6 +19,9 @@ import SwiftData
 ///
 /// The text of a book or an adventure isn't stored: it is read for the maps in it, which are staged with the source.
 ///
+/// The tokens of the creatures of a batch and the covers of its sources are fetched for a ``Curator`` to keep. Artwork
+/// that can't be fetched doesn't fail the batch, and is tried again the next time its source is imported.
+///
 /// Content that copies from another source is stored as it was made, so it is only as new as what it copied. Each
 /// source imported from the catalog's origin that requires one of the batch therefore joins the batch, and is read
 /// again with it, as is whatever requires that source in turn. Magic items are made from the mundane items of any
@@ -59,6 +62,9 @@ actor Importer {
     /// Catalog whose sources are imported.
     private let catalog: Catalog
 
+    /// Keeper of the artwork of imported sources.
+    private let curator: Curator
+
     /// Writer of the store.
     private let librarian: Librarian
 
@@ -69,9 +75,11 @@ actor Importer {
     /// - Parameters:
     ///   - catalog: Catalog whose sources are imported.
     ///   - librarian: Writer of the store to import into.
+    ///   - curator: Keeper of the artwork of imported sources.
     ///   - cache: Cache that files on the web are fetched through.
-    init(catalog: Catalog, librarian: Librarian, cache: Cache = .shared) {
+    init(catalog: Catalog, librarian: Librarian, curator: Curator = Curator(), cache: Cache = .shared) {
         self.catalog = catalog
+        self.curator = curator
         self.librarian = librarian
         loader = ContentLoader(origin: catalog.origin, cache: cache)
     }
@@ -126,11 +134,15 @@ actor Importer {
                 }
             }
 
+            // Artwork takes its place first: it is kept by path, so the files of a batch whose commit fails are those
+            // the sources imported before would have anyway.
             try Task.checkCancellation()
+            try await curator.commit()
             try await librarian.commit(Array(sourceIDs.values))
             manager.complete(count: 1)
         } catch {
             // The error that ended the batch is the one worth reporting, not one from clearing up after it.
+            await curator.discard()
             try? await librarian.discard(Array(sourceIDs.values))
             throw error
         }
@@ -270,6 +282,39 @@ actor Importer {
         return Set(Container.collections.map(\.entity))
     }
 
+    /// Number of images that are fetched at the same time.
+    private static let concurrentFetchCount = 8
+
+    /// Fetch artwork and stage it with the curator.
+    ///
+    /// Artwork that is already kept is left as it is, so the tokens of a source that is imported again aren't fetched
+    /// again. Artwork that can't be fetched or staged is left out.
+    /// - Parameters:
+    ///   - paths: Paths of the artwork, from the root of the images of the origin.
+    ///   - progress: Progress of the fetch, in images.
+    private func stageArtwork(at paths: Set<String>, progress: consuming Subprogress) async {
+        // A batch may have no artwork, so starting counts as one more.
+        let manager = progress.start(totalCount: paths.count + 1)
+        manager.complete(count: 1)
+        await withTaskGroup(of: Void.self) { group in
+            for (index, path) in paths.sorted().enumerated() {
+                if index >= Self.concurrentFetchCount {
+                    await group.next()
+                }
+
+                group.addTask { [curator, loader] in
+                    // Taken before it is known to be needed, so that artwork already kept counts as fetched.
+                    let subprogress = manager.subprogress(assigningCount: 1)
+                    if await !curator.hasFile(at: path),
+                       let fileURL = try? await loader.imageFile(for: .path(path), progress: subprogress)
+                    {
+                        try? await curator.stage(fileURL, at: path)
+                    }
+                }
+            }
+        }
+    }
+
     /// Load every container for the staged sources, and stage its content.
     /// - Parameters:
     ///   - sourceIDs: Identifiers of the staged indexes of the sources, by source identifier.
@@ -306,14 +351,16 @@ actor Importer {
         )
         try await entities.formUnion(stage(templates, for: sourceIDs))
 
+        // The creatures are kept to fetch their tokens.
         let creatureTemplates = templates.flatMap(\.templates).map { ($0.uid, $0) }
-        try await entities.formUnion(stageResolvingCopies(
+        let bestiaries = try await loadResolvingCopies(
             Bestiary.self,
             configuration: CopyDecodingConfiguration(templates: Dictionary(creatureTemplates) { first, _ in first }),
-            for: sourceIDs,
+            sources: Set(sourceIDs.keys),
             parentSources: parentSources,
             progress: manager.subprogress(assigningCount: 1),
-        ))
+        )
+        try await entities.formUnion(stage(bestiaries, for: sourceIDs))
 
         let legendaryGroupTemplates = templates.flatMap(\.legendaryGroupTemplates).map { ($0.uid, $0) }
         try await entities.formUnion(stageResolvingCopies(
@@ -349,6 +396,13 @@ actor Importer {
                 stageWithMaps(container, for: sourceIDs, progress: manager.subprogress(assigningCount: 1)),
             )
         }
+
+        // A cover given by its URL has no path to be kept at, which only Homebrew does.
+        let tokenPaths = bestiaries.flatMap(\.creatures).filter { sourceIDs[$0.source] != nil }.compactMap(\.tokenPath)
+        let coverPaths = catalog.sources.filter { sourceIDs[$0.identifier] != nil }.compactMap { source -> String? in
+            if case let .path(path) = source.cover { path } else { nil }
+        }
+        await stageArtwork(at: Set(tokenPaths + coverPaths), progress: manager.subprogress(assigningCount: 1))
 
         return entities
     }
@@ -531,6 +585,9 @@ extension Importer {
 
         /// Staging the magic variants, and the magic items made from the mundane items.
         case magicVariants
+
+        /// Fetching the tokens of creatures and the covers of sources.
+        case artwork
 
         /// Committing the batch.
         case commit
