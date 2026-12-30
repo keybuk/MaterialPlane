@@ -443,6 +443,9 @@ indentation, `#if` not indented, 120 character max width, imports grouped by acc
 - Use Foundation format styles instead of hand-built text: `.number.sign(strategy: .always())` for signed modifiers,
   `NumberFormatter` `.ordinal` for ordinals, list format styles for "a or b".
 - Separators ("; ", ", ") come from the catalog, and a line with several parts is one whole localized string.
+- A noun that follows a number agrees with it by inflection (`"^[\(count) spell](inflect: true)"`), not by plural
+  variations in the catalog. Only attributed text and `Text` apply it: `String(localized:)` leaves the markup in, so
+  build an `AttributedString(localized:)` and take its characters.
 - Lists of two formatted with `.or` have no comma; don't special-case it.
 - `description` may follow the locale, so Codable and comparisons never use it (see Codable).
 

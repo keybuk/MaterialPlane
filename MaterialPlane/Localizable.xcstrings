@@ -40,29 +40,6 @@
         }
       }
     },
-    "%lld sources" : {
-      "comment" : "Line in the Add Catalog sheet giving the number of books, adventures and other sources that the catalog offers.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld source"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld sources"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "5.5e" : {
       "comment" : "Option in the Edition picker of the sidebar filter menu, for creatures from the 2024 rules."
     },
@@ -122,6 +99,9 @@
     },
     "^[%lld rule](inflect: true)" : {
       "comment" : "Number of rules that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "^[%lld source](inflect: true)" : {
+      "comment" : "Line in the Add Catalog sheet giving the number of books, adventures and other sources that the catalog offers. The noun agrees with the number."
     },
     "^[%lld species](inflect: true)" : {
       "comment" : "Number of species that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
