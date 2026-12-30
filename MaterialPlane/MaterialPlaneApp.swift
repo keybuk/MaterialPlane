@@ -22,6 +22,27 @@ struct MaterialPlaneApp: App {
     @State private var activities = Activities()
     @State private var importChecked = false
 
+    /// Model container for the Library: the catalogs that the user has added, and the sources imported from them.
+    ///
+    /// It is a store of its own, beside that of the content imported from a release, and is in memory for previews
+    /// as that one is.
+    private static let libraryContainer: ModelContainer = {
+        do {
+            return try ModelContainer(
+                for: OriginIndex.self,
+                SourceIndex.self,
+                EntityIndex.self,
+                MapIndex.self,
+                configurations: ModelConfiguration(
+                    "Library",
+                    isStoredInMemoryOnly: ProcessInfo.processInfo.isRunningForPreviews,
+                ),
+            )
+        } catch {
+            preconditionFailure("Library model container could not be created: \(error)")
+        }
+    }()
+
     /// Model container for imported 5etools content.
     ///
     /// Previews run the app, so they would open the on-disk store too; that can take long enough for a preview to
@@ -88,6 +109,12 @@ struct MaterialPlaneApp: App {
         }
         .windowToolbarStyle(.unified(showsTitle: false))
         .commandsRemoved()
+
+        Window("Library", id: "library") {
+            LibraryView()
+        }
+        .defaultSize(width: 1100, height: 700)
+        .modelContainer(Self.libraryContainer)
 
         Window("Activity", id: "activity") {
             ActivitiesView(activities: activities)
