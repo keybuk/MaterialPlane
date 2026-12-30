@@ -257,12 +257,57 @@ struct LibrarianTests {
         try await librarian.stage([Creature.preview("Goblin Warrior", source: "XMM")], entity: .creature, for: sourceID)
         try await librarian.commit([sourceID])
 
-        try await librarian.remove("XMM")
+        _ = try await librarian.remove("XMM")
 
         let modelContext = ModelContext(modelContainer)
         #expect(try modelContext.fetchCount(FetchDescriptor<SourceIndex>()) == 0)
         #expect(try modelContext.fetchCount(FetchDescriptor<EntityIndex>()) == 0)
         #expect(try modelContext.fetchCount(FetchDescriptor<OriginIndex>()) == 1)
+    }
+
+    @Test
+    func `remove(_:) returns the artwork that no other source has`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        // A creature of one source uses the token of the other.
+        let originID = try await librarian.index(of: Self.origin)
+        let xmmID = try await librarian.stage(
+            Self.xmm,
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.stage(
+            artworkAt: ["covers/XMM.webp", "bestiary/tokens/XMM/Goblin Warrior.webp", "bestiary/tokens/MM/Goblin.webp"],
+            for: xmmID,
+        )
+        let mmID = try await librarian.stage(
+            Self.mm,
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.stage(artworkAt: ["covers/MM.webp", "bestiary/tokens/MM/Goblin.webp"], for: mmID)
+        try await librarian.commit([xmmID, mmID])
+
+        // A source that is still staged has a token of the first.
+        let stagedID = try await librarian.stage(
+            Source(name: "Dungeon Master's Guide (2014)", identifier: "DMG", kind: .book(.core)),
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.stage(artworkAt: ["bestiary/tokens/XMM/Goblin Warrior.webp"], for: stagedID)
+
+        let artworkPaths = try await librarian.remove("XMM")
+        #expect(artworkPaths == ["covers/XMM.webp"])
+
+        let lastPaths = try await librarian.remove("MM")
+        #expect(lastPaths == ["bestiary/tokens/MM/Goblin.webp", "covers/MM.webp"])
     }
 
     @Test
@@ -281,7 +326,7 @@ struct LibrarianTests {
         try await librarian.stage([MapIndexTests.map], chapter: 0, of: "XMM", for: sourceID)
         try await librarian.commit([sourceID])
 
-        try await librarian.remove("XMM")
+        _ = try await librarian.remove("XMM")
 
         #expect(try ModelContext(modelContainer).fetchCount(FetchDescriptor<MapIndex>()) == 0)
     }
@@ -315,7 +360,7 @@ struct LibrarianTests {
         try await librarian.stage([flameTongue, magicLongsword], entity: .item, for: dmgID)
         try await librarian.commit([phbID, dmgID])
 
-        try await librarian.remove("PHB")
+        _ = try await librarian.remove("PHB")
 
         let modelContext = ModelContext(modelContainer)
         #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.identifier) == ["DMG"])

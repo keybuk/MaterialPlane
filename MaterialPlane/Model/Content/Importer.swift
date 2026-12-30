@@ -21,7 +21,7 @@ import SwiftData
 ///
 /// The tokens of the creatures, objects and vehicles of a batch and the covers of its sources are fetched for a
 /// ``Curator`` to keep. Artwork that can't be fetched doesn't fail the batch, and is tried again the next time its
-/// source is imported.
+/// source is imported. Removing a source removes the artwork that no other source has.
 ///
 /// Content that copies from another source is stored as it was made, so it is only as new as what it copied. Each
 /// source imported from the catalog's origin that requires one of the batch therefore joins the batch, and is read
@@ -81,6 +81,14 @@ actor Importer {
         self.curator = curator
         self.librarian = librarian
         loader = ContentLoader(origin: catalog.origin, cache: cache)
+    }
+
+    /// Remove an imported source, with its content and the artwork that no other source has.
+    /// - Parameter identifier: Source identifier.
+    /// - Throws: An error when the store can't be read or saved. Nothing is removed then.
+    func remove(_ identifier: String) async throws {
+        let artworkPaths = try await librarian.remove(identifier)
+        await curator.remove(at: artworkPaths)
     }
 
     /// Import the sources of a manifest, those it chose and all that they require, as one batch with the imported
