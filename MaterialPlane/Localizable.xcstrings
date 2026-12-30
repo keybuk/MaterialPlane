@@ -131,7 +131,13 @@
       "comment" : "View menu item that scales the Player View so the grid is at its physical size on the display."
     },
     "Add" : {
-      "comment" : "Button under a source in the Library that adds the source to the Library."
+      "comment" : "Button that adds a source to the Library: under a source in the Library, and in the sheet that confirms adding it."
+    },
+    "Add %@?" : {
+      "comment" : "Title of the sheet that confirms adding a source to the Library. The placeholder is the name of the book or adventure."
+    },
+    "Add ^[%lld Source](inflect: true)" : {
+      "comment" : "Button in the sheet that confirms adding a source, when adding it adds more than one source to the Library. The noun agrees with the number."
     },
     "Add a 5etools site, GitHub repository or folder. Then choose the books and adventures to import." : {
       "comment" : "Text under the \"Your Library is empty\" heading of the Library window, saying how to begin."
@@ -181,6 +187,9 @@
     "Adventures" : {
       "comment" : "Heading of the section of a catalog in the Library that holds its adventures."
     },
+    "Already added" : {
+      "comment" : "Shown beside a required source in the sheet that confirms adding a source, when the Library already has it."
+    },
     "Area of Effect" : {
       "comment" : "Toolbar help for the Effect tool, and label of the toolbar picker that chooses the shape of the area of effect."
     },
@@ -188,7 +197,7 @@
       "comment" : "Button in the dialog offering to download 5eTools content, that closes it and asks again another time."
     },
     "Cancel" : {
-      "comment" : "Button that closes the Add Catalog sheet without adding a catalog."
+      "comment" : "Button that closes a sheet without adding anything: the Add Catalog sheet, and the sheet that confirms adding a source."
     },
     "Catalogs" : {
       "comment" : "Heading in the sidebar of the Library window, above the catalogs that have been added."
@@ -304,6 +313,9 @@
     "No" : {
       "comment" : "Button in the dialog offering to download 5eTools content, that declines the release."
     },
+    "Not in this catalog" : {
+      "comment" : "Shown beside a required source in the sheet that confirms adding a source, when the Library lacks it and the catalog doesn't offer it."
+    },
     "OK" : {
       "comment" : "Button that closes the Import Error alert."
     },
@@ -333,6 +345,9 @@
     },
     "Report a Problem..." : {
       "comment" : "Help menu item that opens a web page for reporting a problem with the app."
+    },
+    "Required" : {
+      "comment" : "Heading in the sheet that confirms adding a source, over the list of the other sources it can't be added without."
     },
     "Room" : {
       "comment" : "Tools menu item, and toolbar button, that choose the tool for creating rooms."
@@ -416,6 +431,9 @@
     },
     "This repository has no release with a release of its images to match." : {
       "comment" : "Error shown in the Add Catalog sheet when a GitHub repository of 5etools has no release, or its repository of images has none with the same tag."
+    },
+    "This source can't be added" : {
+      "comment" : "Heading of the error shown in the sheet that confirms adding a source, when what the source requires can't be read."
     },
     "Token..." : {
       "comment" : "Insert menu item that opens a file dialog to choose an image for a token."
