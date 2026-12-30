@@ -178,6 +178,9 @@
     "Added" : {
       "comment" : "Label under a source in the Library that has been added to the Library."
     },
+    "Adventures" : {
+      "comment" : "Heading of the section of a catalog in the Library that holds its adventures."
+    },
     "Area of Effect" : {
       "comment" : "Toolbar help for the Effect tool, and label of the toolbar picker that chooses the shape of the area of effect."
     },
@@ -195,6 +198,9 @@
     },
     "Cone" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
+    },
+    "Core Rulebooks" : {
+      "comment" : "Heading of the section of a catalog in the Library that holds its core rulebooks."
     },
     "CR %@" : {
       "comment" : "Challenge rating of a creature in the sidebar list. CR is the abbreviation of Challenge Rating, and the argument is the rating."
@@ -301,6 +307,12 @@
     "OK" : {
       "comment" : "Button that closes the Import Error alert."
     },
+    "Other Books" : {
+      "comment" : "Heading of the section of a catalog in the Library that holds its books of other kinds, such as screens and recipe books."
+    },
+    "Other Sources" : {
+      "comment" : "Heading of the section of a catalog in the Library that holds its sources that are neither a book nor an adventure."
+    },
     "Paste" : {
       "comment" : "Undo action name for pasting tokens."
     },
@@ -352,6 +364,9 @@
     "Selection" : {
       "comment" : "Undo action name for changing the selection."
     },
+    "Settings" : {
+      "comment" : "Heading of the section of a catalog in the Library that holds its campaign settings."
+    },
     "Show Camera Center" : {
       "comment" : "Item in the Debug toolbar menu that marks the center of the camera, only in debug builds."
     },
@@ -372,6 +387,9 @@
     },
     "Stop" : {
       "comment" : "Button beside the progress of a source being added to the Library, which stops adding it."
+    },
+    "Supplements" : {
+      "comment" : "Heading of the section of a catalog in the Library that holds its books that supplement the core rules."
     },
     "The address of a 5etools site or GitHub repository." : {
       "comment" : "Help text under the Location field of the Add Catalog sheet."
