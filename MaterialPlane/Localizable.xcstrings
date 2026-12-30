@@ -26,6 +26,29 @@
         }
       }
     },
+    "%lld sources" : {
+      "comment" : "Line in the Add Catalog sheet giving the number of books, adventures and other sources that the catalog offers.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld source"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sources"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "5.5e" : {
       "comment" : "Option in the Edition picker of the sidebar filter menu, for creatures from the 2024 rules."
     },
@@ -68,6 +91,12 @@
     "Add an Emanation area effect" : {
       "comment" : "Toolbar help for the Emanation button."
     },
+    "Add Catalog" : {
+      "comment" : "Title of the sheet that adds a catalog of sources to the Library, and of the button in it that adds the catalog."
+    },
+    "Add Local…" : {
+      "comment" : "Button in the Add Catalog sheet that picks a folder of 5etools on this Mac to add as a catalog."
+    },
     "Add Maps" : {
       "comment" : "Undo action name for adding maps."
     },
@@ -82,6 +111,9 @@
     },
     "Ask Again Later" : {
       "comment" : "Button in the dialog offering to download 5eTools content, that closes it and asks again another time."
+    },
+    "Cancel" : {
+      "comment" : "Button that closes the Add Catalog sheet without adding a catalog."
     },
     "Cleaning up" : {
       "comment" : "Title in the Activity window while old content and downloaded files are removed after an import."
@@ -140,6 +172,9 @@
     "Filter" : {
       "comment" : "Label of the toolbar menu that filters the creatures in the sidebar."
     },
+    "Found %@" : {
+      "comment" : "Heading in the Add Catalog sheet once a catalog has been read. The argument is the name of the catalog, such as \"5etools\"."
+    },
     "Grid" : {
       "comment" : "Tools menu item, and toolbar button, that choose the tool for scaling a map to the grid."
     },
@@ -166,6 +201,9 @@
     },
     "Line of Sight" : {
       "comment" : "Insert menu item, and toolbar button, that choose a line of sight as the area of effect to add."
+    },
+    "Location" : {
+      "comment" : "Placeholder of the field in the Add Catalog sheet where the address of a catalog is typed."
     },
     "Map..." : {
       "comment" : "Insert menu item that opens a file dialog to choose an image or video of a map."
@@ -254,6 +292,9 @@
     "Sphere" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
     },
+    "The address of a 5etools site or GitHub repository." : {
+      "comment" : "Help text under the Location field of the Add Catalog sheet."
+    },
     "The creature %@ (%@) isn't in the imported 5eTools content." : {
       "comment" : "Error message shown when a dungeon can't be opened because one of its creatures is missing. The first argument is the name of the creature, the second is the abbreviation of its source book.",
       "localizations" : {
@@ -264,6 +305,9 @@
           }
         }
       }
+    },
+    "This catalog can't be read" : {
+      "comment" : "Heading in the Add Catalog sheet when the catalog at the location can't be read. The reason follows on the next line."
     },
     "This isn't the address of a 5etools site or GitHub repository, or the path of a folder." : {
       "comment" : "Error shown in the Add Catalog sheet when what was typed as the location of a catalog can't be understood."
@@ -282,6 +326,9 @@
     },
     "Validating archive" : {
       "comment" : "Caption in the Activity window while a downloaded file is checked."
+    },
+    "Version %@" : {
+      "comment" : "Line in the Add Catalog sheet giving the version of the catalog that was read. The argument is the version, such as \"2.42.0\"."
     },
     "Yes" : {
       "comment" : "Button in the dialog offering to download 5eTools content, that starts the download."
