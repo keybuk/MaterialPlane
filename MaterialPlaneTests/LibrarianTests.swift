@@ -26,6 +26,17 @@ struct LibrarianTests {
     }
 
     @Test
+    func `detached(modelContainer:) creates a librarian of the store`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = await Librarian.detached(modelContainer: modelContainer)
+
+        _ = try await librarian.index(of: Self.origin)
+
+        let originIndexes = try ModelContext(modelContainer).fetch(FetchDescriptor<OriginIndex>())
+        #expect(originIndexes.count == 1)
+    }
+
+    @Test
     func `index(of:) adds an origin once`() async throws {
         let modelContainer = try Self.modelContainer()
         let librarian = Librarian(modelContainer: modelContainer)

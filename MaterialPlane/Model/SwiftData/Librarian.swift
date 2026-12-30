@@ -18,6 +18,15 @@ import SwiftData
 /// and never from the main actor.
 @ModelActor
 final actor Librarian {
+    /// Creates a librarian that works away from the main actor.
+    /// - Parameter modelContainer: Container of the store.
+    /// - Returns: Librarian of the store.
+    ///
+    /// Views use this, since a librarian they created directly would do its work on the main actor.
+    static func detached(modelContainer: ModelContainer) async -> Librarian {
+        await Task.detached { Librarian(modelContainer: modelContainer) }.value
+    }
+
     /// Returns the index of an origin, adding the origin to the store if it isn't there.
     /// - Parameter origin: Origin whose catalog is being added.
     /// - Returns: Identifier of the index of the origin.
