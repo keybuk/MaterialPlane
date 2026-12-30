@@ -25,6 +25,9 @@ struct Source: Codable, Equatable, Hashable, Sendable {
     /// Date of publication, where known.
     var published: Date?
 
+    /// Edition of the rules the source belongs to, for books and adventures.
+    var edition: Edition?
+
     /// Cover image, for those that have one.
     var cover: MediaHref?
 
@@ -58,6 +61,7 @@ extension Source {
             identifier: adventure.source,
             kind: .adventure(adventure.group),
             published: adventure.published,
+            edition: adventure.edition,
             cover: adventure.cover,
         )
     }
@@ -70,6 +74,7 @@ extension Source {
             identifier: book.source,
             kind: .book(book.group),
             published: book.published,
+            edition: book.edition,
             cover: book.cover,
         )
     }
