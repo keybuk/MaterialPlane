@@ -52,7 +52,7 @@ struct LibraryView: View {
             }
         }
         .sheet(isPresented: $isAddingCatalog) {
-            AddCatalogSheet()
+            AddCatalogSheet(selection: $selection)
         }
     }
 }
