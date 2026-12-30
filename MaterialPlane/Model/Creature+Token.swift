@@ -40,16 +40,4 @@ extension Creature {
 
         return image
     }
-
-    /// Asset for the creature's token image.
-    ///
-    /// Returns an asset that uses the file at `tokenURL` in place if it exists, otherwise returns the asset for the
-    /// default token resource image.
-    var tokenAsset: Asset {
-        if let tokenURL, FileManager.default.fileExists(atPath: tokenURL.filePath) {
-            .url(tokenURL)
-        } else {
-            .defaultToken
-        }
-    }
 }

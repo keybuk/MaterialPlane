@@ -41,7 +41,7 @@ struct DungeonAddTokenForCreatureTests {
     }
 
     @Test
-    func `addToken(forCreature:) uses creature token image`() throws {
+    func `addToken(forCreature:) stages creature token image`() throws {
         let dungeon = Dungeon()
         // Tests run in parallel, so use a unique source here otherwise the token existing changes other tests.
         let creature = Creature(
@@ -61,8 +61,9 @@ struct DungeonAddTokenForCreatureTests {
         let key = dungeon.addToken(forCreature: creature)
         #expect(!dungeon.tokens.isEmpty)
         let token = try #require(dungeon.tokens[key])
-        #expect(token.asset != nil)
-        #expect(try #require(token.asset).url == tokenURL.standardizedFileURL)
+        let stagedURL = try #require(token.asset?.url)
+        #expect(stagedURL.isDescendant(of: Quartermaster.shared.directory))
+        #expect(stagedURL.lastPathComponent == "Goblin Warrior.webp")
         #expect(dungeon.resolve(token.asset) == token.asset)
     }
 
