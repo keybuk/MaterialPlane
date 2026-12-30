@@ -150,26 +150,16 @@ struct AddCatalogSheet: View {
             } else {
                 try await Origin(address: address)
             }
-            let catalog = try await Self.catalog(of: origin)
+            let catalog = try await origin.accessing {
+                let progress = ProgressManager(totalCount: 1).subprogress(assigningCount: 1)
+                return try await ContentLoader(origin: origin).catalog(progress: progress)
+            }
             result = .success(catalog)
         } catch {
             // A task that is cancelled is reading an address that has since changed.
             if !Task.isCancelled {
                 result = .failure(error)
             }
-        }
-    }
-
-    /// Reads the catalog of an origin, with the access the user gave to its folder.
-    /// - Parameter origin: Origin to read.
-    /// - Returns: Catalog of the origin.
-    /// - Throws: An error when the catalog can't be read.
-    ///
-    /// This is static so that the reading happens away from the main actor without the view going with it.
-    private nonisolated static func catalog(of origin: Origin) async throws -> Catalog {
-        try await origin.accessing {
-            let progress = ProgressManager(totalCount: 1).subprogress(assigningCount: 1)
-            return try await ContentLoader(origin: origin).catalog(progress: progress)
         }
     }
 }

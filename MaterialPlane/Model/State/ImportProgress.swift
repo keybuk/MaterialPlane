@@ -30,6 +30,8 @@ final class ImportProgress {
     }
 
     /// Run a manifest as a batch, which is listed until it finishes, or once it fails, until it is dismissed.
+    ///
+    /// The batch holds the access the user gave to the folder of the origin for as long as it runs.
     /// - Parameters:
     ///   - manifest: Sources to import.
     ///   - importer: Importer of the catalog that offers the sources.
@@ -38,9 +40,12 @@ final class ImportProgress {
     func run(_ manifest: Manifest, with importer: Importer) -> Batch {
         let id = UUID()
         let manager = ProgressManager(totalCount: 1)
+        let origin = importer.catalog.origin
         let task = Task {
             do {
-                try await importer.run(manifest, progress: manager.subprogress(assigningCount: 1))
+                try await origin.accessing {
+                    try await importer.run(manifest, progress: manager.subprogress(assigningCount: 1))
+                }
                 batches.remove(id: id)
             } catch is CancellationError {
                 batches.remove(id: id)
@@ -49,7 +54,7 @@ final class ImportProgress {
             }
         }
 
-        let batch = Batch(id: id, manifest: manifest, origin: importer.catalog.origin, progress: manager, task: task)
+        let batch = Batch(id: id, manifest: manifest, origin: origin, progress: manager, task: task)
         batches.append(batch)
         return batch
     }

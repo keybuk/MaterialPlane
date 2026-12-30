@@ -54,7 +54,8 @@ extension OriginIndex {
 
     /// Origin that is indexed, with its folder or file found again from the bookmark.
     ///
-    /// The origin carries the access the user gave to the folder or file, taken with ``Origin/accessing(_:)``. It
+    /// The origin carries the access the user gave to the folder or file, taken with
+    /// ``Origin/accessing(isolation:_:)``. It
     /// equals ``origin`` unless the folder or file has moved. An origin that reads from the web is returned as it is.
     /// - Throws: `DecodingError` when the origin can't be decoded, or an error if its folder or file can't be found.
     @Transient
