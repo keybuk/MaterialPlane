@@ -50,11 +50,11 @@ struct ManifestTests {
     }
 
     @Test
-    func `require(_:for:) adds the sources that hold content of the source`() {
+    func `require(_:for:) leaves out the sources that hold content of the source`() {
         var manifest = Manifest(sources: ["A"])
         manifest.require(Meta(otherSources: [.creature: ["B": "A"]]), for: "A")
 
-        #expect(manifest.requirements == ["A": ["B"]])
+        #expect(manifest.requirements == ["A": []])
     }
 
     @Test

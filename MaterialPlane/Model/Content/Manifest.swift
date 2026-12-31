@@ -87,7 +87,6 @@ struct Manifest: Equatable, Hashable, Sendable {
     ///   - source: Identifier of the source.
     mutating func require(_ meta: Meta, for source: String) {
         let dependencies = meta.dependencies.values.reduce(into: Set<String>()) { $0.formUnion($1) }
-        let otherSources = meta.otherSources.values.flatMap(\.keys)
-        requirements[source, default: []].formUnion(dependencies.union(otherSources).subtracting([source]))
+        requirements[source, default: []].formUnion(dependencies.subtracting([source]))
     }
 }
