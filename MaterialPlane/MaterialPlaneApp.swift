@@ -118,6 +118,7 @@ struct MaterialPlaneApp: App {
                 .environment(importProgress)
         }
         .defaultSize(width: 1100, height: 700)
+        .keyboardShortcut("L")
         .modelContainer(Self.libraryContainer)
 
         Window("Activity", id: "activity") {
