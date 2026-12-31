@@ -433,6 +433,9 @@
     "The address of a 5etools site or GitHub repository." : {
       "comment" : "Help text under the Location field of the Add Catalog sheet."
     },
+    "The catalog doesn't offer the source %@." : {
+      "comment" : "Error message when importing a source that its catalog doesn't list. The parameter is the identifier of the source, such as XMM."
+    },
     "The creature %@ (%@) isn't in the imported 5eTools content." : {
       "comment" : "Error message shown when a dungeon can't be opened because one of its creatures is missing. The first argument is the name of the creature, the second is the abbreviation of its source book.",
       "localizations" : {
