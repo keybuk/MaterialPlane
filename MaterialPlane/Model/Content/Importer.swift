@@ -117,11 +117,13 @@ actor Importer {
         var sourceIDs: [String: PersistentIdentifier] = [:]
         do {
             let originID = try await librarian.index(of: catalog.origin)
-            let batch = try await batchManifest(
+            let search = try await batchManifest(
                 for: manifest,
                 from: originID,
                 progress: manager.subprogress(assigningCount: 1),
             )
+            var batch = search.batch
+            batch.sources.formUnion(search.magicItemSources)
 
             // Stage every source before its content, so that a source the catalog lacks is found before the files
             // of each container are fetched.
@@ -172,24 +174,29 @@ actor Importer {
     ///
     /// A source that was chosen is read. So is one that a source being read requires, unless it is already imported
     /// with no update in the catalog. So is one imported from the origin that requires a source being read, since
-    /// its content may have been copied from that source, and one imported from the origin that holds magic
-    /// variants when a source being read has mundane items, unless the catalog no longer lists it.
+    /// its content may have been copied from that source, unless the catalog no longer lists it.
+    ///
+    /// A source imported from the origin that holds magic variants is read too when a source being read has mundane
+    /// items, to make magic items from them. Its own content is the same unless the catalog has an update of it, so
+    /// the sources that require it are only read with it then.
     /// - Parameters:
     ///   - manifest: Sources to import, with the requirements of each.
     ///   - originID: Identifier of the index of the origin of the catalog.
     ///   - progress: Progress of the search, in rounds.
-    /// - Returns: Manifest whose sources are all those to read, with the requirements of each. The sources it
-    ///   requires are those used from the store.
+    /// - Returns: Manifest whose sources are those to read, with the requirements of each, and the identifiers of
+    ///   the sources to read besides only to make magic items. The sources that the manifest requires are those
+    ///   used from the store.
     /// - Throws: ``ContentLoaderError`` when the file of mundane items can't be fetched, read or decoded, or an error
     ///   when the store can't be read.
     private func batchManifest(
         for manifest: Manifest,
         from originID: PersistentIdentifier,
         progress: consuming Subprogress,
-    ) async throws -> Manifest {
+    ) async throws -> (batch: Manifest, magicItemSources: Set<String>) {
         // The sources are found in rounds, starting with those that were chosen, until a round adds none.
         let manager = progress.start(totalCount: nil)
         var batch = manifest
+        var magicItemSources: Set<String> = []
         var pendingSources = manifest.sources
         while !pendingSources.isEmpty {
             var dependents = try await librarian.dependents(of: pendingSources, from: originID)
@@ -202,11 +209,20 @@ actor Importer {
                 progress: manager.subprogress(assigningCount: 1),
             )
             if baseItems.flatMap(\.items).contains(where: { pendingSources.contains($0.source) }) {
-                try await dependents.formUnion(librarian.sources(holding: .magicVariant, from: originID))
+                // Only one with an update is read as a source that requires another is, with those that require it.
+                let variantSources = try await librarian.sources(holding: .magicVariant, from: originID)
+                let currentVariantSources = try await librarian.currentSources(
+                    among: variantSources,
+                    at: catalog.version,
+                    from: originID,
+                )
+                dependents.formUnion(variantSources.subtracting(currentVariantSources))
+                magicItemSources.formUnion(currentVariantSources)
             }
 
             dependents = dependents.filter { identifier in catalog.sources.contains { $0.identifier == identifier } }
-            try await batch.requirements.merge(librarian.requirements(of: dependents)) { requirements, _ in
+            let importedSources = dependents.union(magicItemSources)
+            try await batch.requirements.merge(librarian.requirements(of: importedSources)) { requirements, _ in
                 requirements
             }
 
@@ -220,7 +236,9 @@ actor Importer {
             batch.sources.formUnion(pendingSources)
         }
 
-        return batch
+        magicItemSources = magicItemSources.subtracting(batch.sources)
+            .filter { identifier in catalog.sources.contains { $0.identifier == identifier } }
+        return (batch, magicItemSources)
     }
 
     /// Load the files that a container has for sources, resolving the copies in them.
