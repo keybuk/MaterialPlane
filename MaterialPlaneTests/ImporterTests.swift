@@ -646,6 +646,25 @@ struct ImporterTests {
     }
 
     @Test
+    func `run(_:progress:) leaves the sources that require a source read again to make magic items`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        var manifest = Manifest(sources: ["$MP"])
+        manifest.requirements = ["$MP": ["DMG", "MM"], "DMG": [], "MM": []]
+        try await importer().run(manifest, progress: progress())
+
+        let imported = try ModelContext(modelContainer).fetch(SourceIndex.fetchDescriptorForImported())
+        let sourceID = try #require(imported.first { $0.identifier == "$MP" }).persistentModelID
+
+        try await importer().run(Manifest(sources: ["PHB"]), progress: progress())
+
+        let modelContext = ModelContext(modelContainer)
+        let sourceIndexes = try modelContext.fetch(SourceIndex.fetchDescriptorForImported())
+        #expect(sourceIndexes.first { $0.identifier == "$MP" }?.persistentModelID == sourceID)
+        #expect(try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .item)).map(\.name) == ["+1 Longsword"])
+    }
+
+    @Test
     func `run(_:progress:) makes magic items again when their mundane items have an update`() async throws {
         defer { try? FileManager.default.removeItem(at: folderURL) }
 
