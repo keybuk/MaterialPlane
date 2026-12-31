@@ -60,10 +60,17 @@ extension Source.Section {
 }
 
 extension Catalog {
-    /// Returns the sources that are shown in a section, in the order the catalog offers them.
+    /// Editions in the order their sources are shown: the newest rules first, and sources of no edition last.
+    private static let editions: [Edition?] = [.modern, .legacy, nil]
+
+    /// Returns the sources that are shown in a section.
+    ///
+    /// Sources of the 5.5e (2024) rules come before those of the 5e (2014) rules, and those of neither come last.
+    /// The sources of each are in the order the catalog offers them.
     /// - Parameter section: Section of the catalog.
     /// - Returns: Sources of the section, which may be none.
     func sources(in section: Source.Section) -> [Source] {
-        sources.filter { $0.section == section }
+        let sources = sources.filter { $0.section == section }
+        return Self.editions.flatMap { edition in sources.filter { $0.edition == edition } }
     }
 }
