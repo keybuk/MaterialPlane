@@ -260,15 +260,16 @@ Design rulings behind this, which also apply to new code:
 - `ContentIndex` records the format its creatures were imported in. Increase `ContentIndex.currentFormat` whenever a
   FifthEdition update changes how creatures are encoded so that older data can't be read; older content then doesn't
   count as imported, and its release is offered again.
-- A dungeon whose creatures can't be decoded has each replaced, while it is read, by the imported creature with the
-  same name and source. If nothing is imported in the current format, opening fails asking to wait for the import; if
-  the creature is missing, opening fails naming it. The document isn't marked as edited, so the new creatures are saved
-  with its next edit. The reader gets the app's `ModelContainer` passed in, not through a shared global.
+- The creature list shows the creatures of the Library (`EntityIndex`), and a dungeon whose creatures can't be
+  decoded has each replaced, while it is read, by the creature of the Library with the same name and source. If the
+  source isn't imported in the current format, opening fails naming the source to import; if the creature is missing
+  from it, opening fails naming the creature. The document isn't marked as edited, so the new creatures are saved
+  with its next edit. The reader gets the Library's `ModelContainer` passed in, not through a shared global.
 - Renaming a SwiftData model makes SwiftData drop its rows without an error, unless a migration plan carries them
   over. Adding a model, or a property with a default, to an existing store is safe.
 - Previews and tests use real 5eTools data: `MaterialPlane/Preview Content/5etools.bundle` is a verbatim subset of
   5eTools `data/` in its archive layout. Use `Creature.preview(_:source:)`, `Creature.previews`, `Bestiary.previews`
-  and the `.contentIndex` preview trait. Refresh or extend it with
+  and the `.library` preview trait. Refresh or extend it with
   `Scripts/update-preview-content.py <5etools-src> SOURCE:Name`.
 - Previews get an in-memory `ModelContainer` (`XCODE_RUNNING_FOR_PREVIEWS=1`); opening the on-disk store in the
   preview process makes previews time out.

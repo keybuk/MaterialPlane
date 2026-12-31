@@ -96,7 +96,7 @@ struct MaterialPlaneApp: App {
                 .modelContainer(Self.libraryContainer)
                 .importTask(activities: activities, importChecked: $importChecked)
         } makeDocument: { configuration, _ in
-            Dungeon(configuration: configuration, modelContainer: Self.modelContainer)
+            Dungeon(configuration: configuration, modelContainer: Self.libraryContainer)
         }
         .defaultSize(width: 1200, height: 675)
         .commands {

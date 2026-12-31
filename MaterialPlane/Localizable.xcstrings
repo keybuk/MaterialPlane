@@ -58,9 +58,6 @@
     "5eTools %@ is available." : {
       "comment" : "Message of the dialog offering to download 5eTools content. The argument is the name of the latest release."
     },
-    "5eTools hasn't finished importing. Open the dungeon again once it has." : {
-      "comment" : "Error message shown when a dungeon can't be opened because its creatures need 5eTools content that is still to be imported."
-    },
     "^[%lld background](inflect: true)" : {
       "comment" : "Number of backgrounds that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
     },
@@ -445,19 +442,22 @@
     "The catalog doesn't offer the source %@." : {
       "comment" : "Error message when importing a source that its catalog doesn't list. The parameter is the identifier of the source, such as XMM."
     },
-    "The creature %@ (%@) isn't in the imported 5eTools content." : {
-      "comment" : "Error message shown when a dungeon can't be opened because one of its creatures is missing. The first argument is the name of the creature, the second is the abbreviation of its source book.",
+    "The creature %@ (%@) isn't in the Library." : {
+      "comment" : "Error message shown when a dungeon can't be opened because one of its creatures is missing from its source in the Library. The first argument is the name of the creature, the second is the identifier of its source, such as XMM.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "The creature %1$@ (%2$@) isn't in the imported 5eTools content."
+            "value" : "The creature %1$@ (%2$@) isn't in the Library."
           }
         }
       }
     },
     "The server answered with status %lld." : {
       "comment" : "Error shown when a server answers a request for a file of 5etools content with something other than the file. The argument is the HTTP status, such as 403 or 404."
+    },
+    "The source %@ isn't in the Library. Import it, then open the dungeon again." : {
+      "comment" : "Error message shown when a dungeon can't be opened because its creatures need a source that hasn't been imported into the Library. The argument is the identifier of the source, such as XMM."
     },
     "This catalog can't be read" : {
       "comment" : "Heading shown in the Add Catalog sheet, and in the Library window for a catalog that is selected, when the catalog can't be read. The reason follows it."

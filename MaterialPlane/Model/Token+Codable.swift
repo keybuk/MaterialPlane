@@ -31,8 +31,8 @@ extension Token: Codable {
         do {
             creature = try container.decodeIfPresent(Creature.self, forKey: .creature)
         } catch let error as DecodingError {
-            // A creature saved by an older version of FifthEdition can't be decoded, so it's replaced with the imported
-            // creature of the same name and source.
+            // A creature saved by an older version of FifthEdition can't be decoded, so it's replaced with the creature
+            // of the same name and source in the Library.
             guard let modelContainer = decoder.userInfo[.modelContainer] as? ModelContainer else { throw error }
 
             let creatureContainer = try container.nestedContainer(keyedBy: CreatureCodingKeys.self, forKey: .creature)
@@ -60,39 +60,43 @@ extension Token: Codable {
 extension Token {
     /// Error replacing a creature that can't be decoded with the imported creature.
     enum CreatureError: LocalizedError {
-        /// No 5eTools content is imported in the current format.
-        case notImported
+        /// The source of the creature isn't imported in the current format.
+        case notImported(source: String)
 
-        /// The imported content has no creature with the name and source.
+        /// The imported source has no creature with the name.
         case missing(name: String, source: String)
 
         var errorDescription: String? {
             switch self {
-            case .notImported:
-                String(localized: "5eTools hasn't finished importing. Open the dungeon again once it has.")
+            case let .notImported(source):
+                String(localized: "The source \(source) isn't in the Library. Import it, then open the dungeon again.")
             case let .missing(name, source):
-                String(localized: "The creature \(name) (\(source)) isn't in the imported 5eTools content.")
+                String(localized: "The creature \(name) (\(source)) isn't in the Library.")
             }
         }
     }
 }
 
 private extension ModelContext {
-    /// Returns the imported creature with the given name and source.
+    /// Returns the creature with the given name and source in the Library.
     /// - Parameters:
     ///   - name: Name of the creature.
     ///   - source: Source of the creature.
     /// - Returns: Imported creature.
-    /// - Throws: ``Token/CreatureError`` if no content is imported in the current format, or it has no such
+    /// - Throws: ``Token/CreatureError`` if the source isn't imported in the current format, or it has no such
     ///   creature.
     func importedCreature(name: String, source: String) throws -> Creature {
-        guard try fetchCount(ContentIndex.fetchDescriptorForCurrent()) > 0 else {
-            throw Token.CreatureError.notImported
-        }
-        guard let creatureIndex = try fetch(CreatureIndex.fetchDescriptor(name: name, source: source)).first else {
-            throw Token.CreatureError.missing(name: name, source: source)
+        let descriptor = EntityIndex.fetchDescriptor(entity: .creature, name: name, source: source)
+        if let entityIndex = try fetch(descriptor).first {
+            return try entityIndex.content()
         }
 
-        return creatureIndex.creature
+        // Name the source to import when that is what's missing, since that is something the user can put right.
+        let sourceIndexes = try fetch(SourceIndex.fetchDescriptorForImported(identifier: source))
+        if sourceIndexes.contains(where: { $0.format == SourceIndex.currentFormat }) {
+            throw Token.CreatureError.missing(name: name, source: source)
+        } else {
+            throw Token.CreatureError.notImported(source: source)
+        }
     }
 }

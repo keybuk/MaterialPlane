@@ -223,7 +223,7 @@ struct DungeonSnapshotInitTests {
 
         let value = try await Dungeon.Snapshot(
             contentsOf: package.url,
-            modelContainer: PreviewContentIndex.makeSharedContext(),
+            modelContainer: PreviewLibrary.makeSharedContext(),
         )
 
         #expect(value.tokens[key]?.creature == Creature.preview("Goblin Warrior", source: "XMM"))
