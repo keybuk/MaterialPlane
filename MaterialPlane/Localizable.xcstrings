@@ -305,6 +305,9 @@
     "Remove" : {
       "comment" : "Button in the sheet that confirms removing a source from the Library, when no other source is removed with it."
     },
+    "Remove %@" : {
+      "comment" : "Accessibility label of the cover of a source that has been added to the Library, which is the button that asks to remove it. The placeholder is the name of the book or adventure."
+    },
     "Remove %@?" : {
       "comment" : "Title of the sheet that confirms removing a source from the Library. The placeholder is the name of the book or adventure."
     },

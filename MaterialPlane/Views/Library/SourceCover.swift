@@ -12,7 +12,8 @@ import SwiftUI
 /// Cover of a source that a catalog offers, with its name, what it holds and whether it has been added.
 ///
 /// The cover of a source that can be added is the button that adds it. One that has been added has a badge on its
-/// corner, and one that is being added has the progress of its batch across it, with a button to stop it.
+/// corner, and the cover and badge are the button that removes it. One that is being added has the progress of its
+/// batch across it, with a button to stop it.
 struct SourceCover: View {
     /// Shape of a cover, as its width over its height.
     private static let aspectRatio = 3.0 / 4.0
@@ -35,6 +36,9 @@ struct SourceCover: View {
     /// Action that adds the source.
     private let add: () -> Void
 
+    /// Action that removes the source.
+    private let remove: () -> Void
+
     /// Action that stops the batch adding the source.
     private let stop: () -> Void
 
@@ -44,42 +48,50 @@ struct SourceCover: View {
     ///   - cover: Cover image, or `nil` to show the identifier of the source in its place.
     ///   - status: Whether the source has been added, or is being.
     ///   - add: Action that adds the source.
+    ///   - remove: Action that removes the source.
     ///   - stop: Action that stops the batch adding the source.
     init(
         source: Source,
         cover: Image?,
         status: Status,
         add: @escaping () -> Void,
+        remove: @escaping () -> Void,
         stop: @escaping () -> Void,
     ) {
         self.source = source
         self.cover = cover
         self.status = status
         self.add = add
+        self.remove = remove
         self.stop = stop
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Group {
-                if case .available = status {
+                switch status {
+                case .added:
+                    Button(action: remove) {
+                        artwork
+                            .overlay(alignment: .topTrailing) {
+                                Label("Added", systemImage: "checkmark.circle.fill")
+                                    .labelStyle(.iconOnly)
+                                    .font(.title)
+                                    .symbolRenderingMode(.palette)
+                                    .foregroundStyle(.white, .tint)
+                                    .offset(x: Self.badgeOffset, y: -Self.badgeOffset)
+                            }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Remove \(source.name)")
+                case .available:
                     Button(action: add) {
                         artwork
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Add \(source.name)")
-                } else {
+                case .importing:
                     artwork
-                }
-            }
-            .overlay(alignment: .topTrailing) {
-                if case .added = status {
-                    Label("Added", systemImage: "checkmark.circle.fill")
-                        .labelStyle(.iconOnly)
-                        .font(.title)
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, .tint)
-                        .offset(x: Self.badgeOffset, y: -Self.badgeOffset)
                 }
             }
             .overlay {
@@ -161,6 +173,7 @@ extension SourceCover {
         cover: nil,
         status: .available,
         add: {},
+        remove: {},
         stop: {},
     )
     .frame(width: 160)
@@ -178,6 +191,7 @@ extension SourceCover {
         cover: nil,
         status: .added,
         add: {},
+        remove: {},
         stop: {},
     )
     .frame(width: 160)
@@ -198,6 +212,7 @@ extension SourceCover {
         cover: nil,
         status: .importing(progress),
         add: {},
+        remove: {},
         stop: {},
     )
     .frame(width: 160)
