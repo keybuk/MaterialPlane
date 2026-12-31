@@ -55,9 +55,6 @@
     "5e (2014)" : {
       "comment" : "Option of the filter menu of the Library window that shows the sources of the 2014 edition of the rules."
     },
-    "5eTools %@ is available." : {
-      "comment" : "Message of the dialog offering to download 5eTools content. The argument is the name of the latest release."
-    },
     "^[%lld background](inflect: true)" : {
       "comment" : "Number of backgrounds that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
     },
@@ -202,17 +199,11 @@
     "Area of Effect" : {
       "comment" : "Toolbar help for the Effect tool, and label of the toolbar picker that chooses the shape of the area of effect."
     },
-    "Ask Again Later" : {
-      "comment" : "Button in the dialog offering to download 5eTools content, that closes it and asks again another time."
-    },
     "Cancel" : {
       "comment" : "Button that closes a sheet without adding anything: the Add Catalog sheet, and the sheet that confirms adding a source."
     },
     "Catalogs" : {
       "comment" : "Heading in the sidebar of the Library window, above the catalogs that have been added."
-    },
-    "Cleaning up" : {
-      "comment" : "Title in the Activity window while old content and downloaded files are removed after an import."
     },
     "Cone" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
@@ -250,9 +241,6 @@
     "Dismiss" : {
       "comment" : "Button beside a batch of sources that failed to import, in the list of imports at the bottom of the Library window, which removes it from the list."
     },
-    "Download 5eTools?" : {
-      "comment" : "Title of the dialog offering to download 5eTools content."
-    },
     "Downloading %@" : {
       "comment" : "Title in the Activity window while a file is downloaded. The argument is the name of the file."
     },
@@ -268,9 +256,6 @@
     "Emanation" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
     },
-    "Extracting Images" : {
-      "comment" : "Title in the Activity window while creature images are extracted from the downloaded 5eTools content."
-    },
     "Filter" : {
       "comment" : "Label of the toolbar menu that filters the creatures in the sidebar, and of the one that filters the sources of a catalog in the Library window."
     },
@@ -283,9 +268,6 @@
     "Has an update" : {
       "comment" : "Shown beside a source that is imported again in the sheet that confirms adding a source, when the catalog has a newer version of it."
     },
-    "Import Error" : {
-      "comment" : "Title of the alert shown when downloading or importing 5eTools content fails."
-    },
     "Import Map" : {
       "comment" : "Undo action name for importing a map from a file."
     },
@@ -297,9 +279,6 @@
     },
     "Importing %@" : {
       "comment" : "Title of a batch of sources being imported, over its progress bar, in the list of imports at the bottom of the Library window. The parameter is the names of the sources as a list, such as “Monster Manual (2025) and Player's Handbook (2024)”."
-    },
-    "Importing Monsters" : {
-      "comment" : "Title in the Activity window while creatures are imported from the downloaded 5eTools content."
     },
     "Insert" : {
       "comment" : "Title of the menu in the menu bar for adding maps, tokens and areas of effect to a dungeon."
@@ -331,14 +310,8 @@
     "Move" : {
       "comment" : "Undo action name for moving the selected tokens."
     },
-    "No" : {
-      "comment" : "Button in the dialog offering to download 5eTools content, that declines the release."
-    },
     "Not in this catalog" : {
       "comment" : "Shown beside a required source in the sheet that confirms adding a source, when the Library lacks it and the catalog doesn't offer it."
-    },
-    "OK" : {
-      "comment" : "Button that closes the Import Error alert."
     },
     "Other" : {
       "comment" : "Option of the filter menu of the Library window that shows the sources that belong to no edition of the rules."
@@ -485,12 +458,6 @@
     },
     "Version %@" : {
       "comment" : "Line in the Add Catalog sheet giving the version of the catalog that was read. The argument is the version, such as \"2.42.0\"."
-    },
-    "Yes" : {
-      "comment" : "Button in the dialog offering to download 5eTools content, that starts the download."
-    },
-    "You have %@." : {
-      "comment" : "Message of the dialog offering to download 5eTools content. The argument is the name of the release already imported."
     },
     "Your Library is empty" : {
       "comment" : "Heading shown in the Library window when no catalog has been added."

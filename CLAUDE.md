@@ -173,10 +173,9 @@ updates), then commits the final change to the model.
       source with the artwork that no other source has.
     - `GitHub/`: downloading 5eTools releases. `State/`: SwiftUI state (`Editor`, `Activity`, `ImportProgress`,
       `Session`).
-    - `SwiftData/`: `ContentIndex`, `CreatureIndex` and the `ReleaseImporter` that index imported FifthEdition data. The
-      store that replaces them is `OriginIndex`, `SourceIndex`, `EntityIndex` and `MapIndex`, written only by
-      `Librarian`. The app keeps it in a store of its own, which the Library window (`LibraryView`) shows, with the
-      batches being imported and those that failed in a bar along its bottom (`ImportBar`).
+    - `SwiftData/`: the store of imported FifthEdition data, `OriginIndex`, `SourceIndex`, `EntityIndex` and
+      `MapIndex`, written only by `Librarian`. The Library window (`LibraryView`) shows it, with the batches being
+      imported and those that failed in a bar along its bottom (`ImportBar`).
   - `Scene/`: `DungeonScene`, `DungeonSceneView`, nodes (`MapNode`, `TokenNode`, `GridNode`, ...); `Debug/` nodes.
   - `Views/`: SwiftUI views, with `Commands/` (menu commands) and `Toolbars/`.
   - `Utilities/`: extensions of library types, one `Type+Feature.swift` file each.
@@ -255,11 +254,11 @@ Design rulings behind this, which also apply to new code:
 
 ### 5eTools Data
 
-- SwiftData stores imported data (`ContentIndex`, `CreatureIndex`); complex schema is stored as encoded `Data` with
-  the indexable keys copied into the model. Re-importing downloads gigabytes, so ask the user before starting one.
-- `ContentIndex` records the format its creatures were imported in. Increase `ContentIndex.currentFormat` whenever a
-  FifthEdition update changes how creatures are encoded so that older data can't be read; older content then doesn't
-  count as imported, and its release is offered again.
+- SwiftData stores imported data (`SourceIndex`, `EntityIndex`); complex schema is stored as encoded `Data` with
+  the indexable keys copied into the model.
+- `SourceIndex` records the format its content was imported in. Increase `SourceIndex.currentFormat` whenever a
+  FifthEdition update changes how content is encoded so that older data can't be read; older content then doesn't
+  count as imported, and its source is offered again as an update.
 - The creature list shows the creatures of the Library (`EntityIndex`), and a dungeon whose creatures can't be
   decoded has each replaced, while it is read, by the creature of the Library with the same name and source. If the
   source isn't imported in the current format, opening fails naming the source to import; if the creature is missing
