@@ -43,6 +43,9 @@ struct CatalogView: View {
     /// Cover images that have been fetched, by source identifier.
     @State private var covers: [String: Image] = [:]
 
+    /// Text that the names of the sources shown contain, or empty to show them all.
+    @State private var searchText = ""
+
     /// Sources that have been imported, from any catalog.
     @Query(SourceIndex.fetchDescriptorForImported()) private var sourceIndexes: [SourceIndex]
 
@@ -83,6 +86,12 @@ struct CatalogView: View {
             }
             .padding()
         }
+        .overlay {
+            if !searchText.isEmpty, !catalog.sources.contains(where: isShown) {
+                ContentUnavailableView.search(text: searchText)
+            }
+        }
+        .searchable(text: $searchText)
         .toolbar {
             ToolbarItem {
                 Menu("Filter", systemImage: "line.3.horizontal.decrease") {
@@ -98,11 +107,13 @@ struct CatalogView: View {
         }
     }
 
-    /// Returns whether the filter shows a source.
+    /// Returns whether the filter and the search show a source.
     /// - Parameter source: Source of the catalog.
-    /// - Returns: `true` when the sources of its edition are shown.
+    /// - Returns: `true` when the sources of its edition are shown, and its name contains the text searched for.
     private func isShown(_ source: Source) -> Bool {
-        switch source.edition {
+        if !searchText.isEmpty, !source.name.localizedStandardContains(searchText) { return false }
+
+        return switch source.edition {
         case .legacy: showsLegacy
         case .modern: showsModern
         case nil: showsOther
