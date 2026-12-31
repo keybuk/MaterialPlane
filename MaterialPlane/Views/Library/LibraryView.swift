@@ -20,6 +20,9 @@ struct LibraryView: View {
     /// Whether the sheet that adds a catalog is shown.
     @State private var isAddingCatalog = false
 
+    /// Catalog that the user is asked to confirm removing, or `nil` when none is.
+    @State private var removingOriginIndex: OriginIndex?
+
     /// Catalog of the selection as it was read, or the error that stopped it, or `nil` while it is being read.
     @State private var result: Result<Catalog, any Error>?
 
@@ -35,9 +38,22 @@ struct LibraryView: View {
                     }
                 }
             }
+            .onDeleteCommand {
+                removingOriginIndex = selectedOriginIndex
+            }
             .safeAreaInset(edge: .bottom, alignment: .leading) {
-                Button("Add Catalog…", systemImage: "plus") {
-                    isAddingCatalog = true
+                HStack {
+                    Button("Add Catalog…", systemImage: "plus") {
+                        isAddingCatalog = true
+                    }
+
+                    Spacer()
+
+                    Button("Remove Catalog…", systemImage: "minus") {
+                        removingOriginIndex = selectedOriginIndex
+                    }
+                    .labelStyle(.iconOnly)
+                    .disabled(selectedOriginIndex == nil)
                 }
                 .buttonStyle(.borderless)
                 .padding()
@@ -94,6 +110,15 @@ struct LibraryView: View {
         }
         .sheet(isPresented: $isAddingCatalog) {
             AddCatalogSheet(selection: $selection)
+        }
+        .sheet(item: $removingOriginIndex) { originIndex in
+            RemoveCatalogSheet(originIndex: originIndex)
+        }
+        .onChange(of: originIndexes.count) { oldCount, count in
+            // Once the catalog that was selected is removed, the first is as good as any.
+            if count < oldCount, selectedOriginIndex == nil {
+                selection = originIndexes.first?.persistentModelID
+            }
         }
     }
 

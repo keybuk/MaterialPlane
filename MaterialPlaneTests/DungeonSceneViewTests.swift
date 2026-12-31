@@ -161,6 +161,9 @@ struct DungeonSceneViewKeyDownTests {
         let window = TestDungeonSceneWindow()
         window.presentView(view)
 
+        // The Library window opens when the Library is empty, and as the key window would take the action.
+        NSApp.keyWindow?.close()
+
         let delegate = TestApplicationDelegate()
         NSApp.delegate = delegate
 
