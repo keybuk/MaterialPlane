@@ -11,6 +11,9 @@ import SwiftUI
 
 /// View of the Library: the catalogs that the user has added, and the sources they offer.
 struct LibraryView: View {
+    /// Name of the catalog that was last selected, which is selected when the window opens.
+    @AppStorage("LibraryView.catalog") private var catalogName: String?
+
     /// Catalogs in the store, in order of their names.
     @Query(sort: \OriginIndex.name) private var originIndexes: [OriginIndex]
 
@@ -71,6 +74,18 @@ struct LibraryView: View {
         }
         .task(id: selectedOriginIndex?.persistentModelID) {
             await read()
+        }
+        .onAppear {
+            // Without a catalog to remember, the first is as good as any.
+            if selection == nil {
+                let originIndex = originIndexes.first { $0.name == catalogName } ?? originIndexes.first
+                selection = originIndex?.persistentModelID
+            }
+        }
+        .onChange(of: selectedOriginIndex?.name) { _, name in
+            if let name {
+                catalogName = name
+            }
         }
         .sheet(isPresented: $isAddingCatalog) {
             AddCatalogSheet(selection: $selection)
