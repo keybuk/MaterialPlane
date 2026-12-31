@@ -25,6 +25,22 @@ struct CatalogSectionTests {
         #expect(catalog.sources(in: .coreRulebooks).map(\.identifier) == ["XPHB", "XMM"])
         #expect(catalog.sources(in: .adventures).isEmpty)
     }
+
+    @Test
+    func `sources(in:) gives the sources of the newest rules first`() throws {
+        let url = try #require(URL(string: "http://127.0.0.1:5050"))
+        let catalog = Catalog(
+            origin: .site(url),
+            sources: [
+                Source(name: "Core Rules", identifier: "CR", kind: .book(.core)),
+                Source(name: "Player's Handbook (2014)", identifier: "PHB", kind: .book(.core), edition: .legacy),
+                Source(name: "Player's Handbook (2024)", identifier: "XPHB", kind: .book(.core), edition: .modern),
+                Source(name: "Monster Manual (2014)", identifier: "MM", kind: .book(.core), edition: .legacy),
+                Source(name: "Monster Manual (2025)", identifier: "XMM", kind: .book(.core), edition: .modern),
+            ],
+        )
+        #expect(catalog.sources(in: .coreRulebooks).map(\.identifier) == ["XPHB", "XMM", "PHB", "MM", "CR"])
+    }
 }
 
 struct SourceSectionTests {
