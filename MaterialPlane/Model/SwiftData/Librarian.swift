@@ -186,6 +186,27 @@ final actor Librarian {
         await curator.remove(at: artworkPaths)
     }
 
+    /// Removes an origin, with the sources imported from it.
+    ///
+    /// The sources go as ``remove(_:artworkIn:)`` removes them, so those of other origins that require them go too;
+    /// ``sourcesRemoved(withOrigin:)`` says which they are.
+    /// Sources of the origin that are still staged are removed with it, which fails the batch that staged them.
+    /// - Parameters:
+    ///   - originID: Identifier of the index of the origin.
+    ///   - curator: Keeper of the artwork of imported sources.
+    /// - Throws: ``LibrarianError/missing(_:)`` when the origin isn't in the store, or an error when the store can't
+    ///   be read or saved. Nothing is removed then.
+    func removeOrigin(_ originID: PersistentIdentifier, artworkIn curator: Curator) async throws {
+        let originIndex: OriginIndex = try model(originID)
+
+        let identifiers = Set(originIndex.sourceIndexes.filter(\.isImported).map(\.identifier))
+        let artworkPaths = try delete(identifiers)
+        modelContext.delete(originIndex)
+        try modelContext.save()
+
+        await curator.remove(at: artworkPaths)
+    }
+
     /// Returns which of the given sources are imported, and have no update in a catalog.
     ///
     /// A source imported from the origin of the catalog has an update when the catalog is of another version. One
@@ -272,6 +293,19 @@ final actor Librarian {
         } while !unrequiredSources.isEmpty
 
         return removedSources.subtracting(identifiers)
+    }
+
+    /// Returns the imported sources that are removed with an origin.
+    /// - Parameter originID: Identifier of the index of the origin.
+    /// - Returns: Identifiers of the sources imported from the origin, and of the sources of other origins that are
+    ///   removed with them.
+    /// - Throws: ``LibrarianError/missing(_:)`` when the origin isn't in the store, or an error when the store can't
+    ///   be read.
+    func sourcesRemoved(withOrigin originID: PersistentIdentifier) throws -> Set<String> {
+        let originIndex: OriginIndex = try model(originID)
+
+        let identifiers = Set(originIndex.sourceIndexes.filter(\.isImported).map(\.identifier))
+        return try identifiers.union(sourcesRemoved(with: identifiers))
     }
 
     /// Returns the imported core rulebooks that nothing is left to use once sources are removed.
