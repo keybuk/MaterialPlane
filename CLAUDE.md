@@ -171,7 +171,7 @@ updates), then commits the final change to the model.
       batch or discards it. `Curator` keeps the artwork of imported sources, such as tokens and covers, staging the
       files of a batch until it commits. Each source records the paths of its artwork, and `Importer` removes a
       source with the artwork that no other source has.
-    - `GitHub/`: downloading 5eTools releases. `State/`: SwiftUI state (`Editor`, `Activity`, `ImportProgress`,
+    - `GitHub/`: the releases of a GitHub repository. `State/`: SwiftUI state (`Editor`, `Activity`, `ImportProgress`,
       `Session`).
     - `SwiftData/`: the store of imported FifthEdition data, `OriginIndex`, `SourceIndex`, `EntityIndex` and
       `MapIndex`, written only by `Librarian`. The Library window (`LibraryView`) shows it, with the batches being

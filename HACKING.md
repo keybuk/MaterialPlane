@@ -57,7 +57,7 @@ Example flow:
   - `Model/`: The `Dungeon` data model and related components.
      - `Content/`: Where 5etools and Homebrew content is read from, the cache of files fetched from there, and the
        catalog of sources it offers.
-     - `GitHub/`: GitHub API model and support for downloading assets into the caches directory.
+     - `GitHub/`: GitHub API model.
      - `State/`: Model types for SwiftUI state.
      - `SwiftData/`: SwiftData model types that import and cache `FithEdition` data.
   - `Scene/`: SpriteKit `DungeonScene` and related components.

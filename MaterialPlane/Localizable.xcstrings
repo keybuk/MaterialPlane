@@ -241,9 +241,6 @@
     "Dismiss" : {
       "comment" : "Button beside a batch of sources that failed to import, in the list of imports at the bottom of the Library window, which removes it from the list."
     },
-    "Downloading %@" : {
-      "comment" : "Title in the Activity window while a file is downloaded. The argument is the name of the file."
-    },
     "Duplicate" : {
       "comment" : "Edit menu item, and its undo action name, for duplicating the selected tokens."
     },
@@ -330,9 +327,6 @@
     },
     "Player Window" : {
       "comment" : "Window menu item that opens the Player View in a window."
-    },
-    "Recombining %@" : {
-      "comment" : "Title in the Activity window while a download that came in several parts is joined into one file. The argument is the name of the file."
     },
     "Remove Maps" : {
       "comment" : "Undo action name for removing maps."
@@ -452,9 +446,6 @@
     },
     "Untitled" : {
       "comment" : "File name of a dungeon that hasn't been saved."
-    },
-    "Validating archive" : {
-      "comment" : "Caption in the Activity window while a downloaded file is checked."
     },
     "Version %@" : {
       "comment" : "Line in the Add Catalog sheet giving the version of the catalog that was read. The argument is the version, such as \"2.42.0\"."
