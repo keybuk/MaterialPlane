@@ -137,7 +137,10 @@
       "comment" : "View menu item that scales the Player View so the grid is at its physical size on the display."
     },
     "Add" : {
-      "comment" : "Button that adds a source to the Library: under a source in the Library, and in the sheet that confirms adding it."
+      "comment" : "Button that adds a source to the Library, in the sheet that confirms adding it."
+    },
+    "Add %@" : {
+      "comment" : "Accessibility label of the cover of a source in the Library, which is the button that adds the source. The argument is the name of the source."
     },
     "Add %@?" : {
       "comment" : "Title of the sheet that confirms adding a source to the Library. The placeholder is the name of the book or adventure."
@@ -188,7 +191,7 @@
       "comment" : "Undo action name for adding tokens."
     },
     "Added" : {
-      "comment" : "Label under a source in the Library that has been added to the Library."
+      "comment" : "Accessibility label of the check mark badge on the cover of a source in the Library that has been added to the Library."
     },
     "Adventures" : {
       "comment" : "Heading of the section of a catalog in the Library that holds its adventures."
@@ -419,7 +422,7 @@
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
     },
     "Stop" : {
-      "comment" : "Button beside the progress of a source being added to the Library, which stops adding it."
+      "comment" : "Button beside the progress across the cover of a source being added to the Library, which stops adding it."
     },
     "Suggested: Core Rulebooks" : {
       "comment" : "Heading in the sheet that confirms adding a source, over the core rulebooks of the same edition that the Library lacks, each with a checkbox to add it as well."
