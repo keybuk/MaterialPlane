@@ -182,44 +182,11 @@ struct CatalogView: View {
 }
 
 #Preview {
-    // A site that isn't running gives no covers, so each source shows its identifier.
-    if let url = URL(string: "http://127.0.0.1:9") {
-        CatalogView(
-            catalog: Catalog(
-                origin: .site(url),
-                sources: [
-                    Source(
-                        name: "Player's Handbook (2024)",
-                        identifier: "XPHB",
-                        kind: .book(.core),
-                        counts: [.class: 12, .feat: 75, .item: 223, .spell: 409],
-                    ),
-                    Source(
-                        name: "Monster Manual (2025)",
-                        identifier: "XMM",
-                        kind: .book(.core),
-                        counts: [.creature: 503, .item: 2],
-                    ),
-                    Source(
-                        name: "Eberron: Rising from the Last War",
-                        identifier: "ERLW",
-                        kind: .book(.setting),
-                        counts: [.creature: 38, .item: 59, .species: 16],
-                    ),
-                    Source(
-                        name: "Curse of Strahd",
-                        identifier: "CoS",
-                        kind: .adventure(.supplement),
-                        counts: [.creature: 34, .item: 13],
-                    ),
-                ],
-            ),
-        )
+    CatalogView(catalog: Catalog.preview)
         .environment(ImportProgress())
         .modelContainer(
             for: [OriginIndex.self, SourceIndex.self, EntityIndex.self, MapIndex.self],
             inMemory: true,
         )
         .frame(width: 720, height: 480)
-    }
 }

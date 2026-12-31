@@ -7,12 +7,7 @@
 		},
 		"internalCopies": [
 			"monster"
-		],
-		"otherSources": {
-			"monster": {
-				"MM": "$MP",
-			}
-		}
+		]
 	},
 	"monster": [
 		{

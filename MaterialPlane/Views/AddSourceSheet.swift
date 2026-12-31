@@ -397,6 +397,21 @@ struct AddSourceSheet: View {
 }
 
 #Preview {
+    // The preview content's own source requires the Monster Manual; the other core rulebooks of its edition are
+    // suggested, but not those of the other edition.
+    if let source = Catalog.preview.sources.first(where: { $0.identifier == "$MP" }),
+       let cover = NSImage(contentsOf: .previewContent.appending(path: "img/covers/$MP.webp"))
+    {
+        AddSourceSheet(source: source, cover: Image(nsImage: cover), catalog: .preview)
+            .environment(ImportProgress())
+            .modelContainer(
+                for: [OriginIndex.self, SourceIndex.self, EntityIndex.self, MapIndex.self],
+                inMemory: true,
+            )
+    }
+}
+
+#Preview("Failed") {
     // A site that isn't running can't say what the source requires, so the sheet shows the error.
     if let url = URL(string: "http://127.0.0.1:9") {
         let source = Source(
