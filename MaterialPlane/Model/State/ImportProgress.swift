@@ -68,7 +68,11 @@ final class ImportProgress {
             }
         }
 
-        let batch = Batch(id: id, manifest: manifest, origin: origin, progress: manager, task: task)
+        // A source that the catalog doesn't offer has no name but its identifier.
+        let sources = importer.catalog.sources.filter { manifest.sources.contains($0.identifier) }
+        let names = sources.map(\.name) + manifest.sources.subtracting(sources.map(\.identifier)).sorted()
+
+        let batch = Batch(id: id, manifest: manifest, names: names, origin: origin, progress: manager, task: task)
         batches.append(batch)
         return batch
     }
@@ -85,6 +89,9 @@ extension ImportProgress {
 
         /// Sources being imported.
         var manifest: Manifest
+
+        /// Names of the sources chosen to import, in the order their catalog offers them.
+        var names: [String]
 
         /// Where the sources are imported from.
         var origin: Origin

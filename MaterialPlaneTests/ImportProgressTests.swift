@@ -84,6 +84,21 @@ struct ImportProgressTests {
     }
 
     @Test
+    func `run(_:with:) names the sources chosen, in the order of their catalog`() async {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+        let importProgress = ImportProgress()
+        let importer = importer(sources: [ImporterTests.xmm, ImporterTests.phb, ImporterTests.mm])
+
+        var manifest = Manifest(sources: ["MM", "XMM", "TCE"])
+        manifest.requirements = ["MM": ["PHB"]]
+        let batch = importProgress.run(manifest, with: importer)
+        #expect(batch.names == [ImporterTests.xmm.name, ImporterTests.mm.name, "TCE"])
+
+        importProgress.cancel(batch)
+        await batch.task.value
+    }
+
+    @Test
     func `run(_:with:) removes a batch that finishes`() async throws {
         defer { try? FileManager.default.removeItem(at: folderURL) }
         let importProgress = ImportProgress()
