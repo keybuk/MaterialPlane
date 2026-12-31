@@ -10,9 +10,18 @@ import Foundation
 import SwiftUI
 
 /// Cover of a source that a catalog offers, with its name, what it holds and whether it has been added.
+///
+/// The cover of a source that can be added is the button that adds it. One that has been added has a badge on its
+/// corner, and one that is being added has the progress of its batch across it, with a button to stop it.
 struct SourceCover: View {
     /// Shape of a cover, as its width over its height.
     private static let aspectRatio = 3.0 / 4.0
+
+    /// Distance that the badge of a source that has been added sits out from the top right corner of its cover.
+    private static let badgeOffset = 8.0
+
+    /// Width and height of the Stop button, which is large enough to tap on a touchscreen.
+    private static let stopButtonSize = 28.0
 
     /// Source to display.
     private let source: Source
@@ -52,21 +61,47 @@ struct SourceCover: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Color.clear
-                .aspectRatio(Self.aspectRatio, contentMode: .fit)
-                .overlay {
-                    if let cover {
-                        cover
-                            .resizable()
-                            .scaledToFill()
-                    } else {
-                        Text(source.identifier)
-                            .font(.title3.monospaced())
-                            .foregroundStyle(.secondary)
+            Group {
+                if case .available = status {
+                    Button(action: add) {
+                        artwork
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Add \(source.name)")
+                } else {
+                    artwork
                 }
-                .background(.quaternary)
-                .clipShape(.rect(cornerRadius: 6))
+            }
+            .overlay(alignment: .topTrailing) {
+                if case .added = status {
+                    Label("Added", systemImage: "checkmark.circle.fill")
+                        .labelStyle(.iconOnly)
+                        .font(.title)
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(.white, .tint)
+                        .offset(x: Self.badgeOffset, y: -Self.badgeOffset)
+                }
+            }
+            .overlay {
+                if case let .importing(progress) = status {
+                    HStack {
+                        ProgressView(value: progress.fractionCompleted)
+
+                        Button(action: stop) {
+                            Label("Stop", systemImage: "xmark.circle.fill")
+                                .labelStyle(.iconOnly)
+                                .font(.title)
+                                .frame(width: Self.stopButtonSize, height: Self.stopButtonSize)
+                                .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .background(.regularMaterial, in: .capsule)
+                    .padding(.horizontal, 10)
+                }
+            }
 
             Text(source.name)
                 .font(.headline)
@@ -76,26 +111,27 @@ struct SourceCover: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+        }
+    }
 
-            switch status {
-            case .added:
-                Label("Added", systemImage: "checkmark")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            case .available:
-                Button("Add", action: add)
-                    .buttonBorderShape(.capsule)
-                    .controlSize(.small)
-            case let .importing(progress):
-                HStack {
-                    ProgressView(value: progress.fractionCompleted)
-
-                    Button("Stop", systemImage: "stop.circle.fill", action: stop)
-                        .labelStyle(.iconOnly)
-                        .buttonStyle(.plain)
+    /// Cover image of the source, or its identifier when it has none.
+    private var artwork: some View {
+        Color.clear
+            .aspectRatio(Self.aspectRatio, contentMode: .fit)
+            .overlay {
+                if let cover {
+                    cover
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    Text(source.identifier)
+                        .font(.title3.monospaced())
+                        .foregroundStyle(.secondary)
                 }
             }
-        }
+            .background(.quaternary)
+            .clipShape(.rect(cornerRadius: 6))
+            .contentShape(.rect(cornerRadius: 6))
     }
 }
 
@@ -149,6 +185,9 @@ extension SourceCover {
 }
 
 #Preview("Importing") {
+    let progress = ProgressManager(totalCount: 4)
+    let _ = progress.setCounts { completed, _ in completed = 2 }
+
     SourceCover(
         source: Source(
             name: "Monster Manual (2025)",
@@ -157,7 +196,7 @@ extension SourceCover {
             counts: [.creature: 503, .item: 2],
         ),
         cover: nil,
-        status: .importing(ProgressManager(totalCount: 4)),
+        status: .importing(progress),
         add: {},
         stop: {},
     )
