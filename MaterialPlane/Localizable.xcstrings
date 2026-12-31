@@ -186,7 +186,7 @@
       "comment" : "Toolbar help for the Effect tool, and label of the toolbar picker that chooses the shape of the area of effect."
     },
     "Cancel" : {
-      "comment" : "Button that closes a sheet without adding anything: the Add Catalog sheet, and the sheet that confirms adding a source."
+      "comment" : "Button that closes a sheet without changing anything: the Add Catalog sheet, and the sheets that confirm adding or removing a source."
     },
     "Catalogs" : {
       "comment" : "Heading in the sidebar of the Library window, above the catalogs that have been added."
@@ -260,6 +260,9 @@
     "Invert Selection" : {
       "comment" : "Edit menu item that selects the tokens that aren't selected, and deselects those that are."
     },
+    "Its content is removed from your Library. Dungeons keep the creatures already added to them." : {
+      "comment" : "Text of the sheet that confirms removing a source from the Library, when no other source is removed with it."
+    },
     "Library" : {
       "comment" : "Title of the Library window, which lists the catalogs added and the sources they offer, and of its item in the Window menu."
     },
@@ -298,6 +301,15 @@
     },
     "Player Window" : {
       "comment" : "Window menu item that opens the Player View in a window."
+    },
+    "Remove" : {
+      "comment" : "Button in the sheet that confirms removing a source from the Library, when no other source is removed with it."
+    },
+    "Remove %@?" : {
+      "comment" : "Title of the sheet that confirms removing a source from the Library. The placeholder is the name of the book or adventure."
+    },
+    "Remove ^[%lld Source](inflect: true)" : {
+      "comment" : "Button in the sheet that confirms removing a source, when removing it removes more than one source from the Library. The noun agrees with the number."
     },
     "Remove Maps" : {
       "comment" : "Undo action name for removing maps."
@@ -347,6 +359,9 @@
     "Show Inspector" : {
       "comment" : "Toolbar button that shows or hides the inspector."
     },
+    "Sources that require it, and sources that were only added for it, are removed from your Library too:" : {
+      "comment" : "Text of the sheet that confirms removing a source from the Library, above the list of the other sources that are removed with it."
+    },
     "Sphere" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
     },
@@ -354,7 +369,7 @@
       "comment" : "Button beside the progress of sources being added to the Library, across the cover of a source and in the list of imports at the bottom of the Library window, which stops adding them."
     },
     "Suggested: Core Rulebooks" : {
-      "comment" : "Heading in the sheet that confirms adding a source, over the core rulebooks of the same edition that the Library lacks, each with a checkbox to add it as well."
+      "comment" : "Heading over a list of core rulebooks, each with a checkbox. In the sheet that confirms adding a source, they are those of the same edition that the Library lacks, to add as well. In the sheets that confirm removing a source or a catalog, they are those that no other source of their edition is left to use, to remove as well."
     },
     "Supplements" : {
       "comment" : "Heading of the section of a catalog in the Library that holds its books that supplement the core rules."
@@ -393,6 +408,9 @@
     },
     "This source can't be added" : {
       "comment" : "Heading of the error shown in the sheet that confirms adding a source, when what the source requires can't be read."
+    },
+    "This source can't be removed" : {
+      "comment" : "Heading of the error shown in the sheet that confirms removing a source, when the sources that require it can't be found or the source can't be removed."
     },
     "Token..." : {
       "comment" : "Insert menu item that opens a file dialog to choose an image for a token."
