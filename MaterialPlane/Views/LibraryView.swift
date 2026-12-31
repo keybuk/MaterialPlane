@@ -9,7 +9,7 @@ import Foundation
 import SwiftData
 import SwiftUI
 
-/// View of the Library: the catalogs that the user has added, and the sources they offer.
+/// View of the Library: the catalogs that the user has added, the sources they offer, and those being imported.
 struct LibraryView: View {
     /// Name of the catalog that was last selected, which is selected when the window opens.
     @AppStorage("LibraryView.catalog") private var catalogName: String?
@@ -44,32 +44,37 @@ struct LibraryView: View {
             }
             .navigationSplitViewColumnWidth(220)
         } detail: {
-            if originIndexes.isEmpty {
-                ContentUnavailableView {
-                    Label("Your Library is empty", systemImage: "books.vertical")
-                } description: {
-                    Text("""
-                    Add a 5etools site, GitHub repository or folder. Then choose the books and adventures to import.
-                    """)
-                } actions: {
-                    Button("Add Catalog…") {
-                        isAddingCatalog = true
-                    }
-                }
-            } else if let originIndex = selectedOriginIndex {
-                switch result {
-                case let .success(catalog):
-                    CatalogView(catalog: catalog)
-                        .navigationTitle(originIndex.name)
-                case let .failure(error):
+            Group {
+                if originIndexes.isEmpty {
                     ContentUnavailableView {
-                        Label("This catalog can't be read", systemImage: "exclamationmark.triangle")
+                        Label("Your Library is empty", systemImage: "books.vertical")
                     } description: {
-                        Text(error.localizedDescription)
+                        Text("""
+                        Add a 5etools site, GitHub repository or folder. Then choose the books and adventures to import.
+                        """)
+                    } actions: {
+                        Button("Add Catalog…") {
+                            isAddingCatalog = true
+                        }
                     }
-                case nil:
-                    ProgressView()
+                } else if let originIndex = selectedOriginIndex {
+                    switch result {
+                    case let .success(catalog):
+                        CatalogView(catalog: catalog)
+                            .navigationTitle(originIndex.name)
+                    case let .failure(error):
+                        ContentUnavailableView {
+                            Label("This catalog can't be read", systemImage: "exclamationmark.triangle")
+                        } description: {
+                            Text(error.localizedDescription)
+                        }
+                    case nil:
+                        ProgressView()
+                    }
                 }
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                ImportBar()
             }
         }
         .task(id: selectedOriginIndex?.persistentModelID) {
