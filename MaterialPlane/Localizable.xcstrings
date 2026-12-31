@@ -18,6 +18,9 @@
         }
       }
     },
+    "%@ couldn't be imported" : {
+      "comment" : "Title of a batch of sources that failed to import, in the list of imports at the bottom of the Library window. The parameter is the names of the sources as a list, such as “Monster Manual (2025) and Player's Handbook (2024)”."
+    },
     "%@ couldn't be read. %@" : {
       "comment" : "Error shown when a file of 5etools content can't be fetched, read or decoded. The first argument is the path of the file, such as \"data/books.json\"; the second is a sentence giving the reason.",
       "localizations" : {
@@ -247,6 +250,9 @@
     "Dice can't be rolled" : {
       "comment" : "Message in the popover shown after clicking a roll in a creature's stat block, when there are no dice to roll for it."
     },
+    "Dismiss" : {
+      "comment" : "Button beside a batch of sources that failed to import, in the list of imports at the bottom of the Library window, which removes it from the list."
+    },
     "Download 5eTools?" : {
       "comment" : "Title of the dialog offering to download 5eTools content."
     },
@@ -291,6 +297,9 @@
     },
     "Imported Again" : {
       "comment" : "Heading in the sheet that confirms adding a source, over the sources already in the Library that are read again when the source is added."
+    },
+    "Importing %@" : {
+      "comment" : "Title of a batch of sources being imported, over its progress bar, in the list of imports at the bottom of the Library window. The parameter is the names of the sources as a list, such as “Monster Manual (2025) and Player's Handbook (2024)”."
     },
     "Importing Monsters" : {
       "comment" : "Title in the Activity window while creatures are imported from the downloaded 5eTools content."
@@ -422,7 +431,7 @@
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
     },
     "Stop" : {
-      "comment" : "Button beside the progress across the cover of a source being added to the Library, which stops adding it."
+      "comment" : "Button beside the progress of sources being added to the Library, across the cover of a source and in the list of imports at the bottom of the Library window, which stops adding them."
     },
     "Suggested: Core Rulebooks" : {
       "comment" : "Heading in the sheet that confirms adding a source, over the core rulebooks of the same edition that the Library lacks, each with a checkbox to add it as well."
