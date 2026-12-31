@@ -22,6 +22,15 @@ struct CatalogView: View {
     /// Longest side of a cover image as it is kept, in pixels, which is enough for the widest column at 2x.
     private static let coverPixelSize = 400
 
+    /// Whether the sources of the 5e (2014) rules are shown.
+    @AppStorage("CatalogView.showsLegacy") private var showsLegacy = true
+
+    /// Whether the sources of the 5.5e (2024) rules are shown.
+    @AppStorage("CatalogView.showsModern") private var showsModern = true
+
+    /// Whether the sources of no edition are shown.
+    @AppStorage("CatalogView.showsOther") private var showsOther = true
+
     /// Catalog to display.
     private let catalog: Catalog
 
@@ -48,7 +57,7 @@ struct CatalogView: View {
         ScrollView {
             LazyVGrid(columns: Self.columns, alignment: .leading, spacing: 20) {
                 ForEach(Source.Section.allCases, id: \.self) { section in
-                    let sources = catalog.sources(in: section)
+                    let sources = catalog.sources(in: section).filter(isShown)
                     if !sources.isEmpty {
                         Section {
                             ForEach(sources, id: \.identifier) { source in
@@ -74,8 +83,29 @@ struct CatalogView: View {
             }
             .padding()
         }
+        .toolbar {
+            ToolbarItem {
+                Menu("Filter", systemImage: "line.3.horizontal.decrease") {
+                    Toggle("5.5e (2024)", isOn: $showsModern)
+                    Toggle("5e (2014)", isOn: $showsLegacy)
+                    Toggle("Other", isOn: $showsOther)
+                }
+                .menuIndicator(.hidden)
+            }
+        }
         .sheet(item: $addingSource) { source in
             AddSourceSheet(source: source, cover: covers[source.identifier], catalog: catalog)
+        }
+    }
+
+    /// Returns whether the filter shows a source.
+    /// - Parameter source: Source of the catalog.
+    /// - Returns: `true` when the sources of its edition are shown.
+    private func isShown(_ source: Source) -> Bool {
+        switch source.edition {
+        case .legacy: showsLegacy
+        case .modern: showsModern
+        case nil: showsOther
         }
     }
 

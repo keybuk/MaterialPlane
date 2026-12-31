@@ -43,8 +43,14 @@
     "5.5e" : {
       "comment" : "Option in the Edition picker of the sidebar filter menu, for creatures from the 2024 rules."
     },
+    "5.5e (2024)" : {
+      "comment" : "Option of the filter menu of the Library window that shows the sources of the 2024 edition of the rules."
+    },
     "5e" : {
       "comment" : "Option in the Edition picker of the sidebar filter menu, for creatures from the 2014 rules."
+    },
+    "5e (2014)" : {
+      "comment" : "Option of the filter menu of the Library window that shows the sources of the 2014 edition of the rules."
     },
     "5eTools %@ is available." : {
       "comment" : "Message of the dialog offering to download 5eTools content. The argument is the name of the latest release."
@@ -260,7 +266,7 @@
       "comment" : "Title in the Activity window while creature images are extracted from the downloaded 5eTools content."
     },
     "Filter" : {
-      "comment" : "Label of the toolbar menu that filters the creatures in the sidebar."
+      "comment" : "Label of the toolbar menu that filters the creatures in the sidebar, and of the one that filters the sources of a catalog in the Library window."
     },
     "Found %@" : {
       "comment" : "Heading in the Add Catalog sheet once a catalog has been read. The argument is the name of the catalog, such as \"5etools\"."
@@ -324,6 +330,9 @@
     },
     "OK" : {
       "comment" : "Button that closes the Import Error alert."
+    },
+    "Other" : {
+      "comment" : "Option of the filter menu of the Library window that shows the sources that belong to no edition of the rules."
     },
     "Other Books" : {
       "comment" : "Heading of the section of a catalog in the Library that holds its books of other kinds, such as screens and recipe books."
