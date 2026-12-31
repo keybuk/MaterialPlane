@@ -164,7 +164,7 @@ struct DungeonAssetStageTests {
     }
 
     @Test
-    func `removeTokens(_:) keeps tokens removed separately on the same staged copy`() throws {
+    func `removeTokens(_:) stages a copy for each token removed separately`() throws {
         let (dungeon, package) = try makeSavedDungeon()
 
         let token = try #require(dungeon.tokens.values.first)
@@ -173,8 +173,10 @@ struct DungeonAssetStageTests {
         let removedTokens = dungeon.removeTokens([dungeon.tokens.keys[0]])
         let otherRemovedTokens = dungeon.removeTokens([dungeon.tokens.keys[0]])
 
-        #expect(removedTokens[0].asset == otherRemovedTokens[0].asset)
+        #expect(removedTokens[0].asset != otherRemovedTokens[0].asset)
         #expect(try Data(contentsOf: #require(removedTokens[0].asset?.url))
+            == Data(contentsOf: package.url(.assetsDir, "token~2.webp")))
+        #expect(try Data(contentsOf: #require(otherRemovedTokens[0].asset?.url))
             == Data(contentsOf: package.url(.assetsDir, "token~2.webp")))
     }
 
