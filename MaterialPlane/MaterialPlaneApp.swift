@@ -18,9 +18,7 @@ struct MaterialPlaneApp: App {
     @Environment(\.openWindow) private var openWindow
 
     /// Activities in progress, such as imports.
-    /// Whether the check for a 5etools update has been made.
     @State private var activities = Activities()
-    @State private var importChecked = false
 
     /// Batches of sources that the Library is importing.
     @State private var importProgress = ImportProgress()
@@ -38,8 +36,8 @@ struct MaterialPlaneApp: App {
 
     /// Model container for the Library: the catalogs that the user has added, and the sources imported from them.
     ///
-    /// It is a store of its own, beside that of the content imported from a release, and is in memory for previews
-    /// as that one is.
+    /// Previews run the app, so they would open the on-disk store too; that can take long enough for a preview to
+    /// time out, and previews have their own content anyway, so they get an empty in-memory store instead.
     private static let libraryContainer: ModelContainer = {
         do {
             return try ModelContainer(
@@ -54,22 +52,6 @@ struct MaterialPlaneApp: App {
             )
         } catch {
             preconditionFailure("Library model container could not be created: \(error)")
-        }
-    }()
-
-    /// Model container for imported 5etools content.
-    ///
-    /// Previews run the app, so they would open the on-disk store too; that can take long enough for a preview to
-    /// time out, and previews have their own content anyway, so they get an empty in-memory store instead.
-    private static let modelContainer: ModelContainer = {
-        do {
-            return try ModelContainer(
-                for: ContentIndex.self,
-                CreatureIndex.self,
-                configurations: ModelConfiguration(isStoredInMemoryOnly: ProcessInfo.processInfo.isRunningForPreviews),
-            )
-        } catch {
-            preconditionFailure("Model container could not be created: \(error)")
         }
     }()
 
@@ -93,8 +75,6 @@ struct MaterialPlaneApp: App {
     var body: some Scene {
         DocumentGroup { dungeon in
             DungeonMasterView(dungeon: dungeon)
-                .modelContainer(Self.libraryContainer)
-                .importTask(activities: activities, importChecked: $importChecked)
         } makeDocument: { configuration, _ in
             Dungeon(configuration: configuration, modelContainer: Self.libraryContainer)
         }
@@ -110,7 +90,7 @@ struct MaterialPlaneApp: App {
             SidebarCommands()
             ToolsCommands()
         }
-        .modelContainer(Self.modelContainer)
+        .modelContainer(Self.libraryContainer)
 
         WindowGroup(id: "player", for: Session.ID.self) { $id in
             if let id,
