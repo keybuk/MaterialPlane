@@ -25,6 +25,17 @@ struct MaterialPlaneApp: App {
     /// Batches of sources that the Library is importing.
     @State private var importProgress = ImportProgress()
 
+    /// Whether the Library had no imported sources when the app started.
+    ///
+    /// Previews run the app with an empty store, and have no use for the window.
+    private static let isLibraryEmpty: Bool = if ProcessInfo.processInfo.isRunningForPreviews {
+        false
+    } else if let count = try? libraryContainer.mainContext.fetchCount(SourceIndex.fetchDescriptorForImported()) {
+        count == 0
+    } else {
+        false
+    }
+
     /// Model container for the Library: the catalogs that the user has added, and the sources imported from them.
     ///
     /// It is a store of its own, beside that of the content imported from a release, and is in memory for previews
@@ -118,6 +129,7 @@ struct MaterialPlaneApp: App {
                 .environment(importProgress)
         }
         .defaultSize(width: 1100, height: 700)
+        .defaultLaunchBehavior(Self.isLibraryEmpty ? .presented : .automatic)
         .keyboardShortcut("L")
         .modelContainer(Self.libraryContainer)
 
