@@ -13,12 +13,6 @@
   "packages": [
     {
       "kind": "remote",
-      "repository": "https://github.com/weichsel/ZIPFoundation",
-      "version": {
-        "up-to-next-major-version": "0.9.20",
-      },
-    }, {
-      "kind": "remote",
       "repository": "https://github.com/apple/swift-collections.git",
       "version": {
         "up-to-next-major-version": "1.3.0",
@@ -110,10 +104,6 @@
         }, {
           "package": "FifthEdition",
           "product-name": "FifthEditionUI",
-          "build-phase": { "build-phase": "frameworks" },
-        }, {
-          "package": "ZIPFoundation",
-          "product-name": "ZIPFoundation",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "swift-async-algorithms",
