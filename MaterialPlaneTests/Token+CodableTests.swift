@@ -74,7 +74,7 @@ struct TokenCodableTests {
         }
         """
         let decoder = JSONDecoder()
-        decoder.userInfo[.modelContainer] = try await PreviewContentIndex.makeSharedContext()
+        decoder.userInfo[.modelContainer] = try await PreviewLibrary.makeSharedContext()
         let value = try decoder.decode(Token.self, from: #require(json.data(using: .utf8)))
 
         #expect(value.creature == Creature.preview("Goblin Warrior", source: "XMM"))
@@ -101,7 +101,7 @@ struct TokenCodableTests {
     }
 
     @Test
-    func `init(from:) with Creature that can't be decoded and no content imported`() throws {
+    func `init(from:) with Creature that can't be decoded and whose source isn't imported`() throws {
         let json = """
         {
             "position": [ 0, 0 ],
@@ -117,18 +117,24 @@ struct TokenCodableTests {
         """
         let decoder = JSONDecoder()
         decoder.userInfo[.modelContainer] = try ModelContainer(
-            for: ContentIndex.self,
-            CreatureIndex.self,
+            for: OriginIndex.self,
+            SourceIndex.self,
+            EntityIndex.self,
+            MapIndex.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true),
         )
-        #expect(throws: Token.CreatureError.self) {
+        let error = #expect(throws: Token.CreatureError.self) {
             try decoder.decode(Token.self, from: #require(json.data(using: .utf8)))
+        }
+        guard case .notImported(source: "XMM")? = error else {
+            Issue.record("\(String(describing: error)) doesn't name the source to import")
+            return
         }
     }
 
     @MainActor
     @Test
-    func `init(from:) with Creature that can't be decoded and isn't imported`() async throws {
+    func `init(from:) with Creature that can't be decoded and isn't in its imported source`() async throws {
         let json = """
         {
             "position": [ 0, 0 ],
@@ -143,9 +149,13 @@ struct TokenCodableTests {
         }
         """
         let decoder = JSONDecoder()
-        decoder.userInfo[.modelContainer] = try await PreviewContentIndex.makeSharedContext()
-        #expect(throws: Token.CreatureError.self) {
+        decoder.userInfo[.modelContainer] = try await PreviewLibrary.makeSharedContext()
+        let error = #expect(throws: Token.CreatureError.self) {
             try decoder.decode(Token.self, from: #require(json.data(using: .utf8)))
+        }
+        guard case .missing(name: "Goblin Champion", source: "XMM")? = error else {
+            Issue.record("\(String(describing: error)) doesn't name the creature that is missing")
+            return
         }
     }
 
