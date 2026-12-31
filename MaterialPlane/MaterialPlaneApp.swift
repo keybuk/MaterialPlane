@@ -55,6 +55,14 @@ struct MaterialPlaneApp: App {
         Task {
             await quartermaster.removeStaleDirectories()
         }
+
+        // Nothing reads the store of the importer that the Library replaced. It was the default store, which the
+        // Library's own never is.
+        let oldStoreURL = ModelConfiguration().url
+        Task.detached {
+            FileManager.default.removeStore(at: oldStoreURL)
+        }
+
         NotificationCenter.default.addObserver(
             forName: NSApplication.willTerminateNotification,
             object: nil,
