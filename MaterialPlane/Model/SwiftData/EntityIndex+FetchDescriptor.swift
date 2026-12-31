@@ -31,6 +31,42 @@ extension EntityIndex {
         )
     }
 
+    /// Fetch descriptor for the imported content of a kind and an edition whose name contains the text searched for,
+    /// by name.
+    ///
+    /// Content of sources imported in an older format is not returned.
+    /// - Parameters:
+    ///   - entity: Kind of content.
+    ///   - edition: Edition of the rules the content belongs to.
+    ///   - searchText: Text to search the names for, or an empty string for all of the content.
+    /// - Returns: FetchDescriptor.
+    static func fetchDescriptor(entity: Entity, edition: Edition, searchText: String) -> FetchDescriptor<EntityIndex> {
+        // Predicates can't reference static properties, so capture the format as a local value.
+        let currentFormat = SourceIndex.currentFormat
+        let entityRawValue = entity.rawValue
+        let edition: Edition? = edition
+        let importedPredicate = #Predicate<EntityIndex> {
+            $0.entityRawValue == entityRawValue && $0.edition == edition
+                && ($0.sourceIndex?.isImported ?? false) && ($0.sourceIndex?.format ?? 0) == currentFormat
+        }
+        let searchPredicate = #Predicate<EntityIndex> {
+            if !searchText.isEmpty {
+                $0.name.localizedStandardContains(searchText)
+            } else {
+                true
+            }
+        }
+        return FetchDescriptor<EntityIndex>(
+            predicate: #Predicate {
+                importedPredicate.evaluate($0) && searchPredicate.evaluate($0)
+            },
+            sortBy: [
+                .init(\.name),
+                .init(\.source),
+            ],
+        )
+    }
+
     /// Fetch descriptor for the imported content of a kind with the given name and source.
     ///
     /// Content of sources imported in an older format is not returned.
