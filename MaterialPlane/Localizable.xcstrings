@@ -32,17 +32,6 @@
         }
       }
     },
-    "%@ of %@" : {
-      "comment" : "Progress of a download in the Activity window. The first argument is the size downloaded so far, the second is the total size.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ of %2$@"
-          }
-        }
-      }
-    },
     "5.5e" : {
       "comment" : "Option in the Edition picker of the sidebar filter menu, for creatures from the 2024 rules."
     },
@@ -123,9 +112,6 @@
     },
     "^[%lld vehicle](inflect: true)" : {
       "comment" : "Number of vehicles that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
-    },
-    "Activity" : {
-      "comment" : "Title of the window showing the progress of downloads and imports."
     },
     "Actual Size" : {
       "comment" : "View menu item, and toolbar button and its help, that scales the Dungeon Master's view so the grid is at its physical size on the display."

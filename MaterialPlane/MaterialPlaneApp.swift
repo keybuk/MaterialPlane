@@ -12,14 +12,6 @@ import SwiftUI
 /// Material Plane, an in-person virtual table top.
 @main
 struct MaterialPlaneApp: App {
-    /// Action that dismisses a window.
-    /// Action that opens a window.
-    @Environment(\.dismissWindow) private var dismissWindow
-    @Environment(\.openWindow) private var openWindow
-
-    /// Activities in progress, such as imports.
-    @State private var activities = Activities()
-
     /// Batches of sources that the Library is importing.
     @State private var importProgress = ImportProgress()
 
@@ -113,30 +105,5 @@ struct MaterialPlaneApp: App {
         .defaultLaunchBehavior(Self.isLibraryEmpty ? .presented : .automatic)
         .keyboardShortcut("L")
         .modelContainer(Self.libraryContainer)
-
-        Window("Activity", id: "activity") {
-            ActivitiesView(activities: activities)
-                .windowFullScreenBehavior(.disabled)
-                .windowMinimizeBehavior(.disabled)
-                .windowResizeBehavior(.disabled)
-        }
-        .onChange(of: activities.current.isEmpty) {
-            Task {
-                if !activities.current.isEmpty {
-                    openWindow(id: "activity")
-                } else {
-                    // To prevent unsightly bouncing, don't close immediately in case a new activity is added.
-                    try? await Task.sleep(for: .seconds(0.5))
-                    if activities.current.isEmpty {
-                        dismissWindow(id: "activity")
-                    }
-                }
-            }
-        }
-        .defaultPosition(.topLeading)
-        .windowLevel(.floating)
-        .windowManagerRole(.associated)
-        .windowResizability(.contentSize)
-        .restorationBehavior(.disabled)
     }
 }
