@@ -186,7 +186,7 @@
       "comment" : "Toolbar help for the Effect tool, and label of the toolbar picker that chooses the shape of the area of effect."
     },
     "Cancel" : {
-      "comment" : "Button that closes a sheet without changing anything: the Add Catalog sheet, and the sheets that confirm adding or removing a source."
+      "comment" : "Button that closes a sheet without changing anything: the Add Catalog sheet, and the sheets that confirm adding or removing a source, or removing a catalog."
     },
     "Catalogs" : {
       "comment" : "Heading in the sidebar of the Library window, above the catalogs that have been added."
@@ -281,6 +281,9 @@
     "Move" : {
       "comment" : "Undo action name for moving the selected tokens."
     },
+    "No sources have been added from this catalog." : {
+      "comment" : "Text of the sheet that confirms removing a catalog from the Library, when no source is removed with it."
+    },
     "Not in this catalog" : {
       "comment" : "Shown beside a required source in the sheet that confirms adding a source, when the Library lacks it and the catalog doesn't offer it."
     },
@@ -309,10 +312,16 @@
       "comment" : "Accessibility label of the cover of a source that has been added to the Library, which is the button that asks to remove it. The placeholder is the name of the book or adventure."
     },
     "Remove %@?" : {
-      "comment" : "Title of the sheet that confirms removing a source from the Library. The placeholder is the name of the book or adventure."
+      "comment" : "Title of the sheet that confirms removing a source or a catalog from the Library. The placeholder is the name of the book or adventure, or of the catalog."
     },
     "Remove ^[%lld Source](inflect: true)" : {
       "comment" : "Button in the sheet that confirms removing a source, when removing it removes more than one source from the Library. The noun agrees with the number."
+    },
+    "Remove Catalog" : {
+      "comment" : "Button in the sheet that confirms removing a catalog from the Library, when no source is removed with it."
+    },
+    "Remove Catalog and ^[%lld Source](inflect: true)" : {
+      "comment" : "Button in the sheet that confirms removing a catalog from the Library, when sources are removed with it. The noun agrees with the number."
     },
     "Remove Maps" : {
       "comment" : "Undo action name for removing maps."
@@ -400,8 +409,14 @@
     "The source %@ isn't in the Library. Import it, then open the dungeon again." : {
       "comment" : "Error message shown when a dungeon can't be opened because its creatures need a source that hasn't been imported into the Library. The argument is the identifier of the source, such as XMM."
     },
+    "The sources added from it are removed from your Library, with any that require them or were only added for them. Dungeons keep the creatures already added to them." : {
+      "comment" : "Text of the sheet that confirms removing a catalog from the Library, above the list of the sources that are removed with it."
+    },
     "This catalog can't be read" : {
       "comment" : "Heading shown in the Add Catalog sheet, and in the Library window for a catalog that is selected, when the catalog can't be read. The reason follows it."
+    },
+    "This catalog can't be removed" : {
+      "comment" : "Heading of the box that gives the error in the sheet that confirms removing a catalog from the Library."
     },
     "This isn't the address of a 5etools site or GitHub repository, or the path of a folder." : {
       "comment" : "Error shown in the Add Catalog sheet when what was typed as the location of a catalog can't be understood."
