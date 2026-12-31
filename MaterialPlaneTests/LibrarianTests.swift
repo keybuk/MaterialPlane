@@ -25,6 +25,11 @@ struct LibrarianTests {
                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
     }
 
+    /// Returns a curator that keeps no artwork, for the tests that remove sources that have none.
+    private static func curator() -> Curator {
+        Curator(directory: URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory))
+    }
+
     @Test
     func `detached(modelContainer:) creates a librarian of the store`() async throws {
         let modelContainer = try Self.modelContainer()
@@ -274,7 +279,7 @@ struct LibrarianTests {
     }
 
     @Test
-    func `remove(_:) removes an imported source and its content`() async throws {
+    func `remove(_:artworkIn:) removes an imported source and its content`() async throws {
         let modelContainer = try Self.modelContainer()
         let librarian = Librarian(modelContainer: modelContainer)
 
@@ -289,7 +294,7 @@ struct LibrarianTests {
         try await librarian.stage([Creature.preview("Goblin Warrior", source: "XMM")], entity: .creature, for: sourceID)
         try await librarian.commit([sourceID])
 
-        _ = try await librarian.remove("XMM")
+        try await librarian.remove(["XMM"], artworkIn: Self.curator())
 
         let modelContext = ModelContext(modelContainer)
         #expect(try modelContext.fetchCount(FetchDescriptor<SourceIndex>()) == 0)
@@ -298,7 +303,65 @@ struct LibrarianTests {
     }
 
     @Test
-    func `remove(_:) returns the artwork that no other source has`() async throws {
+    func `remove(_:artworkIn:) removes the sources that require a source with it`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        let xmmID = try await librarian.stage(
+            Self.xmm,
+            version: nil,
+            isRequired: false,
+            requirements: ["XPHB"],
+            from: originID,
+        )
+        let xphbID = try await librarian.stage(
+            Source(name: "Player's Handbook (2024)", identifier: "XPHB", kind: .book(.core)),
+            version: nil,
+            isRequired: true,
+            requirements: [],
+            from: originID,
+        )
+        let mmID = try await librarian.stage(Self.mm, version: nil, isRequired: false, requirements: [], from: originID)
+        try await librarian.commit([xmmID, xphbID, mmID])
+
+        try await librarian.remove(["XPHB"], artworkIn: Self.curator())
+
+        let modelContext = ModelContext(modelContainer)
+        #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.identifier) == ["MM"])
+    }
+
+    @Test
+    func `remove(_:artworkIn:) removes the sources that only a source requires with it`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        let adventureID = try await librarian.stage(
+            Source(name: "Tales from the Yawning Portal", identifier: "TftYP", kind: .other),
+            version: nil,
+            isRequired: false,
+            requirements: ["MM", "VGM"],
+            from: originID,
+        )
+        let mmID = try await librarian.stage(Self.mm, version: nil, isRequired: true, requirements: [], from: originID)
+        let vgmID = try await librarian.stage(
+            Source(name: "Volo's Guide to Monsters", identifier: "VGM", kind: .book(.supplement)),
+            version: nil,
+            isRequired: true,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.commit([adventureID, mmID, vgmID])
+
+        try await librarian.remove(["TftYP"], artworkIn: Self.curator())
+
+        let modelContext = ModelContext(modelContainer)
+        #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.identifier) == ["MM"])
+    }
+
+    @Test
+    func `remove(_:artworkIn:) removes the artwork that no other source has`() async throws {
         let modelContainer = try Self.modelContainer()
         let librarian = Librarian(modelContainer: modelContainer)
 
@@ -335,15 +398,39 @@ struct LibrarianTests {
         )
         try await librarian.stage(artworkAt: ["bestiary/tokens/XMM/Goblin Warrior.webp"], for: stagedID)
 
-        let artworkPaths = try await librarian.remove("XMM")
-        #expect(artworkPaths == ["covers/XMM.webp"])
+        // The artwork of both is kept.
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let paths = [
+            "covers/XMM.webp",
+            "bestiary/tokens/XMM/Goblin Warrior.webp",
+            "bestiary/tokens/MM/Goblin.webp",
+            "covers/MM.webp",
+        ]
+        for path in paths {
+            let fileURL = directory.appending(path: path, directoryHint: .notDirectory)
+            try FileManager.default.createDirectory(
+                at: fileURL.deletingLastPathComponent(),
+                withIntermediateDirectories: true,
+            )
+            try Data("image".utf8).write(to: fileURL)
+        }
+        let curator = Curator(directory: directory)
 
-        let lastPaths = try await librarian.remove("MM")
-        #expect(lastPaths == ["bestiary/tokens/MM/Goblin.webp", "covers/MM.webp"])
+        try await librarian.remove(["XMM"], artworkIn: curator)
+        #expect(await !curator.hasFile(at: "covers/XMM.webp"))
+        #expect(await curator.hasFile(at: "bestiary/tokens/XMM/Goblin Warrior.webp"))
+        #expect(await curator.hasFile(at: "bestiary/tokens/MM/Goblin.webp"))
+        #expect(await curator.hasFile(at: "covers/MM.webp"))
+
+        try await librarian.remove(["MM"], artworkIn: curator)
+        #expect(await !curator.hasFile(at: "bestiary/tokens/MM/Goblin.webp"))
+        #expect(await !curator.hasFile(at: "covers/MM.webp"))
+        #expect(await curator.hasFile(at: "bestiary/tokens/XMM/Goblin Warrior.webp"))
     }
 
     @Test
-    func `remove(_:) removes the maps of a source`() async throws {
+    func `remove(_:artworkIn:) removes the maps of a source`() async throws {
         let modelContainer = try Self.modelContainer()
         let librarian = Librarian(modelContainer: modelContainer)
 
@@ -358,13 +445,13 @@ struct LibrarianTests {
         try await librarian.stage([MapIndexTests.map], chapter: 0, of: "XMM", for: sourceID)
         try await librarian.commit([sourceID])
 
-        _ = try await librarian.remove("XMM")
+        try await librarian.remove(["XMM"], artworkIn: Self.curator())
 
         #expect(try ModelContext(modelContainer).fetchCount(FetchDescriptor<MapIndex>()) == 0)
     }
 
     @Test
-    func `remove(_:) removes the magic items made from the mundane items of a source`() async throws {
+    func `remove(_:artworkIn:) removes the magic items made from the mundane items of a source`() async throws {
         let modelContainer = try Self.modelContainer()
         let librarian = Librarian(modelContainer: modelContainer)
 
@@ -392,7 +479,7 @@ struct LibrarianTests {
         try await librarian.stage([flameTongue, magicLongsword], entity: .item, for: dmgID)
         try await librarian.commit([phbID, dmgID])
 
-        _ = try await librarian.remove("PHB")
+        try await librarian.remove(["PHB"], artworkIn: Self.curator())
 
         let modelContext = ModelContext(modelContainer)
         #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.identifier) == ["DMG"])
@@ -464,10 +551,11 @@ struct LibrarianTests {
     }
 
     @Test
-    func `dependents(of:) is the imported sources that require a source`() async throws {
+    func `sourcesRemoved(with:) has the imported sources that require a source, or one that does`() async throws {
         let modelContainer = try Self.modelContainer()
         let librarian = Librarian(modelContainer: modelContainer)
 
+        // The adventure requires a source that requires the rulebook.
         let originID = try await librarian.index(of: Self.origin)
         let xmmID = try await librarian.stage(
             Self.xmm,
@@ -476,11 +564,237 @@ struct LibrarianTests {
             requirements: ["XPHB"],
             from: originID,
         )
+        let adventureID = try await librarian.stage(
+            Source(name: "Dragon Delves", identifier: "DrDe", kind: .other),
+            version: nil,
+            isRequired: false,
+            requirements: ["XMM"],
+            from: originID,
+        )
         let mmID = try await librarian.stage(Self.mm, version: nil, isRequired: false, requirements: [], from: originID)
-        try await librarian.commit([xmmID, mmID])
+        try await librarian.commit([xmmID, adventureID, mmID])
 
-        #expect(try await librarian.dependents(of: "XPHB") == ["XMM"])
-        #expect(try await librarian.dependents(of: "XMM").isEmpty)
+        #expect(try await librarian.sourcesRemoved(with: ["XPHB"]) == ["XMM", "DrDe"])
+        #expect(try await librarian.sourcesRemoved(with: ["XMM", "MM"]) == ["DrDe"])
+        #expect(try await librarian.sourcesRemoved(with: ["DrDe"]).isEmpty)
+    }
+
+    @Test
+    func `sourcesRemoved(with:) has the sources that only those removed require`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        // The adventure requires a supplement that requires another, and a second adventure requires a third.
+        let originID = try await librarian.index(of: Self.origin)
+        let adventureID = try await librarian.stage(
+            Source(name: "Tales from the Yawning Portal", identifier: "TftYP", kind: .other),
+            version: nil,
+            isRequired: false,
+            requirements: ["VGM"],
+            from: originID,
+        )
+        let vgmID = try await librarian.stage(
+            Source(name: "Volo's Guide to Monsters", identifier: "VGM", kind: .book(.supplement)),
+            version: nil,
+            isRequired: true,
+            requirements: ["MTF"],
+            from: originID,
+        )
+        let mtfID = try await librarian.stage(
+            Source(name: "Mordenkainen's Tome of Foes", identifier: "MTF", kind: .book(.supplement)),
+            version: nil,
+            isRequired: true,
+            requirements: [],
+            from: originID,
+        )
+        let otherAdventureID = try await librarian.stage(
+            Source(name: "Dragon Delves", identifier: "DrDe", kind: .other),
+            version: nil,
+            isRequired: false,
+            requirements: ["XGE"],
+            from: originID,
+        )
+        let xgeID = try await librarian.stage(
+            Source(name: "Xanathar's Guide to Everything", identifier: "XGE", kind: .book(.supplement)),
+            version: nil,
+            isRequired: true,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.commit([adventureID, vgmID, mtfID, otherAdventureID, xgeID])
+
+        #expect(try await librarian.sourcesRemoved(with: ["TftYP"]) == ["VGM", "MTF"])
+    }
+
+    @Test
+    func `sourcesRemoved(with:) leaves a source that another still requires`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        let adventureID = try await librarian.stage(
+            Source(name: "Tales from the Yawning Portal", identifier: "TftYP", kind: .other),
+            version: nil,
+            isRequired: false,
+            requirements: ["VGM"],
+            from: originID,
+        )
+        let otherAdventureID = try await librarian.stage(
+            Source(name: "Dragon Delves", identifier: "DrDe", kind: .other),
+            version: nil,
+            isRequired: false,
+            requirements: ["VGM"],
+            from: originID,
+        )
+        let vgmID = try await librarian.stage(
+            Source(name: "Volo's Guide to Monsters", identifier: "VGM", kind: .book(.supplement)),
+            version: nil,
+            isRequired: true,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.commit([adventureID, otherAdventureID, vgmID])
+
+        #expect(try await librarian.sourcesRemoved(with: ["TftYP"]).isEmpty)
+        #expect(try await librarian.sourcesRemoved(with: ["TftYP", "DrDe"]) == ["VGM"])
+    }
+
+    @Test
+    func `sourcesRemoved(with:) leaves a core rulebook, and a source the user chose`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        // The adventure requires a core rulebook that was imported for it, and a supplement that the user chose.
+        let originID = try await librarian.index(of: Self.origin)
+        let adventureID = try await librarian.stage(
+            Source(name: "Tales from the Yawning Portal", identifier: "TftYP", kind: .other),
+            version: nil,
+            isRequired: false,
+            requirements: ["MM", "VGM"],
+            from: originID,
+        )
+        let mmID = try await librarian.stage(Self.mm, version: nil, isRequired: true, requirements: [], from: originID)
+        let vgmID = try await librarian.stage(
+            Source(name: "Volo's Guide to Monsters", identifier: "VGM", kind: .book(.supplement)),
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.commit([adventureID, mmID, vgmID])
+
+        #expect(try await librarian.sourcesRemoved(with: ["TftYP"]).isEmpty)
+    }
+
+    @Test
+    func `unusedCoreRulebooks(without:) has the core rulebooks of an edition with no other source left`()
+        async throws
+    {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        let sources = [
+            Source(name: "Monster Manual (2014)", identifier: "MM", kind: .book(.core), edition: .legacy),
+            Source(name: "Player's Handbook (2014)", identifier: "PHB", kind: .book(.core), edition: .legacy),
+            Source(name: "Volo's Guide to Monsters", identifier: "VGM", kind: .book(.supplement), edition: .legacy),
+            Source(name: "Monster Manual (2025)", identifier: "XMM", kind: .book(.core), edition: .modern),
+            Source(name: "Dragon Delves", identifier: "DrDe", kind: .other, edition: .modern),
+        ]
+        var sourceIDs = [PersistentIdentifier]()
+        for source in sources {
+            try await sourceIDs.append(
+                librarian.stage(source, version: nil, isRequired: false, requirements: [], from: originID),
+            )
+        }
+        try await librarian.commit(sourceIDs)
+
+        #expect(try await librarian.unusedCoreRulebooks(without: ["VGM"]) == ["MM", "PHB"])
+        #expect(try await librarian.unusedCoreRulebooks(without: ["VGM", "DrDe"]) == ["MM", "PHB", "XMM"])
+        #expect(try await librarian.unusedCoreRulebooks(without: ["MM", "VGM"]) == ["PHB"])
+    }
+
+    @Test
+    func `unusedCoreRulebooks(without:) leaves core rulebooks that a source left uses`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        // One supplement of the edition is left, and a source of no edition requires a rulebook of the other.
+        let originID = try await librarian.index(of: Self.origin)
+        let mmID = try await librarian.stage(
+            Source(name: "Monster Manual (2014)", identifier: "MM", kind: .book(.core), edition: .legacy),
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        let vgmID = try await librarian.stage(
+            Source(name: "Volo's Guide to Monsters", identifier: "VGM", kind: .book(.supplement), edition: .legacy),
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        let mtfID = try await librarian.stage(
+            Source(name: "Mordenkainen's Tome of Foes", identifier: "MTF", kind: .book(.supplement), edition: .legacy),
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        let xmmID = try await librarian.stage(
+            Source(name: "Monster Manual (2025)", identifier: "XMM", kind: .book(.core), edition: .modern),
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        let adventureID = try await librarian.stage(
+            Source(name: "Dragon Delves", identifier: "DrDe", kind: .other, edition: .modern),
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        let homebrewID = try await librarian.stage(
+            Source(name: "Homebrew Bestiary", identifier: "HB", kind: .other),
+            version: nil,
+            isRequired: false,
+            requirements: ["XMM"],
+            from: originID,
+        )
+        try await librarian.commit([mmID, vgmID, mtfID, xmmID, adventureID, homebrewID])
+
+        #expect(try await librarian.unusedCoreRulebooks(without: ["VGM"]).isEmpty)
+        #expect(try await librarian.unusedCoreRulebooks(without: ["DrDe"]).isEmpty)
+        #expect(try await librarian.unusedCoreRulebooks(without: ["DrDe", "HB"]) == ["XMM"])
+    }
+
+    @Test
+    func `unusedCoreRulebooks(without:) leaves the core rulebooks of an edition nothing is removed from`()
+        async throws
+    {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        let mmID = try await librarian.stage(
+            Source(name: "Monster Manual (2014)", identifier: "MM", kind: .book(.core), edition: .legacy),
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        let adventureID = try await librarian.stage(
+            Source(name: "Dragon Delves", identifier: "DrDe", kind: .other, edition: .modern),
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.commit([mmID, adventureID])
+
+        #expect(try await librarian.unusedCoreRulebooks(without: ["DrDe"]).isEmpty)
     }
 
     @Test

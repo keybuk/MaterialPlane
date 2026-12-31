@@ -169,8 +169,9 @@ updates), then commits the final change to the model.
       batch imports, with the sources they require, and `Importer` runs it: it stages each source with the content
       of its containers and the maps in the text of its books and adventures through `Librarian`, and commits the
       batch or discards it. `Curator` keeps the artwork of imported sources, such as tokens and covers, staging the
-      files of a batch until it commits. Each source records the paths of its artwork, and `Importer` removes a
-      source with the artwork that no other source has.
+      files of a batch until it commits. Each source records the paths of its artwork, and `Librarian` removes a
+      source with the sources that require it, the sources imported only because it required them, and the artwork
+      that no other source has.
     - `GitHub/`: the releases of a GitHub repository. `State/`: SwiftUI state (`Editor`, `ImportProgress`, `Session`).
     - `SwiftData/`: the store of imported FifthEdition data, `OriginIndex`, `SourceIndex`, `EntityIndex` and
       `MapIndex`, written only by `Librarian`. The Library window (`LibraryView`) shows it, with the batches being

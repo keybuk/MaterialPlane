@@ -810,18 +810,4 @@ struct ImporterTests {
         #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForStaged()).isEmpty)
         #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).isEmpty)
     }
-
-    @Test
-    func `remove(_:) removes a source and its artwork`() async throws {
-        defer { try? FileManager.default.removeItem(at: folderURL) }
-        let importer = importer()
-        try await importer.run(Manifest(sources: ["XMM"]), progress: progress())
-
-        try await importer.remove("XMM")
-
-        #expect(try ModelContext(modelContainer).fetchCount(FetchDescriptor<SourceIndex>()) == 0)
-        for path in Self.images.keys {
-            #expect(!FileManager.default.fileExists(atPath: artworkURL.appending(path: path).filePath))
-        }
-    }
 }
