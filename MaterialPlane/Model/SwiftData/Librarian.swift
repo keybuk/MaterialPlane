@@ -170,43 +170,20 @@ final actor Librarian {
         try modelContext.save()
     }
 
-    /// Removes an imported source and its content.
+    /// Removes imported sources and their content, with the artwork that no other source has.
     ///
-    /// The magic items that other sources made from its mundane items are removed with them. Content that other
-    /// sources copied from it is kept, since each copy is whole.
-    /// - Parameter identifier: Source identifier.
-    /// - Returns: Paths of the artwork of the source that no other source has, to remove with it.
-    /// - Throws: An error when the store can't be read or saved.
-    func remove(_ identifier: String) throws -> Set<String> {
-        let sourceIndexes = try modelContext.fetch(SourceIndex.fetchDescriptorForImported(identifier: identifier))
-        let artworkPaths = sourceIndexes.reduce(into: Set<String>()) { $0.formUnion($1.artworkPaths) }
-
-        // Only an item that a magic variant made is removed, not one printed as the magic form of a mundane item.
-        let baseItems = Set(
-            sourceIndexes.flatMap(\.entityIndexes).filter { $0.entity == .baseItem }
-                .map { UID($0.name, source: $0.source) },
-        )
-        if !baseItems.isEmpty {
-            for entityIndex in try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .item)) {
-                // An item that can't be read is left for its own source to remove.
-                if let item = try? entityIndex.content(as: Item.self),
-                   let baseItem = item.classification?.baseItem,
-                   item.magicVariant != nil, baseItems.contains(baseItem)
-                {
-                    modelContext.delete(entityIndex)
-                }
-            }
-        }
-
-        for sourceIndex in sourceIndexes {
-            modelContext.delete(sourceIndex)
-        }
+    /// The sources that require any of those removed are removed with them, and so are the sources that were
+    /// imported only because those removed require them; ``sourcesRemoved(with:)`` says which they are. The magic
+    /// items that other sources made from the mundane items of those removed go too.
+    /// - Parameters:
+    ///   - identifiers: Source identifiers.
+    ///   - curator: Keeper of the artwork of imported sources.
+    /// - Throws: An error when the store can't be read or saved. Nothing is removed then.
+    func remove(_ identifiers: Set<String>, artworkIn curator: Curator) async throws {
+        let artworkPaths = try delete(identifiers)
         try modelContext.save()
 
-        // A source that is staged has the artwork that it records too, once its batch commits.
-        return try modelContext.fetch(FetchDescriptor<SourceIndex>()).reduce(into: artworkPaths) {
-            $0.subtract($1.artworkPaths)
-        }
+        await curator.remove(at: artworkPaths)
     }
 
     /// Returns which of the given sources are imported, and have no update in a catalog.
@@ -258,15 +235,70 @@ final actor Librarian {
             .map { try $0.content(as: type) }
     }
 
-    /// Returns the imported sources that require a source, to warn of before it is removed.
-    /// - Parameter identifier: Source identifier.
-    /// - Returns: Identifiers of the imported sources whose requirements name it, sorted.
+    /// Returns the imported sources that are removed with the given sources.
+    ///
+    /// A source can't be kept without those it requires, so the sources that require any of those removed go with
+    /// them. A source that was imported only because another requires it goes too, once none of the sources that
+    /// are left requires it. A core rulebook is always kept.
+    /// - Parameter identifiers: Source identifiers.
+    /// - Returns: Identifiers of the other imported sources that are removed with them.
     /// - Throws: An error when the store can't be read.
-    func dependents(of identifier: String) throws -> [String] {
-        try modelContext.fetch(SourceIndex.fetchDescriptorForImported())
-            .filter { $0.requirements.contains(identifier) }
-            .map(\.identifier)
-            .sorted()
+    func sourcesRemoved(with identifiers: Set<String>) throws -> Set<String> {
+        let sourceIndexes = try modelContext.fetch(SourceIndex.fetchDescriptorForImported())
+
+        // Each round finds the sources that require those of the round before, until a round finds none.
+        var removedSources = identifiers
+        var requiredSources = identifiers
+        while !requiredSources.isEmpty {
+            requiredSources = Set(
+                sourceIndexes.filter { !requiredSources.isDisjoint(with: $0.requirements) }.map(\.identifier),
+            ).subtracting(removedSources)
+            removedSources.formUnion(requiredSources)
+        }
+
+        // Each round finds the sources that only those removed so far require, until a round finds none.
+        var unrequiredSources: Set<String>
+        repeat {
+            let removedRequirements = sourceIndexes.filter { removedSources.contains($0.identifier) }
+                .reduce(into: Set<String>()) { $0.formUnion($1.requirements) }
+            let requirements = sourceIndexes.filter { !removedSources.contains($0.identifier) }
+                .reduce(into: Set<String>()) { $0.formUnion($1.requirements) }
+            unrequiredSources = Set(
+                sourceIndexes
+                    .filter { $0.isRequired && (try? $0.source.kind) != .book(.core) }
+                    .map(\.identifier),
+            ).intersection(removedRequirements).subtracting(requirements).subtracting(removedSources)
+            removedSources.formUnion(unrequiredSources)
+        } while !unrequiredSources.isEmpty
+
+        return removedSources.subtracting(identifiers)
+    }
+
+    /// Returns the imported core rulebooks that nothing is left to use once sources are removed.
+    ///
+    /// The core rulebooks of an edition are unused when one of the sources removed is of that edition, and of the
+    /// sources that are left, none but those rulebooks is of that edition or requires one of them. They are kept
+    /// all the same, so a view can suggest removing them too.
+    /// - Parameter identifiers: Identifiers of all the sources that are removed.
+    /// - Returns: Identifiers of the core rulebooks that are left unused.
+    /// - Throws: An error when the store can't be read.
+    func unusedCoreRulebooks(without identifiers: Set<String>) throws -> Set<String> {
+        let importedIndexes = try modelContext.fetch(SourceIndex.fetchDescriptorForImported())
+        let removedEditions = Set(
+            importedIndexes.filter { identifiers.contains($0.identifier) }.compactMap { try? $0.source.edition },
+        )
+        let sourceIndexes = importedIndexes.filter { !identifiers.contains($0.identifier) }
+
+        return Set(removedEditions.flatMap { edition -> Set<String> in
+            let coreRulebooks = Set(
+                sourceIndexes
+                    .filter { (try? $0.source.kind) == .book(.core) && (try? $0.source.edition) == edition }
+                    .map(\.identifier),
+            )
+            let isUsed = sourceIndexes.filter { !coreRulebooks.contains($0.identifier) }
+                .contains { (try? $0.source.edition) == edition || !coreRulebooks.isDisjoint(with: $0.requirements) }
+            return isUsed ? [] : coreRulebooks
+        })
     }
 
     /// Returns the sources imported from an origin that require any of the given sources, to read again with them.
@@ -310,6 +342,48 @@ final actor Librarian {
         try modelContext.fetch(SourceIndex.fetchDescriptorForImported())
             .filter { identifiers.contains($0.identifier) }
             .reduce(into: [:]) { $0[$1.identifier] = Set($1.requirements) }
+    }
+
+    /// Deletes imported sources and their content, with the sources that are removed with them, for the caller to
+    /// save.
+    ///
+    /// The magic items that other sources made from their mundane items are deleted with them. Content that other
+    /// sources copied from them is deleted too, since the sources that hold it require them.
+    /// - Parameter identifiers: Source identifiers.
+    /// - Returns: Paths of the artwork of the sources that no other source has, to remove with them.
+    /// - Throws: An error when the store can't be read.
+    private func delete(_ identifiers: Set<String>) throws -> Set<String> {
+        let identifiers = try identifiers.union(sourcesRemoved(with: identifiers))
+        let sourceIndexes = try modelContext.fetch(SourceIndex.fetchDescriptorForImported())
+            .filter { identifiers.contains($0.identifier) }
+        let sourceIDs = Set(sourceIndexes.map(\.persistentModelID))
+
+        // Only an item that a magic variant made is removed, not one printed as the magic form of a mundane item.
+        let baseItems = Set(
+            sourceIndexes.flatMap(\.entityIndexes).filter { $0.entity == .baseItem }
+                .map { UID($0.name, source: $0.source) },
+        )
+        if !baseItems.isEmpty {
+            for entityIndex in try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .item)) {
+                // An item that can't be read is left for its own source to remove.
+                if let item = try? entityIndex.content(as: Item.self),
+                   let baseItem = item.classification?.baseItem,
+                   item.magicVariant != nil, baseItems.contains(baseItem)
+                {
+                    modelContext.delete(entityIndex)
+                }
+            }
+        }
+
+        // A source that is staged has the artwork that it records too, once its batch commits.
+        let artworkPaths = sourceIndexes.reduce(into: Set<String>()) { $0.formUnion($1.artworkPaths) }
+        let otherIndexes = try modelContext.fetch(FetchDescriptor<SourceIndex>())
+            .filter { !sourceIDs.contains($0.persistentModelID) }
+
+        for sourceIndex in sourceIndexes {
+            modelContext.delete(sourceIndex)
+        }
+        return otherIndexes.reduce(into: artworkPaths) { $0.subtract($1.artworkPaths) }
     }
 
     /// Returns the model with an identifier.
