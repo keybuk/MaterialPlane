@@ -487,6 +487,113 @@ struct LibrarianTests {
     }
 
     @Test
+    func `removeOrigin(_:artworkIn:) removes an origin with its sources, staged or imported`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        let xmmID = try await librarian.stage(
+            Self.xmm,
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.stage([Creature.preview("Goblin Warrior", source: "XMM")], entity: .creature, for: xmmID)
+        try await librarian.commit([xmmID])
+        _ = try await librarian.stage(Self.mm, version: nil, isRequired: false, requirements: [], from: originID)
+
+        try await librarian.removeOrigin(originID, artworkIn: Self.curator())
+
+        let modelContext = ModelContext(modelContainer)
+        #expect(try modelContext.fetchCount(FetchDescriptor<OriginIndex>()) == 0)
+        #expect(try modelContext.fetchCount(FetchDescriptor<SourceIndex>()) == 0)
+        #expect(try modelContext.fetchCount(FetchDescriptor<EntityIndex>()) == 0)
+    }
+
+    @Test
+    func `removeOrigin(_:artworkIn:) removes the sources of other origins that require its sources`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        // One source of the other origin requires a source of the origin, and one doesn't.
+        let originID = try await librarian.index(of: Self.origin)
+        let otherOriginID = try await librarian.index(of: .site(URL(filePath: "/other")))
+        let xphbID = try await librarian.stage(
+            Source(name: "Player's Handbook (2024)", identifier: "XPHB", kind: .book(.core)),
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        let xmmID = try await librarian.stage(
+            Self.xmm,
+            version: nil,
+            isRequired: false,
+            requirements: ["XPHB"],
+            from: otherOriginID,
+        )
+        let mmID = try await librarian.stage(
+            Self.mm,
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: otherOriginID,
+        )
+        try await librarian.commit([xphbID, xmmID, mmID])
+
+        try await librarian.removeOrigin(originID, artworkIn: Self.curator())
+
+        let modelContext = ModelContext(modelContainer)
+        #expect(try modelContext.fetchCount(FetchDescriptor<OriginIndex>()) == 1)
+        #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.identifier) == ["MM"])
+    }
+
+    @Test
+    func `removeOrigin(_:artworkIn:) removes the artwork of its sources`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        let xmmID = try await librarian.stage(
+            Self.xmm,
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.stage(artworkAt: ["covers/XMM.webp"], for: xmmID)
+        try await librarian.commit([xmmID])
+
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let fileURL = directory.appending(path: "covers/XMM.webp", directoryHint: .notDirectory)
+        try FileManager.default.createDirectory(
+            at: fileURL.deletingLastPathComponent(),
+            withIntermediateDirectories: true,
+        )
+        try Data("image".utf8).write(to: fileURL)
+        let curator = Curator(directory: directory)
+
+        try await librarian.removeOrigin(originID, artworkIn: curator)
+
+        #expect(await !curator.hasFile(at: "covers/XMM.webp"))
+    }
+
+    @Test
+    func `removeOrigin(_:artworkIn:) throws for an origin that isn't in the store`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        let originID = try await librarian.index(of: Self.origin)
+        try await librarian.removeOrigin(originID, artworkIn: Self.curator())
+
+        await #expect(throws: LibrarianError.self) {
+            try await librarian.removeOrigin(originID, artworkIn: Self.curator())
+        }
+    }
+
+    @Test
     func `currentSources(among:at:from:) is the imported sources with no update`() async throws {
         let librarian = try Librarian(modelContainer: Self.modelContainer())
 
@@ -684,6 +791,50 @@ struct LibrarianTests {
         try await librarian.commit([adventureID, mmID, vgmID])
 
         #expect(try await librarian.sourcesRemoved(with: ["TftYP"]).isEmpty)
+    }
+
+    @Test
+    func `sourcesRemoved(withOrigin:) has its imported sources, and those of other origins that go with them`()
+        async throws
+    {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+
+        // One source of the other origin requires a source of the origin, and one doesn't.
+        let originID = try await librarian.index(of: Self.origin)
+        let otherOriginID = try await librarian.index(of: .site(URL(filePath: "/other")))
+        let xphbID = try await librarian.stage(
+            Source(name: "Player's Handbook (2024)", identifier: "XPHB", kind: .book(.core)),
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        let xmmID = try await librarian.stage(
+            Self.xmm,
+            version: nil,
+            isRequired: false,
+            requirements: ["XPHB"],
+            from: otherOriginID,
+        )
+        let mmID = try await librarian.stage(
+            Self.mm,
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: otherOriginID,
+        )
+        try await librarian.commit([xphbID, xmmID, mmID])
+        _ = try await librarian.stage(
+            Source(name: "Dragon Delves", identifier: "DrDe", kind: .other),
+            version: nil,
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+
+        #expect(try await librarian.sourcesRemoved(withOrigin: originID) == ["XPHB", "XMM"])
+        #expect(try await librarian.sourcesRemoved(withOrigin: otherOriginID) == ["XMM", "MM"])
     }
 
     @Test
