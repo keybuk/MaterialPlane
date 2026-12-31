@@ -43,6 +43,9 @@ struct CatalogView: View {
     /// Cover images that have been fetched, by source identifier.
     @State private var covers: [String: Image] = [:]
 
+    /// Source that the user is asked to confirm removing, or `nil` when none is.
+    @State private var removingSource: Source?
+
     /// Text that the names of the sources shown contain, or empty to show them all.
     @State private var searchText = ""
 
@@ -69,6 +72,7 @@ struct CatalogView: View {
                                     cover: covers[source.identifier],
                                     status: status(of: source),
                                     add: { addingSource = source },
+                                    remove: { removingSource = source },
                                     stop: { stop(source) },
                                 )
                                 .task {
@@ -104,6 +108,9 @@ struct CatalogView: View {
         }
         .sheet(item: $addingSource) { source in
             AddSourceSheet(source: source, cover: covers[source.identifier], catalog: catalog)
+        }
+        .sheet(item: $removingSource) { source in
+            RemoveSourceSheet(source: source)
         }
     }
 
