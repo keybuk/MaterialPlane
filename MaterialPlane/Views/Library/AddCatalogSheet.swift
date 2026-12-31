@@ -19,6 +19,9 @@ struct AddCatalogSheet: View {
     /// Model context of the store that the catalog is added to.
     @Environment(\.modelContext) private var modelContext
 
+    /// Width and height of the 5etools icon beside the details of the catalog that was found.
+    private static let iconSize: CGFloat = 56
+
     /// Pause in typing after which the catalog at the address is read.
     private static let typingPause = Duration.milliseconds(500)
 
@@ -65,15 +68,21 @@ struct AddCatalogSheet: View {
             switch result {
             case let .success(catalog):
                 GroupBox {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Label("Found \(catalog.origin.name)", systemImage: "checkmark.circle.fill")
-                            .font(.headline)
+                    HStack(spacing: 12) {
+                        Image(decorative: "5eIcon")
+                            .resizable()
+                            .frame(width: Self.iconSize, height: Self.iconSize)
 
-                        if let version = catalog.version {
-                            Text("Version \(version)")
+                        VStack(alignment: .leading, spacing: 4) {
+                            Label("Found \(catalog.origin.name)", systemImage: "checkmark.circle.fill")
+                                .font(.headline)
+
+                            if let version = catalog.version {
+                                Text("Version \(version)")
+                            }
+
+                            Text("^[\(catalog.sources.count) source](inflect: true)")
                         }
-
-                        Text("^[\(catalog.sources.count) source](inflect: true)")
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(4)
