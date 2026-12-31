@@ -323,6 +323,9 @@
     "Remove Catalog and ^[%lld Source](inflect: true)" : {
       "comment" : "Button in the sheet that confirms removing a catalog from the Library, when sources are removed with it. The noun agrees with the number."
     },
+    "Remove Catalog…" : {
+      "comment" : "Label of the minus button under the list of catalogs in the Library window, which opens the sheet that confirms removing the selected catalog."
+    },
     "Remove Maps" : {
       "comment" : "Undo action name for removing maps."
     },
