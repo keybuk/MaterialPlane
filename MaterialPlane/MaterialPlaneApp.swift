@@ -93,6 +93,7 @@ struct MaterialPlaneApp: App {
     var body: some Scene {
         DocumentGroup { dungeon in
             DungeonMasterView(dungeon: dungeon)
+                .modelContainer(Self.libraryContainer)
                 .importTask(activities: activities, importChecked: $importChecked)
         } makeDocument: { configuration, _ in
             Dungeon(configuration: configuration, modelContainer: Self.modelContainer)
