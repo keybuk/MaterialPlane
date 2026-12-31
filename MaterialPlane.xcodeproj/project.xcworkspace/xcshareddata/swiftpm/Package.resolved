@@ -1,5 +1,5 @@
 {
-  "originHash" : "e58cfc196619ac2a19e8180a7407a84f15039f6fe8058642b45c5d6baa9f8125",
+  "originHash" : "fe1fc13926f13c1ae675a88a7696972028f8f267d1cecfcb81f713bd9d14088c",
   "pins" : [
     {
       "identity" : "expecttoeventuallyequal",
@@ -110,30 +110,12 @@
       }
     },
     {
-      "identity" : "swift-subprocess",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/swiftlang/swift-subprocess",
-      "state" : {
-        "revision" : "b3937ab85dd32f6e9435914599c1519074769c1a",
-        "version" : "1.0.0"
-      }
-    },
-    {
       "identity" : "swift-syntax",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/swiftlang/swift-syntax.git",
       "state" : {
         "revision" : "0687f71944021d616d34d922343dcef086855920",
         "version" : "600.0.1"
-      }
-    },
-    {
-      "identity" : "swift-system",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/apple/swift-system",
-      "state" : {
-        "revision" : "704705c5c51156ede21172a38654d522ce487074",
-        "version" : "1.8.0"
       }
     },
     {
