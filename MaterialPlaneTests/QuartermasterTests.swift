@@ -57,17 +57,6 @@ struct QuartermasterTests {
     }
 
     @Test
-    func `stage(_:) copies a file again once its staged copy is gone`() throws {
-        let url = try URL.resource("token-goblin-1024", extension: "webp")
-        let asset = try quartermaster.stage(.url(url))
-        quartermaster.removeDirectory()
-        let otherAsset = try quartermaster.stage(.url(url))
-
-        #expect(otherAsset != asset)
-        #expect(try Data(contentsOf: fileURL(of: otherAsset)) == Data(contentsOf: url))
-    }
-
-    @Test
     func `stage(_:) keeps different files with the same name apart`() throws {
         let asset = try quartermaster.stage(Data("Goblin".utf8), filename: "Token.txt")
         let otherAsset = try quartermaster.stage(Data("Orc".utf8), filename: "Token.txt")
@@ -97,10 +86,14 @@ struct QuartermasterTests {
     }
 
     @Test
-    func `stage(_:) shares the copy of a file staged before`() throws {
+    func `stage(_:) copies a file again each time it's staged`() throws {
         let url = try URL.resource("token-goblin-1024", extension: "webp")
+        let asset = try quartermaster.stage(.url(url))
+        let otherAsset = try quartermaster.stage(.url(url))
 
-        #expect(try quartermaster.stage(.url(url)) == quartermaster.stage(.url(url)))
+        #expect(otherAsset != asset)
+        #expect(otherAsset.name == asset.name)
+        #expect(try Data(contentsOf: fileURL(of: otherAsset)) == Data(contentsOf: url))
     }
 
     @Test

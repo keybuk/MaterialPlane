@@ -198,8 +198,9 @@ It is its own `DocumentReader` and `DocumentWriter`, and `Dungeon.Snapshot` is t
 - Maps and tokens hold an `Asset`, which refers to exactly one file: `.filename` for a file in the package's `Assets`
   directory, or `.url` for a file anywhere else. Never store a URL inside the package; use `Dungeon.resolve(_:)` each
   time a file is needed, which returns a `.url` asset or `nil` if the file is missing.
-- Imported and pasted files are staged by `Quartermaster` in an app-wide temporary directory. It keeps a record of
-  what it has copied so that the same file is only staged once. Staging drops any number from the name of the file.
+- Imported and pasted files are staged by `Quartermaster` in an app-wide temporary directory. Each staging makes a
+  copy of its own, even of a file staged before, so each map or token added gets an asset of its own. Staging drops
+  any number from the name of the file.
   A creature's token is staged from the artwork `Curator` keeps when the creature is added to a dungeon, so the
   dungeon keeps it once the source is removed.
 - Files keep the names of their originals. When saved, a file whose name is already used by a different file is
@@ -221,11 +222,11 @@ Design rulings behind this, which also apply to new code:
 
 - An asset is just an asset: nothing in `Asset`, `Quartermaster` or `resolve` knows about maps or tokens; only the
   struct holding the asset does.
-- A helper type does its own housekeeping (`Quartermaster` records what it staged); callers never pass dictionaries
+- A helper type does its own housekeeping (`Quartermaster` removes its own stage directories); callers never pass dictionaries
   around to track what it did. Duplicated code at the call sites is the sign of this mistake.
 - A file in a saved document keeps its name, because renaming churns cloud sync. Files are never compared by
   content (too costly for video), and no source paths are stored in a document (they would leak paths from one
-  person's computer). Adding the same creature twice after a save gives two files; that is accepted.
+  person's computer). Adding the same creature twice gives two files; that is accepted.
 - Don't hold a lock across an expensive copy: `Quartermaster` is `@MainActor`, with only `root` and
   `removeDirectory()` `nonisolated`. Removing stale staged files must never block launch.
 - SwiftUI's `Document` tracks unsaved changes only through undo registration, and there is no save action in the

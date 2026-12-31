@@ -45,8 +45,8 @@ struct TokenForCreatureTests {
         #expect(stagedURL.lastPathComponent == "Goblin Warrior.webp")
         #expect(try Data(contentsOf: stagedURL) == Data(contentsOf: tokenURL))
 
-        // Tokens for the creature use the same file.
-        #expect(Token(forCreature: creature).asset == token.asset)
+        // Each token for the creature has a file of its own.
+        #expect(Token(forCreature: creature).asset != token.asset)
     }
 
     @Test
