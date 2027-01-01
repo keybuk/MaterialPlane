@@ -219,6 +219,9 @@
     "Category" : {
       "comment" : "Label of the control in the toolbar of the Library window that chooses between all the sources of a catalog, its books, its adventures and its other sources."
     },
+    "Check Library for Updates" : {
+      "comment" : "Menu command in the menu named for the app that checks each catalog of the Library for a newer version."
+    },
     "Cone" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
     },
@@ -423,6 +426,9 @@
     "The address of a 5etools site or GitHub repository." : {
       "comment" : "Help text under the Location field of the Add Catalog sheet."
     },
+    "The catalog %@ couldn't be checked for updates" : {
+      "comment" : "Title of the alert shown when the menu command can't check a catalog for a newer version. The argument is the name of the catalog."
+    },
     "The catalog doesn't offer the source %@." : {
       "comment" : "Error message when importing a source that its catalog doesn't list. The parameter is the identifier of the source, such as XMM."
     },
@@ -490,6 +496,9 @@
     },
     "Your Library is empty" : {
       "comment" : "Heading shown in the Library window when no catalog has been added."
+    },
+    "Your Library is up to date" : {
+      "comment" : "Title of the alert shown when the menu command finds that no source in the Library can be updated."
     },
     "Zoom In" : {
       "comment" : "View menu item, and toolbar button and its help, that zoom in the Dungeon Master's view."
