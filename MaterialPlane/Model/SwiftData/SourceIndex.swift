@@ -20,7 +20,7 @@ final class SourceIndex {
     ///
     /// Increase this when a FifthEdition update changes how content is encoded, so that content imported before
     /// can't be read. A source imported in an older format is offered again as an update.
-    static let currentFormat = 1
+    static let currentFormat = 2
 
     /// Source identifier, such as `"XMM"`.
     var identifier: String

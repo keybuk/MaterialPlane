@@ -164,8 +164,9 @@ updates), then commits the final change to the model.
 - **MaterialPlane/**: the app
   - `Model/`: `Dungeon` and its extensions, `Map`, `Token`, `Camera`, `Effect`, `Asset`, `Quartermaster`
     - `Content/`: where 5etools and Homebrew content is read from (`Origin`), the `Cache` of its files, and the
-      `Catalog` of each `Source` it offers, built from its indexes. `ContentLoader` loads the files of each
-      FifthEdition container, resolving the copies in those that may hold them. A `Manifest` lists the sources one
+      `Catalog` of each `Source` it offers, built from its indexes, with the edition each is for. `ContentLoader`
+      loads the files of each FifthEdition container, giving its content the edition of its source and resolving the
+      copies in those that may hold them. A `Manifest` lists the sources one
       batch imports, with the sources they require, and `Importer` runs it: it stages each source with the content
       of its containers and the maps in the text of its books and adventures through `Librarian`, and commits the
       batch or discards it. `Curator` keeps the artwork of imported sources, such as tokens and covers, staging the

@@ -20,9 +20,17 @@ extension Bestiary {
             preconditionFailure("The preview content expects one file of templates and a bestiary for each source")
         }
 
-        let templates = CreatureTemplates(previewContentPath: templatesPath)
+        let editions = Catalog.preview.editions
+        let templates: CreatureTemplates
+        do {
+            let data = try Data(contentsOf: URL.previewContent.appending(path: templatesPath))
+            templates = try JSONDecoder().decode(CreatureTemplates.self, from: data, configuration: editions)
+        } catch {
+            preconditionFailure("\(templatesPath) could not be decoded as CreatureTemplates: \(error)")
+        }
         var configuration = CopyDecodingConfiguration<Creature>(
             templates: Dictionary(templates.templates.map { ($0.uid, $0) }, uniquingKeysWith: { first, _ in first }),
+            editions: editions,
         )
 
         // A bestiary whose creatures copy those of another is decoded again once the other has been.

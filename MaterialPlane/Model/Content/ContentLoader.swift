@@ -78,6 +78,48 @@ actor ContentLoader {
         at path: String,
         progress: consuming Subprogress,
     ) async throws -> Task<any Sendable, any Error> {
+        try await decode(type, at: path, progress: progress) { fileURL in
+            try await Self.decode(type, from: fileURL)
+        }
+    }
+
+    /// Start decoding a file with the editions of its sources, unless it has been already.
+    ///
+    /// A file is decoded once, so the editions are those of whoever asks for it first.
+    /// - Parameters:
+    ///   - type: Type to decode.
+    ///   - path: Path of the file from the root of the origin.
+    ///   - editions: Editions of the sources of the origin.
+    ///   - progress: Progress of fetching the file.
+    /// - Returns: Task decoding the file, shared by everything that asks for the file as this type. Its value is
+    ///   always of the type, and it throws ``ContentLoaderError`` if the file can't be read or decoded.
+    /// - Throws: ``ContentLoaderError`` if the file can't be fetched.
+    private func decode(
+        _ type: (some PublishedContentContainer).Type,
+        at path: String,
+        editions: SourceEditions,
+        progress: consuming Subprogress,
+    ) async throws -> Task<any Sendable, any Error> {
+        try await decode(type, at: path, progress: progress) { fileURL in
+            try await Self.decode(type, from: fileURL, configuration: editions)
+        }
+    }
+
+    /// Start decoding a file, unless it has been already.
+    /// - Parameters:
+    ///   - type: Type to decode.
+    ///   - path: Path of the file from the root of the origin.
+    ///   - progress: Progress of fetching the file.
+    ///   - operation: Decodes the file on disk as the type.
+    /// - Returns: Task decoding the file, shared by everything that asks for the file as this type. Its value is
+    ///   always of the type, and it throws ``ContentLoaderError`` if the file can't be read or decoded.
+    /// - Throws: ``ContentLoaderError`` if the file can't be fetched.
+    private func decode(
+        _ type: any Sendable.Type,
+        at path: String,
+        progress: consuming Subprogress,
+        operation: @escaping @Sendable (URL) async throws -> any Sendable,
+    ) async throws -> Task<any Sendable, any Error> {
         let key = DecodeKey(path: path, type: ObjectIdentifier(type))
         if let decode = decodes[key] {
             return decode
@@ -87,7 +129,7 @@ actor ContentLoader {
         let fileURL = try await fileURL(at: path, progress: progress)
         let decode = decodes[key] ?? Task<any Sendable, any Error> {
             do {
-                return try await Self.decode(type, from: fileURL)
+                return try await operation(fileURL)
             } catch {
                 throw ContentLoaderError(path: path, underlyingError: error)
             }
@@ -209,10 +251,7 @@ actor ContentLoader {
         }
     }
 
-    /// Load the files of a container.
-    ///
-    /// A container whose content may be copies of other content is loaded with
-    /// ``loadResolvingCopies(_:sources:configuration:progress:)`` instead.
+    /// Load the files of a container of books or adventures, which say which edition every other source is for.
     /// - Parameters:
     ///   - type: Type of the container.
     ///   - sources: Identifiers of the sources to load the files of.
@@ -250,6 +289,54 @@ actor ContentLoader {
         return containers
     }
 
+    /// Load the files of a container.
+    ///
+    /// A container whose content may be copies of other content is loaded with
+    /// ``loadResolvingCopies(_:sources:configuration:progress:)`` instead.
+    /// - Parameters:
+    ///   - type: Type of the container.
+    ///   - sources: Identifiers of the sources to load the files of.
+    ///   - editions: Editions of the sources of the origin, which the content of each takes.
+    ///   - progress: Progress of the load, in files.
+    /// - Returns: Container decoded from each file, in the order of the source identifiers. A source that has no file
+    ///   is left out. One file for every source is returned whole, with the content of the sources that weren't asked
+    ///   for.
+    /// - Throws: ``ContentLoaderError`` for the first file that can't be fetched, read or decoded.
+    func load<Container: PublishedContentContainer>(
+        _ type: Container.Type,
+        sources: Set<String>,
+        editions: SourceEditions,
+        progress: consuming Subprogress,
+    ) async throws -> [Container] {
+        // The number of files isn't known until they have been found, which counts as one more.
+        let manager = progress.start(totalCount: nil)
+        let paths = try await paths(
+            of: Container.location,
+            sources: sources,
+            progress: manager.subprogress(assigningCount: 1),
+        )
+        manager.setCounts { _, total in total = paths.count + 1 }
+
+        // Start decoding every file before waiting for any, so that they are decoded at the same time.
+        var decodes: [Task<any Sendable, any Error>] = []
+        for path in paths {
+            try await decodes.append(decode(
+                type,
+                at: path,
+                editions: editions,
+                progress: manager.subprogress(assigningCount: 1),
+            ))
+        }
+
+        // A file is decoded under its type, so the value is always of it.
+        var containers: [Container] = []
+        for decode in decodes {
+            try await containers.append(decode.value as! Container)
+        }
+
+        return containers
+    }
+
     /// Load the files of a container whose content may be copies of other content.
     ///
     /// A copy takes what it leaves out from its parent, which may be in the file of another source. Each file that
@@ -259,8 +346,9 @@ actor ContentLoader {
     /// - Parameters:
     ///   - type: Type of the container.
     ///   - sources: Identifiers of the sources to load the files of.
-    ///   - configuration: Configuration to start from, which holds the templates that copies may apply and the
-    ///     parents that are already known, such as those of sources imported earlier.
+    ///   - configuration: Configuration to start from, which holds the editions of the sources of the origin, the
+    ///     templates that copies may apply and the parents that are already known, such as those of sources imported
+    ///     earlier.
     ///   - progress: Progress of the load, in files.
     /// - Returns: Container decoded from each file with every copy resolved, in the order of the source identifiers.
     ///   A source that has no file is left out. One file for every source is returned whole, with the content of the
@@ -271,7 +359,7 @@ actor ContentLoader {
     func loadResolvingCopies<Container: CopyableContentContainer>(
         _ type: Container.Type,
         sources: Set<String>,
-        configuration: Container.DecodingConfiguration = Container.emptyConfiguration,
+        configuration: Container.DecodingConfiguration,
         progress: consuming Subprogress,
     ) async throws -> [Container] {
         // The number of files isn't known until they have been found, which counts as one more.

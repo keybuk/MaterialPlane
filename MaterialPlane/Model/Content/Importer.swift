@@ -32,7 +32,7 @@ import SwiftData
 /// ``Origin/accessing(isolation:_:)``, for as long as it runs.
 actor Importer {
     /// Containers whose content can't be copies of other content.
-    private static let containers: [any (ContentContainer & Decodable).Type] = [
+    private static let containers: [any PublishedContentContainer.Type] = [
         Actions.self,
         ConditionsAndDiseases.self,
         LootTables.self,
@@ -214,6 +214,7 @@ actor Importer {
             let baseItems = try await loader.load(
                 BaseItems.self,
                 sources: pendingSources,
+                editions: catalog.editions,
                 progress: manager.subprogress(assigningCount: 1),
             )
             if baseItems.flatMap(\.items).contains(where: { pendingSources.contains($0.source) }) {
@@ -295,13 +296,18 @@ actor Importer {
     /// - Throws: ``ContentLoaderError`` for the first file that can't be fetched, read or decoded, `CancellationError`
     ///   when the task is cancelled, or an error when the content can't be staged.
     private func stage(
-        _ type: (some ContentContainer & Decodable).Type,
+        _ type: (some PublishedContentContainer).Type,
         for sourceIDs: [String: PersistentIdentifier],
         progress: consuming Subprogress,
     ) async throws -> Set<Entity> {
         try Task.checkCancellation()
 
-        let containers = try await loader.load(type, sources: Set(sourceIDs.keys), progress: progress)
+        let containers = try await loader.load(
+            type,
+            sources: Set(sourceIDs.keys),
+            editions: catalog.editions,
+            progress: progress,
+        )
         return try await stage(containers, for: sourceIDs)
     }
 
@@ -394,6 +400,7 @@ actor Importer {
         let templates = try await loader.load(
             CreatureTemplates.self,
             sources: Set(sourceIDs.keys),
+            editions: catalog.editions,
             progress: manager.subprogress(assigningCount: 1),
         )
         try await entities.formUnion(stage(templates, for: sourceIDs))
@@ -402,7 +409,10 @@ actor Importer {
         let creatureTemplates = templates.flatMap(\.templates).map { ($0.uid, $0) }
         let bestiaries = try await loadResolvingCopies(
             Bestiary.self,
-            configuration: CopyDecodingConfiguration(templates: Dictionary(creatureTemplates) { first, _ in first }),
+            configuration: CopyDecodingConfiguration(
+                templates: Dictionary(creatureTemplates) { first, _ in first },
+                editions: catalog.editions,
+            ),
             sources: Set(sourceIDs.keys),
             parentSources: parentSources,
             progress: manager.subprogress(assigningCount: 1),
@@ -412,6 +422,7 @@ actor Importer {
         let objects = try await loader.load(
             Objects.self,
             sources: Set(sourceIDs.keys),
+            editions: catalog.editions,
             progress: manager.subprogress(assigningCount: 1),
         )
         try await entities.formUnion(stage(objects, for: sourceIDs))
@@ -419,6 +430,7 @@ actor Importer {
         let vehicles = try await loader.load(
             Vehicles.self,
             sources: Set(sourceIDs.keys),
+            editions: catalog.editions,
             progress: manager.subprogress(assigningCount: 1),
         )
         try await entities.formUnion(stage(vehicles, for: sourceIDs))
@@ -428,6 +440,7 @@ actor Importer {
             LegendaryGroups.self,
             configuration: CopyDecodingConfiguration(
                 templates: Dictionary(legendaryGroupTemplates) { first, _ in first },
+                editions: catalog.editions,
             ),
             for: sourceIDs,
             parentSources: parentSources,
@@ -438,13 +451,14 @@ actor Importer {
         let baseItems = try await loader.load(
             BaseItems.self,
             sources: Set(sourceIDs.keys),
+            editions: catalog.editions,
             progress: manager.subprogress(assigningCount: 1),
         )
         try await entities.formUnion(stage(baseItems, for: sourceIDs))
 
         let magicVariants = try await loadResolvingCopies(
             MagicVariants.self,
-            configuration: MagicVariants.emptyConfiguration,
+            configuration: MagicVariants.emptyConfiguration(editions: catalog.editions),
             sources: Set(sourceIDs.keys),
             parentSources: parentSources,
             progress: manager.subprogress(assigningCount: 1),
@@ -560,7 +574,7 @@ actor Importer {
     ) async throws -> Set<Entity> {
         try await stageResolvingCopies(
             type,
-            configuration: Container.emptyConfiguration,
+            configuration: Container.emptyConfiguration(editions: catalog.editions),
             for: sourceIDs,
             parentSources: parentSources,
             progress: progress,

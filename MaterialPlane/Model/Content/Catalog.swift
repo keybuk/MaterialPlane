@@ -12,6 +12,11 @@ import FifthEdition
 /// A catalog is what an ``Origin`` is turned into once its indexes have been read: enough to list its sources and say
 /// what each holds, without having read any of their content.
 struct Catalog: Equatable, Hashable, Sendable {
+    /// Edition of the rules that each source is for, which its content takes when it is loaded.
+    ///
+    /// A source that isn't here, as none of Homebrew is, is for whichever edition its content says.
+    var editions: SourceEditions = [:]
+
     /// Where the sources are read from.
     var origin: Origin
 
@@ -66,6 +71,7 @@ extension Catalog {
             }
         }
 
+        editions = SourceEditions(books: books, adventures: adventures)
         self.origin = origin
         sources = (listed + others).map { source in
             var source = source
