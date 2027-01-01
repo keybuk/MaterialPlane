@@ -22,14 +22,11 @@ struct CatalogView: View {
     /// Longest side of a cover image as it is kept, in pixels, which is enough for the widest column at 2x.
     private static let coverPixelSize = 400
 
-    /// Whether the sources of the 5e (2014) rules are shown.
-    @AppStorage("CatalogView.showsLegacy") private var showsLegacy = true
+    /// Category of the sources shown, or `nil` to show those of every category.
+    @AppStorage("CatalogView.category") private var category: Source.Category?
 
-    /// Whether the sources of the 5.5e (2024) rules are shown.
-    @AppStorage("CatalogView.showsModern") private var showsModern = true
-
-    /// Whether the sources of no edition are shown.
-    @AppStorage("CatalogView.showsOther") private var showsOther = true
+    /// Edition of the sources shown, or `nil` to show those of every edition and of none.
+    @AppStorage("CatalogView.edition") private var edition: Edition?
 
     /// Catalog to display.
     private let catalog: Catalog
@@ -91,17 +88,39 @@ struct CatalogView: View {
             .padding()
         }
         .overlay {
-            if !searchText.isEmpty, !catalog.sources.contains(where: isShown) {
-                ContentUnavailableView.search(text: searchText)
+            if !catalog.sources.contains(where: isShown) {
+                if searchText.isEmpty {
+                    ContentUnavailableView("No sources match the filter", systemImage: "line.3.horizontal.decrease")
+                } else {
+                    ContentUnavailableView.search(text: searchText)
+                }
             }
         }
         .searchable(text: $searchText)
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                Picker("Category", selection: $category) {
+                    Text("All")
+                        .tag(Source.Category?.none)
+                    ForEach(Source.Category.allCases, id: \.self) { category in
+                        Text(category.name())
+                            .tag(Source.Category?.some(category))
+                    }
+                }
+                .pickerStyle(.segmented)
+            }
+
             ToolbarItem {
                 Menu("Filter", systemImage: "line.3.horizontal.decrease") {
-                    Toggle(Edition.modern.name(), isOn: $showsModern)
-                    Toggle(Edition.legacy.name(), isOn: $showsLegacy)
-                    Toggle("Other", isOn: $showsOther)
+                    Picker("Edition", selection: $edition) {
+                        Text("All")
+                            .tag(Edition?.none)
+                        Text(Edition.modern.name())
+                            .tag(Edition?.some(.modern))
+                        Text(Edition.legacy.name())
+                            .tag(Edition?.some(.legacy))
+                    }
+                    .pickerStyle(.inline)
                 }
                 .menuIndicator(.hidden)
             }
@@ -116,15 +135,14 @@ struct CatalogView: View {
 
     /// Returns whether the filter and the search show a source.
     /// - Parameter source: Source of the catalog.
-    /// - Returns: `true` when the sources of its edition are shown, and its name contains the text searched for.
+    /// - Returns: `true` when the sources of its category and edition are shown, and its name contains the text
+    ///   searched for.
     private func isShown(_ source: Source) -> Bool {
         if !searchText.isEmpty, !source.name.localizedStandardContains(searchText) { return false }
+        if let category, source.category != category { return false }
+        if let edition, source.edition != edition { return false }
 
-        return switch source.edition {
-        case .legacy: showsLegacy
-        case .modern: showsModern
-        case nil: showsOther
-        }
+        return true
     }
 
     /// Returns whether a source has been added, or is being.
