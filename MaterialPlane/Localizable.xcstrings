@@ -102,10 +102,10 @@
       "comment" : "Number of vehicles that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
     },
     "5.5e (2024)" : {
-      "comment" : "Name of the 2024 edition of the rules, as an option of the Edition picker of the sidebar filter menu, and of the filter menu of the Library window."
+      "comment" : "Name of the 2024 edition of the rules, as an option of the Edition picker of the sidebar filter menu, and of the one of the filter menu of the Library window."
     },
     "5e (2014)" : {
-      "comment" : "Name of the 2014 edition of the rules, as an option of the Edition picker of the sidebar filter menu, and of the filter menu of the Library window."
+      "comment" : "Name of the 2014 edition of the rules, as an option of the Edition picker of the sidebar filter menu, and of the one of the filter menu of the Library window."
     },
     "Actual Size" : {
       "comment" : "View menu item, and toolbar button and its help, that scales the Dungeon Master's view so the grid is at its physical size on the display."
@@ -171,7 +171,10 @@
       "comment" : "Accessibility label of the check mark badge on the cover of a source in the Library that has been added to the Library."
     },
     "Adventures" : {
-      "comment" : "Heading of the section of a catalog in the Library that holds its adventures."
+      "comment" : "Heading of the section of a catalog in the Library that holds its adventures, and the option of the Category control in the toolbar of the Library window that shows only the adventures."
+    },
+    "All" : {
+      "comment" : "Option that shows every source of a catalog in the Library window: of the Category control in its toolbar, and of the Edition picker of its filter menu."
     },
     "Already added" : {
       "comment" : "Shown beside a required source in the sheet that confirms adding a source, when the Library already has it."
@@ -179,11 +182,17 @@
     "Area of Effect" : {
       "comment" : "Toolbar help for the Effect tool, and label of the toolbar picker that chooses the shape of the area of effect."
     },
+    "Books" : {
+      "comment" : "Option of the Category control in the toolbar of the Library window that shows only the books of a catalog."
+    },
     "Cancel" : {
       "comment" : "Button that closes a sheet without changing anything: the Add Catalog sheet, and the sheets that confirm adding or removing a source, or removing a catalog."
     },
     "Catalogs" : {
       "comment" : "Heading in the sidebar of the Library window, above the catalogs that have been added."
+    },
+    "Category" : {
+      "comment" : "Label of the control in the toolbar of the Library window that chooses between all the sources of a catalog, its books, its adventures and its other sources."
     },
     "Cone" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
@@ -219,7 +228,7 @@
       "comment" : "Edit menu item, and its undo action name, for duplicating the selected tokens."
     },
     "Edition" : {
-      "comment" : "Label of the picker in the sidebar filter menu that chooses between creatures from the 5e and 5.5e rules."
+      "comment" : "Label of the picker in the sidebar filter menu that chooses between creatures from the 5e and 5.5e rules, and of the one in the filter menu of the Library window that chooses the edition of the sources shown."
     },
     "Emanation" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
@@ -278,11 +287,14 @@
     "No sources have been added from this catalog." : {
       "comment" : "Text of the sheet that confirms removing a catalog from the Library, when no source is removed with it."
     },
+    "No sources match the filter" : {
+      "comment" : "Shown in place of the sources of a catalog in the Library window when the category and edition chosen leave none to show."
+    },
     "Not in this catalog" : {
       "comment" : "Shown beside a required source in the sheet that confirms adding a source, when the Library lacks it and the catalog doesn't offer it."
     },
     "Other" : {
-      "comment" : "Option of the filter menu of the Library window that shows the sources that belong to no edition of the rules."
+      "comment" : "Option of the Category control in the toolbar of the Library window that shows only the sources of a catalog that are neither a book nor an adventure."
     },
     "Other Books" : {
       "comment" : "Heading of the section of a catalog in the Library that holds its books of other kinds, such as screens and recipe books."
