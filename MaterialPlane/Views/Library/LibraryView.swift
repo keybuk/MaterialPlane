@@ -11,6 +11,12 @@ import SwiftUI
 
 /// View of the Library: the catalogs that the user has added, the sources they offer, and those being imported.
 struct LibraryView: View {
+    /// Whether the window of the Library is the one the user is working in.
+    @Environment(\.controlActiveState) private var controlActiveState
+
+    /// Model context of the store that the checks of the catalogs are recorded in.
+    @Environment(\.modelContext) private var modelContext
+
     /// Name of the catalog that was last selected, which is selected when the window opens.
     @AppStorage("LibraryView.catalog") private var catalogName: String?
 
@@ -78,6 +84,7 @@ struct LibraryView: View {
                     case let .success(catalog):
                         CatalogView(catalog: catalog)
                             .navigationTitle(originIndex.name)
+                            .navigationSubtitle(subtitle(of: originIndex))
                     case let .failure(error):
                         ContentUnavailableView {
                             Label("This catalog can't be read", systemImage: "exclamationmark.triangle")
@@ -93,8 +100,16 @@ struct LibraryView: View {
                 ImportBar()
             }
         }
-        .task(id: selectedOriginIndex?.persistentModelID) {
+        .task(id: ReadID(originData: selectedOriginIndex?.originData, updateData: selectedOriginIndex?.updateData)) {
             await read()
+        }
+        .task(id: controlActiveState == .key) {
+            // A folder or a site may have changed while the user was away from the window. One that can't be reached
+            // now keeps what the last check found, and nobody asked to be told.
+            if controlActiveState == .key {
+                let librarian = await Librarian.detached(modelContainer: modelContext.container)
+                _ = try? await librarian.checkOrigins(ignoringInterval: false)
+            }
         }
         .onAppear {
             // Without a catalog to remember, the first is as good as any.
@@ -129,13 +144,35 @@ struct LibraryView: View {
         originIndexes.first { $0.persistentModelID == selection }
     }
 
+    /// Returns the subtitle of the window for a catalog: where it comes from, and its version with the version it can
+    /// be updated to.
+    /// - Parameter originIndex: Catalog that is shown.
+    /// - Returns: Text of the subtitle, which is empty for a catalog whose origin can't be read.
+    private func subtitle(of originIndex: OriginIndex) -> Text {
+        guard let address = try? originIndex.origin.displayString else { return Text(verbatim: "") }
+
+        return switch (originIndex.version, originIndex.updateVersion) {
+        case let (version?, updateVersion?): Text("\(address) · Version \(version), \(updateVersion) available")
+        case let (version?, nil): Text("\(address) · Version \(version)")
+        case (nil, _): Text(verbatim: address)
+        }
+    }
+
     /// Reads the catalog that is selected, with the access the user gave to its folder.
+    ///
+    /// A catalog that is read again, because a check found it at another version, is shown as it was until then.
     private func read() async {
-        result = nil
-        guard let originIndex = selectedOriginIndex else { return }
+        guard let originIndex = selectedOriginIndex else {
+            result = nil
+            return
+        }
 
         do {
             let origin = try originIndex.accessibleOrigin
+            if case let .success(catalog) = result, catalog.origin.isSamePlace(as: origin) {} else {
+                result = nil
+            }
+
             let catalog = try await origin.accessing {
                 let progress = ProgressManager(totalCount: 1).subprogress(assigningCount: 1)
                 return try await ContentLoader(origin: origin).catalog(progress: progress)
@@ -147,6 +184,17 @@ struct LibraryView: View {
                 result = .failure(error)
             }
         }
+    }
+}
+
+extension LibraryView {
+    /// What the catalog that is shown was read for, which is read again when any of it changes.
+    private struct ReadID: Equatable {
+        /// Origin of the catalog that is selected, as the store keeps it.
+        var originData: Data?
+
+        /// Origin that the last check found the catalog can be updated to, as the store keeps it.
+        var updateData: Data?
     }
 }
 
