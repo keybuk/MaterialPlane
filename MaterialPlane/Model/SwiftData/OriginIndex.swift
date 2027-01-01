@@ -23,6 +23,9 @@ final class OriginIndex {
     /// Date the origin was last checked for changes.
     var checkedAt: Date?
 
+    /// Origin that the catalog can be updated to, encoded as JSON: the same place at a newer version.
+    var updateData: Data?
+
     /// Sources imported from the origin, and those being imported.
     @Relationship(deleteRule: .cascade)
     var sourceIndexes = [SourceIndex]()
@@ -47,6 +50,29 @@ extension OriginIndex {
         get throws {
             try JSONDecoder().decode(Origin.self, from: originData)
         }
+    }
+
+    /// Origin that the catalog can be updated to, the same place at a newer version, or `nil` when the last check
+    /// found none.
+    /// - Throws: `DecodingError` when the origin can't be decoded.
+    @Transient
+    var update: Origin? {
+        get throws {
+            if let updateData { try JSONDecoder().decode(Origin.self, from: updateData) } else { nil }
+        }
+    }
+
+    /// Version of the content the sources of the catalog are imported from, for an origin that has been read and
+    /// has a version.
+    @Transient
+    var version: String? {
+        (try? origin)?.version
+    }
+
+    /// Version of the content the catalog can be updated to, when the last check found one.
+    @Transient
+    var updateVersion: String? {
+        (try? update)?.version
     }
 
     /// Origin that is indexed, with its folder or file found again from the bookmark.

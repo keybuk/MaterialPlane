@@ -57,6 +57,194 @@ struct LibrarianTests {
     }
 
     @Test
+    func `record(_:for:at:) keeps the release of a repository that a check found`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+        let repository = GitHubRepository(owner: "octocat", name: "Hello-World")
+        let images = GitHubRepository(owner: "octocat", name: "Hello-Images")
+        let origin = Origin.repository(repository, images: images, tag: "v2.42.0", version: "2.42.0")
+        let update = Origin.repository(repository, images: images, tag: "v2.43.0", version: "2.43.0")
+        let originID = try await librarian.index(of: origin)
+        let sourceID = try await librarian.stage(
+            Self.mm,
+            version: "2.42.0",
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.commit([sourceID])
+
+        let date = Date(timeIntervalSinceReferenceDate: 820_000_000)
+        try await librarian.record(update, for: originID, at: date)
+
+        let modelContext = ModelContext(modelContainer)
+        let originIndex = try #require(try modelContext.fetch(FetchDescriptor<OriginIndex>()).first)
+        #expect(try originIndex.origin == origin)
+        #expect(originIndex.checkedAt == date)
+        #expect(try originIndex.update == update)
+
+        // A later check that finds the origin as it is clears the one found before.
+        try await librarian.record(nil, for: originID, at: date)
+        let laterIndex = try #require(try ModelContext(modelContainer).fetch(FetchDescriptor<OriginIndex>()).first)
+        #expect(try laterIndex.origin == origin)
+        #expect(try laterIndex.update == nil)
+    }
+
+    @Test
+    func `record(_:for:at:) moves a site to the version a check found, with its sources`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+        let originID = try await librarian.index(of: Self.origin.with(version: "2.42.0"))
+        let sourceID = try await librarian.stage(
+            Self.mm,
+            version: "2.42.0",
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.commit([sourceID])
+
+        try await librarian.record(Self.origin.with(version: "2.43.0"), for: originID)
+
+        let originIndex = try #require(try ModelContext(modelContainer).fetch(FetchDescriptor<OriginIndex>()).first)
+        #expect(try originIndex.origin == Self.origin.with(version: "2.43.0"))
+        #expect(try originIndex.update == nil)
+        #expect(originIndex.sourceIndexes.map(\.version) == ["2.42.0"])
+    }
+
+    @Test
+    func `record(_:for:at:) moves a repository with no sources to the release a check found`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+        let repository = GitHubRepository(owner: "octocat", name: "Hello-World")
+        let images = GitHubRepository(owner: "octocat", name: "Hello-Images")
+        let update = Origin.repository(repository, images: images, tag: "v2.43.0", version: "2.43.0")
+        let originID = try await librarian.index(of: .repository(repository, images: images, tag: "v2.42.0"))
+
+        try await librarian.record(update, for: originID)
+        #expect(try await librarian.index(of: update) == originID)
+
+        let originIndex = try #require(try ModelContext(modelContainer).fetch(FetchDescriptor<OriginIndex>()).first)
+        #expect(try originIndex.origin == update)
+        #expect(try originIndex.update == nil)
+    }
+
+    @Test
+    func `checkOrigins(ignoringInterval:at:cache:urlSession:) records the version of each catalog`() async throws {
+        let folderURL = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        let fileURL = folderURL.appending(path: Changelog.jsonPath, directoryHint: .notDirectory)
+        try FileManager.default.createDirectory(
+            at: fileURL.deletingLastPathComponent(),
+            withIntermediateDirectories: true,
+        )
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+        try Data(#"[{"ver": "2.43.0", "date": "2026-12-05", "txt": "- Added content"}]"#.utf8).write(to: fileURL)
+
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+        _ = try await librarian.index(of: .folder(folderURL))
+
+        let date = Date(timeIntervalSinceReferenceDate: 820_000_000)
+        let errors = try await librarian.checkOrigins(ignoringInterval: false, at: date)
+        #expect(errors.isEmpty)
+
+        let originIndex = try #require(try ModelContext(modelContainer).fetch(FetchDescriptor<OriginIndex>()).first)
+        #expect(originIndex.version == "2.43.0")
+        #expect(originIndex.checkedAt == date)
+    }
+
+    @Test
+    func `checkOrigins(ignoringInterval:at:cache:urlSession:) returns the error of a catalog`() async throws {
+        let folderURL = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+        _ = try await librarian.index(of: .folder(folderURL))
+
+        // The folder has no changelog, so it can't be checked.
+        let errors = try await librarian.checkOrigins(ignoringInterval: false)
+        #expect(errors.keys.sorted() == [Origin.folder(folderURL).name])
+        #expect(errors.values.first is ContentLoaderError)
+
+        let originIndex = try #require(try ModelContext(modelContainer).fetch(FetchDescriptor<OriginIndex>()).first)
+        #expect(originIndex.checkedAt == nil)
+    }
+
+    @Test
+    func `checkOrigins(ignoringInterval:at:cache:urlSession:) leaves a repository checked lately`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+        let repository = GitHubRepository(owner: "octocat", name: UUID().uuidString)
+        let origin = Origin.repository(repository, images: repository, tag: "v2.42.0")
+        let originID = try await librarian.index(of: origin)
+
+        let date = Date(timeIntervalSinceReferenceDate: 820_000_000)
+        try await librarian.record(nil, for: originID, at: date)
+
+        // Nothing answers for the repository, so a check of it would be an error.
+        let urlSession = StubURLProtocol.urlSession()
+        let cache = Cache(
+            directory: URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory),
+            urlSession: urlSession,
+        )
+        let errors = try await librarian.checkOrigins(
+            ignoringInterval: false,
+            at: date.addingTimeInterval(60),
+            cache: cache,
+            urlSession: urlSession,
+        )
+        #expect(errors.isEmpty)
+
+        let laterErrors = try await librarian.checkOrigins(
+            ignoringInterval: true,
+            at: date.addingTimeInterval(60),
+            cache: cache,
+            urlSession: urlSession,
+        )
+        #expect(laterErrors.count == 1)
+    }
+
+    @Test
+    func `updateOrigin(_:) moves a catalog to the origin it can be updated to, with its sources`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+        let repository = GitHubRepository(owner: "octocat", name: "Hello-World")
+        let images = GitHubRepository(owner: "octocat", name: "Hello-Images")
+        let origin = Origin.repository(repository, images: images, tag: "v2.42.0", version: "2.42.0")
+        let update = Origin.repository(repository, images: images, tag: "v2.43.0", version: "2.43.0")
+        let originID = try await librarian.index(of: origin)
+        let sourceID = try await librarian.stage(
+            Self.mm,
+            version: "2.42.0",
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.commit([sourceID])
+        try await librarian.record(update, for: originID)
+
+        try await librarian.updateOrigin(origin)
+        #expect(try await librarian.index(of: update) == originID)
+
+        let originIndex = try #require(try ModelContext(modelContainer).fetch(FetchDescriptor<OriginIndex>()).first)
+        #expect(try originIndex.origin == update)
+        #expect(try originIndex.update == nil)
+        #expect(originIndex.sourceIndexes.map(\.version) == ["2.42.0"])
+    }
+
+    @Test
+    func `updateOrigin(_:) leaves a catalog that has nothing to be updated to`() async throws {
+        let modelContainer = try Self.modelContainer()
+        let librarian = Librarian(modelContainer: modelContainer)
+        let originID = try await librarian.index(of: Self.origin)
+
+        try await librarian.updateOrigin(Self.origin)
+        #expect(try await librarian.index(of: Self.origin) == originID)
+    }
+
+    @Test
     func `index(of:) keeps a folder with its bookmark, and adds it once`() async throws {
         let folderURL = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: true)

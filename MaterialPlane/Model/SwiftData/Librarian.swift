@@ -51,6 +51,89 @@ final actor Librarian {
         return originIndex.persistentModelID
     }
 
+    /// Records what checking an origin for a newer version found.
+    ///
+    /// A folder or a site has already changed where it is, so its catalog moves to the origin that was found at once.
+    /// A repository stays at the release its sources were imported from until the user takes the update, unless
+    /// nothing has been imported from it.
+    /// - Parameters:
+    ///   - update: Origin at the version the check found, or `nil` when it found the origin as it is.
+    ///   - originID: Identifier of the index of the origin that was checked.
+    ///   - date: Date of the check.
+    /// - Throws: An error when the origin isn't in the store, the store can't be saved, the origin can't be decoded,
+    ///   or the origin it can be updated to can't be encoded.
+    func record(_ update: Origin?, for originID: PersistentIdentifier, at date: Date = .now) throws {
+        let originIndex: OriginIndex = try model(originID)
+
+        if let update {
+            originIndex.updateData = try JSONEncoder().encode(update)
+        } else {
+            originIndex.updateData = nil
+        }
+        originIndex.checkedAt = date
+        if try !originIndex.origin.isImmutable || originIndex.sourceIndexes.isEmpty {
+            move(originIndex)
+        }
+        try modelContext.save()
+    }
+
+    /// Time between the checks of a repository, whose releases GitHub only lists so many times an hour.
+    private static let repositoryCheckInterval: TimeInterval = 60 * 60
+
+    /// Checks the origin of every catalog for a newer version, and records what each check found.
+    ///
+    /// A catalog that can't be checked keeps what the last check found.
+    /// - Parameters:
+    ///   - ignoringInterval: Whether a repository is checked even when it was only a short while ago.
+    ///   - date: Date of the check.
+    ///   - cache: Cache that files on the web are fetched through.
+    ///   - urlSession: `URLSession` to list the releases of a repository with.
+    /// - Returns: Error of each catalog that couldn't be checked, by the name of the catalog.
+    /// - Throws: An error when the store can't be read.
+    func checkOrigins(
+        ignoringInterval: Bool,
+        at date: Date = .now,
+        cache: Cache = .shared,
+        urlSession: URLSession = .shared,
+    ) async throws -> [String: any Error] {
+        var errors: [String: any Error] = [:]
+        for originIndex in try modelContext.fetch(FetchDescriptor<OriginIndex>()) {
+            let name = originIndex.name
+            do {
+                let origin = try originIndex.accessibleOrigin
+                if !ignoringInterval, origin.isImmutable, let checkedAt = originIndex.checkedAt,
+                   date.timeIntervalSince(checkedAt) < Self.repositoryCheckInterval
+                {
+                    continue
+                }
+
+                let originID = originIndex.persistentModelID
+                let update = try await origin.accessing {
+                    try await origin.check(cache: cache, urlSession: urlSession)
+                }
+                try record(update, for: originID, at: date)
+            } catch {
+                errors[name] = error
+            }
+        }
+
+        return errors
+    }
+
+    /// Moves the catalog of an origin to the origin it can be updated to, with the sources imported from it.
+    ///
+    /// The sources keep the version they were imported at, so each has an update in the catalog it moves to.
+    /// - Parameter origin: Origin to move, at any version.
+    /// - Throws: An error when the store can't be read or saved. An origin that has nothing to be updated to, or is
+    ///   no longer in the store, is left as it is.
+    func updateOrigin(_ origin: Origin) throws {
+        let originIndexes = try modelContext.fetch(FetchDescriptor<OriginIndex>())
+        if let originIndex = try originIndexes.first(where: { try $0.origin.isSamePlace(as: origin) }) {
+            move(originIndex)
+            try modelContext.save()
+        }
+    }
+
     /// Stages a source that is being imported.
     /// - Parameters:
     ///   - source: Source to import, as its catalog lists it.
@@ -433,5 +516,16 @@ final actor Librarian {
         descriptor.fetchLimit = 1
         guard let model = try modelContext.fetch(descriptor).first else { throw LibrarianError.missing(id) }
         return model
+    }
+
+    /// Moves a catalog to the origin it can be updated to, when it has one.
+    ///
+    /// That origin is the same place at a newer version, so the catalog keeps its name.
+    /// - Parameter originIndex: Index of the origin to move.
+    private func move(_ originIndex: OriginIndex) {
+        if let updateData = originIndex.updateData {
+            originIndex.originData = updateData
+            originIndex.updateData = nil
+        }
     }
 }
