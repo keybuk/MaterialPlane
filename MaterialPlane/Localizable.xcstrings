@@ -446,6 +446,9 @@
     "The sources added from it are removed from your Library, with any that require them or were only added for them. Dungeons keep the creatures already added to them." : {
       "comment" : "Text of the sheet that confirms removing a catalog from the Library, above the list of the sources that are removed with it."
     },
+    "The update couldn't begin" : {
+      "comment" : "Title of the alert shown in the Library window when the sources to update can't be read, so that no batch begins. The message under it gives the reason."
+    },
     "This catalog can't be read" : {
       "comment" : "Heading shown in the Add Catalog sheet, and in the Library window for a catalog that is selected, when the catalog can't be read. The reason follows it."
     },
@@ -473,8 +476,14 @@
     "Untitled" : {
       "comment" : "File name of a dungeon that hasn't been saved."
     },
+    "Update %@" : {
+      "comment" : "Accessibility label of the cover of a source in the Library that has an update, which updates it. The argument is the name of the source."
+    },
     "Update All" : {
       "comment" : "Button in the bar along the top of a catalog in the Library window that updates every source that the catalog has an update of."
+    },
+    "Update Available" : {
+      "comment" : "Accessibility label of the arrow badge on the cover of a source in the Library that its catalog has an update of."
     },
     "Version %@" : {
       "comment" : "Line in the Add Catalog sheet giving the version of the catalog that was read. The argument is the version, such as \"2.42.0\"."
