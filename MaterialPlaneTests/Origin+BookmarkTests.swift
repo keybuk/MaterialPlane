@@ -90,10 +90,11 @@ struct OriginBookmarkTests {
         try FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folderURL) }
 
-        let origin = Origin.folder(folderURL)
+        let origin = Origin.folder(folderURL, version: "2.42.0")
         let bookmarkData = try #require(try origin.bookmarkData())
         let resolved = try origin.resolving(bookmarkData: bookmarkData)
         #expect(resolved.origin.localURL?.filePath == folderURL.filePath)
+        #expect(resolved.origin.version == "2.42.0")
         #expect(!resolved.isStale)
     }
 

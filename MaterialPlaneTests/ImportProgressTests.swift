@@ -36,7 +36,7 @@ struct ImportProgressTests {
     /// - Returns: Importer into the store of the tests.
     private func importer(sources: [Source] = [ImporterTests.xmm]) -> Importer {
         Importer(
-            catalog: Catalog(origin: .folder(folderURL), sources: sources, version: "2.42.0"),
+            catalog: Catalog(origin: .folder(folderURL, version: "2.42.0"), sources: sources),
             librarian: Librarian(modelContainer: modelContainer),
             curator: Curator(directory: folderURL.appending(path: "Artwork", directoryHint: .isDirectory)),
         )
@@ -77,7 +77,7 @@ struct ImportProgressTests {
         let batch = importProgress.run(Manifest(sources: ["XMM"]), with: importer())
         #expect(importProgress.batches.map(\.id) == [batch.id])
         #expect(batch.manifest.sources == ["XMM"])
-        #expect(batch.origin == .folder(folderURL))
+        #expect(batch.origin == .folder(folderURL, version: "2.42.0"))
         #expect(batch.error == nil)
 
         await batch.task.value

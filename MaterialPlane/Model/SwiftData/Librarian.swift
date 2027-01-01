@@ -40,7 +40,7 @@ final actor Librarian {
 
         // Origins are few and are kept encoded, so they are compared here and not by the store.
         let originIndexes = try modelContext.fetch(FetchDescriptor<OriginIndex>())
-        if let originIndex = try originIndexes.first(where: { try $0.origin == origin }) {
+        if let originIndex = try originIndexes.first(where: { try $0.origin.isSamePlace(as: origin) }) {
             return originIndex.persistentModelID
         }
 

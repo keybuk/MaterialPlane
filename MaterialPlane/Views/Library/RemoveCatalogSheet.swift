@@ -196,7 +196,7 @@ struct RemoveCatalogSheet: View {
     private func remove() {
         // A batch that is importing from the catalog would fail without it, so it is stopped first.
         if let origin {
-            for batch in importProgress.batches where batch.origin == origin {
+            for batch in importProgress.batches where batch.origin.isSamePlace(as: origin) {
                 importProgress.cancel(batch)
             }
         }

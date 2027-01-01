@@ -17,15 +17,15 @@ extension Origin {
     /// without the ending of a repository of sources, so that `5etools-src` is named `5etools`.
     var name: String {
         switch self {
-        case let .folder(url), let .homebrewFile(url):
+        case let .folder(url, _), let .homebrewFile(url):
             url.lastPathComponent
-        case let .homebrewRepository(repository, _), let .repository(repository, _, _):
+        case let .homebrewRepository(repository, _, _), let .repository(repository, _, _, _):
             if repository.name.count > Self.sourceSuffix.count, repository.name.hasSuffix(Self.sourceSuffix) {
                 String(repository.name.dropLast(Self.sourceSuffix.count))
             } else {
                 repository.name
             }
-        case let .site(url):
+        case let .site(url, _):
             url.host() ?? url.absoluteString
         }
     }

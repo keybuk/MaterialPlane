@@ -20,9 +20,6 @@ final class OriginIndex {
     /// Bookmark that keeps access to the folder or file of the origin, for one on this Mac.
     var bookmarkData: Data?
 
-    /// Version of the catalog when it was last read, for an origin that has one.
-    var version: String?
-
     /// Date the origin was last checked for changes.
     var checkedAt: Date?
 

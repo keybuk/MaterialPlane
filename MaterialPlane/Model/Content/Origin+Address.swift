@@ -95,9 +95,9 @@ extension Origin {
     /// else on the web by its host and path.
     var displayString: String {
         switch self {
-        case let .folder(url), let .homebrewFile(url), let .site(url):
+        case let .folder(url, _), let .homebrewFile(url), let .site(url, _):
             url.displayString
-        case let .homebrewRepository(repository, _), let .repository(repository, _, _):
+        case let .homebrewRepository(repository, _, _), let .repository(repository, _, _, _):
             "\(Self.gitHubHost)/\(repository.owner)/\(repository.name)"
         }
     }

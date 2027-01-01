@@ -42,17 +42,18 @@ extension Origin {
     /// - Parameters:
     ///   - releases: Releases of the repository holding the data.
     ///   - imageReleases: Releases of the repository holding the images.
-    /// - Returns: Origin of the same repositories at their latest release, or `nil` if the origin is already at it,
-    ///   has no release to move to, or isn't a repository at a release.
+    /// - Returns: Origin of the same repositories at their latest release, whose version isn't known until it is
+    ///   read, or `nil` if the origin is already at it, has no release to move to, or isn't a repository at a release.
     func updated(releases: [GitHubRelease], imageReleases: [GitHubRelease]) -> Origin? {
-        if case let .repository(repository, images, _) = self,
+        if case let .repository(repository, images, tag, _) = self,
            let latest = Origin(
                repository: repository,
                images: images,
                releases: releases,
                imageReleases: imageReleases,
            ),
-           latest != self
+           case let .repository(_, _, latestTag, _) = latest,
+           latestTag != tag
         {
             latest
         } else {
