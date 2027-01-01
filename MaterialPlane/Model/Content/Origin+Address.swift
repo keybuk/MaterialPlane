@@ -89,6 +89,21 @@ extension Origin {
 }
 
 extension Origin {
+    /// Address of the origin as it is shown, without its scheme.
+    ///
+    /// A folder or file on this Mac is shown by its path, a repository as it is addressed on GitHub, and anything
+    /// else on the web by its host and path.
+    var displayString: String {
+        switch self {
+        case let .folder(url), let .homebrewFile(url), let .site(url):
+            url.displayString
+        case let .homebrewRepository(repository, _), let .repository(repository, _, _):
+            "\(Self.gitHubHost)/\(repository.owner)/\(repository.name)"
+        }
+    }
+}
+
+extension Origin {
     /// Error making an origin from an address.
     enum AddressError: Equatable, Error {
         /// The address isn't a path or one on the web, or names no repository on GitHub.
@@ -107,5 +122,19 @@ extension Origin.AddressError: LocalizedError {
         case .noRelease:
             String(localized: "This repository has no release with a release of its images to match.")
         }
+    }
+}
+
+private extension URL {
+    /// Address of the URL as it is shown: the path of a file, or an address on the web without its scheme, and
+    /// neither with a slash at its end.
+    var displayString: String {
+        let address = if !isFileURL, let scheme {
+            String(absoluteString.dropFirst(scheme.count + "://".count))
+        } else {
+            path(percentEncoded: false)
+        }
+
+        return if address.count > 1, address.hasSuffix("/") { String(address.dropLast()) } else { address }
     }
 }
