@@ -105,6 +105,9 @@
     "^[%lld source](inflect: true)" : {
       "comment" : "Line in the Add Catalog sheet giving the number of books, adventures and other sources that the catalog offers. The noun agrees with the number."
     },
+    "^[%lld source](inflect: true) can be updated" : {
+      "comment" : "Line in the bar along the top of a catalog in the Library window, giving the number of imported sources that the catalog has an update of. The noun agrees with the number."
+    },
     "^[%lld species](inflect: true)" : {
       "comment" : "Number of species that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
     },
@@ -469,6 +472,9 @@
     },
     "Untitled" : {
       "comment" : "File name of a dungeon that hasn't been saved."
+    },
+    "Update All" : {
+      "comment" : "Button in the bar along the top of a catalog in the Library window that updates every source that the catalog has an update of."
     },
     "Version %@" : {
       "comment" : "Line in the Add Catalog sheet giving the version of the catalog that was read. The argument is the version, such as \"2.42.0\"."
