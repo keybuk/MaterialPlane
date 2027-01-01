@@ -17,8 +17,12 @@ struct LibraryView: View {
     /// Model context of the store that the checks of the catalogs are recorded in.
     @Environment(\.modelContext) private var modelContext
 
-    /// Name of the catalog that was last selected, which is selected when the window opens.
-    @AppStorage("LibraryView.catalog") private var catalogName: String?
+    /// Key of the user default that holds the name of the catalog that was last selected.
+    static let catalogNameKey = "LibraryView.catalog"
+
+    /// Name of the catalog that was last selected, which is selected when the window opens, and whenever the command
+    /// that checks for updates names the catalog that has them.
+    @AppStorage(LibraryView.catalogNameKey) private var catalogName: String?
 
     /// Catalogs in the store, in order of their names.
     @Query(sort: \OriginIndex.name) private var originIndexes: [OriginIndex]
@@ -121,6 +125,11 @@ struct LibraryView: View {
         .onChange(of: selectedOriginIndex?.name) { _, name in
             if let name {
                 catalogName = name
+            }
+        }
+        .onChange(of: catalogName) { _, name in
+            if let originIndex = originIndexes.first(where: { $0.name == name }) {
+                selection = originIndex.persistentModelID
             }
         }
         .sheet(isPresented: $isAddingCatalog) {

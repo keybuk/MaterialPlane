@@ -84,6 +84,7 @@ struct MaterialPlaneApp: App {
             HelpCommands()
             InsertCommands()
             InspectorCommands()
+            LibraryCommands(modelContainer: Self.libraryContainer)
             PasteboardCommands()
             PlayerCommands()
             ScreenCommands()
