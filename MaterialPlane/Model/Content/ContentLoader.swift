@@ -209,6 +209,18 @@ actor ContentLoader {
         )
     }
 
+    /// Returns the version of all of the content of the origin, from the changelog of 5etools.
+    ///
+    /// Only the changelog is read, so this is how to learn whether an origin has changed without reading its catalog.
+    /// - Parameter progress: Progress of fetching the changelog.
+    /// - Returns: Version of the latest release, or `nil` when the changelog lists none.
+    /// - Throws: ``ContentLoaderError`` if the changelog can't be fetched, read or decoded.
+    func version(progress: consuming Subprogress) async throws -> String? {
+        // A file is decoded under its type, so the value is always of it.
+        let changelog = try await decode(Changelog.self, at: Changelog.jsonPath, progress: progress).value as! Changelog
+        return changelog.latest?.version
+    }
+
     /// Returns the file on disk holding an image, fetching it if it is on the web.
     ///
     /// The file of a folder is used where it is, and may not exist. The file of anywhere else is in the cache, which
