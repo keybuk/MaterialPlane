@@ -120,6 +120,50 @@ final actor Librarian {
         return errors
     }
 
+    /// Returns the catalogs that have an update of an imported source, as the last check of each catalog found.
+    ///
+    /// A catalog has an update of a source that was imported from it, or of one imported from another catalog at an
+    /// earlier version than it is of. Such a catalog is read, to learn whether it offers the source, and one that
+    /// can't be read is left out: the check of it has just said why.
+    /// - Parameter cache: Cache that files on the web are fetched through.
+    /// - Returns: Names of the catalogs, in order.
+    /// - Throws: An error when the store can't be read.
+    func catalogsWithUpdates(cache: Cache = .shared) async throws -> [String] {
+        let sourceIndexes = try modelContext.fetch(SourceIndex.fetchDescriptorForImported())
+
+        var names: [String] = []
+        for originIndex in try modelContext.fetch(FetchDescriptor<OriginIndex>(sortBy: [SortDescriptor(\.name)])) {
+            let name = originIndex.name
+
+            // What the store holds says whether the catalog has an update of its own sources, and a catalog that
+            // can be updated to a newer version still has sources of its own.
+            if originIndex.sourceIndexes.contains(where: { $0.isImported && $0.hasUpdate }) {
+                names.append(name)
+                continue
+            }
+
+            // Only a catalog that is later than a source of another is worth reading.
+            let version = originIndex.version
+            let olderIdentifiers = Set(
+                sourceIndexes
+                    .filter { $0.originIndex !== originIndex }
+                    .filter { $0.isOlder(than: version) }
+                    .map(\.identifier),
+            )
+            guard !olderIdentifiers.isEmpty, let origin = try? originIndex.accessibleOrigin else { continue }
+
+            let catalog = try? await origin.accessing {
+                let progress = ProgressManager(totalCount: 1).subprogress(assigningCount: 1)
+                return try await ContentLoader(origin: origin, cache: cache).catalog(progress: progress)
+            }
+            if let catalog, catalog.sources.contains(where: { olderIdentifiers.contains($0.identifier) }) {
+                names.append(name)
+            }
+        }
+
+        return names
+    }
+
     /// Moves the catalog of an origin to the origin it can be updated to, with the sources imported from it.
     ///
     /// The sources keep the version they were imported at, so each has an update in the catalog it moves to.
