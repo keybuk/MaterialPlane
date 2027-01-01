@@ -103,7 +103,7 @@ struct ContentLoaderTests {
         let loader = ContentLoader(origin: .folder(folderURL), cache: cache)
 
         let catalog = try await loader.catalog(progress: progress())
-        #expect(catalog.origin == .folder(folderURL))
+        #expect(catalog.origin == .folder(folderURL, version: "2.42.0"))
         #expect(catalog.sources.map(\.identifier) == ["XMM", "LMoP"])
         #expect(catalog.sources.first?.counts == [.creature: 1])
         #expect(catalog.version == "2.42.0")

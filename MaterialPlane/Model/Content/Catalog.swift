@@ -17,14 +17,18 @@ struct Catalog: Equatable, Hashable, Sendable {
     /// A source that isn't here, as none of Homebrew is, is for whichever edition its content says.
     var editions: SourceEditions = [:]
 
-    /// Where the sources are read from.
+    /// Where the sources are read from, with the version of the content that was read.
     var origin: Origin
 
     /// Sources offered, books first, then adventures, then the rest.
     var sources: [Source]
+}
 
+extension Catalog {
     /// Version of all of the content, for an origin that has one.
-    var version: String?
+    var version: String? {
+        origin.version
+    }
 }
 
 extension Catalog {
@@ -34,7 +38,7 @@ extension Catalog {
     /// that are neither, which are only found by what the search index lists for them.
     /// - Parameters:
     ///   - origin: Where the indexes were read from.
-    ///   - changelog: History of releases, which gives the version.
+    ///   - changelog: History of releases, which gives the version of the origin.
     ///   - books: Collection of books.
     ///   - adventures: Collection of adventures.
     ///   - unlistedSources: Names of the sources that have neither a book nor an adventure.
@@ -72,12 +76,11 @@ extension Catalog {
         }
 
         editions = SourceEditions(books: books, adventures: adventures)
-        self.origin = origin
+        self.origin = origin.with(version: changelog.latest?.version)
         sources = (listed + others).map { source in
             var source = source
             source.counts = counts[source.identifier] ?? [:]
             return source
         }
-        version = changelog.latest?.version
     }
 }

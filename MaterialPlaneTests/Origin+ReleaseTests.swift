@@ -58,6 +58,10 @@ struct OriginReleaseTests {
 
         let origin = Origin.repository(Self.repository, images: Self.images, tag: "v1")
         #expect(origin.updated(releases: releases, imageReleases: imageReleases) == nil)
+
+        // The version that the release holds isn't part of which release it is.
+        let readOrigin = origin.with(version: "2.43.0")
+        #expect(readOrigin.updated(releases: releases, imageReleases: imageReleases) == nil)
     }
 
     @Test

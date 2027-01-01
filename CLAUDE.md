@@ -163,7 +163,8 @@ updates), then commits the final change to the model.
 
 - **MaterialPlane/**: the app
   - `Model/`: `Dungeon` and its extensions, `Map`, `Token`, `Camera`, `Effect`, `Asset`, `Quartermaster`
-    - `Content/`: where 5etools and Homebrew content is read from (`Origin`), the `Cache` of its files, and the
+    - `Content/`: where 5etools and Homebrew content is read from, with the version it holds once read (`Origin`;
+      the same place at another version is found with `isSamePlace(as:)`, not `==`), the `Cache` of its files, and the
       `Catalog` of each `Source` it offers, built from its indexes, with the edition each is for. `ContentLoader`
       loads the files of each FifthEdition container, giving its content the edition of its source and resolving the
       copies in those that may hold them. A `Manifest` lists the sources one

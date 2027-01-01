@@ -47,6 +47,5 @@ extension Catalog {
                 return Source(name: name, identifier: identifier, kind: kind, published: file.published, path: path)
             }
         }
-        version = nil
     }
 }

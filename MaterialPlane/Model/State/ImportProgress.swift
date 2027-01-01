@@ -23,7 +23,9 @@ final class ImportProgress {
     ///   - origin: Where the source is imported from.
     /// - Returns: Batch that is running with the source in its manifest, or `nil` if there is none.
     func batch(importing identifier: String, from origin: Origin) -> Batch? {
-        batches.first { $0.error == nil && $0.origin == origin && $0.manifest.allSources.contains(identifier) }
+        batches.first { batch in
+            batch.error == nil && batch.origin.isSamePlace(as: origin) && batch.manifest.allSources.contains(identifier)
+        }
     }
 
     /// Stop a batch that is running.

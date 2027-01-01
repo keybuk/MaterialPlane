@@ -154,5 +154,6 @@ struct CatalogTests {
         )
 
         #expect(catalog.version == "2.42.0")
+        #expect(catalog.origin == Self.origin.with(version: "2.42.0"))
     }
 }

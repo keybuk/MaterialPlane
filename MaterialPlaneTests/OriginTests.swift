@@ -24,6 +24,83 @@ struct OriginTests {
     }
 
     @Test
+    func `version is that of 5etools, or the commit of a Homebrew repository`() throws {
+        let url = try #require(URL(string: "http://127.0.0.1:5050"))
+        #expect(Origin.folder(url, version: "2.42.0").version == "2.42.0")
+        #expect(Origin.site(url, version: "2.42.0").version == "2.42.0")
+        #expect(Origin.homebrewFile(url).version == nil)
+
+        let origin = Origin.repository(Self.repository, images: Self.images, tag: "v1", version: "2.42.0")
+        #expect(origin.version == "2.42.0")
+        #expect(Origin.homebrewRepository(Self.repository, branch: "master", commit: "7fd1a60").version == "7fd1a60")
+    }
+
+    @Test
+    func `version is nil until the origin has been read`() throws {
+        let url = try #require(URL(string: "http://127.0.0.1:5050"))
+        #expect(Origin.folder(url).version == nil)
+        #expect(Origin.site(url).version == nil)
+        #expect(Origin.repository(Self.repository, images: Self.images, tag: "v1").version == nil)
+        #expect(Origin.homebrewRepository(Self.repository, branch: "master").version == nil)
+    }
+
+    @Test
+    func `with(version:) is the same place at the version`() throws {
+        let url = try #require(URL(string: "http://127.0.0.1:5050"))
+        #expect(Origin.folder(url).with(version: "2.42.0") == .folder(url, version: "2.42.0"))
+        #expect(Origin.site(url, version: "2.42.0").with(version: "2.43.0") == .site(url, version: "2.43.0"))
+        #expect(Origin.site(url, version: "2.42.0").with(version: nil) == .site(url))
+
+        let origin = Origin.repository(Self.repository, images: Self.images, tag: "v1")
+        #expect(
+            origin.with(version: "2.42.0") ==
+                .repository(Self.repository, images: Self.images, tag: "v1", version: "2.42.0"),
+        )
+
+        let homebrew = Origin.homebrewRepository(Self.repository, branch: "master")
+        #expect(
+            homebrew.with(version: "7fd1a60") ==
+                .homebrewRepository(Self.repository, branch: "master", commit: "7fd1a60"),
+        )
+    }
+
+    @Test
+    func `with(version:) leaves a Homebrew file as it is`() throws {
+        let url = try #require(URL(string: "https://example.com/Scarlet%20Citadel.json"))
+        #expect(Origin.homebrewFile(url).with(version: "2.42.0") == .homebrewFile(url))
+    }
+
+    @Test
+    func `isSamePlace(as:) ignores the version and the release`() throws {
+        let url = try #require(URL(string: "http://127.0.0.1:5050"))
+        #expect(Origin.folder(url, version: "2.42.0").isSamePlace(as: .folder(url, version: "2.43.0")))
+        #expect(Origin.site(url).isSamePlace(as: .site(url, version: "2.43.0")))
+        #expect(Origin.homebrewFile(url).isSamePlace(as: .homebrewFile(url)))
+
+        let origin = Origin.repository(Self.repository, images: Self.images, tag: "v0", version: "2.42.0")
+        #expect(origin.isSamePlace(as: .repository(Self.repository, images: Self.images, tag: "v1")))
+
+        let homebrew = Origin.homebrewRepository(Self.repository, branch: "master", commit: "7fd1a60")
+        #expect(homebrew.isSamePlace(as: .homebrewRepository(Self.repository, branch: "master")))
+    }
+
+    @Test
+    func `isSamePlace(as:) is false for another place`() throws {
+        let url = try #require(URL(string: "http://127.0.0.1:5050"))
+        let otherURL = try #require(URL(string: "http://127.0.0.1:5051"))
+        #expect(!Origin.folder(url).isSamePlace(as: .folder(otherURL)))
+        #expect(!Origin.folder(url).isSamePlace(as: .site(url)))
+        #expect(!Origin.homebrewFile(url).isSamePlace(as: .folder(url)))
+
+        let origin = Origin.repository(Self.repository, images: Self.images, tag: "v1")
+        #expect(!origin.isSamePlace(as: .repository(Self.images, images: Self.images, tag: "v1")))
+        #expect(!origin.isSamePlace(as: .homebrewRepository(Self.repository, branch: "master")))
+
+        let homebrew = Origin.homebrewRepository(Self.repository, branch: "master")
+        #expect(!homebrew.isSamePlace(as: .homebrewRepository(Self.repository, branch: "main")))
+    }
+
+    @Test
     func `dataURL(path:) of a folder is inside the folder`() {
         let folderURL = URL(filePath: "/Users/Shared/5etools", directoryHint: .isDirectory)
         let url = Origin.folder(folderURL).dataURL(path: "data/books.json")
@@ -100,6 +177,19 @@ struct OriginTests {
             tag: "v2.42.0",
         ),
         Origin.site(URL(filePath: "/5etools")),
+        Origin.folder(URL(filePath: "/Users/Shared/5etools"), version: "2.42.0"),
+        Origin.homebrewRepository(
+            GitHubRepository(owner: "octocat", name: "Hello-World"),
+            branch: "master",
+            commit: "7fd1a60",
+        ),
+        Origin.repository(
+            GitHubRepository(owner: "octocat", name: "Hello-World"),
+            images: GitHubRepository(owner: "octocat", name: "Hello-Images"),
+            tag: "v2.42.0",
+            version: "2.42.0",
+        ),
+        Origin.site(URL(filePath: "/5etools"), version: "2.42.0"),
     ])
     func `decodes as it was encoded`(origin: Origin) throws {
         let data = try JSONEncoder().encode(origin)

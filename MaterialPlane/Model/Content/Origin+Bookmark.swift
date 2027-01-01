@@ -11,7 +11,7 @@ extension Origin {
     /// URL of the folder or file on this Mac that the origin reads, or `nil` when it reads from the web.
     var localURL: URL? {
         switch self {
-        case let .folder(url):
+        case let .folder(url, _):
             url
         case let .homebrewFile(url) where url.isFileURL:
             url
@@ -88,7 +88,7 @@ extension Origin {
         let url = try URL(resolvingBookmarkData: bookmarkData,
                           options: .withSecurityScope,
                           bookmarkDataIsStale: &isStale)
-        let origin: Origin = if case .folder = self { .folder(url) } else { .homebrewFile(url) }
+        let origin: Origin = if case .folder = self { .folder(url, version: version) } else { .homebrewFile(url) }
 
         return (origin, isStale)
     }

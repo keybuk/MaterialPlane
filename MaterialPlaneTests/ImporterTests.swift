@@ -286,7 +286,7 @@ struct ImporterTests {
         version: String = "2.42.0",
     ) -> Importer {
         Importer(
-            catalog: Catalog(origin: .folder(folderURL), sources: sources, version: version),
+            catalog: Catalog(origin: .folder(folderURL, version: version), sources: sources),
             librarian: Librarian(modelContainer: modelContainer),
             curator: Curator(directory: artworkURL),
         )
@@ -358,7 +358,7 @@ struct ImporterTests {
         #expect(sourceIndex.identifier == "XMM")
         #expect(sourceIndex.version == "2.42.0")
         #expect(!sourceIndex.isRequired)
-        #expect(try sourceIndex.originIndex?.origin == .folder(folderURL))
+        #expect(try sourceIndex.originIndex?.origin == .folder(folderURL, version: "2.42.0"))
 
         let creatures = sourceIndex.entityIndexes.filter { $0.entity == .creature }
         #expect(creatures.contains { $0.name == "Goblin Warrior" })
