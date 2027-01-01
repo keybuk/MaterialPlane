@@ -12,7 +12,7 @@ import Testing
 struct BestiaryPreviewContentTests {
     @Test
     func `previews match the bestiary index`() {
-        let index = Index(previewContentPath: Bestiary.jsonIndexPath)
+        let index = Index(previewContentPath: "data/bestiary/index.json")
         #expect(Set(Bestiary.previews.keys) == Set(index.entries.keys))
     }
 

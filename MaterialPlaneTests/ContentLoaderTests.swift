@@ -249,70 +249,49 @@ struct ContentLoaderTests {
     }
 
     @Test
-    func `load(_:sources:progress:) returns the file of each source`() async throws {
-        let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
-
-        let containers = try await loader.load(Bestiary.self, sources: ["MM", "XMM"], progress: progress())
-        try #require(containers.count == 2)
-        #expect(containers[0].creatures.contains { $0.name == "Goblin" && $0.source == "MM" })
-        #expect(containers[1].creatures.contains { $0.name == "Goblin Warrior" && $0.source == "XMM" })
-    }
-
-    @Test
-    func `load(_:sources:progress:) leaves out a source that has no file`() async throws {
-        let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
-
-        let containers = try await loader.load(Bestiary.self, sources: ["XMM", "XPHB"], progress: progress())
-        try #require(containers.count == 1)
-        #expect(containers[0].creatures.contains { $0.name == "Goblin Warrior" })
-    }
-
-    @Test
     func `load(_:sources:progress:) fetches the files of a site once`() async throws {
         let siteURL = try #require(URL(string: "https://\(UUID().uuidString).example"))
-        let indexURL = try stub(Bestiary.jsonIndexPath, of: siteURL)
-        let bestiaryURL = try stub("\(Bestiary.jsonBasePath)/bestiary-xmm.json", of: siteURL)
+        let url = try stub("data/bestiary/template.json", of: siteURL)
         let loader = ContentLoader(origin: .site(siteURL), cache: cache)
 
-        let containers = try await loader.load(Bestiary.self, sources: ["XMM"], progress: progress())
-        let secondContainers = try await loader.load(Bestiary.self, sources: ["XMM"], progress: progress())
-        #expect(containers.first?.creatures.contains { $0.name == "Goblin Warrior" } == true)
+        let containers = try await loader.load(CreatureTemplates.self, sources: ["PHB"], progress: progress())
+        let secondContainers = try await loader.load(CreatureTemplates.self, sources: ["PHB"], progress: progress())
+        #expect(containers.first?.templates.map(\.name) == ["Drow"])
         #expect(secondContainers == containers)
-        #expect(StubURLProtocol.requests(for: indexURL).count == 1)
-        #expect(StubURLProtocol.requests(for: bestiaryURL).count == 1)
+        #expect(StubURLProtocol.requests(for: url).count == 1)
     }
 
     @Test
     func `load(_:sources:progress:) throws for a file that can't be fetched`() async throws {
         let siteURL = try #require(URL(string: "https://\(UUID().uuidString).example"))
-        let url = siteURL.appending(path: CreatureTemplates.jsonPath, directoryHint: .notDirectory)
+        let url = siteURL.appending(path: "data/bestiary/template.json", directoryHint: .notDirectory)
         StubURLProtocol.stub(url, .init(statusCode: 404))
         let loader = ContentLoader(origin: .site(siteURL), cache: cache)
 
         let error = try await #require(throws: ContentLoaderError.self) {
             try await loader.load(CreatureTemplates.self, sources: ["PHB"], progress: progress())
         }
-        #expect(error.path == CreatureTemplates.jsonPath)
+        #expect(error.path == "data/bestiary/template.json")
         #expect(error.underlyingError as? Cache.FetchError == .unexpectedStatus(404))
     }
 
     @Test
     func `load(_:sources:progress:) throws for a file that can't be decoded`() async throws {
         let siteURL = try #require(URL(string: "https://\(UUID().uuidString).example"))
-        let url = siteURL.appending(path: CreatureTemplates.jsonPath, directoryHint: .notDirectory)
+        let url = siteURL.appending(path: "data/bestiary/template.json", directoryHint: .notDirectory)
         StubURLProtocol.stub(url, .init(body: Data("[]".utf8)))
         let loader = ContentLoader(origin: .site(siteURL), cache: cache)
 
         let error = try await #require(throws: ContentLoaderError.self) {
             try await loader.load(CreatureTemplates.self, sources: ["PHB"], progress: progress())
         }
-        #expect(error.path == CreatureTemplates.jsonPath)
+        #expect(error.path == "data/bestiary/template.json")
         #expect(error.underlyingError is DecodingError)
     }
 
     @Test
     func `load(_:sources:progress:) throws for an origin that has no other files`() async {
-        let fileURL = URL.previewContent.appending(path: CreatureTemplates.jsonPath)
+        let fileURL = URL.previewContent.appending(path: "data/bestiary/template.json")
         let loader = ContentLoader(origin: .homebrewFile(fileURL), cache: cache)
 
         await #expect(throws: ContentLoaderError.self) {
@@ -326,8 +305,8 @@ struct ContentLoaderTests {
 
         let manager = ProgressManager(totalCount: 1)
         _ = try await loader.load(
-            Bestiary.self,
-            sources: ["MM", "XMM"],
+            CreatureTemplates.self,
+            sources: ["PHB"],
             progress: manager.subprogress(assigningCount: 1),
         )
         #expect(manager.fractionCompleted == 1)
@@ -345,6 +324,19 @@ struct ContentLoaderTests {
         try #require(containers.count == 2)
         #expect(containers[0].creatures.contains { $0.name == "Goblin" && $0.source == "MM" })
         #expect(containers[1].creatures.contains { $0.name == "Goblin Warrior" && $0.source == "XMM" })
+    }
+
+    @Test
+    func `loadResolvingCopies(_:sources:configuration:progress:) leaves out a source that has no file`() async throws {
+        let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
+
+        let containers = try await loader.loadResolvingCopies(
+            Bestiary.self,
+            sources: ["XMM", "XPHB"],
+            progress: progress(),
+        )
+        try #require(containers.count == 1)
+        #expect(containers[0].creatures.contains { $0.name == "Goblin Warrior" })
     }
 
     @Test
@@ -393,7 +385,7 @@ struct ContentLoaderTests {
         }
         """
         StubURLProtocol.stub(
-            siteURL.appending(path: Items.jsonPath, directoryHint: .notDirectory),
+            siteURL.appending(path: "data/items.json", directoryHint: .notDirectory),
             .init(body: Data(json.utf8)),
         )
         let loader = ContentLoader(origin: .site(siteURL), cache: cache)
@@ -416,7 +408,7 @@ struct ContentLoaderTests {
                 progress: progress(),
             )
         }
-        #expect(error.path == "\(Bestiary.jsonBasePath)/bestiary-$mp.json")
+        #expect(error.path == "data/bestiary/bestiary-$mp.json")
         #expect((error.underlyingError as? UnresolvedCopiesError)?.sources[.creature] == ["MM"])
     }
 
@@ -427,7 +419,7 @@ struct ContentLoaderTests {
         let error = try await #require(throws: ContentLoaderError.self) {
             try await loader.loadResolvingCopies(Bestiary.self, sources: ["$MP", "MM"], progress: progress())
         }
-        #expect(error.path == "\(Bestiary.jsonBasePath)/bestiary-$mp.json")
+        #expect(error.path == "data/bestiary/bestiary-$mp.json")
         #expect(error.underlyingError is UnresolvedCopiesError)
     }
 

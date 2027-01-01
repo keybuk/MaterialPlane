@@ -228,11 +228,11 @@ struct ImporterTests {
         let dataURL = folderURL.appending(path: "data", directoryHint: .isDirectory)
         try fileManager.createDirectory(at: dataURL, withIntermediateDirectories: true)
         try fileManager.copyItem(
-            at: URL.previewContent.appending(path: Bestiary.jsonBasePath, directoryHint: .isDirectory),
-            to: folderURL.appending(path: Bestiary.jsonBasePath, directoryHint: .isDirectory),
+            at: URL.previewContent.appending(path: "data/bestiary", directoryHint: .isDirectory),
+            to: folderURL.appending(path: "data/bestiary", directoryHint: .isDirectory),
         )
         try fileManager.createDirectory(
-            at: folderURL.appending(path: Spells.jsonBasePath, directoryHint: .isDirectory),
+            at: folderURL.appending(path: "data/spells", directoryHint: .isDirectory),
             withIntermediateDirectories: true,
         )
         try fileManager.createDirectory(
@@ -489,7 +489,7 @@ struct ImporterTests {
 
         // The files of the source are gone, so its content can only come from the store.
         try FileManager.default.removeItem(
-            at: folderURL.appending(path: "\(Bestiary.jsonBasePath)/bestiary-mm.json"),
+            at: folderURL.appending(path: "data/bestiary/bestiary-mm.json"),
         )
         var manifest = Manifest(sources: ["$MP"])
         manifest.requirements = ["$MP": ["MM"], "MM": []]
@@ -578,7 +578,7 @@ struct ImporterTests {
         let error = try await #require(throws: ContentLoaderError.self) {
             try await importer().run(Manifest(sources: ["$MP"]), progress: progress())
         }
-        #expect(error.path == "\(Bestiary.jsonBasePath)/bestiary-$mp.json")
+        #expect(error.path == "data/bestiary/bestiary-$mp.json")
         #expect((error.underlyingError as? UnresolvedCopiesError)?.sources[.creature] == ["MM"])
 
         let modelContext = ModelContext(modelContainer)
