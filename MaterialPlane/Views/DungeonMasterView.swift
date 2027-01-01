@@ -5,6 +5,7 @@
 //  Created by Scott James Remnant on 12/13/25.
 //
 
+import FifthEdition
 import OrderedCollections
 import OSLog
 import SwiftUI
@@ -49,9 +50,9 @@ struct DungeonMasterView: View {
                     ToolbarItem(placement: .primaryAction) {
                         Menu {
                             Picker("Edition", selection: $creatureSearchClassic) {
-                                Text("5e")
+                                Text(Edition.legacy.name())
                                     .tag(true)
-                                Text("5.5e")
+                                Text(Edition.modern.name())
                                     .tag(false)
                             }
                             .pickerStyle(.inline)
