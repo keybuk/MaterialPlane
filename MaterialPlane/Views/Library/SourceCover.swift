@@ -12,8 +12,8 @@ import SwiftUI
 /// Cover of a source that a catalog offers, with its name, what it holds and whether it has been added.
 ///
 /// The cover of a source that can be added is the button that adds it. One that has been added has a badge on its
-/// corner, and the cover and badge are the button that removes it. One that is being added has the progress of its
-/// batch across it, with a button to stop it.
+/// corner, and the cover and badge are the button that removes it, or when it has an update, the button that updates
+/// it. One that is being added or updated has the progress of its batch across it, with a button to stop it.
 struct SourceCover: View {
     /// Shape of a cover, as its width over its height.
     private static let aspectRatio = 3.0 / 4.0
@@ -39,7 +39,10 @@ struct SourceCover: View {
     /// Action that removes the source.
     private let remove: () -> Void
 
-    /// Action that stops the batch adding the source.
+    /// Action that updates the source.
+    private let update: () -> Void
+
+    /// Action that stops the batch adding or updating the source.
     private let stop: () -> Void
 
     /// Initialize a source cover.
@@ -49,13 +52,15 @@ struct SourceCover: View {
     ///   - status: Whether the source has been added, or is being.
     ///   - add: Action that adds the source.
     ///   - remove: Action that removes the source.
-    ///   - stop: Action that stops the batch adding the source.
+    ///   - update: Action that updates the source.
+    ///   - stop: Action that stops the batch adding or updating the source.
     init(
         source: Source,
         cover: Image?,
         status: Status,
         add: @escaping () -> Void,
         remove: @escaping () -> Void,
+        update: @escaping () -> Void,
         stop: @escaping () -> Void,
     ) {
         self.source = source
@@ -63,6 +68,7 @@ struct SourceCover: View {
         self.status = status
         self.add = add
         self.remove = remove
+        self.update = update
         self.stop = stop
     }
 
@@ -92,6 +98,20 @@ struct SourceCover: View {
                     .accessibilityLabel("Add \(source.name)")
                 case .importing:
                     artwork
+                case .updatable:
+                    Button(action: update) {
+                        artwork
+                            .overlay(alignment: .topTrailing) {
+                                Label("Update Available", systemImage: "arrow.up.circle.fill")
+                                    .labelStyle(.iconOnly)
+                                    .font(.title)
+                                    .symbolRenderingMode(.palette)
+                                    .foregroundStyle(.white, .green)
+                                    .offset(x: Self.badgeOffset, y: -Self.badgeOffset)
+                            }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Update \(source.name)")
                 }
             }
             .overlay {
@@ -156,9 +176,12 @@ extension SourceCover {
         /// The source can be added.
         case available
 
-        /// The source is being added by a batch.
+        /// The source is being added or updated by a batch.
         /// - Parameter progress: Progress of the batch.
         case importing(ProgressManager)
+
+        /// The source has been added, and its catalog has an update of it.
+        case updatable
     }
 }
 
@@ -174,6 +197,7 @@ extension SourceCover {
         status: .available,
         add: {},
         remove: {},
+        update: {},
         stop: {},
     )
     .frame(width: 160)
@@ -192,6 +216,26 @@ extension SourceCover {
         status: .added,
         add: {},
         remove: {},
+        update: {},
+        stop: {},
+    )
+    .frame(width: 160)
+    .padding()
+}
+
+#Preview("Updatable") {
+    SourceCover(
+        source: Source(
+            name: "Monster Manual (2025)",
+            identifier: "XMM",
+            kind: .book(.core),
+            counts: [.creature: 503, .item: 2],
+        ),
+        cover: nil,
+        status: .updatable,
+        add: {},
+        remove: {},
+        update: {},
         stop: {},
     )
     .frame(width: 160)
@@ -213,6 +257,7 @@ extension SourceCover {
         status: .importing(progress),
         add: {},
         remove: {},
+        update: {},
         stop: {},
     )
     .frame(width: 160)

@@ -82,7 +82,7 @@ struct LibraryView: View {
                 } else if let originIndex = selectedOriginIndex {
                     switch result {
                     case let .success(catalog):
-                        CatalogView(catalog: catalog)
+                        CatalogView(catalog: catalog, update: try? originIndex.update)
                             .navigationTitle(originIndex.name)
                             .navigationSubtitle(subtitle(of: originIndex))
                     case let .failure(error):

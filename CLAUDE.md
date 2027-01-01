@@ -177,7 +177,9 @@ updates), then commits the final change to the model.
     - `GitHub/`: the releases of a GitHub repository. `State/`: SwiftUI state (`Editor`, `ImportProgress`, `Session`).
     - `SwiftData/`: the store of imported FifthEdition data, `OriginIndex`, `SourceIndex`, `EntityIndex` and
       `MapIndex`, written only by `Librarian`. The Library window (`LibraryView`) shows it, with the batches being
-      imported and those that failed in a bar along its bottom (`ImportBar`).
+      imported and those that failed in a bar along its bottom (`ImportBar`). It checks each catalog for a newer
+      version when it becomes the window in use (`Origin.check`), and a source whose catalog has an update of it
+      (`SourceIndex.hasUpdate(in:update:)`) is updated from its cover.
   - `Scene/`: `DungeonScene`, `DungeonSceneView`, nodes (`MapNode`, `TokenNode`, `GridNode`, ...); `Debug/` nodes.
   - `Views/`: SwiftUI views, with `Commands/` (menu commands) and `Toolbars/`.
   - `Utilities/`: extensions of library types, one `Type+Feature.swift` file each.
