@@ -99,8 +99,8 @@ struct CatalogView: View {
         .toolbar {
             ToolbarItem {
                 Menu("Filter", systemImage: "line.3.horizontal.decrease") {
-                    Toggle("5.5e (2024)", isOn: $showsModern)
-                    Toggle("5e (2014)", isOn: $showsLegacy)
+                    Toggle(Edition.modern.name(), isOn: $showsModern)
+                    Toggle(Edition.legacy.name(), isOn: $showsLegacy)
                     Toggle("Other", isOn: $showsOther)
                 }
                 .menuIndicator(.hidden)
