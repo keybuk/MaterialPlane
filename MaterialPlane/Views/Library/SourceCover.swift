@@ -97,7 +97,7 @@ struct SourceCover: View {
             .overlay {
                 if case let .importing(progress) = status {
                     HStack {
-                        ProgressView(value: progress.fractionCompleted)
+                        SampledProgressView(progress)
 
                         Button(action: stop) {
                             Label("Stop", systemImage: "xmark.circle.fill")

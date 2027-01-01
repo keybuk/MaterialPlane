@@ -69,7 +69,7 @@ struct ImportBatchRow: View {
                     Text("Importing \(batch.names.formatted(.list(type: .and)))")
                         .lineLimit(1)
 
-                    ProgressView(value: batch.progress.fractionCompleted)
+                    SampledProgressView(batch.progress)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
