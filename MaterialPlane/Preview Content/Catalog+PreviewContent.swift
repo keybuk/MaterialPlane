@@ -14,6 +14,16 @@ extension Catalog {
     /// The preview content's own source, `$MP`, copies creatures from the Monster Manual (2014), so it requires it.
     /// Only the files of the preview content can be read, so importing any other source finds nothing.
     static let preview = Catalog(
+        editions: [
+            "$MP": .legacy,
+            "CoS": .legacy,
+            "DMG": .legacy,
+            "ERLW": .legacy,
+            "MM": .legacy,
+            "PHB": .legacy,
+            "XMM": .modern,
+            "XPHB": .modern,
+        ],
         origin: .folder(.previewContent),
         sources: [
             Source(

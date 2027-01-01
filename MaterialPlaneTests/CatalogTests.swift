@@ -33,6 +33,24 @@ struct CatalogTests {
     """
 
     @Test
+    func `editions are those of books, adventures and unlisted sources`() throws {
+        let catalog = try Catalog(
+            origin: Self.origin,
+            changelog: Changelog(releases: []),
+            books: JSONDecoder().decode(Books.self, from: Data(Self.booksJSON.utf8)),
+            adventures: JSONDecoder().decode(Adventures.self, from: Data(Self.adventuresJSON.utf8)),
+            unlistedSources: UnlistedSources(),
+            searchIndex: SearchIndex(records: []),
+        )
+
+        #expect(catalog.editions["XMM"] == .modern)
+        #expect(catalog.editions["MOT"] == .legacy)
+        #expect(catalog.editions["LMoP"] == .legacy)
+        #expect(catalog.editions["ESK"] == .legacy)
+        #expect(catalog.editions["$MP"] == nil)
+    }
+
+    @Test
     func `sources are books, then adventures, then others by identifier`() throws {
         let catalog = try Catalog(
             origin: Self.origin,
