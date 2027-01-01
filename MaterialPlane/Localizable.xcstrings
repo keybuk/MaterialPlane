@@ -32,6 +32,28 @@
         }
       }
     },
+    "%@ · Version %@" : {
+      "comment" : "Subtitle of the Library window for the catalog it shows. The first argument is where the catalog comes from, such as \"github.com/5etools-mirror-3/5etools-src\", and the second its version, such as \"2.42.0\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · Version %2$@"
+          }
+        }
+      }
+    },
+    "%@ · Version %@, %@ available" : {
+      "comment" : "Subtitle of the Library window for the catalog it shows, when it can be updated. The first argument is where the catalog comes from, such as \"github.com/5etools-mirror-3/5etools-src\", the second its version, such as \"2.42.0\", and the third the version it can be updated to, such as \"2.43.0\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · Version %2$@, %3$@ available"
+          }
+        }
+      }
+    },
     "^[%lld background](inflect: true)" : {
       "comment" : "Number of backgrounds that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
     },
