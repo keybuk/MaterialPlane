@@ -31,6 +31,11 @@ struct Manifest: Equatable, Hashable, Sendable {
         allSources.subtracting(sources)
     }
 
+    /// Whether the batch updates its sources rather than imports sources that were chosen.
+    ///
+    /// The sources of an update were imported before, and each stays chosen, or required, as it was.
+    var isUpdate = false
+
     /// Identifiers of the sources that each source requires, by its identifier.
     ///
     /// A source whose requirements have been read is here even when it requires nothing.
