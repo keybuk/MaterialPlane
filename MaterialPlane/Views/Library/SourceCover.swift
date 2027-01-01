@@ -21,9 +21,6 @@ struct SourceCover: View {
     /// Distance that the badge of a source that has been added sits out from the top right corner of its cover.
     private static let badgeOffset = 8.0
 
-    /// Width and height of the Stop button, which is large enough to tap on a touchscreen.
-    private static let stopButtonSize = 28.0
-
     /// Source to display.
     private let source: Source
 
@@ -96,22 +93,8 @@ struct SourceCover: View {
             }
             .overlay {
                 if case let .importing(progress) = status {
-                    HStack {
-                        ProgressView(value: progress.fractionCompleted)
-
-                        Button(action: stop) {
-                            Label("Stop", systemImage: "xmark.circle.fill")
-                                .labelStyle(.iconOnly)
-                                .font(.title)
-                                .frame(width: Self.stopButtonSize, height: Self.stopButtonSize)
-                                .contentShape(.rect)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 8)
-                    .background(.regularMaterial, in: .capsule)
-                    .padding(.horizontal, 10)
+                    SourceCoverProgress(progress: progress, stop: stop)
+                        .padding(.horizontal, 10)
                 }
             }
 
