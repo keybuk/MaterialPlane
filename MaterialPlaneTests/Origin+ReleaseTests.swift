@@ -42,6 +42,30 @@ struct OriginReleaseTests {
     }
 
     @Test
+    func `updated(urlSession:) lists the releases and is at the latest`() async throws {
+        let repository = GitHubRepository(owner: UUID().uuidString, name: "5etools-src")
+        let images = GitHubRepository(owner: repository.owner, name: "5etools-img")
+        try StubURLProtocol.stub(
+            GitHubRelease.urlFor(owner: repository.owner, name: repository.name),
+            .init(body: Data(contentsOf: URL.resource("5etools-src", extension: "json"))),
+        )
+        try StubURLProtocol.stub(
+            GitHubRelease.urlFor(owner: images.owner, name: images.name),
+            .init(body: Data(contentsOf: URL.resource("5etools-img", extension: "json"))),
+        )
+
+        let origin = Origin.repository(repository, images: images, tag: "v0")
+        let updated = try await origin.updated(urlSession: StubURLProtocol.urlSession())
+        #expect(updated == .repository(repository, images: images, tag: "v1"))
+    }
+
+    @Test
+    func `updated(urlSession:) is nil for an origin that isn't at a release`() async throws {
+        let url = try #require(URL(string: "http://127.0.0.1:5050"))
+        #expect(try await Origin.site(url).updated(urlSession: StubURLProtocol.urlSession()) == nil)
+    }
+
+    @Test
     func `updated(releases:imageReleases:) is at the latest release`() async throws {
         let releases = try await GitHubRelease.releasesFrom(url: URL.resource("5etools-src", extension: "json"))
         let imageReleases = try await GitHubRelease.releasesFrom(url: URL.resource("5etools-img", extension: "json"))

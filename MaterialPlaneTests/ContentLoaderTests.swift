@@ -133,6 +133,27 @@ struct ContentLoaderTests {
     }
 
     @Test
+    func `version(progress:) returns the version of the latest release`() async throws {
+        let folderURL = try folder(of: Self.indexes.filter { $0.key == Changelog.jsonPath })
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+        let loader = ContentLoader(origin: .folder(folderURL), cache: cache)
+
+        #expect(try await loader.version(progress: progress()) == "2.42.0")
+    }
+
+    @Test
+    func `version(progress:) throws for a changelog that can't be read`() async throws {
+        let folderURL = try folder(of: [:])
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+        let loader = ContentLoader(origin: .folder(folderURL), cache: cache)
+
+        let error = try await #require(throws: ContentLoaderError.self) {
+            try await loader.version(progress: progress())
+        }
+        #expect(error.path == Changelog.jsonPath)
+    }
+
+    @Test
     func `imageFile(for:progress:) returns the image of a folder where it is`() async throws {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
 
