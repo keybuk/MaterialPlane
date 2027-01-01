@@ -539,6 +539,26 @@ struct ImporterTests {
     }
 
     @Test
+    func `run(_:progress:) keeps whether the sources of an update were required`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        var manifest = Manifest(sources: ["$MP"])
+        manifest.requirements = ["$MP": ["MM"], "MM": []]
+        try await importer().run(manifest, progress: progress())
+
+        manifest = Manifest(sources: ["$MP", "MM"])
+        manifest.isUpdate = true
+        manifest.requirements = ["$MP": ["MM"], "MM": []]
+        try await importer(version: "2.43.0").run(manifest, progress: progress())
+
+        let sourceIndexes = try ModelContext(modelContainer).fetch(SourceIndex.fetchDescriptorForImported())
+            .sorted { $0.identifier < $1.identifier }
+        #expect(sourceIndexes.map(\.identifier) == ["$MP", "MM"])
+        #expect(sourceIndexes.map(\.version) == ["2.43.0", "2.43.0"])
+        #expect(sourceIndexes.map(\.isRequired) == [false, true])
+    }
+
+    @Test
     func `run(_:progress:) imports what a source that requires a source requires`() async throws {
         defer { try? FileManager.default.removeItem(at: folderURL) }
 

@@ -134,7 +134,8 @@ actor Importer {
             batch.sources.formUnion(search.magicItemSources)
 
             // Stage every source before its content, so that a source the catalog lacks is found before the files
-            // of each container are fetched.
+            // of each container are fetched. The sources of an update are staged as required, which leaves each
+            // as the source it replaces was.
             for identifier in batch.sources.sorted() {
                 guard let source = catalog.sources.first(where: { $0.identifier == identifier }) else {
                     throw ImporterError.unlisted(identifier)
@@ -143,7 +144,7 @@ actor Importer {
                 sourceIDs[identifier] = try await librarian.stage(
                     source,
                     version: catalog.version,
-                    isRequired: !manifest.sources.contains(identifier),
+                    isRequired: manifest.isUpdate || !manifest.sources.contains(identifier),
                     requirements: batch.requirements[identifier, default: []].sorted(),
                     from: originID,
                 )
