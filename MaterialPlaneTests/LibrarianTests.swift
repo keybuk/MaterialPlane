@@ -30,6 +30,55 @@ struct LibrarianTests {
         Curator(directory: URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory))
     }
 
+    /// Writes the indexes of a catalog to a new folder.
+    /// - Parameters:
+    ///   - version: Version of the catalog.
+    ///   - identifier: Identifier of the one book that the catalog offers.
+    /// - Returns: URL of the folder, for the test to remove.
+    /// - Throws: An error if the folder can't be written.
+    private func catalogFolder(version: String, offering identifier: String) throws -> URL {
+        let indexes = [
+            "data/adventures.json": #"{"adventure": []}"#,
+            "data/books.json": """
+            {"book": [
+                {"name": "A Book", "id": "\(identifier)", "source": "\(identifier)", "group": "core",
+                 "published": "2025-02-18", "contents": []}
+            ]}
+            """,
+            "data/changelog.json": #"[{"ver": "\#(version)", "date": "2026-12-05", "txt": "- Added content"}]"#,
+            "search/index.json": #"{"x": [], "m": {"s": {}}}"#,
+        ]
+
+        let folderURL = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        for (path, json) in indexes {
+            let fileURL = folderURL.appending(path: path, directoryHint: .notDirectory)
+            try FileManager.default.createDirectory(
+                at: fileURL.deletingLastPathComponent(),
+                withIntermediateDirectories: true,
+            )
+            try Data(json.utf8).write(to: fileURL)
+        }
+
+        return folderURL
+    }
+
+    /// Imports the Monster Manual from the origin of the suite at version 2.42.0.
+    /// - Parameter librarian: Librarian of the store to import it into.
+    /// - Returns: Identifier of the index of the origin.
+    /// - Throws: An error if the store can't be saved.
+    private func importXMM(with librarian: Librarian) async throws -> PersistentIdentifier {
+        let originID = try await librarian.index(of: Self.origin.with(version: "2.42.0"))
+        let sourceID = try await librarian.stage(
+            Self.xmm,
+            version: "2.42.0",
+            isRequired: false,
+            requirements: [],
+            from: originID,
+        )
+        try await librarian.commit([sourceID])
+        return originID
+    }
+
     @Test
     func `detached(modelContainer:) creates a librarian of the store`() async throws {
         let modelContainer = try Self.modelContainer()
@@ -204,6 +253,43 @@ struct LibrarianTests {
             urlSession: urlSession,
         )
         #expect(laterErrors.count == 1)
+    }
+
+    @Test
+    func `catalogsWithUpdates(cache:) names a catalog that a check found at a newer version`() async throws {
+        let librarian = try Librarian(modelContainer: Self.modelContainer())
+        let originID = try await importXMM(with: librarian)
+        #expect(try await librarian.catalogsWithUpdates().isEmpty)
+
+        try await librarian.record(Self.origin.with(version: "2.43.0"), for: originID)
+        #expect(try await librarian.catalogsWithUpdates() == [Self.origin.name])
+    }
+
+    @Test
+    func `catalogsWithUpdates(cache:) names another catalog of a later version that offers the source`() async throws {
+        let folderURL = try catalogFolder(version: "2.42.1", offering: "XMM")
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        let librarian = try Librarian(modelContainer: Self.modelContainer())
+        _ = try await importXMM(with: librarian)
+        let otherID = try await librarian.index(of: .folder(folderURL))
+        try await librarian.record(.folder(folderURL, version: "2.42.0"), for: otherID)
+        #expect(try await librarian.catalogsWithUpdates().isEmpty)
+
+        try await librarian.record(.folder(folderURL, version: "2.42.1"), for: otherID)
+        #expect(try await librarian.catalogsWithUpdates() == [Origin.folder(folderURL).name])
+    }
+
+    @Test
+    func `catalogsWithUpdates(cache:) leaves out a later catalog that doesn't offer the source`() async throws {
+        let folderURL = try catalogFolder(version: "2.42.1", offering: "XPHB")
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        let librarian = try Librarian(modelContainer: Self.modelContainer())
+        _ = try await importXMM(with: librarian)
+        let otherID = try await librarian.index(of: .folder(folderURL))
+        try await librarian.record(.folder(folderURL, version: "2.42.1"), for: otherID)
+        #expect(try await librarian.catalogsWithUpdates().isEmpty)
     }
 
     @Test
