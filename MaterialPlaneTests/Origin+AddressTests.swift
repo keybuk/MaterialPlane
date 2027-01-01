@@ -74,6 +74,38 @@ struct OriginAddressTests {
         }
     }
 
+    @Test
+    func `displayString of a site is its address without the scheme`() throws {
+        let url = try #require(URL(string: "http://127.0.0.1:5050/"))
+        #expect(Origin.site(url).displayString == "127.0.0.1:5050")
+
+        let pathURL = try #require(URL(string: "https://example.com/5etools/"))
+        #expect(Origin.site(pathURL).displayString == "example.com/5etools")
+    }
+
+    @Test
+    func `displayString of a folder is its path`() {
+        let origin = Origin.folder(URL(filePath: "/Users/Shared/5etools", directoryHint: .isDirectory))
+        #expect(origin.displayString == "/Users/Shared/5etools")
+    }
+
+    @Test
+    func `displayString of a repository is its address on GitHub`() {
+        let repository = GitHubRepository(owner: "5etools-mirror-3", name: "5etools-src")
+        let images = GitHubRepository(owner: "5etools-mirror-3", name: "5etools-img")
+        let origin = Origin.repository(repository, images: images, tag: "v2.42.0")
+        #expect(origin.displayString == "github.com/5etools-mirror-3/5etools-src")
+        #expect(Origin.homebrewRepository(repository, branch: "master").displayString == origin.displayString)
+    }
+
+    @Test
+    func `displayString of a Homebrew file is its path, or its address without the scheme`() throws {
+        let url = try #require(URL(string: "https://example.com/brew/Creatures.json"))
+        #expect(Origin.homebrewFile(url).displayString == "example.com/brew/Creatures.json")
+        #expect(Origin.homebrewFile(URL(filePath: "/Users/Shared/Creatures.json")).displayString
+            == "/Users/Shared/Creatures.json")
+    }
+
     @Test(arguments: [Origin.AddressError.invalid, .noRelease])
     func `errorDescription says what is wrong with the address`(error: Origin.AddressError) throws {
         let errorDescription = try #require(error.errorDescription)
