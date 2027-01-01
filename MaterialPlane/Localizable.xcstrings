@@ -32,18 +32,6 @@
         }
       }
     },
-    "5.5e" : {
-      "comment" : "Option in the Edition picker of the sidebar filter menu, for creatures from the 2024 rules."
-    },
-    "5.5e (2024)" : {
-      "comment" : "Option of the filter menu of the Library window that shows the sources of the 2024 edition of the rules."
-    },
-    "5e" : {
-      "comment" : "Option in the Edition picker of the sidebar filter menu, for creatures from the 2014 rules."
-    },
-    "5e (2014)" : {
-      "comment" : "Option of the filter menu of the Library window that shows the sources of the 2014 edition of the rules."
-    },
     "^[%lld background](inflect: true)" : {
       "comment" : "Number of backgrounds that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
     },
@@ -112,6 +100,18 @@
     },
     "^[%lld vehicle](inflect: true)" : {
       "comment" : "Number of vehicles that a source holds, as part of the line summarizing a source in the Library. The noun agrees with the number."
+    },
+    "5.5e" : {
+      "comment" : "Option in the Edition picker of the sidebar filter menu, for creatures from the 2024 rules."
+    },
+    "5.5e (2024)" : {
+      "comment" : "Option of the filter menu of the Library window that shows the sources of the 2024 edition of the rules."
+    },
+    "5e" : {
+      "comment" : "Option in the Edition picker of the sidebar filter menu, for creatures from the 2014 rules."
+    },
+    "5e (2014)" : {
+      "comment" : "Option of the filter menu of the Library window that shows the sources of the 2014 edition of the rules."
     },
     "Actual Size" : {
       "comment" : "View menu item, and toolbar button and its help, that scales the Dungeon Master's view so the grid is at its physical size on the display."
@@ -200,9 +200,6 @@
     "CR %@" : {
       "comment" : "Challenge rating of a creature in the sidebar list. CR is the abbreviation of Challenge Rating, and the argument is the rating."
     },
-    "Create Rooms" : {
-      "comment" : "Toolbar help for the Room tool."
-    },
     "Cube" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
     },
@@ -211,9 +208,6 @@
     },
     "Cylinder" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
-    },
-    "Debug" : {
-      "comment" : "Label of the toolbar menu of debugging options, only in debug builds."
     },
     "Delete" : {
       "comment" : "Undo action name for deleting the selected tokens."
@@ -232,9 +226,6 @@
     },
     "Edition" : {
       "comment" : "Label of the picker in the sidebar filter menu that chooses between creatures from the 5e and 5.5e rules."
-    },
-    "Effect" : {
-      "comment" : "Tools menu item, and toolbar button, that choose the tool for adding areas of effect."
     },
     "Emanation" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
@@ -284,12 +275,6 @@
     "Map..." : {
       "comment" : "Insert menu item that opens a file dialog to choose an image or video of a map."
     },
-    "Measure" : {
-      "comment" : "Tools menu item, and toolbar button, that choose the tool for measuring distances."
-    },
-    "Measure Distances" : {
-      "comment" : "Toolbar help for the Measure tool."
-    },
     "Move" : {
       "comment" : "Undo action name for moving the selected tokens."
     },
@@ -329,9 +314,6 @@
     "Requires %@" : {
       "comment" : "Shown beside a source that is imported again in the sheet that confirms adding a source. The placeholder is a list of the names of the sources being added that it requires."
     },
-    "Room" : {
-      "comment" : "Tools menu item, and toolbar button, that choose the tool for creating rooms."
-    },
     "Rotate Left" : {
       "comment" : "View menu item that rotates the Dungeon Master's view to the left."
     },
@@ -362,20 +344,8 @@
     "Settings" : {
       "comment" : "Heading of the section of a catalog in the Library that holds its campaign settings."
     },
-    "Show Camera Center" : {
-      "comment" : "Item in the Debug toolbar menu that marks the center of the camera, only in debug builds."
-    },
     "Show Inspector" : {
       "comment" : "Toolbar button that shows or hides the inspector."
-    },
-    "Show Map Bounds" : {
-      "comment" : "Item in the Debug toolbar menu that outlines the bounds of maps, only in debug builds."
-    },
-    "Show Scene Center" : {
-      "comment" : "Item in the Debug toolbar menu that marks the center of the scene, only in debug builds."
-    },
-    "Show Token Bounds" : {
-      "comment" : "Item in the Debug toolbar menu that outlines the bounds of tokens, only in debug builds."
     },
     "Sphere" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
