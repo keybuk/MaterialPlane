@@ -265,13 +265,13 @@
       "comment" : "Edit menu item, and its undo action name, for duplicating the selected tokens."
     },
     "Edition" : {
-      "comment" : "Label of the picker in the sidebar filter menu that chooses between creatures from the 5e and 5.5e rules, of the control in the toolbar of the Library window that chooses the edition of the sources of a catalog, and of the picker in the filter menu that chooses the edition of the creatures listed there."
+      "comment" : "Label of the picker in the sidebar filter menu that chooses between creatures from the 5e and 5.5e rules, of the control in the toolbar of the Library window that chooses the edition of the sources of a catalog, and of the pickers in the filter menus that choose the edition of the creatures and of the spells listed there."
     },
     "Emanation" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
     },
     "Filter" : {
-      "comment" : "Label of the toolbar menu that filters the creatures in the sidebar, of the one that filters the sources of a catalog in the Library window, and of the one that filters the creatures listed there."
+      "comment" : "Label of the toolbar menu that filters the creatures in the sidebar, of the one that filters the sources of a catalog in the Library window, and of the ones that filter the creatures and the spells listed there."
     },
     "Found %@" : {
       "comment" : "Heading in the Add Catalog sheet once a catalog has been read. The argument is the name of the catalog, such as \"5etools\"."
@@ -329,6 +329,9 @@
     },
     "No sources match the filter" : {
       "comment" : "Shown in place of the sources of a catalog in the Library window when the category and edition chosen leave none to show."
+    },
+    "No spell selected" : {
+      "comment" : "Shown beside the list of spells in the Library window, in place of the stats and description of a spell, until a spell is selected."
     },
     "Not in this catalog" : {
       "comment" : "Shown beside a required source in the sheet that confirms adding a source, when the Library lacks it and the catalog doesn't offer it."
@@ -431,6 +434,9 @@
     },
     "Sources that require them, and sources that were only added for them, are removed from your Library too:" : {
       "comment" : "Text of the sheet that confirms removing several sources from the Library, above the list of the other sources that are removed with them."
+    },
+    "Spells" : {
+      "comment" : "Label of the row in the sidebar of the Library window that shows the spells imported, and title of the window while it shows them."
     },
     "Sphere" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."

@@ -53,6 +53,8 @@ struct LibraryView: View {
                     Section("Library") {
                         Label("Creatures", systemImage: "pawprint")
                             .tag(Selection.entity(.creature))
+                        Label("Spells", systemImage: "sparkles")
+                            .tag(Selection.entity(.spell))
                     }
                 }
 
@@ -89,6 +91,9 @@ struct LibraryView: View {
                 if case let .entity(entity) = selection, entity == .creature {
                     CreatureBrowser()
                         .navigationTitle("Creatures")
+                } else if case let .entity(entity) = selection, entity == .spell {
+                    SpellBrowser()
+                        .navigationTitle("Spells")
                 } else if originIndexes.isEmpty {
                     ContentUnavailableView {
                         Label("Your Library is empty", systemImage: "books.vertical")
