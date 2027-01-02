@@ -360,6 +360,9 @@
     "Remove ^[%lld Source](inflect: true)" : {
       "comment" : "Button in the sheet that confirms removing a source, when removing it removes more than one source from the Library. The noun agrees with the number."
     },
+    "Remove ^[%lld Source](inflect: true)?" : {
+      "comment" : "Title of the sheet that confirms removing several sources from the Library. The noun agrees with the number."
+    },
     "Remove Catalog" : {
       "comment" : "Button in the sheet that confirms removing a catalog from the Library, when no source is removed with it."
     },
@@ -420,6 +423,9 @@
     "Sources that require it, and sources that were only added for it, are removed from your Library too:" : {
       "comment" : "Text of the sheet that confirms removing a source from the Library, above the list of the other sources that are removed with it."
     },
+    "Sources that require them, and sources that were only added for them, are removed from your Library too:" : {
+      "comment" : "Text of the sheet that confirms removing several sources from the Library, above the list of the other sources that are removed with them."
+    },
     "Sphere" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
     },
@@ -464,8 +470,14 @@
     "The update couldn't begin" : {
       "comment" : "Title of the alert shown in the Library window when the sources to update can't be read, so that no batch begins. The message under it gives the reason."
     },
+    "Their content is removed from your Library. Dungeons keep the creatures already added to them." : {
+      "comment" : "Text of the sheet that confirms removing several sources from the Library, when no other source is removed with them."
+    },
     "These sources can't be added" : {
       "comment" : "Heading in the sheet that confirms adding several sources, above the error that stopped what they require from being read."
+    },
+    "These sources can't be removed" : {
+      "comment" : "Heading of the error shown in the sheet that confirms removing several sources, when the sources that require them can't be found or the sources can't be removed."
     },
     "This catalog can't be read" : {
       "comment" : "Heading shown in the Add Catalog sheet, and in the Library window for a catalog that is selected, when the catalog can't be read. The reason follows it."
