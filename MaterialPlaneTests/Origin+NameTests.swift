@@ -12,7 +12,7 @@ import Testing
 struct OriginNameTests {
     @Test(arguments: [
         (Origin.folder(URL(filePath: "/Users/Shared/Dungeons")), "Dungeons"),
-        (Origin.homebrewFile(URL(filePath: "/Users/Shared/Scarlet Citadel.json")), "Scarlet Citadel.json"),
+        (Origin.homebrewFile(URL(filePath: "/Users/Shared/Tower of Arrears.json")), "Tower of Arrears.json"),
         (
             Origin.homebrewRepository(GitHubRepository(owner: "TheGiddyLimit", name: "homebrew"), branch: "master"),
             "homebrew",

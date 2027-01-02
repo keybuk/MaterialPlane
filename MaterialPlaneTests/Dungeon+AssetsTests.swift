@@ -24,7 +24,7 @@ struct DungeonAssetDidWriteTests {
     @Test
     func `didWrite(assetURLs:) replaces assets with those for the files in the document`() async throws {
         let dungeon = Dungeon()
-        dungeon.maps = try [Dungeon.Key(): Map(asset: makeAsset(filename: "Camp.webp"))]
+        dungeon.maps = try [Dungeon.Key(): Map(asset: makeAsset(filename: "Tax Office.webp"))]
         dungeon.tokens = try [
             Dungeon.Key(): Token(asset: makeAsset(filename: "Goblin.webp")),
             Dungeon.Key(): Token(asset: makeAsset(filename: "Goblin.webp")),
@@ -37,7 +37,7 @@ struct DungeonAssetDidWriteTests {
 
         dungeon.didWrite(assetURLs: snapshot.assetURLs)
 
-        #expect(dungeon.maps.values.map(\.asset) == [.filename("Camp.webp")])
+        #expect(dungeon.maps.values.map(\.asset) == [.filename("Tax Office.webp")])
         #expect(dungeon.tokens.values.map(\.asset) == [.filename("Goblin.webp"), .filename("Goblin~2.webp")])
         #expect(dungeon.writtenAssetURLs == [:])
     }

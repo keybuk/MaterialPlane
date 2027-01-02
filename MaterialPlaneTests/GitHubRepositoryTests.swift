@@ -20,9 +20,9 @@ struct GitHubRepositoryTests {
     @Test
     func `rawURL(reference:path:) encodes the characters of a path`() {
         let repository = GitHubRepository(owner: "octocat", name: "Hello-World")
-        let url = repository.rawURL(reference: "master", path: "adventure/Kobold Press; Scarlet Citadel.json")
+        let url = repository.rawURL(reference: "master", path: "adventure/Leasehold Press; Tower of Arrears.json")
         #expect(url.path(percentEncoded: false)
-            == "/octocat/Hello-World/master/adventure/Kobold Press; Scarlet Citadel.json")
-        #expect(url.absoluteString.contains("Kobold%20Press"))
+            == "/octocat/Hello-World/master/adventure/Leasehold Press; Tower of Arrears.json")
+        #expect(url.absoluteString.contains("Leasehold%20Press"))
     }
 }

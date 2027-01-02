@@ -66,7 +66,7 @@ struct OriginTests {
 
     @Test
     func `with(version:) leaves a Homebrew file as it is`() throws {
-        let url = try #require(URL(string: "https://example.com/Scarlet%20Citadel.json"))
+        let url = try #require(URL(string: "https://example.com/Tower%20of%20Arrears.json"))
         #expect(Origin.homebrewFile(url).with(version: "2.42.0") == .homebrewFile(url))
     }
 
@@ -109,7 +109,7 @@ struct OriginTests {
 
     @Test
     func `dataURL(path:) of a Homebrew file is nil`() throws {
-        let fileURL = try #require(URL(string: "https://example.com/Scarlet%20Citadel.json"))
+        let fileURL = try #require(URL(string: "https://example.com/Tower%20of%20Arrears.json"))
         #expect(Origin.homebrewFile(fileURL).dataURL(path: "_generated/index-meta.json") == nil)
     }
 
@@ -145,7 +145,7 @@ struct OriginTests {
 
     @Test
     func `imageURL(path:) of Homebrew is nil`() throws {
-        let fileURL = try #require(URL(string: "https://example.com/Scarlet%20Citadel.json"))
+        let fileURL = try #require(URL(string: "https://example.com/Tower%20of%20Arrears.json"))
         #expect(Origin.homebrewFile(fileURL).imageURL(path: "bestiary/tokens/MF/Goblin.webp") == nil)
         #expect(Origin.homebrewRepository(Self.repository, branch: "master")
             .imageURL(path: "bestiary/tokens/MF/Goblin.webp") == nil)
@@ -169,7 +169,7 @@ struct OriginTests {
 
     @Test(arguments: [
         Origin.folder(URL(filePath: "/Users/Shared/5etools")),
-        Origin.homebrewFile(URL(filePath: "/Users/Shared/Scarlet Citadel.json")),
+        Origin.homebrewFile(URL(filePath: "/Users/Shared/Tower of Arrears.json")),
         Origin.homebrewRepository(GitHubRepository(owner: "octocat", name: "Hello-World"), branch: "master"),
         Origin.repository(
             GitHubRepository(owner: "octocat", name: "Hello-World"),

@@ -138,9 +138,9 @@ struct DungeonAddMapsTests {
         dungeon.undoManager = undoManager
 
         dungeon.addMaps([Map()],
-                        actionName: "Add Castle")
+                        actionName: "Add Tax Office")
         #expect(undoManager.canUndo)
-        #expect(undoManager.undoActionName == "Add Castle")
+        #expect(undoManager.undoActionName == "Add Tax Office")
     }
 
     @Test
@@ -173,10 +173,10 @@ struct DungeonAddMapsTests {
         dungeon.undoManager = undoManager
 
         dungeon.addMaps([Map()],
-                        actionName: "Add Castle")
+                        actionName: "Add Tax Office")
         undoManager.undo()
         #expect(undoManager.canRedo)
-        #expect(undoManager.redoActionName == "Add Castle")
+        #expect(undoManager.redoActionName == "Add Tax Office")
     }
 
     @Test
@@ -263,9 +263,9 @@ struct DungeonRemoveMapsTests {
             dungeon.addMaps([Map()])
         }
 
-        dungeon.removeMaps(keys, actionName: "Remove Castle")
+        dungeon.removeMaps(keys, actionName: "Remove Tax Office")
         #expect(undoManager.canUndo)
-        #expect(undoManager.undoActionName == "Remove Castle")
+        #expect(undoManager.undoActionName == "Remove Tax Office")
     }
 
     @Test
@@ -309,10 +309,10 @@ struct DungeonRemoveMapsTests {
             dungeon.addMaps([Map()])
         }
 
-        dungeon.removeMaps(keys, actionName: "Remove Castle")
+        dungeon.removeMaps(keys, actionName: "Remove Tax Office")
         undoManager.undo()
         #expect(undoManager.canRedo)
-        #expect(undoManager.redoActionName == "Remove Castle")
+        #expect(undoManager.redoActionName == "Remove Tax Office")
     }
 
     @Test

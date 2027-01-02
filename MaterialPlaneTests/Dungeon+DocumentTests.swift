@@ -191,13 +191,13 @@ struct DungeonDocumentSnapshotTests {
     @Test
     func `snapshot(contentType:) gives a map and a token with the same name different filenames`() async throws {
         let dungeon = Dungeon()
-        dungeon.maps = try [Dungeon.Key(): Map(asset: makeAsset(filename: "Camp.webp"))]
-        dungeon.tokens = try [Dungeon.Key(): Token(asset: makeAsset(filename: "Camp.webp"))]
+        dungeon.maps = try [Dungeon.Key(): Map(asset: makeAsset(filename: "Tax Office.webp"))]
+        dungeon.tokens = try [Dungeon.Key(): Token(asset: makeAsset(filename: "Tax Office.webp"))]
 
         let snapshot = try await dungeon.snapshot(contentType: .dungeon)
 
-        #expect(snapshot.maps.values[0].asset == .filename("Camp.webp"))
-        #expect(snapshot.tokens.values[0].asset == .filename("Camp~2.webp"))
+        #expect(snapshot.maps.values[0].asset == .filename("Tax Office.webp"))
+        #expect(snapshot.tokens.values[0].asset == .filename("Tax Office~2.webp"))
     }
 
     @Test
@@ -268,7 +268,7 @@ struct DungeonDocumentSnapshotTests {
             makeAsset(filename: "Goblin.webp"),
             makeAsset(filename: "goblin.webp"),
             makeAsset(filename: "Goblin.webp"),
-            makeAsset(filename: "Orc.webp"),
+            makeAsset(filename: "Imp Auditor.webp"),
         ]
         dungeon.tokens = OrderedDictionary(uniqueKeysWithValues: assets.map { (Dungeon.Key(), Token(asset: $0)) })
 
@@ -279,15 +279,15 @@ struct DungeonDocumentSnapshotTests {
             .filename("Goblin.webp"),
             .filename("goblin~2.webp"),
             .filename("Goblin~3.webp"),
-            .filename("Orc.webp"),
+            .filename("Imp Auditor.webp"),
         ])
         #expect(dungeon.tokens.values.map(\.asset?.name)
-            == ["Goblin.webp", "goblin~2.webp", "Goblin~3.webp", "Orc.webp"])
+            == ["Goblin.webp", "goblin~2.webp", "Goblin~3.webp", "Imp Auditor.webp"])
         #expect(try snapshot.assetURLs == [
             "Goblin.webp": assets[0].url,
             "goblin~2.webp": #require(dungeon.tokens.values[1].asset).url,
             "Goblin~3.webp": #require(dungeon.tokens.values[2].asset).url,
-            "Orc.webp": assets[3].url,
+            "Imp Auditor.webp": assets[3].url,
         ])
     }
 
