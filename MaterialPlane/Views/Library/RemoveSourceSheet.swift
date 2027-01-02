@@ -10,11 +10,11 @@ import Foundation
 import SwiftData
 import SwiftUI
 
-/// Sheet that confirms removing a source from the Library, listing the sources that are removed with it.
+/// Sheet that confirms removing one or more sources from the Library, listing the sources that are removed with them.
 ///
-/// The sources in the Library that go with the source are found as soon as the sheet is shown: those that require
-/// it, and those that were added only because it requires them. The sheet also suggests the core rulebooks that no
-/// other source of their edition is left to use, each with a checkbox to remove it as well.
+/// The sources in the Library that go with the sources are found as soon as the sheet is shown: those that require
+/// them, and those that were added only because they require them. The sheet also suggests the core rulebooks that
+/// no other source of their edition is left to use, each with a checkbox to remove it as well.
 struct RemoveSourceSheet: View {
     /// Action that dismisses the sheet.
     @Environment(\.dismiss) private var dismiss
@@ -22,47 +22,82 @@ struct RemoveSourceSheet: View {
     /// Model context of the store that the source is removed from.
     @Environment(\.modelContext) private var modelContext
 
-    /// Source to remove.
-    private let source: Source
+    /// Sources to remove.
+    private let sources: [Source]
 
     /// Suggested sources that the user ticked, by source identifier.
     @State private var acceptedSources: Set<String> = []
 
-    /// Identifiers of the sources that are removed with the source, or the error finding or removing them, `nil`
+    /// Identifiers of the sources that are removed with the sources, or the error finding or removing them, `nil`
     /// until either is known.
     @State private var result: Result<Set<String>, any Error>?
 
     /// Sources that have been imported, from any catalog.
     @Query(SourceIndex.fetchDescriptorForImported()) private var sourceIndexes: [SourceIndex]
 
-    /// Identifiers of the core rulebooks that removing the source leaves unused, which are suggested.
+    /// Identifiers of the core rulebooks that removing the sources leaves unused, which are suggested.
     @State private var suggestedSources: Set<String> = []
 
-    /// Initialize a sheet that removes a source.
-    /// - Parameter source: Source to remove.
-    init(source: Source) {
-        self.source = source
+    /// Initialize a sheet that removes sources.
+    /// - Parameter sources: Sources to remove.
+    init(sources: [Source]) {
+        self.sources = sources
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Remove \(source.name)?")
-                .font(.title2)
-                .bold()
+            if sources.count == 1, let source = sources.first {
+                Text("Remove \(source.name)?")
+                    .font(.title2)
+                    .bold()
+            } else {
+                Text("Remove ^[\(sources.count) Source](inflect: true)?")
+                    .font(.title2)
+                    .bold()
+
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(sources) { source in
+                        Text(verbatim: source.name)
+                            .bold()
+                            .padding(.vertical, 7)
+
+                        Divider()
+                    }
+                }
+            }
 
             switch result {
             case let .success(identifiers):
                 let removedIndexes = sourceIndexes.filter { identifiers.contains($0.identifier) }
                 if removedIndexes.isEmpty {
-                    Text("""
-                    Its content is removed from your Library. Dungeons keep the creatures already added to them.
-                    """)
+                    Group {
+                        if sources.count == 1 {
+                            Text("""
+                            Its content is removed from your Library. Dungeons keep the creatures already added to \
+                            them.
+                            """)
+                        } else {
+                            Text("""
+                            Their content is removed from your Library. Dungeons keep the creatures already added to \
+                            them.
+                            """)
+                        }
+                    }
                     .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text("""
-                    Sources that require it, and sources that were only added for it, are removed from your Library \
-                    too:
-                    """)
+                    Group {
+                        if sources.count == 1 {
+                            Text("""
+                            Sources that require it, and sources that were only added for it, are removed from your \
+                            Library too:
+                            """)
+                        } else {
+                            Text("""
+                            Sources that require them, and sources that were only added for them, are removed from \
+                            your Library too:
+                            """)
+                        }
+                    }
                     .fixedSize(horizontal: false, vertical: true)
 
                     VStack(alignment: .leading, spacing: 0) {
@@ -116,9 +151,15 @@ struct RemoveSourceSheet: View {
             case let .failure(error):
                 GroupBox {
                     VStack(alignment: .leading, spacing: 4) {
-                        Label("This source can't be removed", systemImage: "exclamationmark.triangle.fill")
-                            .font(.headline)
-                            .foregroundStyle(.red)
+                        Group {
+                            if sources.count == 1 {
+                                Label("This source can't be removed", systemImage: "exclamationmark.triangle.fill")
+                            } else {
+                                Label("These sources can't be removed", systemImage: "exclamationmark.triangle.fill")
+                            }
+                        }
+                        .font(.headline)
+                        .foregroundStyle(.red)
 
                         Text(verbatim: error.localizedDescription)
                     }
@@ -141,8 +182,8 @@ struct RemoveSourceSheet: View {
                 Button(role: .destructive) {
                     remove()
                 } label: {
-                    if let removedCount, removedCount > 0 {
-                        Text("Remove ^[\(removedCount + 1) Source](inflect: true)")
+                    if let removedCount, removedCount + sources.count > 1 {
+                        Text("Remove ^[\(removedCount + sources.count) Source](inflect: true)")
                     } else {
                         Text("Remove")
                     }
@@ -157,12 +198,12 @@ struct RemoveSourceSheet: View {
         }
     }
 
-    /// Number of sources that are removed with the source, or `nil` when they aren't known.
+    /// Number of sources that are removed with the sources, or `nil` when they aren't known.
     private var removedCount: Int? {
         if case let .success(identifiers) = result { identifiers.count + acceptedSources.count } else { nil }
     }
 
-    /// Returns whether a suggested source is ticked, to remove it with the source.
+    /// Returns whether a suggested source is ticked, to remove it with the sources.
     /// - Parameter identifier: Identifier of the source that is suggested.
     /// - Returns: Binding that ticks and unticks it.
     private func isAccepted(_ identifier: String) -> Binding<Bool> {
@@ -178,13 +219,13 @@ struct RemoveSourceSheet: View {
         )
     }
 
-    /// Removes the source from the store with the sources that go with it and the suggested sources that are
+    /// Removes the sources from the store with the sources that go with them and the suggested sources that are
     /// ticked, and dismisses the sheet.
     private func remove() {
         Task {
             do {
                 let librarian = await Librarian.detached(modelContainer: modelContext.container)
-                try await librarian.remove(acceptedSources.union([source.identifier]), artworkIn: Curator())
+                try await librarian.remove(acceptedSources.union(sources.map(\.identifier)), artworkIn: Curator())
                 dismiss()
             } catch {
                 result = .failure(error)
@@ -192,14 +233,13 @@ struct RemoveSourceSheet: View {
         }
     }
 
-    /// Finds the sources in the Library that are removed with the source, and the core rulebooks that leaves unused.
+    /// Finds the sources in the Library that are removed with the sources, and the core rulebooks that leaves unused.
     private func findRemovedSources() async {
         do {
             let librarian = await Librarian.detached(modelContainer: modelContext.container)
-            let removedSources = try await librarian.sourcesRemoved(with: [source.identifier])
-            suggestedSources = try await librarian.unusedCoreRulebooks(
-                without: removedSources.union([source.identifier]),
-            )
+            let identifiers = Set(sources.map(\.identifier))
+            let removedSources = try await librarian.sourcesRemoved(with: identifiers)
+            suggestedSources = try await librarian.unusedCoreRulebooks(without: removedSources.union(identifiers))
             result = .success(removedSources)
         } catch {
             result = .failure(error)
@@ -208,9 +248,20 @@ struct RemoveSourceSheet: View {
 }
 
 #Preview {
-    RemoveSourceSheet(source: Source(name: "Monster Manifest (2025)", identifier: "XMF", kind: .book(.core)))
+    RemoveSourceSheet(sources: [Source(name: "Monster Manifest (2025)", identifier: "XMF", kind: .book(.core))])
         .modelContainer(
             for: [OriginIndex.self, SourceIndex.self, EntityIndex.self, MapIndex.self],
             inMemory: true,
         )
+}
+
+#Preview("Several") {
+    RemoveSourceSheet(sources: [
+        Source(name: "Monster Manifest (2025)", identifier: "XMF", kind: .book(.core)),
+        Source(name: "Curse of Strata", identifier: "CoSt", kind: .adventure(.supplement)),
+    ])
+    .modelContainer(
+        for: [OriginIndex.self, SourceIndex.self, EntityIndex.self, MapIndex.self],
+        inMemory: true,
+    )
 }

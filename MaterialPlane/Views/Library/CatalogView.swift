@@ -162,7 +162,7 @@ struct CatalogView: View {
             AddSourceSheet(sources: [source], covers: covers, catalog: catalog)
         }
         .sheet(item: $removingSource) { source in
-            RemoveSourceSheet(source: source)
+            RemoveSourceSheet(sources: [source])
         }
         .alert(
             "The update couldn't begin",
