@@ -212,26 +212,26 @@ struct CatalogView: View {
         }
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Picker("Category", selection: $category) {
+                Picker("Edition", selection: $edition) {
                     Text("All")
-                        .tag(Source.Category?.none)
-                    ForEach(Source.Category.allCases, id: \.self) { category in
-                        Text(category.name())
-                            .tag(Source.Category?.some(category))
-                    }
+                        .tag(Edition?.none)
+                    Text(Edition.modern.name())
+                        .tag(Edition?.some(.modern))
+                    Text(Edition.legacy.name())
+                        .tag(Edition?.some(.legacy))
                 }
                 .pickerStyle(.segmented)
             }
 
             ToolbarItem {
                 Menu("Filter", systemImage: "line.3.horizontal.decrease") {
-                    Picker("Edition", selection: $edition) {
+                    Picker("Category", selection: $category) {
                         Text("All")
-                            .tag(Edition?.none)
-                        Text(Edition.modern.name())
-                            .tag(Edition?.some(.modern))
-                        Text(Edition.legacy.name())
-                            .tag(Edition?.some(.legacy))
+                            .tag(Source.Category?.none)
+                        ForEach(Source.Category.allCases, id: \.self) { category in
+                            Text(category.name())
+                                .tag(Source.Category?.some(category))
+                        }
                     }
                     .pickerStyle(.inline)
                 }
