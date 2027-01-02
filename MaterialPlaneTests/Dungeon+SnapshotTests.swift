@@ -182,8 +182,8 @@ struct DungeonSnapshotInitTests {
 
         let package = try TemporaryPackage(
             assetFiles: [
-                "map.png": URL.resource("map-forest-cottage-32x18", extension: "png"),
-                "token.webp": URL.resource("token-goblin-1024", extension: "webp"),
+                "map.png": URL.resource("map-tax-office-32x18", extension: "png"),
+                "token.webp": URL.resource("token-owlbear-sublet-1024", extension: "webp"),
             ],
             cameras: JSONEncoder().encode(snapshot.cameras),
             dungeon: JSONEncoder().encode(snapshot),
@@ -203,6 +203,32 @@ struct DungeonSnapshotInitTests {
     }
 
     @Test
+    func `init(contentsOf:) parses the tax office encounter`() throws {
+        // CI doesn't copy a package into the test bundle whole, so it's read from beside the tests, as snapshots are.
+        let url = URL(filePath: #filePath)
+            .deletingLastPathComponent()
+            .appending(path: "Resources/Tax Office.dungeon", directoryHint: .isDirectory)
+
+        let value = try Dungeon.Snapshot(contentsOf: url)
+
+        #expect(value.gridSize == .square(50))
+        #expect(value.maps.values.map(\.asset) == [.filename("Tax Office.png")])
+        #expect(value.maps.values.map(\.grid) == [CGRect(x: 0, y: 0, width: 50, height: 50)])
+        #expect(value.tokens.values.map(\.creature?.name) == [
+            nil,
+            nil,
+            nil,
+            "Goblin Bailiff",
+            "Goblin Bailiff",
+            "Goblin Bailiff Boss",
+            "Imp Auditor",
+            "Gelatinous Lodger",
+            "Lich Assessor",
+            "Owlbear Sublet",
+        ])
+    }
+
+    @Test
     func `init(contentsOf:modelContainer:) replaces creatures that can't be decoded`() async throws {
         let maps: OrderedDictionary<Dungeon.Key, Map> = [:]
         let key = Dungeon.Key()
@@ -215,7 +241,7 @@ struct DungeonSnapshotInitTests {
             .replacing(#""source":"XMF""#, with: #""source":"XMF","action":[{"name":"Clipboard","entries":[{}]}]"#)
 
         let package = try TemporaryPackage(
-            assetFiles: ["token.webp": URL.resource("token-goblin-1024", extension: "webp")],
+            assetFiles: ["token.webp": URL.resource("token-owlbear-sublet-1024", extension: "webp")],
             dungeon: JSONEncoder().encode(Dungeon.Snapshot()),
             maps: JSONEncoder().encode(maps),
             tokens: Data(tokensJSON.utf8),
@@ -242,9 +268,9 @@ struct DungeonSnapshotInitTests {
         let package = try TemporaryPackage(
             dungeon: JSONEncoder().encode(Dungeon.Snapshot()),
             maps: JSONEncoder().encode(maps),
-            mapFiles: ["camp.webp": URL.resource("map-forest-cottage-32x18", extension: "png")],
+            mapFiles: ["camp.webp": URL.resource("map-tax-office-32x18", extension: "png")],
             tokens: JSONEncoder().encode(tokens),
-            tokenFiles: ["1__#$!@%!#__camp.webp": URL.resource("token-goblin-1024", extension: "webp")],
+            tokenFiles: ["1__#$!@%!#__camp.webp": URL.resource("token-owlbear-sublet-1024", extension: "webp")],
         )
 
         let value = try Dungeon.Snapshot(contentsOf: package.url)
@@ -410,14 +436,14 @@ struct DungeonSnapshotWriteTests {
         dungeon.maps = try [
             Dungeon.Key(): Map(
                 position: CGPoint(x: 100, y: 200),
-                asset: .url(URL.resource("map-forest-cottage-32x18", extension: "png")),
+                asset: .url(URL.resource("map-tax-office-32x18", extension: "png")),
             ),
         ]
         dungeon.tokens = try [
             Dungeon.Key(): Token(
                 position: CGPoint(x: 50, y: 50),
                 size: CGSize(width: 100, height: 100),
-                asset: .url(URL.resource("token-goblin-1024", extension: "webp")),
+                asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp")),
             ),
         ]
         dungeon.selection = dungeon.tokens.keys
@@ -499,12 +525,12 @@ struct DungeonSnapshotWriteTests {
 
         let token = dungeon.tokens.values[0]
         let package = try TemporaryPackage(
-            assetFiles: [#require(token.asset).name: URL.resource("map-forest-cottage-32x18", extension: "png")],
+            assetFiles: [#require(token.asset).name: URL.resource("map-tax-office-32x18", extension: "png")],
         )
         try snapshot.write(to: package.url)
 
         #expect(try Data(contentsOf: package.url(.assetsDir, #require(token.asset).name))
-            == Data(contentsOf: URL.resource("map-forest-cottage-32x18", extension: "png")))
+            == Data(contentsOf: URL.resource("map-tax-office-32x18", extension: "png")))
     }
 
     @Test

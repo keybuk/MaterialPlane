@@ -285,7 +285,7 @@ Design rulings behind this, which also apply to new code:
   preview trait.
 - Previews get an in-memory `ModelContainer` (`XCODE_RUNNING_FOR_PREVIEWS=1`); opening the on-disk store in the
   preview process makes previews time out.
-- Map test resources are named with a cell count (`map-forest-cottage-32x18.png`). That is only a test convention:
+- Map test resources are named with a cell count (`map-tax-office-32x18.png`). That is only a test convention:
   code must never infer anything from a user's filename.
 
 ### Planned Direction

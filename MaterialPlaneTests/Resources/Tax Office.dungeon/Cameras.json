@@ -1,0 +1,24 @@
+{
+  "dungeonMaster" : {
+    "position" : [
+      0,
+      0
+    ],
+    "rotation" : 0,
+    "scale" : [
+      1,
+      1
+    ]
+  },
+  "player" : {
+    "position" : [
+      0,
+      0
+    ],
+    "rotation" : 0,
+    "scale" : [
+      1,
+      1
+    ]
+  }
+}

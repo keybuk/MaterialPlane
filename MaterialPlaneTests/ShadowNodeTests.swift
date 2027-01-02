@@ -13,7 +13,7 @@ import Testing
 struct ShadowNodeInitTests {
     @Test
     func `init(texture:size:) has expected zPosition`() throws {
-        let image = try #require(NSImage(contentsOf: URL.resource("token-goblin-1024", extension: "webp")))
+        let image = try #require(NSImage(contentsOf: URL.resource("token-owlbear-sublet-1024", extension: "webp")))
         let shadowNode = ShadowNode(texture: SKTexture(image: image), size: .square(50))
 
         #expect(shadowNode.zPosition == DungeonScene.ZPosition.tokens.rawValue)
@@ -21,7 +21,7 @@ struct ShadowNodeInitTests {
 
     @Test
     func `init(texture:size:) creates BackgroundNode`() throws {
-        let image = try #require(NSImage(contentsOf: URL.resource("token-goblin-1024", extension: "webp")))
+        let image = try #require(NSImage(contentsOf: URL.resource("token-owlbear-sublet-1024", extension: "webp")))
         let shadowNode = ShadowNode(texture: SKTexture(image: image), size: .square(50))
 
         #expect(shadowNode.backgroundNode.parent == shadowNode)
@@ -34,7 +34,7 @@ struct ShadowNodeInitTests {
 
     @Test
     func `init(texture:color:size:) sets BackgroundNode color`() throws {
-        let image = try #require(NSImage(contentsOf: URL.resource("token-goblin-1024", extension: "webp")))
+        let image = try #require(NSImage(contentsOf: URL.resource("token-owlbear-sublet-1024", extension: "webp")))
         let shadowNode = ShadowNode(texture: SKTexture(image: image),
                                     color: .blue,
                                     size: .square(50))
@@ -48,7 +48,7 @@ struct ShadowNodeInitTests {
 
     @Test
     func `init(texture:size:) creates SpriteNode`() throws {
-        let image = try #require(NSImage(contentsOf: URL.resource("token-goblin-1024", extension: "webp")))
+        let image = try #require(NSImage(contentsOf: URL.resource("token-owlbear-sublet-1024", extension: "webp")))
         let shadowNode = ShadowNode(texture: SKTexture(image: image), size: .square(50))
 
         #expect(shadowNode.maskNode == shadowNode.spriteNode)
@@ -62,7 +62,7 @@ struct ShadowNodeInitTests {
 struct ShadowNodeSizeTests {
     @Test
     func `size returns expected size`() throws {
-        let image = try #require(NSImage(contentsOf: URL.resource("token-goblin-1024", extension: "webp")))
+        let image = try #require(NSImage(contentsOf: URL.resource("token-owlbear-sublet-1024", extension: "webp")))
         let shadowNode = ShadowNode(texture: SKTexture(image: image), size: .square(50))
 
         #expect(shadowNode.size == .square(50))
@@ -70,7 +70,7 @@ struct ShadowNodeSizeTests {
 
     @Test
     func `size sets new size`() throws {
-        let image = try #require(NSImage(contentsOf: URL.resource("token-goblin-1024", extension: "webp")))
+        let image = try #require(NSImage(contentsOf: URL.resource("token-owlbear-sublet-1024", extension: "webp")))
         let shadowNode = ShadowNode(texture: SKTexture(image: image), size: .square(50))
 
         shadowNode.size = .square(100)
@@ -80,7 +80,7 @@ struct ShadowNodeSizeTests {
 
     @Test
     func `size sets backgroundNode size`() throws {
-        let image = try #require(NSImage(contentsOf: URL.resource("token-goblin-1024", extension: "webp")))
+        let image = try #require(NSImage(contentsOf: URL.resource("token-owlbear-sublet-1024", extension: "webp")))
         let shadowNode = ShadowNode(texture: SKTexture(image: image), size: .square(50))
 
         shadowNode.size = .square(100)
@@ -90,7 +90,7 @@ struct ShadowNodeSizeTests {
 
     @Test
     func `size sets spriteNode size`() throws {
-        let image = try #require(NSImage(contentsOf: URL.resource("token-goblin-1024", extension: "webp")))
+        let image = try #require(NSImage(contentsOf: URL.resource("token-owlbear-sublet-1024", extension: "webp")))
         let shadowNode = ShadowNode(texture: SKTexture(image: image), size: .square(50))
 
         shadowNode.size = .square(100)
