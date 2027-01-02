@@ -8,7 +8,7 @@
       "comment" : "Title of a Player View window. The argument is the file name of the dungeon."
     },
     "%@ %@" : {
-      "comment" : "Caption of a creature in the sidebar list. The first argument is its size, the second is its type, such as \"Huge Dragon\".",
+      "comment" : "Caption of a creature or a spell in a list. For a creature, the first argument is its size and the second is its type, such as \"Huge Dragon\". For a spell, the arguments are its level and its school, such as \"Level 3 Evocation\", or its school and the word for a cantrip, such as \"Evocation Cantrip\".",
       "localizations" : {
         "en" : {
           "stringUnit" : {
