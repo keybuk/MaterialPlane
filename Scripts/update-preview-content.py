@@ -10,6 +10,8 @@ https://github.com/5etools-mirror-3/5etools-src.
 Every creature already in the preview subset is refreshed from <5etools-src>,
 and any creatures given as SOURCE:Name (e.g. "XMM:Adult Red Dragon") are added.
 The bestiary index is rewritten to list only the sources present in the subset.
+A source of the preview content's own, such as "$MP", isn't in <5etools-src>, so
+its file is kept as it is.
 The lore about creatures isn't part of the subset, so its index lists no files.
 
 Creatures are copied verbatim, so the subset parses exactly as real 5etools data
@@ -57,13 +59,17 @@ def main(argv):
     source_root = Path(argv[1])
     source_index = load(source_root / BESTIARY / "index.json")
 
-    # Creatures to include, by source.
+    # Creatures to include, by source, and the files of the preview content's own sources.
     wanted = {}
+    own = {}
     preview_index_path = PREVIEW_DATA / BESTIARY / "index.json"
     if preview_index_path.exists():
         for source, filename in load(preview_index_path).items():
             bestiary = load(PREVIEW_DATA / BESTIARY / filename)
-            wanted.setdefault(source, []).extend(m["name"] for m in bestiary["monster"])
+            if source in source_index:
+                wanted.setdefault(source, []).extend(m["name"] for m in bestiary["monster"])
+            else:
+                own[source] = (filename, bestiary)
 
     for arg in argv[2:]:
         source, sep, name = arg.partition(":")
@@ -85,6 +91,13 @@ def main(argv):
 
     # A copy needs the creature it copies, which may be a copy itself, and may be in another source.
     pending = [(source, name) for source, names in wanted.items() for name in names]
+    for _, bestiary in own.values():
+        for copy in (m["_copy"] for m in bestiary["monster"] if "_copy" in m):
+            if copy["source"] in own:
+                continue
+            if copy["name"] not in wanted.setdefault(copy["source"], []):
+                wanted[copy["source"]].append(copy["name"])
+                pending.append((copy["source"], copy["name"]))
     while pending:
         source, name = pending.pop()
         if name not in creatures(source):
@@ -109,7 +122,11 @@ def main(argv):
 
         print(f"{source}: {len(names)} creatures")
 
-    save(preview_index_path, preview_index)
+    for source, (filename, bestiary) in own.items():
+        preview_index[source] = filename
+        wanted_templates.update(templates_in(bestiary["monster"]))
+
+    save(preview_index_path, dict(sorted(preview_index.items())))
     save(PREVIEW_DATA / BESTIARY / "fluff-index.json", {})
 
     # A template may be a copy of another template in the same file.

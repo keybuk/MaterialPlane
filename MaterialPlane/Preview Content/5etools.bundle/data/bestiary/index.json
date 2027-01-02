@@ -1,5 +1,5 @@
 {
-	"MM": "bestiary-mm.json",
 	"$MP": "bestiary-$mp.json",
+	"MM": "bestiary-mm.json",
 	"XMM": "bestiary-xmm.json"
 }
