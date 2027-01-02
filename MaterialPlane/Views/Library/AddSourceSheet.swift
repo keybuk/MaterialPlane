@@ -10,12 +10,12 @@ import Foundation
 import SwiftData
 import SwiftUI
 
-/// Sheet that confirms adding a source to the Library, listing the sources it can't be added without.
+/// Sheet that confirms adding one or more sources to the Library, listing the sources they can't be added without.
 ///
-/// What the source requires is read from its files as soon as the sheet is shown, so that the batch it begins has
-/// everything the source copies from. The sheet also suggests the core rulebooks of the edition of the source that
-/// the Library lacks, which are added with it unless they are unticked, and lists the sources already in the
-/// Library that are imported again with it.
+/// What the sources require is read from their files as soon as the sheet is shown, so that the batch it begins has
+/// everything the sources copy from. The sheet also suggests the core rulebooks of the editions of the sources that
+/// the Library lacks, which are added with them unless they are unticked, and lists the sources already in the
+/// Library that are imported again with them.
 struct AddSourceSheet: View {
     /// Action that dismisses the sheet.
     @Environment(\.dismiss) private var dismiss
@@ -32,14 +32,14 @@ struct AddSourceSheet: View {
     /// Height of the cover beside the title.
     private static let coverHeight = 64.0
 
-    /// Catalog that offers the source.
+    /// Catalog that offers the sources.
     private let catalog: Catalog
 
-    /// Cover image, or `nil` to show the identifier of the source in its place.
-    private let cover: Image?
+    /// Cover images by source identifier. The identifier of a source is shown in place of a cover that is missing.
+    private let covers: [String: Image]
 
-    /// Source to add.
-    private let source: Source
+    /// Sources to add.
+    private let sources: [Source]
 
     /// Sources that the batch would read for the manifest, `nil` until they have been found.
     @State private var batch: Manifest?
@@ -50,51 +50,64 @@ struct AddSourceSheet: View {
     /// Importer of the catalog, once it has been made.
     @State private var importer: Importer?
 
-    /// Manifest of the source and those suggested with it, or the error reading what they require, `nil` until
+    /// Manifest of the sources and those suggested with them, or the error reading what they require, `nil` until
     /// either is known.
     @State private var result: Result<Manifest, any Error>?
 
     /// Sources that have been imported, from any catalog.
     @Query(SourceIndex.fetchDescriptorForImported()) private var sourceIndexes: [SourceIndex]
 
-    /// Initialize a sheet that adds a source.
+    /// Initialize a sheet that adds sources.
     /// - Parameters:
-    ///   - source: Source to add.
-    ///   - cover: Cover image, or `nil` to show the identifier of the source in its place.
-    ///   - catalog: Catalog that offers the source.
-    init(source: Source, cover: Image?, catalog: Catalog) {
+    ///   - sources: Sources to add.
+    ///   - covers: Cover images by source identifier.
+    ///   - catalog: Catalog that offers the sources.
+    init(sources: [Source], covers: [String: Image], catalog: Catalog) {
         self.catalog = catalog
-        self.cover = cover
-        self.source = source
+        self.covers = covers
+        self.sources = sources
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 14) {
-                Color.clear
-                    .aspectRatio(Self.coverAspectRatio, contentMode: .fit)
-                    .frame(height: Self.coverHeight)
-                    .overlay {
-                        if let cover {
-                            cover
-                                .resizable()
-                                .scaledToFill()
-                        } else {
-                            Text(verbatim: source.identifier)
-                                .font(.caption.monospaced())
-                                .foregroundStyle(.secondary)
+            if sources.count == 1, let source = sources.first {
+                HStack(spacing: 14) {
+                    Color.clear
+                        .aspectRatio(Self.coverAspectRatio, contentMode: .fit)
+                        .frame(height: Self.coverHeight)
+                        .overlay {
+                            if let cover = covers[source.identifier] {
+                                cover
+                                    .resizable()
+                                    .scaledToFill()
+                            } else {
+                                Text(verbatim: source.identifier)
+                                    .font(.caption.monospaced())
+                                    .foregroundStyle(.secondary)
+                            }
                         }
+                        .background(.quaternary)
+                        .clipShape(.rect(cornerRadius: 4))
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Add \(source.name)?")
+                            .font(.title2)
+                            .bold()
+
+                        Text(verbatim: source.summary())
+                            .foregroundStyle(.secondary)
                     }
-                    .background(.quaternary)
-                    .clipShape(.rect(cornerRadius: 4))
+                }
+            } else {
+                Text("Add ^[\(sources.count) Source](inflect: true)?")
+                    .font(.title2)
+                    .bold()
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Add \(source.name)?")
-                        .font(.title2)
-                        .bold()
-
-                    Text(verbatim: source.summary())
-                        .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(sources) { source in
+                        chosen(source)
+                        Divider()
+                    }
                 }
             }
 
@@ -141,9 +154,15 @@ struct AddSourceSheet: View {
             case let .failure(error):
                 GroupBox {
                     VStack(alignment: .leading, spacing: 4) {
-                        Label("This source can't be added", systemImage: "exclamationmark.triangle.fill")
-                            .font(.headline)
-                            .foregroundStyle(.red)
+                        Group {
+                            if sources.count == 1 {
+                                Label("This source can't be added", systemImage: "exclamationmark.triangle.fill")
+                            } else {
+                                Label("These sources can't be added", systemImage: "exclamationmark.triangle.fill")
+                            }
+                        }
+                        .font(.headline)
+                        .foregroundStyle(.red)
 
                         Text(verbatim: error.localizedDescription)
                     }
@@ -184,6 +203,22 @@ struct AddSourceSheet: View {
         .task(id: manifest) {
             await findBatch()
         }
+    }
+
+    /// Returns the row of one of several sources to add.
+    /// - Parameter source: Source to add.
+    /// - Returns: Name of the source, and what it holds.
+    private func chosen(_ source: Source) -> some View {
+        HStack {
+            Text(verbatim: source.name)
+                .bold()
+
+            Spacer()
+
+            Text(verbatim: source.summary())
+                .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 7)
     }
 
     /// Returns the heading of a list of sources.
@@ -228,25 +263,31 @@ struct AddSourceSheet: View {
         sourceIndexes.contains { $0.identifier == identifier }
     }
 
-    /// Manifest that adds the source with the suggested sources that are ticked, or `nil` when what they require
+    /// Manifest that adds the sources with the suggested sources that are ticked, or `nil` when what they require
     /// hasn't been read.
     private var manifest: Manifest? {
         guard case var .success(manifest) = result else { return nil }
 
         let suggestedSources = Set(suggestedSources.map(\.identifier)).subtracting(declinedSources)
-        manifest.sources = suggestedSources.union([source.identifier])
+        manifest.sources = suggestedSources.union(sources.map(\.identifier))
         return manifest
     }
 
-    /// Core rulebooks of the edition of the source that the Library lacks, in the order the catalog offers them.
+    /// Core rulebooks of the editions of the sources that the Library lacks, in the order the catalog offers them.
     ///
-    /// The source itself isn't suggested, and nor is one it requires, which is added anyway.
+    /// A source being added isn't suggested, and nor is one that they require, which is added anyway.
     private var suggestedSources: [Source] {
-        guard case var .success(manifest) = result, let edition = source.edition else { return [] }
+        guard case var .success(manifest) = result else { return [] }
 
-        manifest.sources = [source.identifier]
+        manifest.sources = Set(sources.map(\.identifier))
+        return coreRulebooks.filter { !manifest.allSources.contains($0.identifier) && !isAdded($0.identifier) }
+    }
+
+    /// Core rulebooks of the editions of the sources, in the order the catalog offers them.
+    private var coreRulebooks: [Source] {
+        let editions = Set(sources.compactMap(\.edition))
         return catalog.sources(in: .coreRulebooks).filter {
-            $0.edition == edition && !manifest.allSources.contains($0.identifier) && !isAdded($0.identifier)
+            if let edition = $0.edition { editions.contains(edition) } else { false }
         }
     }
 
@@ -269,15 +310,15 @@ struct AddSourceSheet: View {
     }
 
     /// Returns the sources of a manifest that the Library lacks and the catalog doesn't offer.
-    /// - Parameter manifest: Manifest that adds the source.
+    /// - Parameter manifest: Manifest that adds the sources.
     /// - Returns: Identifiers of the sources that can't be had.
     private func missingSources(of manifest: Manifest) -> Set<String> {
         newSources(of: manifest).filter { identifier in !catalog.sources.contains { $0.identifier == identifier } }
     }
 
     /// Returns the sources of a manifest that the Library lacks.
-    /// - Parameter manifest: Manifest that adds the source.
-    /// - Returns: Identifiers of the source that was chosen, and of those it requires that haven't been imported.
+    /// - Parameter manifest: Manifest that adds the sources.
+    /// - Returns: Identifiers of the sources that were chosen, and of those they require that haven't been imported.
     private func newSources(of manifest: Manifest) -> Set<String> {
         manifest.sources.union(manifest.requiredSources.filter { !isAdded($0) })
     }
@@ -285,7 +326,7 @@ struct AddSourceSheet: View {
     /// Returns the sources already in the Library that a batch reads again.
     /// - Parameters:
     ///   - batch: Sources that the batch would read.
-    ///   - manifest: Manifest that adds the source.
+    ///   - manifest: Manifest that adds the sources.
     /// - Returns: Identifiers of the sources, other than those chosen, in order.
     private func againSources(of batch: Manifest, for manifest: Manifest) -> [String] {
         batch.sources.subtracting(manifest.sources).filter(isAdded).sorted()
@@ -295,7 +336,7 @@ struct AddSourceSheet: View {
     /// - Parameters:
     ///   - identifier: Source identifier.
     ///   - batch: Sources that the batch would read.
-    ///   - manifest: Manifest that adds the source.
+    ///   - manifest: Manifest that adds the sources.
     /// - Returns: Name of the source, with why it is imported again.
     private func again(_ identifier: String, in batch: Manifest, for manifest: Manifest) -> some View {
         HStack {
@@ -329,7 +370,7 @@ struct AddSourceSheet: View {
         }
     }
 
-    /// Returns whether a suggested source is ticked, to add it with the source.
+    /// Returns whether a suggested source is ticked, to add it with the sources.
     /// - Parameter source: Source that is suggested.
     /// - Returns: Binding that is `true` unless the user unticked the source.
     private func isSuggested(_ source: Source) -> Binding<Bool> {
@@ -345,17 +386,17 @@ struct AddSourceSheet: View {
         )
     }
 
-    /// Number of sources that adding the source adds to the Library, or none until what it requires has been read.
+    /// Number of sources that are added to the Library, or none until what they require has been read.
     private var newSourceCount: Int {
         if let manifest { newSources(of: manifest).count } else { 0 }
     }
 
-    /// Whether the source can be added: what it requires has been read, and all of it can be had.
+    /// Whether the sources can be added: what they require has been read, and all of it can be had.
     private var canAdd: Bool {
         if let manifest { missingSources(of: manifest).isEmpty } else { false }
     }
 
-    /// Begins the batch that adds the source, and dismisses the sheet.
+    /// Begins the batch that adds the sources, and dismisses the sheet.
     private func add() {
         guard let importer, let manifest else { return }
 
@@ -368,21 +409,20 @@ struct AddSourceSheet: View {
         batch = nil
         guard let importer, let manifest else { return }
 
-        // A search that fails leaves the list out: adding the source then fails for the same reason, and says so.
+        // A search that fails leaves the list out: adding the sources then fails for the same reason, and says so.
         batch = try? await catalog.origin.accessing {
             let progress = ProgressManager(totalCount: 1).subprogress(assigningCount: 1)
             return try await importer.batchManifest(for: manifest, progress: progress)
         }
     }
 
-    /// Reads what the source requires, and what the core rulebooks of its edition do, with the access the user gave
-    /// to the folder of the catalog.
+    /// Reads what the sources require, and what the core rulebooks of their editions do, with the access the user
+    /// gave to the folder of the catalog.
     private func read() async {
         do {
             let librarian = await Librarian.detached(modelContainer: modelContext.container)
             let importer = Importer(catalog: catalog, librarian: librarian)
-            let coreRulebooks = catalog.sources(in: .coreRulebooks).filter { $0.edition == source.edition }
-            let sources = Set(coreRulebooks.map(\.identifier)).union([source.identifier])
+            let sources = Set(coreRulebooks.map(\.identifier)).union(sources.map(\.identifier))
             let manifest = try await catalog.origin.accessing {
                 let progress = ProgressManager(totalCount: 1).subprogress(assigningCount: 1)
                 return try await importer.manifest(for: sources, progress: progress)
@@ -400,13 +440,25 @@ struct AddSourceSheet: View {
     // Volumes of Vague Complaints requires the Monster Manifest; the other core rulebooks of its edition are
     // suggested, but not those of the other edition. It has no cover art, so its identifier shows in its place.
     if let source = Catalog.preview.sources.first(where: { $0.identifier == "VVC" }) {
-        AddSourceSheet(source: source, cover: nil, catalog: .preview)
+        AddSourceSheet(sources: [source], covers: [:], catalog: .preview)
             .environment(ImportProgress())
             .modelContainer(
                 for: [OriginIndex.self, SourceIndex.self, EntityIndex.self, MapIndex.self],
                 inMemory: true,
             )
     }
+}
+
+#Preview("Several") {
+    // An adventure of one edition and a core rulebook of the other, so the other core rulebooks of both are suggested.
+    let sources = Catalog.preview.sources.filter { ["CoSt", "XTH"].contains($0.identifier) }
+
+    AddSourceSheet(sources: sources, covers: [:], catalog: .preview)
+        .environment(ImportProgress())
+        .modelContainer(
+            for: [OriginIndex.self, SourceIndex.self, EntityIndex.self, MapIndex.self],
+            inMemory: true,
+        )
 }
 
 #Preview("Failed") {
@@ -419,7 +471,7 @@ struct AddSourceSheet: View {
             counts: [.creature: 2],
         )
 
-        AddSourceSheet(source: source, cover: nil, catalog: Catalog(origin: .site(url), sources: [source]))
+        AddSourceSheet(sources: [source], covers: [:], catalog: Catalog(origin: .site(url), sources: [source]))
             .environment(ImportProgress())
             .modelContainer(
                 for: [OriginIndex.self, SourceIndex.self, EntityIndex.self, MapIndex.self],

@@ -159,7 +159,7 @@ struct CatalogView: View {
             }
         }
         .sheet(item: $addingSource) { source in
-            AddSourceSheet(source: source, cover: covers[source.identifier], catalog: catalog)
+            AddSourceSheet(sources: [source], covers: covers, catalog: catalog)
         }
         .sheet(item: $removingSource) { source in
             RemoveSourceSheet(source: source)

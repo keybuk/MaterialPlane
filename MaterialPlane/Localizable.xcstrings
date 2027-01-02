@@ -150,6 +150,9 @@
     "Add ^[%lld Source](inflect: true)" : {
       "comment" : "Button in the sheet that confirms adding a source, when adding it adds more than one source to the Library. The noun agrees with the number."
     },
+    "Add ^[%lld Source](inflect: true)?" : {
+      "comment" : "Title of the sheet that confirms adding several sources to the Library. The noun agrees with the number."
+    },
     "Add a 5etools site, GitHub repository or folder. Then choose the books and adventures to import." : {
       "comment" : "Text under the \"Your Library is empty\" heading of the Library window, saying how to begin."
     },
@@ -460,6 +463,9 @@
     },
     "The update couldn't begin" : {
       "comment" : "Title of the alert shown in the Library window when the sources to update can't be read, so that no batch begins. The message under it gives the reason."
+    },
+    "These sources can't be added" : {
+      "comment" : "Heading in the sheet that confirms adding several sources, above the error that stopped what they require from being read."
     },
     "This catalog can't be read" : {
       "comment" : "Heading shown in the Add Catalog sheet, and in the Library window for a catalog that is selected, when the catalog can't be read. The reason follows it."
