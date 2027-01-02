@@ -20,10 +20,18 @@ struct CatalogView: View {
     @Environment(\.modelContext) private var modelContext
 
     /// Columns of covers, as many as fit the width of the view.
-    private static let columns = [GridItem(.adaptive(minimum: 150, maximum: 200), spacing: 20, alignment: .top)]
+    private static let columns = [
+        GridItem(.adaptive(minimum: coverMinimumWidth, maximum: 200), spacing: coverSpacing, alignment: .top),
+    ]
+
+    /// Narrowest that a cover is drawn.
+    private static let coverMinimumWidth = 150.0
 
     /// Longest side of a cover image as it is kept, in pixels, which is enough for the widest column at 2x.
     private static let coverPixelSize = 400
+
+    /// Space between covers.
+    private static let coverSpacing = 20.0
 
     /// Progress shown across the cover of a source while its update is prepared, before its batch begins.
     private static let preparingProgress = ProgressManager(totalCount: nil)
@@ -46,8 +54,14 @@ struct CatalogView: View {
     /// Sources that the user is asked to confirm adding or removing, or `nil` when none are.
     @State private var confirmation: Confirmation?
 
+    /// Number of columns of covers that fit the width of the view, which the arrow keys move between.
+    @State private var columnCount = 1
+
     /// Cover images that have been fetched, by source identifier.
     @State private var covers: [String: Image] = [:]
+
+    /// Whether the covers have the keyboard focus, so that the arrow keys move the selection.
+    @FocusState private var isFocused: Bool
 
     /// Modifier keys that are held, of those that change what clicking a cover selects.
     @State private var modifiers: EventModifiers = []
@@ -58,8 +72,12 @@ struct CatalogView: View {
     /// Identifiers of the sources whose covers are selected.
     @State private var selection: Set<String> = []
 
-    /// Identifier of the source that a click with the Shift key held selects from, or `nil` when none is selected.
+    /// Identifier of the source that a click or an arrow key with the Shift key held selects from, or `nil` when none
+    /// is selected.
     @State private var selectionAnchor: String?
+
+    /// Identifier of the source that was last selected, which the arrow keys move from, or `nil` when none is selected.
+    @State private var selectionCursor: String?
 
     /// Sources that have been imported, from any catalog.
     @Query(SourceIndex.fetchDescriptorForImported()) private var sourceIndexes: [SourceIndex]
@@ -81,48 +99,73 @@ struct CatalogView: View {
     }
 
     var body: some View {
-        ScrollView {
-            LazyVGrid(columns: Self.columns, alignment: .leading, spacing: 20) {
-                ForEach(Source.Section.allCases, id: \.self) { section in
-                    let sources = catalog.sources(in: section).filter(isShown)
-                    if !sources.isEmpty {
-                        Section {
-                            ForEach(sources, id: \.identifier) { source in
-                                SourceCover(
-                                    source: source,
-                                    cover: covers[source.identifier],
-                                    status: status(of: source),
-                                    isSelected: selection.contains(source.identifier),
-                                    stop: { stop(source) },
-                                )
-                                .contentShape(.rect)
-                                .onTapGesture {
-                                    select(source)
+        ScrollViewReader { scrollView in
+            ScrollView {
+                LazyVGrid(columns: Self.columns, alignment: .leading, spacing: Self.coverSpacing) {
+                    ForEach(Source.Section.allCases, id: \.self) { section in
+                        let sources = catalog.sources(in: section).filter(isShown)
+                        if !sources.isEmpty {
+                            Section {
+                                ForEach(sources, id: \.identifier) { source in
+                                    SourceCover(
+                                        source: source,
+                                        cover: covers[source.identifier],
+                                        status: status(of: source),
+                                        isSelected: selection.contains(source.identifier),
+                                        stop: { stop(source) },
+                                    )
+                                    .contentShape(.rect)
+                                    .onTapGesture {
+                                        select(source)
+                                        isFocused = true
+                                    }
+                                    .accessibilityAddTraits(
+                                        selection.contains(source.identifier) ? [.isButton, .isSelected] : .isButton,
+                                    )
+                                    .task {
+                                        await fetchCover(of: source)
+                                    }
                                 }
-                                .accessibilityAddTraits(
-                                    selection.contains(source.identifier) ? [.isButton, .isSelected] : .isButton,
-                                )
-                                .task {
-                                    await fetchCover(of: source)
-                                }
+                            } header: {
+                                Text(section.name())
+                                    .font(.title2)
+                                    .bold()
+                                    .frame(maxWidth: .infinity, alignment: .leading)
                             }
-                        } header: {
-                            Text(section.name())
-                                .font(.title2)
-                                .bold()
-                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
                 }
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.size.width
+                } action: { width in
+                    columnCount = max(
+                        1,
+                        Int((width + Self.coverSpacing) / (Self.coverMinimumWidth + Self.coverSpacing)),
+                    )
+                }
+                .padding()
+                .background {
+                    Color.clear
+                        .contentShape(.rect)
+                        .onTapGesture {
+                            selection = []
+                            selectionAnchor = nil
+                            selectionCursor = nil
+                            isFocused = true
+                        }
+                }
             }
-            .padding()
-            .background {
-                Color.clear
-                    .contentShape(.rect)
-                    .onTapGesture {
-                        selection = []
-                        selectionAnchor = nil
-                    }
+            .focusable()
+            .focused($isFocused)
+            .focusEffectDisabled()
+            .onKeyPress(keys: [.downArrow, .leftArrow, .rightArrow, .upArrow]) { keyPress in
+                move(keyPress.key, extendingSelection: keyPress.modifiers.contains(.shift))
+                return .handled
+            }
+            .onChange(of: selectionCursor) { _, identifier in
+                if let identifier {
+                    scrollView.scrollTo(identifier)
+                }
             }
         }
         .overlay {
@@ -257,7 +300,7 @@ struct CatalogView: View {
     /// Selects the cover of a source that is clicked.
     ///
     /// A click selects that cover alone. With the Command key held it adds the cover to those selected, or takes it
-    /// away, and with the Shift key held it adds every cover from the one last clicked to this one.
+    /// away, and with the Shift key held it selects every cover from the one last clicked to this one.
     /// - Parameter source: Source whose cover is clicked.
     private func select(_ source: Source) {
         let identifiers = Source.Section.allCases.flatMap { section in
@@ -267,16 +310,74 @@ struct CatalogView: View {
         if modifiers.contains(.command) {
             selection.formSymmetricDifference([source.identifier])
             selectionAnchor = source.identifier
-        } else if modifiers.contains(.shift),
-                  let selectionAnchor,
-                  let anchorIndex = identifiers.firstIndex(of: selectionAnchor),
-                  let index = identifiers.firstIndex(of: source.identifier)
+            selectionCursor = source.identifier
+        } else {
+            select(source.identifier, of: identifiers, extendingSelection: modifiers.contains(.shift))
+        }
+    }
+
+    /// Selects the cover beside the one last selected, when an arrow key is pressed.
+    ///
+    /// The Up and Down keys select the cover in the row above or below, in the same column or the last of a shorter
+    /// row, and the Left and Right keys the cover before or after, into the next row at the end of one. With none
+    /// selected, any of them selects the first cover. With the Shift key held, every cover from the one that was
+    /// clicked to the one the key moves to is selected, with those that were selected before it.
+    /// - Parameters:
+    ///   - key: Arrow key that is pressed.
+    ///   - extendingSelection: Whether the Shift key is held.
+    private func move(_ key: KeyEquivalent, extendingSelection: Bool) {
+        // Each section begins a row of its own.
+        let rows = Source.Section.allCases.flatMap { section in
+            let identifiers = catalog.sources(in: section).filter(isShown).map(\.identifier)
+            return stride(from: 0, to: identifiers.count, by: columnCount).map { index in
+                Array(identifiers[index..<min(index + columnCount, identifiers.count)])
+            }
+        }
+        let identifiers = rows.flatMap(\.self)
+
+        let identifier: String? = if let selectionCursor,
+                                     let index = identifiers.firstIndex(of: selectionCursor),
+                                     let row = rows.firstIndex(where: { $0.contains(selectionCursor) }),
+                                     let column = rows[row].firstIndex(of: selectionCursor)
         {
+            switch key {
+            case .downArrow: row + 1 < rows.count ? rows[row + 1][min(column, rows[row + 1].count - 1)] : nil
+            case .leftArrow: index > 0 ? identifiers[index - 1] : nil
+            case .rightArrow: index + 1 < identifiers.count ? identifiers[index + 1] : nil
+            case .upArrow: row > 0 ? rows[row - 1][min(column, rows[row - 1].count - 1)] : nil
+            default: nil
+            }
+        } else {
+            identifiers.first
+        }
+        if let identifier {
+            select(identifier, of: identifiers, extendingSelection: extendingSelection)
+        }
+    }
+
+    /// Selects a cover alone, or every cover from the anchor to it.
+    ///
+    /// The covers between the anchor and the cover last selected are given back first, so that a range shrinks as
+    /// well as grows, and the covers that were selected before the anchor was stay selected.
+    /// - Parameters:
+    ///   - identifier: Identifier of the source whose cover is selected.
+    ///   - identifiers: Identifiers of the sources whose covers are shown, in their order.
+    ///   - extendingSelection: Whether every cover from the anchor is selected, when there is one.
+    private func select(_ identifier: String, of identifiers: [String], extendingSelection: Bool) {
+        if extendingSelection,
+           let selectionAnchor,
+           let anchorIndex = identifiers.firstIndex(of: selectionAnchor),
+           let index = identifiers.firstIndex(of: identifier)
+        {
+            if let selectionCursor, let cursorIndex = identifiers.firstIndex(of: selectionCursor) {
+                selection.subtract(identifiers[min(anchorIndex, cursorIndex)...max(anchorIndex, cursorIndex)])
+            }
             selection.formUnion(identifiers[min(anchorIndex, index)...max(anchorIndex, index)])
         } else {
-            selection = [source.identifier]
-            selectionAnchor = source.identifier
+            selection = [identifier]
+            selectionAnchor = identifier
         }
+        selectionCursor = identifier
     }
 
     /// Begins the batch that updates sources, once what they require has been read.
