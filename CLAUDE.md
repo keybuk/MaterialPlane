@@ -162,24 +162,29 @@ updates), then commits the final change to the model.
 ### Key Components
 
 - **MaterialPlane/**: the app
-  - `Model/`: `Dungeon` and its extensions, `Map`, `Token`, `Camera`, `Effect`, `Asset`, `Quartermaster`
-    - `Content/`: where 5etools and Homebrew content is read from, with the version it holds once read (`Origin`;
-      the same place at another version is found with `isSamePlace(as:)`, not `==`), the `Cache` of its files, and the
-      `Catalog` of each `Source` it offers, built from its indexes, with the edition each is for. `ContentLoader`
-      loads the files of each FifthEdition container, giving its content the edition of its source and resolving the
-      copies in those that may hold them. A `Manifest` lists the sources one
-      batch imports, with the sources they require, and `Importer` runs it: it stages each source with the content
-      of its containers and the maps in the text of its books and adventures through `Librarian`, and commits the
-      batch or discards it. `Curator` keeps the artwork of imported sources, such as tokens and covers, staging the
-      files of a batch until it commits. Each source records the paths of its artwork, and `Librarian` removes a
-      source with the sources that require it, the sources imported only because it required them, and the artwork
-      that no other source has.
-    - `GitHub/`: the releases of a GitHub repository. `State/`: SwiftUI state (`Editor`, `ImportProgress`, `Session`).
-    - `SwiftData/`: the store of imported FifthEdition data, `OriginIndex`, `SourceIndex`, `EntityIndex` and
-      `MapIndex`, written only by `Librarian`. The Library window (`LibraryView`) shows it, with the batches being
-      imported and those that failed in a bar along its bottom (`ImportBar`). It checks each catalog for a newer
-      version when it becomes the window in use (`Origin.check`), and a source whose catalog has an update of it
-      (`SourceIndex.hasUpdate(in:update:)`) is updated from its cover.
+  - `Model/`:
+    - `Dungeon/`: `Dungeon` and its extensions, `Map`, `Token`, `Camera`, `Effect`.
+    - `Asset/`: `Asset`, `Quartermaster`, and the assets of a `Dungeon` (`Dungeon+Assets.swift`).
+    - `Library/`: the content the user imports, which the Library window (`LibraryView`) shows.
+      - `Origin/`: where 5etools and Homebrew content is read from, with the version it holds once read (`Origin`;
+        the same place at another version is found with `isSamePlace(as:)`, not `==`), and the `Cache` of its files.
+        `ContentLoader` loads the files of each FifthEdition container, giving its content the edition of its source
+        and resolving the copies in those that may hold them. `GitHub/`: the releases of a GitHub repository.
+      - `Catalog/`: the `Catalog` of each `Source` an origin offers, built from its indexes, with the edition each is
+        for.
+      - `Import/`: a `Manifest` lists the sources one batch imports, with the sources they require, and `Importer`
+        runs it: it stages each source with the content of its containers and the maps in the text of its books and
+        adventures through `Librarian`, and commits the batch or discards it. `ImportProgress` holds the batches
+        being imported and those that failed, which the Library window shows in a bar along its bottom
+        (`ImportBar`).
+      - `Store/`: the store of imported FifthEdition data, `OriginIndex`, `SourceIndex`, `EntityIndex` and
+        `MapIndex`, written only by `Librarian`. `Curator` keeps the artwork of imported sources, such as tokens and
+        covers, staging the files of a batch until it commits. Each source records the paths of its artwork, and
+        `Librarian` removes a source with the sources that require it, the sources imported only because it required
+        them, and the artwork that no other source has. The Library window checks each catalog for a newer version
+        when it becomes the window in use (`Origin.check`), and a source whose catalog has an update of it
+        (`SourceIndex.hasUpdate(in:update:)`) is updated from its cover.
+    - `State/`: SwiftUI state (`Editor`, `Session`).
   - `Scene/`: `DungeonScene`, `DungeonSceneView`, nodes (`MapNode`, `TokenNode`, `GridNode`, ...); `Debug/` nodes.
   - `Views/`: SwiftUI views, with `Commands/` (menu commands) and `Toolbars/`.
   - `Utilities/`: extensions of library types, one `Type+Feature.swift` file each.
@@ -197,8 +202,9 @@ new one; format changes go in their own pull request ahead of the code that need
 
 ### Documents and Assets
 
-`Dungeon` conforms to the SwiftUI `Document` protocol (`Model/Dungeon+Document.swift`), reading and writing by URL.
-It is its own `DocumentReader` and `DocumentWriter`, and `Dungeon.Snapshot` is the one value type passed both ways.
+`Dungeon` conforms to the SwiftUI `Document` protocol (`Model/Dungeon/Dungeon+Document.swift`), reading and writing
+by URL. It is its own `DocumentReader` and `DocumentWriter`, and `Dungeon.Snapshot` is the one value type passed both
+ways.
 
 - Maps and tokens hold an `Asset`, which refers to exactly one file: `.filename` for a file in the package's `Assets`
   directory, or `.url` for a file anywhere else. Never store a URL inside the package; use `Dungeon.resolve(_:)` each
@@ -336,7 +342,8 @@ indentation, `#if` not indented, 120 character max width, imports grouped by acc
   like `SkillDefinitions.swift`.
 - A nested type the parent's file doesn't use goes in its own file.
 - A new helper family gets its own source file and its own test file, not a section of a shared file.
-- When a file grows large, split it one type or concern per file (`Model/Dungeon.swift`, `Model/Dungeon+Maps.swift`).
+- When a file grows large, split it one type or concern per file (`Model/Dungeon/Dungeon.swift`,
+  `Model/Dungeon/Dungeon+Maps.swift`).
 
 ### Declarations and ordering
 
