@@ -231,6 +231,9 @@
     "Cone" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
     },
+    "Content" : {
+      "comment" : "Label of the control in the toolbar of the Library window that chooses the kind of content shown of a book that is opened, such as its creatures or its spells."
+    },
     "Core Rulebooks" : {
       "comment" : "Heading of the section of a catalog in the Library that holds its core rulebooks."
     },
@@ -238,7 +241,7 @@
       "comment" : "Challenge rating of a creature in the sidebar list. CR is the abbreviation of Challenge Rating, and the argument is the rating."
     },
     "Creatures" : {
-      "comment" : "Label of the row in the sidebar of the Library window that shows the creatures imported, and title of the window while it shows them."
+      "comment" : "Label of the row in the sidebar of the Library window that shows the creatures imported, title of the window while it shows them, and label of the choice in the toolbar that shows the creatures of a book that is opened."
     },
     "Cube" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
@@ -436,7 +439,7 @@
       "comment" : "Text of the sheet that confirms removing several sources from the Library, above the list of the other sources that are removed with them."
     },
     "Spells" : {
-      "comment" : "Label of the row in the sidebar of the Library window that shows the spells imported, and title of the window while it shows them."
+      "comment" : "Label of the row in the sidebar of the Library window that shows the spells imported, title of the window while it shows them, and label of the choice in the toolbar that shows the spells of a book that is opened."
     },
     "Sphere" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."

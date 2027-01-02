@@ -116,7 +116,7 @@ struct LibraryView: View {
                             .navigationTitle(originIndex.name)
                             .navigationSubtitle(subtitle(of: originIndex))
                             .navigationDestination(for: Source.self) { source in
-                                CreatureBrowser(source: source)
+                                SourceBrowser(source: source)
                                     .navigationTitle(source.name)
                             }
                         }
