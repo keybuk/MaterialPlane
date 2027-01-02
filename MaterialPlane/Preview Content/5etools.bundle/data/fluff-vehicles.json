@@ -1,0 +1,11 @@
+{
+	"vehicleFluff": [
+		{
+			"name": "Houseboat",
+			"source": "LG",
+			"entries": [
+				"A houseboat is a lair that can leave before the rent is due."
+			]
+		}
+	]
+}
