@@ -22,7 +22,7 @@ struct OriginBookmarkTests {
 
     @Test
     func `localURL is nil for an origin on the web`() throws {
-        let url = try #require(URL(string: "https://example.com/Scarlet%20Citadel.json"))
+        let url = try #require(URL(string: "https://example.com/Tower%20of%20Arrears.json"))
         #expect(Origin.homebrewFile(url).localURL == nil)
         #expect(Origin.homebrewRepository(Self.repository, branch: "master").localURL == nil)
         #expect(Origin.repository(Self.repository, images: Self.repository, tag: "v1").localURL == nil)

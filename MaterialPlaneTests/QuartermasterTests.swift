@@ -59,12 +59,12 @@ struct QuartermasterTests {
     @Test
     func `stage(_:) keeps different files with the same name apart`() throws {
         let asset = try quartermaster.stage(Data("Goblin".utf8), filename: "Token.txt")
-        let otherAsset = try quartermaster.stage(Data("Orc".utf8), filename: "Token.txt")
+        let otherAsset = try quartermaster.stage(Data("Imp Auditor".utf8), filename: "Token.txt")
 
         #expect(asset.name == otherAsset.name)
         #expect(asset != otherAsset)
         #expect(try Data(contentsOf: fileURL(of: asset)) == Data("Goblin".utf8))
-        #expect(try Data(contentsOf: fileURL(of: otherAsset)) == Data("Orc".utf8))
+        #expect(try Data(contentsOf: fileURL(of: otherAsset)) == Data("Imp Auditor".utf8))
     }
 
     @Test

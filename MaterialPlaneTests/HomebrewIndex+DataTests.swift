@@ -12,36 +12,36 @@ import Testing
 
 struct HomebrewIndexDataTests {
     static let adventureBookIDs = """
-    {"ttnsp": {"name": "Tigtone & the Never-Stopping Prophecy", "source": "TTNSP", "id": "TTNSP"}}
+    {"tnel": {"name": "Tenants & the Never-Ending Lease", "source": "TNEL", "id": "TNEL"}}
     """
 
     static let meta = """
     {
-        "Adult Swim; Tigtone & The Never-Stopping Prophecy.json":
-            {"n": ["Tigtone & the Never-Stopping Prophecy"], "a": ["TTNSP"], "e": 0},
-        "Sample - Giddy; Extinguish.json": {"n": ["Sample"], "a": ["Brew"], "e": 0, "s": "wip"}
+        "Leasehold Press; Tenants & The Never-Ending Lease.json":
+            {"n": ["Tenants & the Never-Ending Lease"], "a": ["TNEL"], "e": 0},
+        "Sample - Bailiff; Evict.json": {"n": ["Sample"], "a": ["Brew"], "e": 0, "s": "wip"}
     }
     """
 
     static let props = """
     {
-        "action": {"action/Sample - Giddy; Extinguish.json": "action"},
-        "adventure": {"adventure/Adult Swim; Tigtone & The Never-Stopping Prophecy.json": "adventure"},
-        "monster": {"adventure/Adult Swim; Tigtone & The Never-Stopping Prophecy.json": "adventure"}
+        "action": {"action/Sample - Bailiff; Evict.json": "action"},
+        "adventure": {"adventure/Leasehold Press; Tenants & The Never-Ending Lease.json": "adventure"},
+        "monster": {"adventure/Leasehold Press; Tenants & The Never-Ending Lease.json": "adventure"}
     }
     """
 
     static let sources = """
     {
-        "GiddyAction": "action/Sample - Giddy; Extinguish.json",
-        "TTNSP": "adventure/Adult Swim; Tigtone & The Never-Stopping Prophecy.json"
+        "BailiffAction": "action/Sample - Bailiff; Evict.json",
+        "TNEL": "adventure/Leasehold Press; Tenants & The Never-Ending Lease.json"
     }
     """
 
     static let timestamps = """
     {
-        "action/Sample - Giddy; Extinguish.json": {"a": 0, "m": 1772404109},
-        "adventure/Adult Swim; Tigtone & The Never-Stopping Prophecy.json":
+        "action/Sample - Bailiff; Evict.json": {"a": 0, "m": 1772404109},
+        "adventure/Leasehold Press; Tenants & The Never-Ending Lease.json":
             {"a": 1706971134, "m": 1791576245, "p": 1604361600}
     }
     """
@@ -57,23 +57,23 @@ struct HomebrewIndexDataTests {
         )
 
         #expect(homebrewIndex.files == [
-            "action/Sample - Giddy; Extinguish.json": HomebrewIndex.File(
+            "action/Sample - Bailiff; Evict.json": HomebrewIndex.File(
                 entities: [.action],
                 modified: Date(timeIntervalSince1970: 1_772_404_109),
                 names: ["Sample"],
-                sources: ["GiddyAction"],
+                sources: ["BailiffAction"],
             ),
-            "adventure/Adult Swim; Tigtone & The Never-Stopping Prophecy.json": HomebrewIndex.File(
+            "adventure/Leasehold Press; Tenants & The Never-Ending Lease.json": HomebrewIndex.File(
                 added: Date(timeIntervalSince1970: 1_706_971_134),
                 entities: [.adventure, .creature],
                 modified: Date(timeIntervalSince1970: 1_791_576_245),
-                names: ["Tigtone & the Never-Stopping Prophecy"],
+                names: ["Tenants & the Never-Ending Lease"],
                 published: Date(timeIntervalSince1970: 1_604_361_600),
-                sources: ["TTNSP"],
+                sources: ["TNEL"],
             ),
         ])
         #expect(homebrewIndex.publications == [
-            HomebrewIndex.Publication(name: "Tigtone & the Never-Stopping Prophecy", id: "TTNSP", source: "TTNSP"),
+            HomebrewIndex.Publication(name: "Tenants & the Never-Ending Lease", id: "TNEL", source: "TNEL"),
         ])
     }
 

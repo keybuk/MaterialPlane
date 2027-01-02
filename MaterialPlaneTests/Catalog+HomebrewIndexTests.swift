@@ -41,21 +41,21 @@ struct CatalogHomebrewIndexTests {
     func `sources are named for their adventure or book, their file, or their identifier`() {
         let homebrewIndex = HomebrewIndex(
             files: [
-                "adventure/Prophecy.json": HomebrewIndex.File(
+                "adventure/Lease.json": HomebrewIndex.File(
                     entities: [.adventure],
                     names: ["File Name"],
-                    sources: ["TTNSP"],
+                    sources: ["TNEL"],
                 ),
                 "collection/Both.json": HomebrewIndex.File(names: ["One", "Two"], sources: ["B", "A"]),
                 "creature/Bestiary.json": HomebrewIndex.File(names: ["Bestiary"], sources: ["Beasts"]),
             ],
             publications: [
-                HomebrewIndex.Publication(name: "Tigtone & the Never-Stopping Prophecy", id: "TTNSP", source: "TTNSP"),
+                HomebrewIndex.Publication(name: "Tenants & the Never-Ending Lease", id: "TNEL", source: "TNEL"),
             ],
         )
 
         let catalog = Catalog(origin: Self.origin, homebrewIndex: homebrewIndex)
-        #expect(catalog.sources.map(\.name) == ["Tigtone & the Never-Stopping Prophecy", "A", "B", "Bestiary"])
+        #expect(catalog.sources.map(\.name) == ["Tenants & the Never-Ending Lease", "A", "B", "Bestiary"])
     }
 
     @Test
