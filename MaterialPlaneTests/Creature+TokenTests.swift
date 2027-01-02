@@ -27,7 +27,7 @@ struct CreatureTokenImageTests {
                                                 withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: tokenURL.deletingLastPathComponent()) }
 
-        try FileManager.default.copyItem(at: URL.resource("token-goblin-1024", extension: "webp"), to: tokenURL)
+        try FileManager.default.copyItem(at: URL.resource("token-owlbear-sublet-1024", extension: "webp"), to: tokenURL)
 
         #expect(creature.tokenImage.size == CGSize.square(1024))
     }

@@ -37,7 +37,7 @@ struct TokenForCreatureTests {
                                                 withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: tokenURL.deletingLastPathComponent()) }
 
-        try FileManager.default.copyItem(at: URL.resource("token-goblin-1024", extension: "webp"), to: tokenURL)
+        try FileManager.default.copyItem(at: URL.resource("token-owlbear-sublet-1024", extension: "webp"), to: tokenURL)
 
         let token = Token(forCreature: creature)
         let stagedURL = try #require(token.asset?.url)

@@ -21,10 +21,10 @@ struct SelectionNodeDrawTests {
         _ = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)

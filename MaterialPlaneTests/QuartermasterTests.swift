@@ -38,7 +38,7 @@ struct QuartermasterTests {
 
     @Test
     func `stage(_:) copies the file into the stage directory`() throws {
-        let url = try URL.resource("token-goblin-1024", extension: "webp")
+        let url = try URL.resource("token-owlbear-sublet-1024", extension: "webp")
         let stagedURL = try fileURL(of: quartermaster.stage(.url(url)))
 
         #expect(stagedURL != url)
@@ -49,7 +49,7 @@ struct QuartermasterTests {
 
     @Test
     func `stage(_:) copies a security scoped file`() throws {
-        let url = try URL.resource("token-goblin-1024", extension: "webp").securityScopedBookmark()
+        let url = try URL.resource("token-owlbear-sublet-1024", extension: "webp").securityScopedBookmark()
         let stagedURL = try fileURL(of: quartermaster.stage(.url(url)))
 
         #expect(stagedURL.isDescendant(of: quartermaster.directory))
@@ -69,7 +69,7 @@ struct QuartermasterTests {
 
     @Test
     func `stage(_:) removes the number from the name of the file`() throws {
-        let url = try URL.resource("token-goblin-1024", extension: "webp")
+        let url = try URL.resource("token-owlbear-sublet-1024", extension: "webp")
         let numberedAsset = try quartermaster.stage(.url(url), filename: "Goblin~2.webp")
         let asset = try quartermaster.stage(numberedAsset)
 
@@ -80,14 +80,14 @@ struct QuartermasterTests {
 
     @Test
     func `stage(_:) returns an asset that's already staged`() throws {
-        let asset = try quartermaster.stage(.url(URL.resource("token-goblin-1024", extension: "webp")))
+        let asset = try quartermaster.stage(.url(URL.resource("token-owlbear-sublet-1024", extension: "webp")))
 
         #expect(try quartermaster.stage(asset) == asset)
     }
 
     @Test
     func `stage(_:) copies a file again each time it's staged`() throws {
-        let url = try URL.resource("token-goblin-1024", extension: "webp")
+        let url = try URL.resource("token-owlbear-sublet-1024", extension: "webp")
         let asset = try quartermaster.stage(.url(url))
         let otherAsset = try quartermaster.stage(.url(url))
 
@@ -105,7 +105,7 @@ struct QuartermasterTests {
 
     @Test
     func `stage(_:filename:) uses the filename as given`() throws {
-        let url = try URL.resource("token-goblin-1024", extension: "webp")
+        let url = try URL.resource("token-owlbear-sublet-1024", extension: "webp")
         let stagedURL = try fileURL(of: quartermaster.stage(.url(url), filename: "Goblin~2.webp"))
 
         #expect(stagedURL.isDescendant(of: quartermaster.directory))
@@ -115,7 +115,7 @@ struct QuartermasterTests {
 
     @Test
     func `stage(_:filename:) returns an asset that's already staged under the filename`() throws {
-        let url = try URL.resource("token-goblin-1024", extension: "webp")
+        let url = try URL.resource("token-owlbear-sublet-1024", extension: "webp")
         let asset = try quartermaster.stage(.url(url), filename: "Goblin~2.webp")
 
         #expect(try quartermaster.stage(asset, filename: "Goblin~2.webp") == asset)
@@ -123,7 +123,7 @@ struct QuartermasterTests {
 
     @Test
     func `stage(_:filename:) stages a file again under another filename`() throws {
-        let url = try URL.resource("token-goblin-1024", extension: "webp")
+        let url = try URL.resource("token-owlbear-sublet-1024", extension: "webp")
         let asset = try quartermaster.stage(.url(url))
         let otherAsset = try quartermaster.stage(.url(url), filename: "Goblin~2.webp")
 

@@ -22,10 +22,10 @@ struct SelectNodeDrawTests {
         _ = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -56,10 +56,10 @@ struct SelectNodeMouseEventTests {
         _ = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -84,10 +84,10 @@ struct SelectNodeMouseEventTests {
         _ = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -118,10 +118,10 @@ struct SelectNodeMouseEventTests {
         let keys = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -147,10 +147,10 @@ struct SelectNodeMouseEventTests {
         let keys = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -183,10 +183,10 @@ struct SelectNodeMouseEventTests {
         let keys = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
         ])
         dungeon.select([])
 
@@ -215,13 +215,13 @@ struct SelectNodeMouseEventTests {
         let keys = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
             Token(position: CGPoint(x: -25, y: -25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
 
         ])
         dungeon.select([keys[0], keys[1]])
@@ -251,13 +251,13 @@ struct SelectNodeMouseEventTests {
         let keys = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
             Token(position: CGPoint(x: -25, y: -25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
 
         ])
         dungeon.select([keys[0], keys[1]])
@@ -288,10 +288,10 @@ struct SelectNodeMouseEventTests {
         let keys = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
 
         ])
 
@@ -321,10 +321,10 @@ struct SelectNodeMouseEventTests {
         _ = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -351,10 +351,10 @@ struct SelectNodeMouseEventTests {
         let keys = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -381,10 +381,10 @@ struct SelectNodeMouseEventTests {
         let keys = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -412,10 +412,10 @@ struct SelectNodeMouseEventTests {
         let keys = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
@@ -448,10 +448,10 @@ struct SelectNodeMouseEventTests {
         let keys = try dungeon.addTokens([
             Token(position: CGPoint(x: 25, y: 25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
             Token(position: CGPoint(x: 125, y: -25),
                   size: .square(50),
-                  asset: .url(URL.resource("token-goblin-1024", extension: "webp"))),
+                  asset: .url(URL.resource("token-owlbear-sublet-1024", extension: "webp"))),
         ])
 
         let scene = DungeonScene(dungeon: dungeon, role: .dungeonMaster)
