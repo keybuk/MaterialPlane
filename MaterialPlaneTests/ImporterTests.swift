@@ -66,13 +66,12 @@ struct ImporterTests {
             ]
         }
         """,
-        "data/bestiary/fluff-bestiary-xmm.json": """
-        {"monsterFluff": [{"name": "Goblin Warrior", "source": "XMM", "entries": ["Small, spiteful and many."]}]}
-        """,
         "data/bestiary/fluff-bestiary-xge.json": """
         {"monsterFluff": [], "_meta": {"dependencies": {"monsterFluff": ["MM"]}}}
         """,
-        "data/bestiary/fluff-index.json": #"{"XGE": "fluff-bestiary-xge.json", "XMM": "fluff-bestiary-xmm.json"}"#,
+        "data/bestiary/fluff-index.json": """
+        {"MM": "fluff-bestiary-mm.json", "XGE": "fluff-bestiary-xge.json", "XMM": "fluff-bestiary-xmm.json"}
+        """,
         "data/books.json": """
         {
             "book": [
