@@ -1,5 +1,7 @@
 {
-	"$MP": "bestiary-$mp.json",
-	"MM": "bestiary-mm.json",
-	"XMM": "bestiary-xmm.json"
+	"CoSt": "bestiary-cost.json",
+	"ERLA": "bestiary-erla.json",
+	"MF": "bestiary-mf.json",
+	"VVC": "bestiary-vvc.json",
+	"XMF": "bestiary-xmf.json"
 }

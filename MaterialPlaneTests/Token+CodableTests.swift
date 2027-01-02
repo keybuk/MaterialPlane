@@ -43,9 +43,9 @@ struct TokenCodableTests {
             "position": [ 0, 0 ],
             "size": [ 50, 50 ],
             "rotation": 0,
-            "token": "Goblin Warrior.webp",
+            "token": "Goblin Bailiff.webp",
             "creature": {
-                "name": "Goblin Warrior",
+                "name": "Goblin Bailiff",
                 "source": "TEST"
             }
         }
@@ -53,7 +53,7 @@ struct TokenCodableTests {
         let value = try JSONDecoder().decode(Token.self, from: #require(json.data(using: .utf8)))
 
         #expect(value.creature != nil)
-        #expect(value.creature?.name == "Goblin Warrior")
+        #expect(value.creature?.name == "Goblin Bailiff")
         #expect(value.creature?.source == "TEST")
     }
 
@@ -65,11 +65,11 @@ struct TokenCodableTests {
             "position": [ 0, 0 ],
             "size": [ 50, 50 ],
             "rotation": 0,
-            "token": "Goblin Warrior.webp",
+            "token": "Goblin Bailiff.webp",
             "creature": {
-                "name": "Goblin Warrior",
-                "source": "XMM",
-                "action": [ { "name": "Scimitar", "entries": [ {} ] } ]
+                "name": "Goblin Bailiff",
+                "source": "XMF",
+                "action": [ { "name": "Clipboard", "entries": [ {} ] } ]
             }
         }
         """
@@ -77,7 +77,7 @@ struct TokenCodableTests {
         decoder.userInfo[.modelContainer] = try await PreviewLibrary.makeSharedContext()
         let value = try decoder.decode(Token.self, from: #require(json.data(using: .utf8)))
 
-        #expect(value.creature == Creature.preview("Goblin Warrior", source: "XMM"))
+        #expect(value.creature == Creature.preview("Goblin Bailiff", source: "XMF"))
     }
 
     @Test
@@ -87,11 +87,11 @@ struct TokenCodableTests {
             "position": [ 0, 0 ],
             "size": [ 50, 50 ],
             "rotation": 0,
-            "token": "Goblin Warrior.webp",
+            "token": "Goblin Bailiff.webp",
             "creature": {
-                "name": "Goblin Warrior",
-                "source": "XMM",
-                "action": [ { "name": "Scimitar", "entries": [ {} ] } ]
+                "name": "Goblin Bailiff",
+                "source": "XMF",
+                "action": [ { "name": "Clipboard", "entries": [ {} ] } ]
             }
         }
         """
@@ -107,11 +107,11 @@ struct TokenCodableTests {
             "position": [ 0, 0 ],
             "size": [ 50, 50 ],
             "rotation": 0,
-            "token": "Goblin Warrior.webp",
+            "token": "Goblin Bailiff.webp",
             "creature": {
-                "name": "Goblin Warrior",
-                "source": "XMM",
-                "action": [ { "name": "Scimitar", "entries": [ {} ] } ]
+                "name": "Goblin Bailiff",
+                "source": "XMF",
+                "action": [ { "name": "Clipboard", "entries": [ {} ] } ]
             }
         }
         """
@@ -126,7 +126,7 @@ struct TokenCodableTests {
         let error = #expect(throws: Token.CreatureError.self) {
             try decoder.decode(Token.self, from: #require(json.data(using: .utf8)))
         }
-        guard case .notImported(source: "XMM")? = error else {
+        guard case .notImported(source: "XMF")? = error else {
             Issue.record("\(String(describing: error)) doesn't name the source to import")
             return
         }
@@ -140,11 +140,11 @@ struct TokenCodableTests {
             "position": [ 0, 0 ],
             "size": [ 50, 50 ],
             "rotation": 0,
-            "token": "Goblin Warrior.webp",
+            "token": "Goblin Bailiff.webp",
             "creature": {
-                "name": "Goblin Champion",
-                "source": "XMM",
-                "action": [ { "name": "Scimitar", "entries": [ {} ] } ]
+                "name": "Goblin Bailiff Champion",
+                "source": "XMF",
+                "action": [ { "name": "Clipboard", "entries": [ {} ] } ]
             }
         }
         """
@@ -153,7 +153,7 @@ struct TokenCodableTests {
         let error = #expect(throws: Token.CreatureError.self) {
             try decoder.decode(Token.self, from: #require(json.data(using: .utf8)))
         }
-        guard case .missing(name: "Goblin Champion", source: "XMM")? = error else {
+        guard case .missing(name: "Goblin Bailiff Champion", source: "XMF")? = error else {
             Issue.record("\(String(describing: error)) doesn't name the creature that is missing")
             return
         }
@@ -205,10 +205,10 @@ struct TokenCodableTests {
         let token = Token(
             size: .square(50),
             creature: Creature(
-                name: "Goblin Warrior",
+                name: "Goblin Bailiff",
                 source: "TEST",
             ),
-            asset: .filename("Goblin Warrior.webp"),
+            asset: .filename("Goblin Bailiff.webp"),
         )
 
         let data = try JSONEncoder().encode(token)
@@ -216,7 +216,7 @@ struct TokenCodableTests {
         let value = try JSONDecoder().decode(Token.self, from: data)
 
         #expect(value.creature != nil)
-        #expect(value.creature?.name == "Goblin Warrior")
+        #expect(value.creature?.name == "Goblin Bailiff")
         #expect(value.creature?.source == "TEST")
 
         #expect(jsonSerialization["creature"] != nil)

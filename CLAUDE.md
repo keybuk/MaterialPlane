@@ -189,9 +189,8 @@ updates), then commits the final change to the model.
   - `Scene/`: `DungeonScene`, `DungeonSceneView`, nodes (`MapNode`, `TokenNode`, `GridNode`, ...); `Debug/` nodes.
   - `Views/`: SwiftUI views, with `Commands/` (menu commands) and `Toolbars/`.
   - `Utilities/`: extensions of library types, one `Type+Feature.swift` file each.
-  - `Preview Content/`: real 5eTools data for Previews (see below).
+  - `Preview Content/`: a made-up 5etools archive for Previews and tests (see below).
 - **MaterialPlaneTests/**: Swift Testing tests, `Resources/` and `Snapshots/<TestFile>/` PNGs.
-- **Scripts/**: `update-preview-content.py`.
 
 Use FifthEdition's public API in code and tests as if it were part of the app.
 
@@ -278,10 +277,11 @@ Design rulings behind this, which also apply to new code:
   with its next edit. The reader gets the Library's `ModelContainer` passed in, not through a shared global.
 - Renaming a SwiftData model makes SwiftData drop its rows without an error, unless a migration plan carries them
   over. Adding a model, or a property with a default, to an existing store is safe.
-- Previews and tests use real 5eTools data: `MaterialPlane/Preview Content/5etools.bundle` is a verbatim subset of
-  5eTools `data/` in its archive layout. Use `Creature.preview(_:source:)`, `Creature.previews`, `Bestiary.previews`
-  and the `.library` preview trait. Refresh or extend it with
-  `Scripts/update-preview-content.py <5etools-src> SOURCE:Name`.
+- Previews and tests use *Lairs & Leases*, a made-up game: `MaterialPlane/Preview Content/5etools.bundle` is a
+  small 5etools archive of its own books, in the archive layout and following the 5etools schema.
+  `Preview Content/Lairs and Leases.md` describes the game, the case each entry shows, and the prompts for its art;
+  follow it to add more. Never copy real book text into it. Use `Catalog.preview`, `Creature.preview(_:source:)`,
+  `Creature.previews`, `Bestiary.previews` and the `.library` preview trait.
 - Previews get an in-memory `ModelContainer` (`XCODE_RUNNING_FOR_PREVIEWS=1`); opening the on-disk store in the
   preview process makes previews time out.
 - Map test resources are named with a cell count (`map-forest-cottage-32x18.png`). That is only a test convention:

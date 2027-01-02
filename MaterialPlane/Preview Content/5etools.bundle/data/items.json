@@ -1,0 +1,59 @@
+{
+	"_meta": {
+		"internalCopies": [
+			"item"
+		]
+	},
+	"item": [
+		{
+			"name": "Bag of Holding Deposit",
+			"source": "LG",
+			"page": 153,
+			"reprintedAs": [
+				"Bag of Holding Deposit|XLG"
+			],
+			"rarity": "uncommon",
+			"wondrous": true,
+			"weight": 15,
+			"entries": [
+				"This bag holds a tenant's deposit. It can hold up to 500 gold pieces, and returns them minus reasonable wear and tear, which is always all of them."
+			],
+			"hasFluff": true,
+			"hasFluffImages": true
+		},
+		{
+			"name": "Bag of Holding Deposit",
+			"source": "XLG",
+			"page": 234,
+			"rarity": "uncommon",
+			"wondrous": true,
+			"weight": 5,
+			"entries": [
+				"This bag holds a deposit of up to 500 gold pieces. When the tenancy ends, roll {@dice 1d100}: the bag returns that percentage of the deposit, less {@dice 1d100} percent."
+			],
+			"hasFluff": true,
+			"hasFluffImages": true
+		},
+		{
+			"name": "Deck of Many Bills",
+			"source": "LG",
+			"page": 162,
+			"rarity": "legendary",
+			"wondrous": true,
+			"entries": [
+				"Usually found on a doormat, this deck holds a number of bills. See the {@deck Deck of Many Bills|LG} for the cards."
+			]
+		},
+		{
+			"name": "Ledger of the Assessor",
+			"source": "XLG",
+			"page": 280,
+			"rarity": "very rare",
+			"reqAttune": "by a wizard",
+			"wondrous": true,
+			"entries": [
+				"While attuned to this ledger, you know the income of every creature you can see."
+			]
+		}
+	]
+}

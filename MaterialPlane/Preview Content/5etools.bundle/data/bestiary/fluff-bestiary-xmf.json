@@ -1,0 +1,423 @@
+{
+	"_meta": {
+		"internalCopies": [
+			"monsterFluff"
+		]
+	},
+	"monsterFluff": [
+		{
+			"name": "Adult Red Tape Dragon",
+			"source": "XMF",
+			"_copy": {
+				"name": "Red Tape Dragons",
+				"source": "XMF",
+				"_mod": {
+					"entries": {
+						"mode": "prependArr",
+						"items": [
+							{
+								"type": "section",
+								"entries": [
+									"Adult red tape dragons claim whole cities as their jurisdiction, and might let years pass before they notice a missing signature."
+								]
+							}
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "Animals",
+			"source": "XMF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"Animals include every beast of the wild, and several of the landing."
+					]
+				}
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/XMF/Animals.webp"
+					},
+					"title": "Animals in the stairwell",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Beholden",
+			"source": "XMF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"A beholden floats in the centre of its lair, reviewing the debts of everybody it can see."
+					]
+				}
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/XMF/Beholden.webp"
+					},
+					"title": "A beholden, considering interest",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Concierge",
+			"source": "XMF",
+			"_copy": {
+				"name": "Concierges",
+				"source": "XMF"
+			}
+		},
+		{
+			"name": "Concierges",
+			"source": "XMF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"Concierges guard the lobbies of the powerful, and take in their parcels."
+					]
+				}
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/XMF/Concierges.webp"
+					},
+					"title": "A concierge at the desk",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Conveyancer",
+			"source": "XMF",
+			"_copy": {
+				"name": "Conveyancers",
+				"source": "XMF"
+			}
+		},
+		{
+			"name": "Conveyancers",
+			"source": "XMF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"Conveyancers move property from owner to owner by spell and signature."
+					]
+				}
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/XMF/Conveyancers.webp"
+					},
+					"title": "A conveyancer seals a deed",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Gelatinous Lodger",
+			"source": "XMF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"A gelatinous lodger keeps whatever it engulfs. Landlords have learned to photograph the room first."
+					]
+				}
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/XMF/Gelatinous Lodger.webp"
+					},
+					"title": "A gelatinous lodger settles in",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Goblin Bailiff",
+			"source": "XMF",
+			"_copy": {
+				"name": "Goblins",
+				"source": "XMF"
+			}
+		},
+		{
+			"name": "Goblin Bailiff Boss",
+			"source": "XMF",
+			"_copy": {
+				"name": "Goblins",
+				"source": "XMF",
+				"_mod": {
+					"entries": {
+						"mode": "prependArr",
+						"items": [
+							{
+								"type": "section",
+								"entries": [
+									"Goblin bailiff bosses delegate, and delegate the delegating."
+								]
+							}
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "Goblins",
+			"source": "XMF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"Goblins serve the notices of the Fey courts, and of anyone else who pays in buttons."
+					]
+				}
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/XMF/Goblins.webp"
+					},
+					"title": "Goblin bailiffs on their rounds",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Kobold Caretaker",
+			"source": "XMF",
+			"_copy": {
+				"name": "Kobolds",
+				"source": "XMF"
+			}
+		},
+		{
+			"name": "Kobolds",
+			"source": "XMF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"Kobolds look after the buildings of dragons, and especially their boilers."
+					]
+				}
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/XMF/Kobolds.webp"
+					},
+					"title": "A kobold caretaker and a boiler",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Lich Assessor",
+			"source": "XMF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"Lich assessors keep the books of the dead, and the living, and will see you at the end of the tax year."
+					]
+				}
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/XMF/Lich Assessor.webp"
+					},
+					"title": "A lich assessor in its archive",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Owlbear Sublet",
+			"source": "XMF",
+			"_copy": {
+				"name": "Owlbears",
+				"source": "XMF"
+			}
+		},
+		{
+			"name": "Owlbears",
+			"source": "XMF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"Owlbears sublet the rooms of others, and never answer the door."
+					]
+				}
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/XMF/Owlbears.webp"
+					},
+					"title": "An owlbear and a rent book",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Red Tape Dragons",
+			"source": "XMF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"Red tape dragons are tyrants of procedure, who hoard forms and breathe fire at the incomplete."
+					]
+				}
+			]
+		},
+		{
+			"name": "Squatter",
+			"source": "XMF",
+			"_copy": {
+				"name": "Squatters",
+				"source": "XMF"
+			}
+		},
+		{
+			"name": "Squatters",
+			"source": "XMF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"Squatters take empty rooms and then, slowly, the law."
+					]
+				}
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/XMF/Squatters.webp"
+					},
+					"title": "Squatters at home",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Swarm of Silverfish",
+			"source": "XMF",
+			"_copy": {
+				"name": "Animals",
+				"source": "XMF"
+			}
+		},
+		{
+			"name": "Taxrasque",
+			"source": "XMF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"The taxrasque rises every spring, and everything pays."
+					]
+				}
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/XMF/Taxrasque.webp"
+					},
+					"title": "The taxrasque",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Vampire Landlord",
+			"source": "XMF",
+			"_copy": {
+				"name": "Vampires",
+				"source": "XMF"
+			}
+		},
+		{
+			"name": "Vampires",
+			"source": "XMF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"Vampires own the old houses, and the tenants in them."
+					]
+				}
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/XMF/Vampires.webp"
+					},
+					"title": "A vampire landlord",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Wolf at the Door",
+			"source": "XMF",
+			"_copy": {
+				"name": "Animals",
+				"source": "XMF"
+			}
+		}
+	]
+}

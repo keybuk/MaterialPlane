@@ -1,0 +1,17 @@
+{
+	"bookData": [
+		{
+			"id": "ERLA",
+			"source": "ERLA",
+			"data": [
+				{
+					"type": "section",
+					"name": "Welcome to Everrent",
+					"entries": [
+						"Everrent is a world recovering from the Last Audit, a war that nobody won and everyone paid for."
+					]
+				}
+			]
+		}
+	]
+}

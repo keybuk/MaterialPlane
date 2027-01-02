@@ -1,0 +1,82 @@
+{
+	"_meta": {
+		"dependencies": {
+			"monster": [
+				"MF"
+			]
+		},
+		"internalCopies": [
+			"monster"
+		]
+	},
+	"monster": [
+		{
+			"name": "Gary",
+			"isNpc": true,
+			"isNamedCreature": true,
+			"source": "VVC",
+			"page": 10,
+			"_copy": {
+				"name": "Tenant",
+				"source": "MF",
+				"_templates": [
+					{
+						"name": "Damp Elf",
+						"source": "TH"
+					}
+				],
+				"_mod": {
+					"action": {
+						"mode": "appendArr",
+						"items": [
+							{
+								"name": "Strongly Worded Letter",
+								"entries": [
+									"Gary writes to the landlord. Nothing happens for {@dice 1d4} weeks."
+								]
+							}
+						]
+					}
+				}
+			},
+			"alignment": [
+				"L",
+				"G"
+			],
+			"senseTags": [
+				"D"
+			],
+			"languageTags": [
+				"C",
+				"E",
+				"X"
+			],
+			"spellcastingTags": [
+				"I"
+			]
+		},
+		{
+			"name": "Beholden Debt Collector",
+			"source": "VVC",
+			"page": 13,
+			"_copy": {
+				"name": "Beholden",
+				"source": "MF",
+				"_mod": {
+					"trait": {
+						"mode": "appendArr",
+						"items": [
+							{
+								"name": "Final Demand",
+								"entries": [
+									"Creatures that are {@condition served|TH} have disadvantage on saving throws against the debt collector's eye rays."
+								]
+							}
+						]
+					}
+				}
+			},
+			"cr": "14"
+		}
+	]
+}

@@ -26,17 +26,17 @@ struct BestiaryPreviewContentTests {
 
     @Test
     func `previews hold versions from another source`() throws {
-        let bestiary = try #require(Bestiary.previews["MM"])
-        let version = try #require(bestiary.creatures.first { $0.name == "Beholder (Variant Abilities)" })
-        #expect(version.source == "VGM")
-        #expect(version.versionOf == UID("Beholder", source: "MM"))
+        let bestiary = try #require(Bestiary.previews["MF"])
+        let version = try #require(bestiary.creatures.first { $0.name == "Beholden (Variant Abilities)" })
+        #expect(version.source == "VVC")
+        #expect(version.versionOf == UID("Beholden", source: "MF"))
     }
 
     @Test
     func `previews resolve copies from another bestiary with templates`() throws {
-        let bestiary = try #require(Bestiary.previews["$MP"])
-        let copy = try #require(bestiary.creatures.first { $0.name == "Marty" })
-        let parent = Creature.preview("Commoner", source: "MM")
+        let bestiary = try #require(Bestiary.previews["VVC"])
+        let copy = try #require(bestiary.creatures.first { $0.name == "Gary" })
+        let parent = Creature.preview("Tenant", source: "MF")
         #expect(copy.hitPoints == parent.hitPoints)
         #expect(copy.languages != parent.languages)
     }

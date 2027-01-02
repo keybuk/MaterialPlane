@@ -1,0 +1,111 @@
+{
+	"monster": [
+		{
+			"name": "Imp Auditor",
+			"source": "ERLA",
+			"page": 289,
+			"size": [
+				"T"
+			],
+			"type": {
+				"type": "fiend",
+				"tags": [
+					"devil"
+				]
+			},
+			"alignment": [
+				"L",
+				"E"
+			],
+			"ac": [
+				13
+			],
+			"hp": {
+				"average": 10,
+				"formula": "3d4 + 3"
+			},
+			"speed": {
+				"walk": 20,
+				"fly": 40
+			},
+			"str": 6,
+			"dex": 17,
+			"con": 13,
+			"int": 14,
+			"wis": 12,
+			"cha": 14,
+			"skill": {
+				"deception": "+4",
+				"insight": "+3",
+				"persuasion": "+4",
+				"stealth": "+5"
+			},
+			"senses": [
+				"darkvision 120 ft."
+			],
+			"passive": 11,
+			"resist": [
+				"cold"
+			],
+			"immune": [
+				"fire",
+				"poison"
+			],
+			"conditionImmune": [
+				"poisoned"
+			],
+			"languages": [
+				"Infernal",
+				"Common",
+				"Legalese"
+			],
+			"cr": "1",
+			"trait": [
+				{
+					"name": "Devil's Sight",
+					"entries": [
+						"Magical darkness doesn't impede the imp's darkvision, or its reading of the small print."
+					]
+				},
+				{
+					"name": "Magic Resistance",
+					"entries": [
+						"The imp has advantage on saving throws against spells and other magical effects."
+					]
+				}
+			],
+			"action": [
+				{
+					"name": "Abacus",
+					"entries": [
+						"{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d4 + 3}) bludgeoning damage."
+					]
+				},
+				{
+					"name": "Recount",
+					"entries": [
+						"The imp counts one creature's coins. The creature must succeed on a {@dc 11} Wisdom saving throw or have the {@condition audited|TH} condition until it finishes a long rest."
+					]
+				}
+			],
+			"environment": [
+				"planar, nine hells",
+				"urban"
+			],
+			"senseTags": [
+				"D"
+			],
+			"languageTags": [
+				"C",
+				"I"
+			],
+			"damageTags": [
+				"B"
+			],
+			"savingThrowForced": [
+				"wisdom"
+			],
+			"hasToken": true
+		}
+	]
+}

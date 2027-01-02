@@ -1,0 +1,40 @@
+{
+	"bookData": [
+		{
+			"id": "LG",
+			"source": "LG",
+			"data": [
+				{
+					"type": "section",
+					"name": "Managing Property",
+					"entries": [
+						"As the landlord, you describe the world, and then you charge for it.",
+						{
+							"type": "image",
+							"href": {
+								"type": "internal",
+								"path": "book/LG/rental-dungeon.webp"
+							},
+							"title": "Map: A Typical Rental Dungeon",
+							"imageType": "map",
+							"id": "001",
+							"grid": {
+								"type": "square",
+								"size": 70
+							},
+							"width": 2800,
+							"height": 2100
+						}
+					]
+				},
+				{
+					"type": "section",
+					"name": "Treasure",
+					"entries": [
+						"Treasure is whatever is left after the {@creature taxrasque|MF}."
+					]
+				}
+			]
+		}
+	]
+}

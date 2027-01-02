@@ -1,0 +1,196 @@
+{
+	"_meta": {
+		"internalCopies": [
+			"legendaryGroup"
+		]
+	},
+	"legendaryGroup": [
+		{
+			"name": "Baron Strata",
+			"source": "CoSt",
+			"page": 240,
+			"lairActions": [
+				"On initiative count 20 (losing initiative ties), Strata takes a lair action:",
+				{
+					"type": "list",
+					"items": [
+						"The heating in the lair goes off. Each creature in the lair that isn't undead must succeed on a {@dc 15} Constitution saving throw or gain one level of {@condition exhaustion}."
+					]
+				}
+			]
+		},
+		{
+			"name": "Baron Strata (Rent-Controlled)",
+			"source": "CoSt",
+			"page": 241,
+			"_copy": {
+				"name": "Baron Strata",
+				"source": "CoSt",
+				"_templates": [
+					{
+						"name": "Rent-Controlled Lair",
+						"source": "VVC"
+					}
+				]
+			}
+		},
+		{
+			"name": "Beholden",
+			"source": "MF",
+			"page": 27,
+			"lairActions": [
+				"On initiative count 20 (losing initiative ties), the beholden takes a lair action:",
+				{
+					"type": "list",
+					"items": [
+						"A 50-foot square of floor within 120 feet of the beholden becomes a queue. Each creature on that floor must succeed on a {@dc 15} Wisdom saving throw or wait its turn."
+					]
+				}
+			]
+		},
+		{
+			"name": "Beholden",
+			"source": "XMF",
+			"page": 41,
+			"regionalEffects": [
+				"The region containing a beholden's lair is warped by its debts:",
+				{
+					"type": "list",
+					"style": "list-hang-notitle",
+					"items": [
+						{
+							"type": "item",
+							"name": "Reminders",
+							"entries": [
+								"Creatures within 1 mile of the lair dream of the beholden's invoices."
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Lich Assessor",
+			"source": "MF",
+			"page": 202,
+			"lairActions": [
+				"On initiative count 20 (losing initiative ties), the lich assessor can take a lair action:",
+				{
+					"type": "list",
+					"items": [
+						"The lich assessor rolls a {@dice d8} and recovers that much tax from one creature it can see.",
+						"Filing cabinets slam shut. Each creature within 5 feet of one must succeed on a {@dc 18} Dexterity saving throw or be {@condition restrained} until it signs for its fingers."
+					]
+				}
+			]
+		},
+		{
+			"name": "Lich Assessor",
+			"source": "XMF",
+			"page": 196,
+			"regionalEffects": [
+				"The region containing a lich assessor's archive is warped by its presence:",
+				{
+					"type": "list",
+					"style": "list-hang-notitle",
+					"items": [
+						{
+							"type": "item",
+							"name": "All-Seeing",
+							"entries": [
+								"While in its lair, the lich assessor knows the income of every creature within 1 mile."
+							]
+						},
+						{
+							"type": "item",
+							"name": "Inevitable Return",
+							"entries": [
+								"Whenever a Humanoid within 1 mile of the lair earns a coin, a tenth of it is already missing."
+							]
+						}
+					]
+				},
+				"If the lich assessor is destroyed, these effects end at the close of the tax year."
+			]
+		},
+		{
+			"name": "Red Tape Dragon",
+			"source": "MF",
+			"page": 98,
+			"lairActions": [
+				"On initiative count 20 (losing initiative ties), the dragon takes a lair action:",
+				{
+					"type": "list",
+					"items": [
+						"Forms erupt from a point on the ground the dragon can see within 120 feet of it, creating a 20-foot-high, 5-foot-radius geyser of paperwork. Each creature in the geyser's area must make a {@dc 15} Dexterity saving throw, taking 21 ({@damage 6d6}) slashing damage from paper cuts on a failed save, or half as much on a successful one."
+					]
+				}
+			],
+			"regionalEffects": [
+				"The region containing a legendary red tape dragon's lair is warped by its magic:",
+				{
+					"type": "list",
+					"items": [
+						"Every permit within 6 miles of the lair needs another permit."
+					]
+				}
+			]
+		},
+		{
+			"name": "Red Tape Dragon",
+			"source": "XMF",
+			"page": 256,
+			"regionalEffects": [
+				"The region containing a red tape dragon's lair is warped by its bureaucracy:",
+				{
+					"type": "list",
+					"style": "list-hang-notitle",
+					"items": [
+						{
+							"type": "item",
+							"name": "Queues",
+							"entries": [
+								"Travel within 6 miles of the lair takes twice as long, because of the queues."
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Vampire Landlord",
+			"source": "MF",
+			"page": 295,
+			"lairActions": [
+				"On initiative count 20 (losing initiative ties), the vampire takes a lair action:",
+				{
+					"type": "list",
+					"items": [
+						"Every door in the lair locks, and the vampire keeps the deposit."
+					]
+				}
+			]
+		},
+		{
+			"name": "Vampire Landlord",
+			"source": "XMF",
+			"page": 313,
+			"regionalEffects": [
+				"The region containing a vampire landlord's lair is changed by its presence:",
+				{
+					"type": "list",
+					"style": "list-hang-notitle",
+					"items": [
+						{
+							"type": "item",
+							"name": "Rising Rents",
+							"entries": [
+								"Rents within 1 mile of the lair go up by a tenth every full moon."
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

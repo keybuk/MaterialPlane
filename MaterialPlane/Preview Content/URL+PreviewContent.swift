@@ -8,14 +8,12 @@
 import Foundation
 
 extension URL {
-    /// URL of the 5etools data subset for use in Xcode Previews.
+    /// URL of the 5etools archive for use in Xcode Previews.
     ///
-    /// `5etools.bundle` contains a subset of the `data/` directory of the 5etools source archive, laid out exactly as
-    /// in the archive, so the paths from FifthEdition such as `Bestiary.location` can be used to find files
-    /// within it. The files are copied verbatim from 5etools, other than leaving out entries that aren't needed,
-    /// so they parse just as the real data does.
-    ///
-    /// Use `Scripts/update-preview-content.py` to refresh the subset from a newer 5etools release, or to add more data.
+    /// `5etools.bundle` is a small 5etools archive of *Lairs & Leases*, a made-up game described in
+    /// `Lairs and Leases.md` beside it. It is laid out exactly as the real archive is, so the paths from FifthEdition
+    /// such as `Bestiary.location` can be used to find files within it, and its files follow the 5etools schema so
+    /// they parse just as the real data does.
     ///
     /// `5etools.bundle` is a development asset, so it isn't included in archived builds of the app; this must only be
     /// used from Previews.

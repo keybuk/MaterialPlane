@@ -1,0 +1,251 @@
+{
+	"book": [
+		{
+			"name": "Tenant's Handbook (2014)",
+			"id": "TH",
+			"source": "TH",
+			"group": "core",
+			"cover": {
+				"type": "internal",
+				"path": "covers/TH.webp"
+			},
+			"published": "2014-08-19",
+			"author": "Lairs & Leases Team",
+			"contents": [
+				{
+					"name": "Moving In",
+					"ordinal": {
+						"type": "chapter",
+						"identifier": 1
+					},
+					"headers": [
+						"Species",
+						"Rent Day"
+					]
+				},
+				{
+					"name": "Spells",
+					"ordinal": {
+						"type": "chapter",
+						"identifier": 2
+					},
+					"headers": [
+						"Spell Descriptions"
+					]
+				}
+			]
+		},
+		{
+			"name": "Monster Manifest (2014)",
+			"id": "MF",
+			"source": "MF",
+			"group": "core",
+			"cover": {
+				"type": "internal",
+				"path": "covers/MF.webp"
+			},
+			"published": "2014-09-30",
+			"author": "Lairs & Leases Team",
+			"contents": [
+				{
+					"name": "Introduction",
+					"headers": [
+						"How to Read a Tenancy"
+					]
+				},
+				{
+					"name": "Bestiary",
+					"ordinal": {
+						"type": "chapter",
+						"identifier": 1
+					}
+				}
+			]
+		},
+		{
+			"name": "Landlord's Guide (2014)",
+			"id": "LG",
+			"source": "LG",
+			"group": "core",
+			"cover": {
+				"type": "internal",
+				"path": "covers/LG.webp"
+			},
+			"published": "2014-12-09",
+			"author": "Lairs & Leases Team",
+			"contents": [
+				{
+					"name": "Managing Property",
+					"ordinal": {
+						"type": "chapter",
+						"identifier": 1
+					},
+					"headers": [
+						"Property Damage"
+					]
+				},
+				{
+					"name": "Treasure",
+					"ordinal": {
+						"type": "chapter",
+						"identifier": 2
+					},
+					"headers": [
+						"Magic Items"
+					]
+				}
+			]
+		},
+		{
+			"name": "Volumes of Vague Complaints",
+			"id": "VVC",
+			"source": "VVC",
+			"group": "supplement",
+			"cover": {
+				"type": "internal",
+				"path": "covers/VVC.webp"
+			},
+			"published": "2016-11-15",
+			"author": "Lairs & Leases Team",
+			"contents": [
+				{
+					"name": "Complaint Lore",
+					"ordinal": {
+						"type": "chapter",
+						"identifier": 1
+					},
+					"headers": [
+						"Beholdens: Who Owes Whom"
+					]
+				},
+				{
+					"name": "Bestiary",
+					"ordinal": {
+						"type": "chapter",
+						"identifier": 2
+					}
+				}
+			]
+		},
+		{
+			"name": "Everrent: Rising from the Last Audit",
+			"id": "ERLA",
+			"source": "ERLA",
+			"group": "setting",
+			"cover": {
+				"type": "internal",
+				"path": "covers/ERLA.webp"
+			},
+			"published": "2019-11-19",
+			"author": "Lairs & Leases Team",
+			"contents": [
+				{
+					"name": "Welcome to Everrent",
+					"ordinal": {
+						"type": "chapter",
+						"identifier": 1
+					},
+					"headers": [
+						"The Last Audit"
+					]
+				}
+			]
+		},
+		{
+			"name": "Tenant's Handbook (2024)",
+			"id": "XTH",
+			"source": "XTH",
+			"group": "core",
+			"cover": {
+				"type": "internal",
+				"path": "covers/XTH.webp"
+			},
+			"published": "2024-09-17",
+			"author": "Lairs & Leases Team",
+			"contents": [
+				{
+					"name": "Moving In",
+					"ordinal": {
+						"type": "chapter",
+						"identifier": 1
+					},
+					"headers": [
+						"Rent Day",
+						"Tax Year"
+					]
+				},
+				{
+					"name": "Spells",
+					"ordinal": {
+						"type": "chapter",
+						"identifier": 2
+					},
+					"headers": [
+						"Spell Descriptions"
+					]
+				}
+			]
+		},
+		{
+			"name": "Landlord's Guide (2024)",
+			"id": "XLG",
+			"source": "XLG",
+			"group": "core",
+			"cover": {
+				"type": "internal",
+				"path": "covers/XLG.webp"
+			},
+			"published": "2024-11-12",
+			"author": "Lairs & Leases Team",
+			"contents": [
+				{
+					"name": "Managing Property",
+					"ordinal": {
+						"type": "chapter",
+						"identifier": 1
+					},
+					"headers": [
+						"Hazards"
+					]
+				},
+				{
+					"name": "Treasure",
+					"ordinal": {
+						"type": "chapter",
+						"identifier": 2
+					},
+					"headers": [
+						"Magic Items"
+					]
+				}
+			]
+		},
+		{
+			"name": "Monster Manifest (2025)",
+			"id": "XMF",
+			"source": "XMF",
+			"group": "core",
+			"cover": {
+				"type": "internal",
+				"path": "covers/XMF.webp"
+			},
+			"published": "2025-02-18",
+			"author": "Lairs & Leases Team",
+			"contents": [
+				{
+					"name": "Introduction",
+					"headers": [
+						"How to Use a Tenant"
+					]
+				},
+				{
+					"name": "Bestiary",
+					"ordinal": {
+						"type": "chapter",
+						"identifier": 1
+					}
+				}
+			]
+		}
+	]
+}

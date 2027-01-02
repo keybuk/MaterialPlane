@@ -13,8 +13,8 @@ import Testing
 
 struct LibrarianTests {
     static let origin = Origin.site(URL(filePath: "/5etools"))
-    static let mm = Source(name: "Monster Manual (2014)", identifier: "MM", kind: .book(.core))
-    static let xmm = Source(name: "Monster Manual (2025)", identifier: "XMM", kind: .book(.core))
+    static let mf = Source(name: "Monster Manifest (2014)", identifier: "MF", kind: .book(.core))
+    static let xmf = Source(name: "Monster Manifest (2025)", identifier: "XMF", kind: .book(.core))
 
     /// Returns an empty store in memory.
     static func modelContainer() throws -> ModelContainer {
@@ -62,14 +62,14 @@ struct LibrarianTests {
         return folderURL
     }
 
-    /// Imports the Monster Manual from the origin of the suite at version 2.42.0.
+    /// Imports the Monster Manifest from the origin of the suite at version 2.42.0.
     /// - Parameter librarian: Librarian of the store to import it into.
     /// - Returns: Identifier of the index of the origin.
     /// - Throws: An error if the store can't be saved.
-    private func importXMM(with librarian: Librarian) async throws -> PersistentIdentifier {
+    private func importXMF(with librarian: Librarian) async throws -> PersistentIdentifier {
         let originID = try await librarian.index(of: Self.origin.with(version: "2.42.0"))
         let sourceID = try await librarian.stage(
-            Self.xmm,
+            Self.xmf,
             version: "2.42.0",
             isRequired: false,
             requirements: [],
@@ -115,7 +115,7 @@ struct LibrarianTests {
         let update = Origin.repository(repository, images: images, tag: "v2.43.0", version: "2.43.0")
         let originID = try await librarian.index(of: origin)
         let sourceID = try await librarian.stage(
-            Self.mm,
+            Self.mf,
             version: "2.42.0",
             isRequired: false,
             requirements: [],
@@ -145,7 +145,7 @@ struct LibrarianTests {
         let librarian = Librarian(modelContainer: modelContainer)
         let originID = try await librarian.index(of: Self.origin.with(version: "2.42.0"))
         let sourceID = try await librarian.stage(
-            Self.mm,
+            Self.mf,
             version: "2.42.0",
             isRequired: false,
             requirements: [],
@@ -258,7 +258,7 @@ struct LibrarianTests {
     @Test
     func `catalogsWithUpdates(cache:) names a catalog that a check found at a newer version`() async throws {
         let librarian = try Librarian(modelContainer: Self.modelContainer())
-        let originID = try await importXMM(with: librarian)
+        let originID = try await importXMF(with: librarian)
         #expect(try await librarian.catalogsWithUpdates().isEmpty)
 
         try await librarian.record(Self.origin.with(version: "2.43.0"), for: originID)
@@ -267,11 +267,11 @@ struct LibrarianTests {
 
     @Test
     func `catalogsWithUpdates(cache:) names another catalog of a later version that offers the source`() async throws {
-        let folderURL = try catalogFolder(version: "2.42.1", offering: "XMM")
+        let folderURL = try catalogFolder(version: "2.42.1", offering: "XMF")
         defer { try? FileManager.default.removeItem(at: folderURL) }
 
         let librarian = try Librarian(modelContainer: Self.modelContainer())
-        _ = try await importXMM(with: librarian)
+        _ = try await importXMF(with: librarian)
         let otherID = try await librarian.index(of: .folder(folderURL))
         try await librarian.record(.folder(folderURL, version: "2.42.0"), for: otherID)
         #expect(try await librarian.catalogsWithUpdates().isEmpty)
@@ -282,11 +282,11 @@ struct LibrarianTests {
 
     @Test
     func `catalogsWithUpdates(cache:) leaves out a later catalog that doesn't offer the source`() async throws {
-        let folderURL = try catalogFolder(version: "2.42.1", offering: "XPHB")
+        let folderURL = try catalogFolder(version: "2.42.1", offering: "XTH")
         defer { try? FileManager.default.removeItem(at: folderURL) }
 
         let librarian = try Librarian(modelContainer: Self.modelContainer())
-        _ = try await importXMM(with: librarian)
+        _ = try await importXMF(with: librarian)
         let otherID = try await librarian.index(of: .folder(folderURL))
         try await librarian.record(.folder(folderURL, version: "2.42.1"), for: otherID)
         #expect(try await librarian.catalogsWithUpdates().isEmpty)
@@ -302,7 +302,7 @@ struct LibrarianTests {
         let update = Origin.repository(repository, images: images, tag: "v2.43.0", version: "2.43.0")
         let originID = try await librarian.index(of: origin)
         let sourceID = try await librarian.stage(
-            Self.mm,
+            Self.mf,
             version: "2.42.0",
             isRequired: false,
             requirements: [],
@@ -358,10 +358,10 @@ struct LibrarianTests {
 
         let originID = try await librarian.index(of: Self.origin)
         _ = try await librarian.stage(
-            Self.xmm,
+            Self.xmf,
             version: "2.42.0",
             isRequired: false,
-            requirements: ["XPHB"],
+            requirements: ["XTH"],
             from: originID,
         )
 
@@ -369,9 +369,9 @@ struct LibrarianTests {
         #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).isEmpty)
 
         let sourceIndex = try #require(modelContext.fetch(SourceIndex.fetchDescriptorForStaged()).first)
-        #expect(sourceIndex.identifier == "XMM")
+        #expect(sourceIndex.identifier == "XMF")
         #expect(sourceIndex.version == "2.42.0")
-        #expect(sourceIndex.requirements == ["XPHB"])
+        #expect(sourceIndex.requirements == ["XTH"])
         #expect(try sourceIndex.originIndex?.origin == Self.origin)
     }
 
@@ -382,18 +382,18 @@ struct LibrarianTests {
 
         let originID = try await librarian.index(of: Self.origin)
         let sourceID = try await librarian.stage(
-            Self.xmm,
+            Self.xmf,
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
         try await librarian.stage(
-            [Creature.preview("Goblin Warrior", source: "XMM"), Creature.preview("Goblin Boss", source: "XMM")],
+            [Creature.preview("Goblin Bailiff Boss", source: "XMF"), Creature.preview("Goblin Bailiff", source: "XMF")],
             entity: .creature,
             for: sourceID,
         )
-        try await librarian.stage(artworkAt: ["covers/XMM.webp"], for: sourceID)
+        try await librarian.stage(artworkAt: ["covers/XMF.webp"], for: sourceID)
         try await librarian.skip([.spell], for: sourceID)
 
         let modelContext = ModelContext(modelContainer)
@@ -402,10 +402,10 @@ struct LibrarianTests {
         try await librarian.commit([sourceID])
 
         let entityIndexes = try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .creature))
-        #expect(entityIndexes.map(\.name) == ["Goblin Boss", "Goblin Warrior"])
+        #expect(entityIndexes.map(\.name) == ["Goblin Bailiff", "Goblin Bailiff Boss"])
 
         let sourceIndex = try #require(modelContext.fetch(SourceIndex.fetchDescriptorForImported()).first)
-        #expect(sourceIndex.artworkPaths == ["covers/XMM.webp"])
+        #expect(sourceIndex.artworkPaths == ["covers/XMF.webp"])
         #expect(sourceIndex.skippedEntities == [.spell])
     }
 
@@ -416,7 +416,7 @@ struct LibrarianTests {
 
         let originID = try await librarian.index(of: Self.origin)
         let sourceID = try await librarian.stage(
-            Self.xmm,
+            Self.xmf,
             version: nil,
             isRequired: false,
             requirements: [],
@@ -427,8 +427,8 @@ struct LibrarianTests {
 
         let modelContext = ModelContext(modelContainer)
         let entityIndexes = try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .book))
-        #expect(entityIndexes.map(\.name) == ["Monster Manual (2025)"])
-        #expect(entityIndexes.first?.sourceIndex?.identifier == "XMM")
+        #expect(entityIndexes.map(\.name) == ["Monster Manifest (2025)"])
+        #expect(entityIndexes.first?.sourceIndex?.identifier == "XMF")
     }
 
     @Test
@@ -438,20 +438,20 @@ struct LibrarianTests {
 
         let originID = try await librarian.index(of: Self.origin)
         let sourceID = try await librarian.stage(
-            Self.xmm,
+            Self.xmf,
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        try await librarian.stage([MapIndexTests.map, MapIndexTests.playerMap], chapter: 2, of: "XMM", for: sourceID)
+        try await librarian.stage([MapIndexTests.map, MapIndexTests.playerMap], chapter: 2, of: "XMF", for: sourceID)
         try await librarian.commit([sourceID])
 
         let mapIndexes = try ModelContext(modelContainer).fetch(FetchDescriptor<MapIndex>(sortBy: [.init(\.title)]))
         #expect(mapIndexes.map(\.identifier) == ["00a", nil])
         #expect(mapIndexes.map(\.chapter) == [2, 2])
-        #expect(mapIndexes.map(\.corpusIdentifier) == ["XMM", "XMM"])
-        #expect(mapIndexes.map(\.sourceIndex?.identifier) == ["XMM", "XMM"])
+        #expect(mapIndexes.map(\.corpusIdentifier) == ["XMF", "XMF"])
+        #expect(mapIndexes.map(\.sourceIndex?.identifier) == ["XMF", "XMF"])
     }
 
     @Test
@@ -461,24 +461,28 @@ struct LibrarianTests {
 
         let originID = try await librarian.index(of: Self.origin)
         let firstID = try await librarian.stage(
-            Self.xmm,
+            Self.xmf,
             version: "1",
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        try await librarian.stage([Creature.preview("Goblin Warrior", source: "XMM")], entity: .creature, for: firstID)
+        try await librarian.stage([Creature.preview("Goblin Bailiff", source: "XMF")], entity: .creature, for: firstID)
         try await librarian.commit([firstID])
 
         let otherID = try await librarian.index(of: .site(URL(filePath: "/other")))
         let secondID = try await librarian.stage(
-            Self.xmm,
+            Self.xmf,
             version: "2",
             isRequired: false,
             requirements: [],
             from: otherID,
         )
-        try await librarian.stage([Creature.preview("Goblin Boss", source: "XMM")], entity: .creature, for: secondID)
+        try await librarian.stage(
+            [Creature.preview("Goblin Bailiff Boss", source: "XMF")],
+            entity: .creature,
+            for: secondID,
+        )
 
         let modelContext = ModelContext(modelContainer)
         #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.version) == ["1"])
@@ -487,7 +491,8 @@ struct LibrarianTests {
 
         #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.version) == ["2"])
         #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForStaged()).isEmpty)
-        #expect(try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .creature)).map(\.name) == ["Goblin Boss"])
+        #expect(try modelContext.fetch(EntityIndex.fetchDescriptor(entity: .creature))
+            .map(\.name) == ["Goblin Bailiff Boss"])
         #expect(try modelContext.fetchCount(FetchDescriptor<EntityIndex>()) == 1)
     }
 
@@ -498,7 +503,7 @@ struct LibrarianTests {
 
         let originID = try await librarian.index(of: Self.origin)
         let firstID = try await librarian.stage(
-            Self.xmm,
+            Self.xmf,
             version: "1",
             isRequired: wasRequired,
             requirements: [],
@@ -507,7 +512,7 @@ struct LibrarianTests {
         try await librarian.commit([firstID])
 
         let secondID = try await librarian.stage(
-            Self.xmm,
+            Self.xmf,
             version: "2",
             isRequired: true,
             requirements: [],
@@ -527,23 +532,27 @@ struct LibrarianTests {
 
         let originID = try await librarian.index(of: Self.origin)
         let firstID = try await librarian.stage(
-            Self.xmm,
+            Self.xmf,
             version: "1",
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        try await librarian.stage([Creature.preview("Goblin Warrior", source: "XMM")], entity: .creature, for: firstID)
+        try await librarian.stage([Creature.preview("Goblin Bailiff", source: "XMF")], entity: .creature, for: firstID)
         try await librarian.commit([firstID])
 
         let secondID = try await librarian.stage(
-            Self.xmm,
+            Self.xmf,
             version: "2",
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        try await librarian.stage([Creature.preview("Goblin Boss", source: "XMM")], entity: .creature, for: secondID)
+        try await librarian.stage(
+            [Creature.preview("Goblin Bailiff Boss", source: "XMF")],
+            entity: .creature,
+            for: secondID,
+        )
         try await librarian.discard([secondID, firstID])
 
         let modelContext = ModelContext(modelContainer)
@@ -559,16 +568,16 @@ struct LibrarianTests {
 
         let originID = try await librarian.index(of: Self.origin)
         let sourceID = try await librarian.stage(
-            Self.xmm,
+            Self.xmf,
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        try await librarian.stage([Creature.preview("Goblin Warrior", source: "XMM")], entity: .creature, for: sourceID)
+        try await librarian.stage([Creature.preview("Goblin Bailiff", source: "XMF")], entity: .creature, for: sourceID)
         try await librarian.commit([sourceID])
 
-        try await librarian.remove(["XMM"], artworkIn: Self.curator())
+        try await librarian.remove(["XMF"], artworkIn: Self.curator())
 
         let modelContext = ModelContext(modelContainer)
         #expect(try modelContext.fetchCount(FetchDescriptor<SourceIndex>()) == 0)
@@ -582,27 +591,27 @@ struct LibrarianTests {
         let librarian = Librarian(modelContainer: modelContainer)
 
         let originID = try await librarian.index(of: Self.origin)
-        let xmmID = try await librarian.stage(
-            Self.xmm,
+        let xmfID = try await librarian.stage(
+            Self.xmf,
             version: nil,
             isRequired: false,
-            requirements: ["XPHB"],
+            requirements: ["XTH"],
             from: originID,
         )
-        let xphbID = try await librarian.stage(
-            Source(name: "Player's Handbook (2024)", identifier: "XPHB", kind: .book(.core)),
+        let xthID = try await librarian.stage(
+            Source(name: "Tenant's Handbook (2024)", identifier: "XTH", kind: .book(.core)),
             version: nil,
             isRequired: true,
             requirements: [],
             from: originID,
         )
-        let mmID = try await librarian.stage(Self.mm, version: nil, isRequired: false, requirements: [], from: originID)
-        try await librarian.commit([xmmID, xphbID, mmID])
+        let mfID = try await librarian.stage(Self.mf, version: nil, isRequired: false, requirements: [], from: originID)
+        try await librarian.commit([xmfID, xthID, mfID])
 
-        try await librarian.remove(["XPHB"], artworkIn: Self.curator())
+        try await librarian.remove(["XTH"], artworkIn: Self.curator())
 
         let modelContext = ModelContext(modelContainer)
-        #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.identifier) == ["MM"])
+        #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.identifier) == ["MF"])
     }
 
     @Test
@@ -612,26 +621,26 @@ struct LibrarianTests {
 
         let originID = try await librarian.index(of: Self.origin)
         let adventureID = try await librarian.stage(
-            Source(name: "Tales from the Yawning Portal", identifier: "TftYP", kind: .other),
+            Source(name: "Tales from the Leaky Portal", identifier: "TftLP", kind: .other),
             version: nil,
             isRequired: false,
-            requirements: ["MM", "VGM"],
+            requirements: ["MF", "VVC"],
             from: originID,
         )
-        let mmID = try await librarian.stage(Self.mm, version: nil, isRequired: true, requirements: [], from: originID)
-        let vgmID = try await librarian.stage(
-            Source(name: "Volo's Guide to Monsters", identifier: "VGM", kind: .book(.supplement)),
+        let mfID = try await librarian.stage(Self.mf, version: nil, isRequired: true, requirements: [], from: originID)
+        let vvcID = try await librarian.stage(
+            Source(name: "Volumes of Vague Complaints", identifier: "VVC", kind: .book(.supplement)),
             version: nil,
             isRequired: true,
             requirements: [],
             from: originID,
         )
-        try await librarian.commit([adventureID, mmID, vgmID])
+        try await librarian.commit([adventureID, mfID, vvcID])
 
-        try await librarian.remove(["TftYP"], artworkIn: Self.curator())
+        try await librarian.remove(["TftLP"], artworkIn: Self.curator())
 
         let modelContext = ModelContext(modelContainer)
-        #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.identifier) == ["MM"])
+        #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.identifier) == ["MF"])
     }
 
     @Test
@@ -641,45 +650,49 @@ struct LibrarianTests {
 
         // A creature of one source uses the token of the other.
         let originID = try await librarian.index(of: Self.origin)
-        let xmmID = try await librarian.stage(
-            Self.xmm,
+        let xmfID = try await librarian.stage(
+            Self.xmf,
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
         try await librarian.stage(
-            artworkAt: ["covers/XMM.webp", "bestiary/tokens/XMM/Goblin Warrior.webp", "bestiary/tokens/MM/Goblin.webp"],
-            for: xmmID,
+            artworkAt: [
+                "covers/XMF.webp",
+                "bestiary/tokens/XMF/Goblin Bailiff.webp",
+                "bestiary/tokens/MF/Goblin Bailiff.webp",
+            ],
+            for: xmfID,
         )
-        let mmID = try await librarian.stage(
-            Self.mm,
+        let mfID = try await librarian.stage(
+            Self.mf,
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        try await librarian.stage(artworkAt: ["covers/MM.webp", "bestiary/tokens/MM/Goblin.webp"], for: mmID)
-        try await librarian.commit([xmmID, mmID])
+        try await librarian.stage(artworkAt: ["covers/MF.webp", "bestiary/tokens/MF/Goblin Bailiff.webp"], for: mfID)
+        try await librarian.commit([xmfID, mfID])
 
         // A source that is still staged has a token of the first.
         let stagedID = try await librarian.stage(
-            Source(name: "Dungeon Master's Guide (2014)", identifier: "DMG", kind: .book(.core)),
+            Source(name: "Landlord's Guide (2014)", identifier: "LG", kind: .book(.core)),
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        try await librarian.stage(artworkAt: ["bestiary/tokens/XMM/Goblin Warrior.webp"], for: stagedID)
+        try await librarian.stage(artworkAt: ["bestiary/tokens/XMF/Goblin Bailiff.webp"], for: stagedID)
 
         // The artwork of both is kept.
         let directory = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         defer { try? FileManager.default.removeItem(at: directory) }
         let paths = [
-            "covers/XMM.webp",
-            "bestiary/tokens/XMM/Goblin Warrior.webp",
-            "bestiary/tokens/MM/Goblin.webp",
-            "covers/MM.webp",
+            "covers/XMF.webp",
+            "bestiary/tokens/XMF/Goblin Bailiff.webp",
+            "bestiary/tokens/MF/Goblin Bailiff.webp",
+            "covers/MF.webp",
         ]
         for path in paths {
             let fileURL = directory.appending(path: path, directoryHint: .notDirectory)
@@ -691,16 +704,16 @@ struct LibrarianTests {
         }
         let curator = Curator(directory: directory)
 
-        try await librarian.remove(["XMM"], artworkIn: curator)
-        #expect(await !curator.hasFile(at: "covers/XMM.webp"))
-        #expect(await curator.hasFile(at: "bestiary/tokens/XMM/Goblin Warrior.webp"))
-        #expect(await curator.hasFile(at: "bestiary/tokens/MM/Goblin.webp"))
-        #expect(await curator.hasFile(at: "covers/MM.webp"))
+        try await librarian.remove(["XMF"], artworkIn: curator)
+        #expect(await !curator.hasFile(at: "covers/XMF.webp"))
+        #expect(await curator.hasFile(at: "bestiary/tokens/XMF/Goblin Bailiff.webp"))
+        #expect(await curator.hasFile(at: "bestiary/tokens/MF/Goblin Bailiff.webp"))
+        #expect(await curator.hasFile(at: "covers/MF.webp"))
 
-        try await librarian.remove(["MM"], artworkIn: curator)
-        #expect(await !curator.hasFile(at: "bestiary/tokens/MM/Goblin.webp"))
-        #expect(await !curator.hasFile(at: "covers/MM.webp"))
-        #expect(await curator.hasFile(at: "bestiary/tokens/XMM/Goblin Warrior.webp"))
+        try await librarian.remove(["MF"], artworkIn: curator)
+        #expect(await !curator.hasFile(at: "bestiary/tokens/MF/Goblin Bailiff.webp"))
+        #expect(await !curator.hasFile(at: "covers/MF.webp"))
+        #expect(await curator.hasFile(at: "bestiary/tokens/XMF/Goblin Bailiff.webp"))
     }
 
     @Test
@@ -710,16 +723,16 @@ struct LibrarianTests {
 
         let originID = try await librarian.index(of: Self.origin)
         let sourceID = try await librarian.stage(
-            Self.xmm,
+            Self.xmf,
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        try await librarian.stage([MapIndexTests.map], chapter: 0, of: "XMM", for: sourceID)
+        try await librarian.stage([MapIndexTests.map], chapter: 0, of: "XMF", for: sourceID)
         try await librarian.commit([sourceID])
 
-        try await librarian.remove(["XMM"], artworkIn: Self.curator())
+        try await librarian.remove(["XMF"], artworkIn: Self.curator())
 
         #expect(try ModelContext(modelContainer).fetchCount(FetchDescriptor<MapIndex>()) == 0)
     }
@@ -729,35 +742,35 @@ struct LibrarianTests {
         let modelContainer = try Self.modelContainer()
         let librarian = Librarian(modelContainer: modelContainer)
 
-        // A flame tongue is printed as a magic longsword, where a +1 longsword is made by a magic variant.
+        // A flaming newspaper is printed as a magic rolled newspaper, where an overdue one is made by a magic variant.
         let decoder = JSONDecoder()
-        let longsword = try decoder.decode(Item.self, from: Data(#"{"name": "Longsword", "source": "PHB"}"#.utf8))
-        let flameTongue = try decoder.decode(Item.self, from: Data("""
-        {"name": "Flame Tongue Longsword", "source": "DMG", "baseItem": "longsword|phb"}
+        let newspaper = try decoder.decode(Item.self, from: Data(#"{"name": "Rolled Newspaper", "source": "TH"}"#.utf8))
+        let flamingNewspaper = try decoder.decode(Item.self, from: Data("""
+        {"name": "Flaming Rolled Newspaper", "source": "LG", "baseItem": "rolled newspaper|th"}
         """.utf8))
-        let magicLongsword = try decoder.decode(Item.self, from: Data("""
+        let overdueNewspaper = try decoder.decode(Item.self, from: Data("""
         {
-            "name": "+1 Longsword",
-            "source": "DMG",
-            "baseItem": "longsword|phb",
-            "_magicVariant": {"name": "+1 Weapon", "source": "DMG"}
+            "name": "Overdue Rolled Newspaper",
+            "source": "LG",
+            "baseItem": "rolled newspaper|th",
+            "_magicVariant": {"name": "Overdue Weapon", "source": "LG"}
         }
         """.utf8))
 
         let originID = try await librarian.index(of: Self.origin)
-        let phb = Source(name: "Player's Handbook (2014)", identifier: "PHB", kind: .book(.core))
-        let dmg = Source(name: "Dungeon Master's Guide (2014)", identifier: "DMG", kind: .book(.core))
-        let phbID = try await librarian.stage(phb, version: nil, isRequired: false, requirements: [], from: originID)
-        let dmgID = try await librarian.stage(dmg, version: nil, isRequired: false, requirements: [], from: originID)
-        try await librarian.stage([longsword], entity: .baseItem, for: phbID)
-        try await librarian.stage([flameTongue, magicLongsword], entity: .item, for: dmgID)
-        try await librarian.commit([phbID, dmgID])
+        let th = Source(name: "Tenant's Handbook (2014)", identifier: "TH", kind: .book(.core))
+        let lg = Source(name: "Landlord's Guide (2014)", identifier: "LG", kind: .book(.core))
+        let thID = try await librarian.stage(th, version: nil, isRequired: false, requirements: [], from: originID)
+        let lgID = try await librarian.stage(lg, version: nil, isRequired: false, requirements: [], from: originID)
+        try await librarian.stage([newspaper], entity: .baseItem, for: thID)
+        try await librarian.stage([flamingNewspaper, overdueNewspaper], entity: .item, for: lgID)
+        try await librarian.commit([thID, lgID])
 
-        try await librarian.remove(["PHB"], artworkIn: Self.curator())
+        try await librarian.remove(["TH"], artworkIn: Self.curator())
 
         let modelContext = ModelContext(modelContainer)
-        #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.identifier) == ["DMG"])
-        #expect(try modelContext.fetch(FetchDescriptor<EntityIndex>()).map(\.name) == ["Flame Tongue Longsword"])
+        #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.identifier) == ["LG"])
+        #expect(try modelContext.fetch(FetchDescriptor<EntityIndex>()).map(\.name) == ["Flaming Rolled Newspaper"])
     }
 
     @Test
@@ -766,16 +779,16 @@ struct LibrarianTests {
         let librarian = Librarian(modelContainer: modelContainer)
 
         let originID = try await librarian.index(of: Self.origin)
-        let xmmID = try await librarian.stage(
-            Self.xmm,
+        let xmfID = try await librarian.stage(
+            Self.xmf,
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        try await librarian.stage([Creature.preview("Goblin Warrior", source: "XMM")], entity: .creature, for: xmmID)
-        try await librarian.commit([xmmID])
-        _ = try await librarian.stage(Self.mm, version: nil, isRequired: false, requirements: [], from: originID)
+        try await librarian.stage([Creature.preview("Goblin Bailiff", source: "XMF")], entity: .creature, for: xmfID)
+        try await librarian.commit([xmfID])
+        _ = try await librarian.stage(Self.mf, version: nil, isRequired: false, requirements: [], from: originID)
 
         try await librarian.removeOrigin(originID, artworkIn: Self.curator())
 
@@ -793,34 +806,34 @@ struct LibrarianTests {
         // One source of the other origin requires a source of the origin, and one doesn't.
         let originID = try await librarian.index(of: Self.origin)
         let otherOriginID = try await librarian.index(of: .site(URL(filePath: "/other")))
-        let xphbID = try await librarian.stage(
-            Source(name: "Player's Handbook (2024)", identifier: "XPHB", kind: .book(.core)),
+        let xthID = try await librarian.stage(
+            Source(name: "Tenant's Handbook (2024)", identifier: "XTH", kind: .book(.core)),
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        let xmmID = try await librarian.stage(
-            Self.xmm,
+        let xmfID = try await librarian.stage(
+            Self.xmf,
             version: nil,
             isRequired: false,
-            requirements: ["XPHB"],
+            requirements: ["XTH"],
             from: otherOriginID,
         )
-        let mmID = try await librarian.stage(
-            Self.mm,
+        let mfID = try await librarian.stage(
+            Self.mf,
             version: nil,
             isRequired: false,
             requirements: [],
             from: otherOriginID,
         )
-        try await librarian.commit([xphbID, xmmID, mmID])
+        try await librarian.commit([xthID, xmfID, mfID])
 
         try await librarian.removeOrigin(originID, artworkIn: Self.curator())
 
         let modelContext = ModelContext(modelContainer)
         #expect(try modelContext.fetchCount(FetchDescriptor<OriginIndex>()) == 1)
-        #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.identifier) == ["MM"])
+        #expect(try modelContext.fetch(SourceIndex.fetchDescriptorForImported()).map(\.identifier) == ["MF"])
     }
 
     @Test
@@ -829,19 +842,19 @@ struct LibrarianTests {
         let librarian = Librarian(modelContainer: modelContainer)
 
         let originID = try await librarian.index(of: Self.origin)
-        let xmmID = try await librarian.stage(
-            Self.xmm,
+        let xmfID = try await librarian.stage(
+            Self.xmf,
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        try await librarian.stage(artworkAt: ["covers/XMM.webp"], for: xmmID)
-        try await librarian.commit([xmmID])
+        try await librarian.stage(artworkAt: ["covers/XMF.webp"], for: xmfID)
+        try await librarian.commit([xmfID])
 
         let directory = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let fileURL = directory.appending(path: "covers/XMM.webp", directoryHint: .notDirectory)
+        let fileURL = directory.appending(path: "covers/XMF.webp", directoryHint: .notDirectory)
         try FileManager.default.createDirectory(
             at: fileURL.deletingLastPathComponent(),
             withIntermediateDirectories: true,
@@ -851,7 +864,7 @@ struct LibrarianTests {
 
         try await librarian.removeOrigin(originID, artworkIn: curator)
 
-        #expect(await !curator.hasFile(at: "covers/XMM.webp"))
+        #expect(await !curator.hasFile(at: "covers/XMF.webp"))
     }
 
     @Test
@@ -873,20 +886,20 @@ struct LibrarianTests {
 
         let originID = try await librarian.index(of: Self.origin)
         let otherOriginID = try await librarian.index(of: .site(URL(filePath: "/other")))
-        let xmmID = try await librarian.stage(
-            Self.xmm,
+        let xmfID = try await librarian.stage(
+            Self.xmf,
             version: "2.42.0",
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        _ = try await librarian.stage(Self.mm, version: "2.42.0", isRequired: false, requirements: [], from: originID)
-        try await librarian.commit([xmmID])
+        _ = try await librarian.stage(Self.mf, version: "2.42.0", isRequired: false, requirements: [], from: originID)
+        try await librarian.commit([xmfID])
 
-        let sources: Set = ["MM", "PHB", "XMM"]
-        #expect(try await librarian.currentSources(among: sources, at: "2.42.0", from: originID) == ["XMM"])
+        let sources: Set = ["MF", "TH", "XMF"]
+        #expect(try await librarian.currentSources(among: sources, at: "2.42.0", from: originID) == ["XMF"])
         #expect(try await librarian.currentSources(among: sources, at: "2.43.0", from: originID).isEmpty)
-        #expect(try await librarian.currentSources(among: sources, at: "2.43.0", from: otherOriginID) == ["XMM"])
+        #expect(try await librarian.currentSources(among: sources, at: "2.43.0", from: otherOriginID) == ["XMF"])
     }
 
     @Test
@@ -894,17 +907,17 @@ struct LibrarianTests {
         let librarian = try Librarian(modelContainer: Self.modelContainer())
 
         let originID = try await librarian.index(of: Self.origin)
-        let xmmID = try await librarian.stage(
-            Self.xmm,
+        let xmfID = try await librarian.stage(
+            Self.xmf,
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        _ = try await librarian.stage(Self.mm, version: nil, isRequired: false, requirements: [], from: originID)
-        try await librarian.commit([xmmID])
+        _ = try await librarian.stage(Self.mf, version: nil, isRequired: false, requirements: [], from: originID)
+        try await librarian.commit([xmfID])
 
-        #expect(try await librarian.importedSources() == ["XMM"])
+        #expect(try await librarian.importedSources() == ["XMF"])
     }
 
     @Test
@@ -913,21 +926,21 @@ struct LibrarianTests {
         let librarian = Librarian(modelContainer: modelContainer)
 
         let originID = try await librarian.index(of: Self.origin)
-        let xmmID = try await librarian.stage(
-            Self.xmm,
+        let xmfID = try await librarian.stage(
+            Self.xmf,
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        let mmID = try await librarian.stage(Self.mm, version: nil, isRequired: false, requirements: [], from: originID)
-        let goblin = Creature.preview("Goblin Warrior", source: "XMM")
-        let beholder = Creature.preview("Beholder", source: "MM")
-        try await librarian.stage([goblin], entity: .creature, for: xmmID)
-        try await librarian.stage([beholder], entity: .creature, for: mmID)
-        try await librarian.commit([xmmID, mmID])
+        let mfID = try await librarian.stage(Self.mf, version: nil, isRequired: false, requirements: [], from: originID)
+        let goblin = Creature.preview("Goblin Bailiff", source: "XMF")
+        let beholder = Creature.preview("Beholden", source: "MF")
+        try await librarian.stage([goblin], entity: .creature, for: xmfID)
+        try await librarian.stage([beholder], entity: .creature, for: mfID)
+        try await librarian.commit([xmfID, mfID])
 
-        let parents = try await librarian.parents(of: .creature, in: ["XMM"], as: Creature.self)
+        let parents = try await librarian.parents(of: .creature, in: ["XMF"], as: Creature.self)
         #expect(parents as? [Creature] == [goblin])
     }
 
@@ -938,26 +951,26 @@ struct LibrarianTests {
 
         // The adventure requires a source that requires the rulebook.
         let originID = try await librarian.index(of: Self.origin)
-        let xmmID = try await librarian.stage(
-            Self.xmm,
+        let xmfID = try await librarian.stage(
+            Self.xmf,
             version: nil,
             isRequired: false,
-            requirements: ["XPHB"],
+            requirements: ["XTH"],
             from: originID,
         )
         let adventureID = try await librarian.stage(
-            Source(name: "Dragon Delves", identifier: "DrDe", kind: .other),
+            Source(name: "Debt Delves", identifier: "DeDe", kind: .other),
             version: nil,
             isRequired: false,
-            requirements: ["XMM"],
+            requirements: ["XMF"],
             from: originID,
         )
-        let mmID = try await librarian.stage(Self.mm, version: nil, isRequired: false, requirements: [], from: originID)
-        try await librarian.commit([xmmID, adventureID, mmID])
+        let mfID = try await librarian.stage(Self.mf, version: nil, isRequired: false, requirements: [], from: originID)
+        try await librarian.commit([xmfID, adventureID, mfID])
 
-        #expect(try await librarian.sourcesRemoved(with: ["XPHB"]) == ["XMM", "DrDe"])
-        #expect(try await librarian.sourcesRemoved(with: ["XMM", "MM"]) == ["DrDe"])
-        #expect(try await librarian.sourcesRemoved(with: ["DrDe"]).isEmpty)
+        #expect(try await librarian.sourcesRemoved(with: ["XTH"]) == ["XMF", "DeDe"])
+        #expect(try await librarian.sourcesRemoved(with: ["XMF", "MF"]) == ["DeDe"])
+        #expect(try await librarian.sourcesRemoved(with: ["DeDe"]).isEmpty)
     }
 
     @Test
@@ -968,43 +981,43 @@ struct LibrarianTests {
         // The adventure requires a supplement that requires another, and a second adventure requires a third.
         let originID = try await librarian.index(of: Self.origin)
         let adventureID = try await librarian.stage(
-            Source(name: "Tales from the Yawning Portal", identifier: "TftYP", kind: .other),
+            Source(name: "Tales from the Leaky Portal", identifier: "TftLP", kind: .other),
             version: nil,
             isRequired: false,
-            requirements: ["VGM"],
+            requirements: ["VVC"],
             from: originID,
         )
-        let vgmID = try await librarian.stage(
-            Source(name: "Volo's Guide to Monsters", identifier: "VGM", kind: .book(.supplement)),
+        let vvcID = try await librarian.stage(
+            Source(name: "Volumes of Vague Complaints", identifier: "VVC", kind: .book(.supplement)),
             version: nil,
             isRequired: true,
-            requirements: ["MTF"],
+            requirements: ["MaTF"],
             from: originID,
         )
-        let mtfID = try await librarian.stage(
-            Source(name: "Mordenkainen's Tome of Foes", identifier: "MTF", kind: .book(.supplement)),
+        let mtofID = try await librarian.stage(
+            Source(name: "Marty's Tome of Fees", identifier: "MaTF", kind: .book(.supplement)),
             version: nil,
             isRequired: true,
             requirements: [],
             from: originID,
         )
         let otherAdventureID = try await librarian.stage(
-            Source(name: "Dragon Delves", identifier: "DrDe", kind: .other),
+            Source(name: "Debt Delves", identifier: "DeDe", kind: .other),
             version: nil,
             isRequired: false,
-            requirements: ["XGE"],
+            requirements: ["GtE"],
             from: originID,
         )
-        let xgeID = try await librarian.stage(
-            Source(name: "Xanathar's Guide to Everything", identifier: "XGE", kind: .book(.supplement)),
+        let gteID = try await librarian.stage(
+            Source(name: "Guide to Escrow", identifier: "GtE", kind: .book(.supplement)),
             version: nil,
             isRequired: true,
             requirements: [],
             from: originID,
         )
-        try await librarian.commit([adventureID, vgmID, mtfID, otherAdventureID, xgeID])
+        try await librarian.commit([adventureID, vvcID, mtofID, otherAdventureID, gteID])
 
-        #expect(try await librarian.sourcesRemoved(with: ["TftYP"]) == ["VGM", "MTF"])
+        #expect(try await librarian.sourcesRemoved(with: ["TftLP"]) == ["VVC", "MaTF"])
     }
 
     @Test
@@ -1014,30 +1027,30 @@ struct LibrarianTests {
 
         let originID = try await librarian.index(of: Self.origin)
         let adventureID = try await librarian.stage(
-            Source(name: "Tales from the Yawning Portal", identifier: "TftYP", kind: .other),
+            Source(name: "Tales from the Leaky Portal", identifier: "TftLP", kind: .other),
             version: nil,
             isRequired: false,
-            requirements: ["VGM"],
+            requirements: ["VVC"],
             from: originID,
         )
         let otherAdventureID = try await librarian.stage(
-            Source(name: "Dragon Delves", identifier: "DrDe", kind: .other),
+            Source(name: "Debt Delves", identifier: "DeDe", kind: .other),
             version: nil,
             isRequired: false,
-            requirements: ["VGM"],
+            requirements: ["VVC"],
             from: originID,
         )
-        let vgmID = try await librarian.stage(
-            Source(name: "Volo's Guide to Monsters", identifier: "VGM", kind: .book(.supplement)),
+        let vvcID = try await librarian.stage(
+            Source(name: "Volumes of Vague Complaints", identifier: "VVC", kind: .book(.supplement)),
             version: nil,
             isRequired: true,
             requirements: [],
             from: originID,
         )
-        try await librarian.commit([adventureID, otherAdventureID, vgmID])
+        try await librarian.commit([adventureID, otherAdventureID, vvcID])
 
-        #expect(try await librarian.sourcesRemoved(with: ["TftYP"]).isEmpty)
-        #expect(try await librarian.sourcesRemoved(with: ["TftYP", "DrDe"]) == ["VGM"])
+        #expect(try await librarian.sourcesRemoved(with: ["TftLP"]).isEmpty)
+        #expect(try await librarian.sourcesRemoved(with: ["TftLP", "DeDe"]) == ["VVC"])
     }
 
     @Test
@@ -1048,23 +1061,23 @@ struct LibrarianTests {
         // The adventure requires a core rulebook that was imported for it, and a supplement that the user chose.
         let originID = try await librarian.index(of: Self.origin)
         let adventureID = try await librarian.stage(
-            Source(name: "Tales from the Yawning Portal", identifier: "TftYP", kind: .other),
+            Source(name: "Tales from the Leaky Portal", identifier: "TftLP", kind: .other),
             version: nil,
             isRequired: false,
-            requirements: ["MM", "VGM"],
+            requirements: ["MF", "VVC"],
             from: originID,
         )
-        let mmID = try await librarian.stage(Self.mm, version: nil, isRequired: true, requirements: [], from: originID)
-        let vgmID = try await librarian.stage(
-            Source(name: "Volo's Guide to Monsters", identifier: "VGM", kind: .book(.supplement)),
+        let mfID = try await librarian.stage(Self.mf, version: nil, isRequired: true, requirements: [], from: originID)
+        let vvcID = try await librarian.stage(
+            Source(name: "Volumes of Vague Complaints", identifier: "VVC", kind: .book(.supplement)),
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        try await librarian.commit([adventureID, mmID, vgmID])
+        try await librarian.commit([adventureID, mfID, vvcID])
 
-        #expect(try await librarian.sourcesRemoved(with: ["TftYP"]).isEmpty)
+        #expect(try await librarian.sourcesRemoved(with: ["TftLP"]).isEmpty)
     }
 
     @Test
@@ -1077,38 +1090,38 @@ struct LibrarianTests {
         // One source of the other origin requires a source of the origin, and one doesn't.
         let originID = try await librarian.index(of: Self.origin)
         let otherOriginID = try await librarian.index(of: .site(URL(filePath: "/other")))
-        let xphbID = try await librarian.stage(
-            Source(name: "Player's Handbook (2024)", identifier: "XPHB", kind: .book(.core)),
+        let xthID = try await librarian.stage(
+            Source(name: "Tenant's Handbook (2024)", identifier: "XTH", kind: .book(.core)),
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        let xmmID = try await librarian.stage(
-            Self.xmm,
+        let xmfID = try await librarian.stage(
+            Self.xmf,
             version: nil,
             isRequired: false,
-            requirements: ["XPHB"],
+            requirements: ["XTH"],
             from: otherOriginID,
         )
-        let mmID = try await librarian.stage(
-            Self.mm,
+        let mfID = try await librarian.stage(
+            Self.mf,
             version: nil,
             isRequired: false,
             requirements: [],
             from: otherOriginID,
         )
-        try await librarian.commit([xphbID, xmmID, mmID])
+        try await librarian.commit([xthID, xmfID, mfID])
         _ = try await librarian.stage(
-            Source(name: "Dragon Delves", identifier: "DrDe", kind: .other),
+            Source(name: "Debt Delves", identifier: "DeDe", kind: .other),
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
 
-        #expect(try await librarian.sourcesRemoved(withOrigin: originID) == ["XPHB", "XMM"])
-        #expect(try await librarian.sourcesRemoved(withOrigin: otherOriginID) == ["XMM", "MM"])
+        #expect(try await librarian.sourcesRemoved(withOrigin: originID) == ["XTH", "XMF"])
+        #expect(try await librarian.sourcesRemoved(withOrigin: otherOriginID) == ["XMF", "MF"])
     }
 
     @Test
@@ -1120,11 +1133,11 @@ struct LibrarianTests {
 
         let originID = try await librarian.index(of: Self.origin)
         let sources = [
-            Source(name: "Monster Manual (2014)", identifier: "MM", kind: .book(.core), edition: .legacy),
-            Source(name: "Player's Handbook (2014)", identifier: "PHB", kind: .book(.core), edition: .legacy),
-            Source(name: "Volo's Guide to Monsters", identifier: "VGM", kind: .book(.supplement), edition: .legacy),
-            Source(name: "Monster Manual (2025)", identifier: "XMM", kind: .book(.core), edition: .modern),
-            Source(name: "Dragon Delves", identifier: "DrDe", kind: .other, edition: .modern),
+            Source(name: "Monster Manifest (2014)", identifier: "MF", kind: .book(.core), edition: .legacy),
+            Source(name: "Tenant's Handbook (2014)", identifier: "TH", kind: .book(.core), edition: .legacy),
+            Source(name: "Volumes of Vague Complaints", identifier: "VVC", kind: .book(.supplement), edition: .legacy),
+            Source(name: "Monster Manifest (2025)", identifier: "XMF", kind: .book(.core), edition: .modern),
+            Source(name: "Debt Delves", identifier: "DeDe", kind: .other, edition: .modern),
         ]
         var sourceIDs = [PersistentIdentifier]()
         for source in sources {
@@ -1134,9 +1147,9 @@ struct LibrarianTests {
         }
         try await librarian.commit(sourceIDs)
 
-        #expect(try await librarian.unusedCoreRulebooks(without: ["VGM"]) == ["MM", "PHB"])
-        #expect(try await librarian.unusedCoreRulebooks(without: ["VGM", "DrDe"]) == ["MM", "PHB", "XMM"])
-        #expect(try await librarian.unusedCoreRulebooks(without: ["MM", "VGM"]) == ["PHB"])
+        #expect(try await librarian.unusedCoreRulebooks(without: ["VVC"]) == ["MF", "TH"])
+        #expect(try await librarian.unusedCoreRulebooks(without: ["VVC", "DeDe"]) == ["MF", "TH", "XMF"])
+        #expect(try await librarian.unusedCoreRulebooks(without: ["MF", "VVC"]) == ["TH"])
     }
 
     @Test
@@ -1146,36 +1159,36 @@ struct LibrarianTests {
 
         // One supplement of the edition is left, and a source of no edition requires a rulebook of the other.
         let originID = try await librarian.index(of: Self.origin)
-        let mmID = try await librarian.stage(
-            Source(name: "Monster Manual (2014)", identifier: "MM", kind: .book(.core), edition: .legacy),
+        let mfID = try await librarian.stage(
+            Source(name: "Monster Manifest (2014)", identifier: "MF", kind: .book(.core), edition: .legacy),
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        let vgmID = try await librarian.stage(
-            Source(name: "Volo's Guide to Monsters", identifier: "VGM", kind: .book(.supplement), edition: .legacy),
+        let vvcID = try await librarian.stage(
+            Source(name: "Volumes of Vague Complaints", identifier: "VVC", kind: .book(.supplement), edition: .legacy),
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        let mtfID = try await librarian.stage(
-            Source(name: "Mordenkainen's Tome of Foes", identifier: "MTF", kind: .book(.supplement), edition: .legacy),
+        let mtofID = try await librarian.stage(
+            Source(name: "Marty's Tome of Fees", identifier: "MaTF", kind: .book(.supplement), edition: .legacy),
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        let xmmID = try await librarian.stage(
-            Source(name: "Monster Manual (2025)", identifier: "XMM", kind: .book(.core), edition: .modern),
+        let xmfID = try await librarian.stage(
+            Source(name: "Monster Manifest (2025)", identifier: "XMF", kind: .book(.core), edition: .modern),
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
         let adventureID = try await librarian.stage(
-            Source(name: "Dragon Delves", identifier: "DrDe", kind: .other, edition: .modern),
+            Source(name: "Debt Delves", identifier: "DeDe", kind: .other, edition: .modern),
             version: nil,
             isRequired: false,
             requirements: [],
@@ -1185,14 +1198,14 @@ struct LibrarianTests {
             Source(name: "Homebrew Bestiary", identifier: "HB", kind: .other),
             version: nil,
             isRequired: false,
-            requirements: ["XMM"],
+            requirements: ["XMF"],
             from: originID,
         )
-        try await librarian.commit([mmID, vgmID, mtfID, xmmID, adventureID, homebrewID])
+        try await librarian.commit([mfID, vvcID, mtofID, xmfID, adventureID, homebrewID])
 
-        #expect(try await librarian.unusedCoreRulebooks(without: ["VGM"]).isEmpty)
-        #expect(try await librarian.unusedCoreRulebooks(without: ["DrDe"]).isEmpty)
-        #expect(try await librarian.unusedCoreRulebooks(without: ["DrDe", "HB"]) == ["XMM"])
+        #expect(try await librarian.unusedCoreRulebooks(without: ["VVC"]).isEmpty)
+        #expect(try await librarian.unusedCoreRulebooks(without: ["DeDe"]).isEmpty)
+        #expect(try await librarian.unusedCoreRulebooks(without: ["DeDe", "HB"]) == ["XMF"])
     }
 
     @Test
@@ -1203,23 +1216,23 @@ struct LibrarianTests {
         let librarian = Librarian(modelContainer: modelContainer)
 
         let originID = try await librarian.index(of: Self.origin)
-        let mmID = try await librarian.stage(
-            Source(name: "Monster Manual (2014)", identifier: "MM", kind: .book(.core), edition: .legacy),
+        let mfID = try await librarian.stage(
+            Source(name: "Monster Manifest (2014)", identifier: "MF", kind: .book(.core), edition: .legacy),
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
         let adventureID = try await librarian.stage(
-            Source(name: "Dragon Delves", identifier: "DrDe", kind: .other, edition: .modern),
+            Source(name: "Debt Delves", identifier: "DeDe", kind: .other, edition: .modern),
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        try await librarian.commit([mmID, adventureID])
+        try await librarian.commit([mfID, adventureID])
 
-        #expect(try await librarian.unusedCoreRulebooks(without: ["DrDe"]).isEmpty)
+        #expect(try await librarian.unusedCoreRulebooks(without: ["DeDe"]).isEmpty)
     }
 
     @Test
@@ -1228,25 +1241,25 @@ struct LibrarianTests {
 
         let originID = try await librarian.index(of: Self.origin)
         let otherOriginID = try await librarian.index(of: .site(URL(filePath: "/other")))
-        let xmmID = try await librarian.stage(
-            Self.xmm,
+        let xmfID = try await librarian.stage(
+            Self.xmf,
             version: nil,
             isRequired: false,
-            requirements: ["XPHB"],
+            requirements: ["XTH"],
             from: originID,
         )
-        let mmID = try await librarian.stage(
-            Self.mm,
+        let mfID = try await librarian.stage(
+            Self.mf,
             version: nil,
             isRequired: false,
-            requirements: ["PHB"],
+            requirements: ["TH"],
             from: otherOriginID,
         )
-        try await librarian.commit([xmmID, mmID])
+        try await librarian.commit([xmfID, mfID])
 
-        #expect(try await librarian.dependents(of: ["PHB", "XPHB"], from: originID) == ["XMM"])
-        #expect(try await librarian.dependents(of: ["PHB", "XPHB"], from: otherOriginID) == ["MM"])
-        #expect(try await librarian.dependents(of: ["XMM"], from: originID).isEmpty)
+        #expect(try await librarian.dependents(of: ["TH", "XTH"], from: originID) == ["XMF"])
+        #expect(try await librarian.dependents(of: ["TH", "XTH"], from: otherOriginID) == ["MF"])
+        #expect(try await librarian.dependents(of: ["XMF"], from: originID).isEmpty)
     }
 
     @Test
@@ -1255,18 +1268,18 @@ struct LibrarianTests {
 
         let originID = try await librarian.index(of: Self.origin)
         let otherOriginID = try await librarian.index(of: .site(URL(filePath: "/other")))
-        let xmmID = try await librarian.stage(
-            Self.xmm,
+        let xmfID = try await librarian.stage(
+            Self.xmf,
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
-        let mmID = try await librarian.stage(Self.mm, version: nil, isRequired: false, requirements: [], from: originID)
-        try await librarian.stage([Creature.preview("Goblin Warrior", source: "XMM")], entity: .creature, for: xmmID)
-        try await librarian.commit([xmmID, mmID])
+        let mfID = try await librarian.stage(Self.mf, version: nil, isRequired: false, requirements: [], from: originID)
+        try await librarian.stage([Creature.preview("Goblin Bailiff", source: "XMF")], entity: .creature, for: xmfID)
+        try await librarian.commit([xmfID, mfID])
 
-        #expect(try await librarian.sources(holding: .creature, from: originID) == ["XMM"])
+        #expect(try await librarian.sources(holding: .creature, from: originID) == ["XMF"])
         #expect(try await librarian.sources(holding: .spell, from: originID).isEmpty)
         #expect(try await librarian.sources(holding: .creature, from: otherOriginID).isEmpty)
     }
@@ -1276,17 +1289,17 @@ struct LibrarianTests {
         let librarian = try Librarian(modelContainer: Self.modelContainer())
 
         let originID = try await librarian.index(of: Self.origin)
-        let xmmID = try await librarian.stage(
-            Self.xmm,
+        let xmfID = try await librarian.stage(
+            Self.xmf,
             version: nil,
             isRequired: false,
-            requirements: ["XDMG", "XPHB"],
+            requirements: ["XLG", "XTH"],
             from: originID,
         )
-        let mmID = try await librarian.stage(Self.mm, version: nil, isRequired: false, requirements: [], from: originID)
-        try await librarian.commit([xmmID, mmID])
+        let mfID = try await librarian.stage(Self.mf, version: nil, isRequired: false, requirements: [], from: originID)
+        try await librarian.commit([xmfID, mfID])
 
-        #expect(try await librarian.requirements(of: ["MM", "PHB", "XMM"]) == ["MM": [], "XMM": ["XDMG", "XPHB"]])
+        #expect(try await librarian.requirements(of: ["MF", "TH", "XMF"]) == ["MF": [], "XMF": ["XLG", "XTH"]])
     }
 
     @Test
@@ -1296,7 +1309,7 @@ struct LibrarianTests {
 
         let originID = try await librarian.index(of: Self.origin)
         let sourceID = try await librarian.stage(
-            Self.xmm,
+            Self.xmf,
             version: nil,
             isRequired: false,
             requirements: [],
@@ -1306,7 +1319,7 @@ struct LibrarianTests {
 
         await #expect(throws: LibrarianError.self) {
             try await librarian.stage(
-                [Creature.preview("Goblin Warrior", source: "XMM")],
+                [Creature.preview("Goblin Bailiff", source: "XMF")],
                 entity: .creature,
                 for: sourceID,
             )
@@ -1320,14 +1333,14 @@ struct LibrarianTests {
 
         let originID = try await librarian.index(of: Self.origin)
         let sourceID = try await librarian.stage(
-            Self.xmm,
+            Self.xmf,
             version: nil,
             isRequired: false,
             requirements: [],
             from: originID,
         )
 
-        let trinket = Trinket(name: "Bauble", source: "XMM")
+        let trinket = Trinket(name: "Bauble", source: "XMF")
         try await librarian.stage([trinket], entity: .item, for: sourceID)
         try await librarian.commit([sourceID])
 

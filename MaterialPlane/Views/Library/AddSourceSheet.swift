@@ -397,12 +397,10 @@ struct AddSourceSheet: View {
 }
 
 #Preview {
-    // The preview content's own source requires the Monster Manual; the other core rulebooks of its edition are
-    // suggested, but not those of the other edition.
-    if let source = Catalog.preview.sources.first(where: { $0.identifier == "$MP" }),
-       let cover = NSImage(contentsOf: .previewContent.appending(path: "img/covers/$MP.webp"))
-    {
-        AddSourceSheet(source: source, cover: Image(nsImage: cover), catalog: .preview)
+    // Volumes of Vague Complaints requires the Monster Manifest; the other core rulebooks of its edition are
+    // suggested, but not those of the other edition. It has no cover art, so its identifier shows in its place.
+    if let source = Catalog.preview.sources.first(where: { $0.identifier == "VVC" }) {
+        AddSourceSheet(source: source, cover: nil, catalog: .preview)
             .environment(ImportProgress())
             .modelContainer(
                 for: [OriginIndex.self, SourceIndex.self, EntityIndex.self, MapIndex.self],
@@ -415,10 +413,10 @@ struct AddSourceSheet: View {
     // A site that isn't running can't say what the source requires, so the sheet shows the error.
     if let url = URL(string: "http://127.0.0.1:9") {
         let source = Source(
-            name: "Volo's Guide to Monsters",
-            identifier: "VGM",
+            name: "Volumes of Vague Complaints",
+            identifier: "VVC",
             kind: .book(.supplement),
-            counts: [.creature: 141, .species: 13],
+            counts: [.creature: 2],
         )
 
         AddSourceSheet(source: source, cover: nil, catalog: Catalog(origin: .site(url), sources: [source]))

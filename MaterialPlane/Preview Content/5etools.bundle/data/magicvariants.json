@@ -1,0 +1,52 @@
+{
+	"magicvariant": [
+		{
+			"name": "Overdue Weapon",
+			"type": "GV",
+			"requires": [
+				{
+					"weapon": true
+				}
+			],
+			"inherits": {
+				"namePrefix": "Overdue ",
+				"source": "LG",
+				"page": 213,
+				"rarity": "uncommon",
+				"bonusWeapon": "+1",
+				"entries": [
+					"You have a {=bonusWeapon} bonus to attack and damage rolls made with this magic weapon, which was due back last week."
+				],
+				"lootTables": [
+					"Lost Property Table F|LG"
+				]
+			}
+		},
+		{
+			"name": "Overdue Weapon",
+			"type": "GV",
+			"requires": [
+				{
+					"weapon": true
+				}
+			],
+			"inherits": {
+				"namePrefix": "Overdue ",
+				"source": "XLG",
+				"page": 324,
+				"rarity": "uncommon",
+				"bonusWeapon": "+1",
+				"entries": [
+					"You have a {=bonusWeapon} bonus to attack and damage rolls made with this magic weapon, with a late fee."
+				]
+			}
+		}
+	],
+	"linkedLootTables": {
+		"LG": {
+			"Overdue Rolled Newspaper": [
+				"Lost Property Table G|LG"
+			]
+		}
+	}
+}

@@ -1,0 +1,24 @@
+{
+	"bookData": [
+		{
+			"id": "XMF",
+			"source": "XMF",
+			"data": [
+				{
+					"type": "section",
+					"name": "Introduction",
+					"entries": [
+						"Every creature in this book is a tenant of somebody."
+					]
+				},
+				{
+					"type": "section",
+					"name": "Bestiary",
+					"entries": [
+						"Creatures are listed alphabetically."
+					]
+				}
+			]
+		}
+	]
+}

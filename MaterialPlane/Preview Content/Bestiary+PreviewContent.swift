@@ -50,8 +50,7 @@ extension Bestiary {
             }
             if decoded.isEmpty {
                 preconditionFailure(
-                    "\(pending.keys.sorted()) copy creatures or apply templates that aren't in the preview content; "
-                        + "add them with Scripts/update-preview-content.py",
+                    "\(pending.keys.sorted()) copy creatures or apply templates that aren't in the preview content",
                 )
             }
 

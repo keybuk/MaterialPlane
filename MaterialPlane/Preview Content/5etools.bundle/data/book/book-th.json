@@ -1,0 +1,24 @@
+{
+	"bookData": [
+		{
+			"id": "TH",
+			"source": "TH",
+			"data": [
+				{
+					"type": "section",
+					"name": "Moving In",
+					"entries": [
+						"Every adventurer needs somewhere to live between dungeons. This chapter explains how to find a room, how to keep it, and what to do when the {@creature owlbear sublet|MF} moves in."
+					]
+				},
+				{
+					"type": "section",
+					"name": "Spells",
+					"entries": [
+						"Magic in Lairs & Leases is mostly paperwork, which is the most powerful magic of all."
+					]
+				}
+			]
+		}
+	]
+}

@@ -1,4 +1,5 @@
 {
-	"MM": "fluff-bestiary-mm.json",
-	"XMM": "fluff-bestiary-xmm.json"
+	"ERLA": "fluff-bestiary-erla.json",
+	"MF": "fluff-bestiary-mf.json",
+	"XMF": "fluff-bestiary-xmf.json"
 }

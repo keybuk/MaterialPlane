@@ -1,0 +1,35 @@
+{
+	"vehicle": [
+		{
+			"name": "Houseboat",
+			"source": "LG",
+			"page": 119,
+			"vehicleType": "SHIP",
+			"size": "G",
+			"dimensions": [
+				"40 ft.",
+				"12 ft."
+			],
+			"terrain": [
+				"sea"
+			],
+			"capCrew": 2,
+			"capPassenger": 6,
+			"pace": 1,
+			"hasToken": true
+		}
+	],
+	"vehicleUpgrade": [
+		{
+			"name": "Welcome Mat Figurehead",
+			"source": "LG",
+			"page": 119,
+			"upgradeType": [
+				"SHP:F"
+			],
+			"entries": [
+				"A figurehead in the shape of a welcome mat. Creatures boarding the ship wipe their feet."
+			]
+		}
+	]
+}

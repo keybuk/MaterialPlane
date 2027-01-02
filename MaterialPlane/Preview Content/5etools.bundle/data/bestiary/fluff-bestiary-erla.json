@@ -1,0 +1,32 @@
+{
+	"_meta": {
+		"dependencies": {
+			"monsterFluff": [
+				"MF"
+			]
+		}
+	},
+	"monsterFluff": [
+		{
+			"name": "Imp Auditor",
+			"source": "ERLA",
+			"_copy": {
+				"name": "Lich Assessor",
+				"source": "MF",
+				"_mod": {
+					"entries": {
+						"mode": "prependArr",
+						"items": [
+							{
+								"type": "section",
+								"entries": [
+									"In Everrent, lich assessors send imps to do the counting, and keep the change."
+								]
+							}
+						]
+					}
+				}
+			}
+		}
+	]
+}

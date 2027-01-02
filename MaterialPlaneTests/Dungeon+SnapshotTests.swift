@@ -207,12 +207,12 @@ struct DungeonSnapshotInitTests {
         let maps: OrderedDictionary<Dungeon.Key, Map> = [:]
         let key = Dungeon.Key()
         let tokens: OrderedDictionary<Dungeon.Key, Token> = [
-            key: Token(creature: Creature(name: "Goblin Warrior", source: "XMM"), asset: .filename("token.webp")),
+            key: Token(creature: Creature(name: "Goblin Bailiff", source: "XMF"), asset: .filename("token.webp")),
         ]
 
         // Give the creature an action with the empty entry that older versions of FifthEdition saved.
         let tokensJSON = try String(decoding: JSONEncoder().encode(tokens), as: UTF8.self)
-            .replacing(#""source":"XMM""#, with: #""source":"XMM","action":[{"name":"Scimitar","entries":[{}]}]"#)
+            .replacing(#""source":"XMF""#, with: #""source":"XMF","action":[{"name":"Clipboard","entries":[{}]}]"#)
 
         let package = try TemporaryPackage(
             assetFiles: ["token.webp": URL.resource("token-goblin-1024", extension: "webp")],
@@ -226,7 +226,7 @@ struct DungeonSnapshotInitTests {
             modelContainer: PreviewLibrary.makeSharedContext(),
         )
 
-        #expect(value.tokens[key]?.creature == Creature.preview("Goblin Warrior", source: "XMM"))
+        #expect(value.tokens[key]?.creature == Creature.preview("Goblin Bailiff", source: "XMF"))
     }
 
     @Test

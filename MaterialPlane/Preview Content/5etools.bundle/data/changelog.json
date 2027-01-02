@@ -1,0 +1,13 @@
+[
+	{
+		"ver": "1.0.0",
+		"date": "2026-12-01",
+		"txt": "- Added the core rulebooks of both editions"
+	},
+	{
+		"ver": "1.1.0",
+		"title": "Taxing",
+		"date": "2027-01-02",
+		"txt": "- Added _Curse of Strata_\n- Fixed the tax year ending a day early"
+	}
+]

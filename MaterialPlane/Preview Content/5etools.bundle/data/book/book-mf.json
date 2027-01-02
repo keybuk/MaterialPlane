@@ -1,0 +1,24 @@
+{
+	"bookData": [
+		{
+			"id": "MF",
+			"source": "MF",
+			"data": [
+				{
+					"type": "section",
+					"name": "Introduction",
+					"entries": [
+						"This book describes the creatures that live in, own, or collect from dungeons."
+					]
+				},
+				{
+					"type": "section",
+					"name": "Bestiary",
+					"entries": [
+						"Creatures are listed alphabetically by what they owe."
+					]
+				}
+			]
+		}
+	]
+}

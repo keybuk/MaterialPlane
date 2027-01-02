@@ -1,0 +1,52 @@
+{
+	"trap": [
+		{
+			"name": "Loose Floorboard",
+			"source": "LG",
+			"page": 122,
+			"trapHazType": "MECH",
+			"entries": [
+				"A loose floorboard flips up when trodden on. A creature that steps on it must succeed on a {@dc 12} Dexterity saving throw or take 3 ({@damage 1d6}) bludgeoning damage, and a deposit deduction."
+			]
+		},
+		{
+			"name": "Loose Floorboard",
+			"source": "XLG",
+			"page": 102,
+			"trapHazType": "TRP",
+			"rating": [
+				{
+					"tier": 1,
+					"threat": "nuisance"
+				}
+			],
+			"trigger": [
+				"A creature steps on the floorboard"
+			],
+			"duration": [
+				{
+					"type": "instant"
+				}
+			],
+			"entries": [
+				"A loose floorboard flips up. {@actSave dex} {@dc 12}. {@actSaveFail} 3 ({@damage 1d6}) Bludgeoning damage, and a deposit deduction."
+			]
+		}
+	],
+	"hazard": [
+		{
+			"name": "Damp Patch",
+			"source": "XLG",
+			"page": 76,
+			"rating": [
+				{
+					"tier": 1,
+					"threat": "nuisance"
+				}
+			],
+			"entries": [
+				"A damp patch covers a 10-foot square of wall. A creature that sleeps within 30 feet of it can contract {@disease rising damp|LG}."
+			]
+		}
+	]
+}

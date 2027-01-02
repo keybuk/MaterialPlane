@@ -1,0 +1,53 @@
+{
+	"_meta": {
+		"dependencies": {
+			"monster": [
+				"MF"
+			]
+		},
+		"internalCopies": [
+			"monster"
+		]
+	},
+	"monster": [
+		{
+			"name": "Baron Strata",
+			"isNpc": true,
+			"isNamedCreature": true,
+			"source": "CoSt",
+			"page": 240,
+			"_copy": {
+				"name": "Vampire Landlord",
+				"source": "MF",
+				"_mod": {
+					"*": {
+						"mode": "replaceTxt",
+						"replace": "the vampire",
+						"with": "Strata",
+						"flags": "i"
+					},
+					"trait": {
+						"mode": "appendArr",
+						"items": [
+							{
+								"name": "Absentee",
+								"entries": [
+									"Strata is never in when a tenant calls, and always in when the rent is due."
+								]
+							}
+						]
+					}
+				}
+			},
+			"alignment": [
+				"L",
+				"E"
+			],
+			"cr": "15",
+			"legendaryGroup": {
+				"name": "Baron Strata",
+				"source": "CoSt"
+			}
+		}
+	]
+}

@@ -1,0 +1,60 @@
+{
+	"action": [
+		{
+			"name": "File",
+			"source": "TH",
+			"page": 192,
+			"time": [
+				{
+					"number": 1,
+					"unit": "action"
+				}
+			],
+			"entries": [
+				"When you take the File action, you put one document somewhere it will never be found."
+			]
+		},
+		{
+			"name": "File",
+			"source": "XTH",
+			"page": 362,
+			"time": [
+				{
+					"number": 1,
+					"unit": "action"
+				}
+			],
+			"entries": [
+				"When you take the File action, you put one document where only you can find it, usually under F."
+			]
+		},
+		{
+			"name": "Haggle",
+			"source": "TH",
+			"page": 192,
+			"time": [
+				{
+					"number": 1,
+					"unit": "action"
+				}
+			],
+			"entries": [
+				"You make a Charisma ({@skill Haggling|TH}) check against a merchant. On a success, the price goes down by a tenth."
+			]
+		},
+		{
+			"name": "Haggle",
+			"source": "XTH",
+			"page": 363,
+			"time": [
+				{
+					"number": 1,
+					"unit": "action"
+				}
+			],
+			"entries": [
+				"You make a Charisma ({@skill Haggling|XTH}) check against a merchant. On a success, the price goes down by a tenth, or the merchant throws in a tea towel."
+			]
+		}
+	]
+}

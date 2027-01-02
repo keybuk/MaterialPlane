@@ -34,7 +34,7 @@ struct ImportProgressTests {
     /// Returns an importer of a catalog of the folder.
     /// - Parameter sources: Sources that the catalog offers.
     /// - Returns: Importer into the store of the tests.
-    private func importer(sources: [Source] = [ImporterTests.xmm]) -> Importer {
+    private func importer(sources: [Source] = ImporterTests.sources) -> Importer {
         Importer(
             catalog: Catalog(origin: .folder(folderURL, version: "2.42.0"), sources: sources),
             librarian: Librarian(modelContainer: modelContainer),
@@ -48,13 +48,13 @@ struct ImportProgressTests {
         let importProgress = ImportProgress()
         let url = try #require(URL(string: "http://127.0.0.1:5050"))
 
-        let batch = importProgress.run(Manifest(sources: ["XMM"]), with: importer())
-        #expect(importProgress.batch(importing: "XMM", from: batch.origin)?.id == batch.id)
-        #expect(importProgress.batch(importing: "XPHB", from: batch.origin) == nil)
-        #expect(importProgress.batch(importing: "XMM", from: .site(url)) == nil)
+        let batch = importProgress.run(Manifest(sources: ["XMF"]), with: importer())
+        #expect(importProgress.batch(importing: "XMF", from: batch.origin)?.id == batch.id)
+        #expect(importProgress.batch(importing: "XTH", from: batch.origin) == nil)
+        #expect(importProgress.batch(importing: "XMF", from: .site(url)) == nil)
 
         await batch.task.value
-        #expect(importProgress.batch(importing: "XMM", from: batch.origin) == nil)
+        #expect(importProgress.batch(importing: "XMF", from: batch.origin) == nil)
     }
 
     @Test
@@ -62,11 +62,11 @@ struct ImportProgressTests {
         defer { try? FileManager.default.removeItem(at: folderURL) }
         let importProgress = ImportProgress()
 
-        let batch = importProgress.run(Manifest(sources: ["XMM"]), with: importer(sources: []))
+        let batch = importProgress.run(Manifest(sources: ["XMF"]), with: importer(sources: []))
         await batch.task.value
 
         #expect(importProgress.batches.map(\.id) == [batch.id])
-        #expect(importProgress.batch(importing: "XMM", from: batch.origin) == nil)
+        #expect(importProgress.batch(importing: "XMF", from: batch.origin) == nil)
     }
 
     @Test
@@ -74,9 +74,9 @@ struct ImportProgressTests {
         defer { try? FileManager.default.removeItem(at: folderURL) }
         let importProgress = ImportProgress()
 
-        let batch = importProgress.run(Manifest(sources: ["XMM"]), with: importer())
+        let batch = importProgress.run(Manifest(sources: ["XMF"]), with: importer())
         #expect(importProgress.batches.map(\.id) == [batch.id])
-        #expect(batch.manifest.sources == ["XMM"])
+        #expect(batch.manifest.sources == ["XMF"])
         #expect(batch.origin == .folder(folderURL, version: "2.42.0"))
         #expect(batch.error == nil)
 
@@ -87,12 +87,12 @@ struct ImportProgressTests {
     func `run(_:with:) names the sources chosen, in the order of their catalog`() async {
         defer { try? FileManager.default.removeItem(at: folderURL) }
         let importProgress = ImportProgress()
-        let importer = importer(sources: [ImporterTests.xmm, ImporterTests.phb, ImporterTests.mm])
+        let importer = importer()
 
-        var manifest = Manifest(sources: ["MM", "XMM", "TCE"])
-        manifest.requirements = ["MM": ["PHB"]]
+        var manifest = Manifest(sources: ["LG", "MF", "XVVC"])
+        manifest.requirements = ["MF": ["TH"]]
         let batch = importProgress.run(manifest, with: importer)
-        #expect(batch.names == [ImporterTests.xmm.name, ImporterTests.mm.name, "TCE"])
+        #expect(batch.names == ["Monster Manifest (2014)", "Landlord's Guide (2014)", "XVVC"])
 
         importProgress.cancel(batch)
         await batch.task.value
@@ -103,7 +103,7 @@ struct ImportProgressTests {
         defer { try? FileManager.default.removeItem(at: folderURL) }
         let importProgress = ImportProgress()
 
-        let batch = importProgress.run(Manifest(sources: ["XMM"]), with: importer())
+        let batch = importProgress.run(Manifest(sources: ["XMF"]), with: importer())
         await batch.task.value
 
         #expect(importProgress.batches.isEmpty)
@@ -116,11 +116,11 @@ struct ImportProgressTests {
         defer { try? FileManager.default.removeItem(at: folderURL) }
         let importProgress = ImportProgress()
 
-        let batch = importProgress.run(Manifest(sources: ["XMM"]), with: importer(sources: []))
+        let batch = importProgress.run(Manifest(sources: ["XMF"]), with: importer(sources: []))
         await batch.task.value
 
         #expect(importProgress.batches.map(\.id) == [batch.id])
-        #expect(importProgress.batches.first?.error as? ImporterError == .unlisted("XMM"))
+        #expect(importProgress.batches.first?.error as? ImporterError == .unlisted("XMF"))
     }
 
     @Test
@@ -128,7 +128,7 @@ struct ImportProgressTests {
         defer { try? FileManager.default.removeItem(at: folderURL) }
         let importProgress = ImportProgress()
 
-        let batch = importProgress.run(Manifest(sources: ["XMM"]), with: importer())
+        let batch = importProgress.run(Manifest(sources: ["XMF"]), with: importer())
         importProgress.cancel(batch)
         await batch.task.value
 
@@ -141,7 +141,7 @@ struct ImportProgressTests {
         defer { try? FileManager.default.removeItem(at: folderURL) }
         let importProgress = ImportProgress()
 
-        let batch = importProgress.run(Manifest(sources: ["XMM"]), with: importer(sources: []))
+        let batch = importProgress.run(Manifest(sources: ["XMF"]), with: importer(sources: []))
         await batch.task.value
         importProgress.dismiss(batch)
 

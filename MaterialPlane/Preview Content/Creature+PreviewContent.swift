@@ -16,13 +16,11 @@ extension Creature {
     /// Returns the creature in the preview content with the given name and source.
     /// - Parameters:
     ///   - name: Name of the creature.
-    ///   - source: Source of the creature, e.g. `"XMM"` or `"MM"`.
+    ///   - source: Source of the creature, e.g. `"XMF"` or `"MF"`.
     /// - Returns: Creature parsed from the preview content.
     static func preview(_ name: String, source: String) -> Creature {
         guard let creature = previews.first(where: { $0.name == name && $0.source == source }) else {
-            preconditionFailure(
-                "\(name) (\(source)) isn't in the preview content; add it with Scripts/update-preview-content.py",
-            )
+            preconditionFailure("\(name) (\(source)) isn't in the preview content")
         }
         return creature
     }
