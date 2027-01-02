@@ -1,0 +1,986 @@
+{
+	"x": [
+		{
+			"id": 0,
+			"c": 1,
+			"u": "adult%20red%20tape%20dragon_mf",
+			"s": 3,
+			"h": 1,
+			"n": "Adult Red Tape Dragon",
+			"p": 98
+		},
+		{
+			"id": 1,
+			"c": 1,
+			"u": "beholden_mf",
+			"s": 3,
+			"h": 1,
+			"n": "Beholden",
+			"p": 28
+		},
+		{
+			"id": 2,
+			"c": 1,
+			"u": "concierge_mf",
+			"s": 3,
+			"h": 1,
+			"n": "Concierge",
+			"p": 347
+		},
+		{
+			"id": 3,
+			"c": 1,
+			"u": "conveyancer_mf",
+			"s": 3,
+			"h": 1,
+			"n": "Conveyancer",
+			"p": 347
+		},
+		{
+			"id": 4,
+			"c": 1,
+			"u": "gelatinous%20lodger_mf",
+			"s": 3,
+			"h": 1,
+			"n": "Gelatinous Lodger",
+			"p": 242
+		},
+		{
+			"id": 5,
+			"c": 1,
+			"u": "goblin%20bailiff_mf",
+			"s": 3,
+			"h": 1,
+			"n": "Goblin Bailiff",
+			"p": 166
+		},
+		{
+			"id": 6,
+			"c": 1,
+			"u": "kobold%20caretaker_mf",
+			"s": 3,
+			"h": 1,
+			"n": "Kobold Caretaker",
+			"p": 195
+		},
+		{
+			"id": 7,
+			"c": 1,
+			"u": "lich%20assessor_mf",
+			"s": 3,
+			"h": 1,
+			"n": "Lich Assessor",
+			"p": 202
+		},
+		{
+			"id": 8,
+			"c": 1,
+			"u": "owlbear%20sublet_mf",
+			"s": 3,
+			"h": 1,
+			"n": "Owlbear Sublet",
+			"p": 249
+		},
+		{
+			"id": 9,
+			"c": 1,
+			"u": "squatter_mf",
+			"s": 3,
+			"h": 1,
+			"n": "Squatter",
+			"p": 343
+		},
+		{
+			"id": 10,
+			"c": 1,
+			"u": "swarm%20of%20silverfish_mf",
+			"s": 3,
+			"h": 1,
+			"n": "Swarm of Silverfish",
+			"p": 339
+		},
+		{
+			"id": 11,
+			"c": 1,
+			"u": "taxrasque_mf",
+			"s": 3,
+			"h": 1,
+			"n": "Taxrasque",
+			"p": 286
+		},
+		{
+			"id": 12,
+			"c": 1,
+			"u": "tenant_mf",
+			"s": 3,
+			"h": 1,
+			"n": "Tenant",
+			"p": 345
+		},
+		{
+			"id": 13,
+			"c": 1,
+			"u": "vampire%20landlord_mf",
+			"s": 3,
+			"h": 1,
+			"n": "Vampire Landlord",
+			"p": 297
+		},
+		{
+			"id": 14,
+			"c": 1,
+			"u": "wolf%20at%20the%20door_mf",
+			"s": 3,
+			"h": 1,
+			"n": "Wolf at the Door",
+			"p": 341
+		},
+		{
+			"id": 15,
+			"c": 1,
+			"u": "adult%20red%20tape%20dragon_xmf",
+			"s": 7,
+			"h": 1,
+			"n": "Adult Red Tape Dragon",
+			"p": 256
+		},
+		{
+			"id": 16,
+			"c": 1,
+			"u": "beholden_xmf",
+			"s": 7,
+			"h": 1,
+			"n": "Beholden",
+			"p": 40
+		},
+		{
+			"id": 17,
+			"c": 1,
+			"u": "concierge_xmf",
+			"s": 7,
+			"h": 1,
+			"n": "Concierge",
+			"p": 137
+		},
+		{
+			"id": 18,
+			"c": 1,
+			"u": "conveyancer_xmf",
+			"s": 7,
+			"h": 1,
+			"n": "Conveyancer",
+			"p": 201
+		},
+		{
+			"id": 19,
+			"c": 1,
+			"u": "gelatinous%20lodger_xmf",
+			"s": 7,
+			"h": 1,
+			"n": "Gelatinous Lodger",
+			"p": 132
+		},
+		{
+			"id": 20,
+			"c": 1,
+			"u": "goblin%20bailiff_xmf",
+			"s": 7,
+			"h": 1,
+			"n": "Goblin Bailiff",
+			"p": 142
+		},
+		{
+			"id": 21,
+			"c": 1,
+			"u": "goblin%20bailiff%20boss_xmf",
+			"s": 7,
+			"h": 1,
+			"n": "Goblin Bailiff Boss",
+			"p": 142
+		},
+		{
+			"id": 22,
+			"c": 1,
+			"u": "kobold%20caretaker_xmf",
+			"s": 7,
+			"h": 1,
+			"n": "Kobold Caretaker",
+			"p": 177
+		},
+		{
+			"id": 23,
+			"c": 1,
+			"u": "lich%20assessor_xmf",
+			"s": 7,
+			"h": 1,
+			"n": "Lich Assessor",
+			"p": 196
+		},
+		{
+			"id": 24,
+			"c": 1,
+			"u": "owlbear%20sublet_xmf",
+			"s": 7,
+			"h": 1,
+			"n": "Owlbear Sublet",
+			"p": 236
+		},
+		{
+			"id": 25,
+			"c": 1,
+			"u": "squatter_xmf",
+			"s": 7,
+			"h": 1,
+			"n": "Squatter",
+			"p": 35
+		},
+		{
+			"id": 26,
+			"c": 1,
+			"u": "swarm%20of%20silverfish_xmf",
+			"s": 7,
+			"h": 1,
+			"n": "Swarm of Silverfish",
+			"p": 305
+		},
+		{
+			"id": 27,
+			"c": 1,
+			"u": "taxrasque_xmf",
+			"s": 7,
+			"h": 1,
+			"n": "Taxrasque",
+			"p": 307
+		},
+		{
+			"id": 28,
+			"c": 1,
+			"u": "vampire%20landlord_xmf",
+			"s": 7,
+			"h": 1,
+			"n": "Vampire Landlord",
+			"p": 313
+		},
+		{
+			"id": 29,
+			"c": 1,
+			"u": "wolf%20at%20the%20door_xmf",
+			"s": 7,
+			"h": 1,
+			"n": "Wolf at the Door",
+			"p": 343
+		},
+		{
+			"id": 30,
+			"c": 1,
+			"u": "gary_vvc",
+			"s": 5,
+			"h": 1,
+			"n": "Gary",
+			"p": 10
+		},
+		{
+			"id": 31,
+			"c": 1,
+			"u": "beholden%20debt%20collector_vvc",
+			"s": 5,
+			"h": 1,
+			"n": "Beholden Debt Collector",
+			"p": 13
+		},
+		{
+			"id": 32,
+			"c": 1,
+			"u": "imp%20auditor_erla",
+			"s": 1,
+			"h": 1,
+			"n": "Imp Auditor",
+			"p": 289
+		},
+		{
+			"id": 33,
+			"c": 1,
+			"u": "baron%20strata_cost",
+			"s": 0,
+			"h": 1,
+			"n": "Baron Strata",
+			"p": 240
+		},
+		{
+			"id": 34,
+			"c": 2,
+			"u": "compound%20interest_th",
+			"s": 4,
+			"h": 1,
+			"n": "Compound Interest",
+			"p": 225
+		},
+		{
+			"id": 35,
+			"c": 2,
+			"u": "eviction%20notice_th",
+			"s": 4,
+			"h": 1,
+			"n": "Eviction Notice",
+			"p": 238
+		},
+		{
+			"id": 36,
+			"c": 2,
+			"u": "find%20tenant_th",
+			"s": 4,
+			"h": 1,
+			"n": "Find Tenant",
+			"p": 240
+		},
+		{
+			"id": 37,
+			"c": 2,
+			"u": "form%20of%20self-assessment_th",
+			"s": 4,
+			"h": 1,
+			"n": "Form of Self-Assessment",
+			"p": 242
+		},
+		{
+			"id": 38,
+			"c": 2,
+			"u": "mild%20rebuke_th",
+			"s": 4,
+			"h": 1,
+			"n": "Mild Rebuke",
+			"p": 259
+		},
+		{
+			"id": 39,
+			"c": 2,
+			"u": "power%20word%20foreclose_th",
+			"s": 4,
+			"h": 1,
+			"n": "Power Word Foreclose",
+			"p": 267
+		},
+		{
+			"id": 40,
+			"c": 2,
+			"u": "compound%20interest_xth",
+			"s": 8,
+			"h": 1,
+			"n": "Compound Interest",
+			"p": 252
+		},
+		{
+			"id": 41,
+			"c": 2,
+			"u": "eviction%20notice_xth",
+			"s": 8,
+			"h": 1,
+			"n": "Eviction Notice",
+			"p": 268
+		},
+		{
+			"id": 42,
+			"c": 2,
+			"u": "form%20of%20self-assessment_xth",
+			"s": 8,
+			"h": 1,
+			"n": "Form of Self-Assessment",
+			"p": 275
+		},
+		{
+			"id": 43,
+			"c": 2,
+			"u": "mild%20rebuke_xth",
+			"s": 8,
+			"h": 1,
+			"n": "Mild Rebuke",
+			"p": 296
+		},
+		{
+			"id": 44,
+			"c": 2,
+			"u": "power%20word%20foreclose_xth",
+			"s": 8,
+			"h": 1,
+			"n": "Power Word Foreclose",
+			"p": 306
+		},
+		{
+			"id": 45,
+			"c": 2,
+			"u": "tax%20shelter_xth",
+			"s": 8,
+			"h": 1,
+			"n": "Tax Shelter",
+			"p": 331
+		},
+		{
+			"id": 46,
+			"c": 4,
+			"u": "bag%20of%20holding%20deposit_lg",
+			"s": 2,
+			"h": 1,
+			"n": "Bag of Holding Deposit",
+			"p": 153
+		},
+		{
+			"id": 47,
+			"c": 4,
+			"u": "bag%20of%20holding%20deposit_xlg",
+			"s": 6,
+			"h": 1,
+			"n": "Bag of Holding Deposit",
+			"p": 234
+		},
+		{
+			"id": 48,
+			"c": 4,
+			"u": "deck%20of%20many%20bills_lg",
+			"s": 2,
+			"h": 1,
+			"n": "Deck of Many Bills",
+			"p": 162
+		},
+		{
+			"id": 49,
+			"c": 4,
+			"u": "ledger%20of%20the%20assessor_xlg",
+			"s": 6,
+			"h": 1,
+			"n": "Ledger of the Assessor",
+			"p": 280
+		},
+		{
+			"id": 50,
+			"c": 4,
+			"u": "rolled%20newspaper_th",
+			"s": 4,
+			"h": 1,
+			"n": "Rolled Newspaper",
+			"p": 149
+		},
+		{
+			"id": 51,
+			"c": 4,
+			"u": "rolled%20newspaper_xth",
+			"s": 8,
+			"h": 1,
+			"n": "Rolled Newspaper",
+			"p": 215
+		},
+		{
+			"id": 52,
+			"c": 4,
+			"u": "tape%20measure_th",
+			"s": 4,
+			"h": 1,
+			"n": "Tape Measure",
+			"p": 153
+		},
+		{
+			"id": 53,
+			"c": 4,
+			"u": "tape%20measure_xth",
+			"s": 8,
+			"h": 1,
+			"n": "Tape Measure",
+			"p": 228
+		},
+		{
+			"id": 54,
+			"c": 4,
+			"u": "overdue%20rolled%20newspaper_lg",
+			"s": 2,
+			"h": 1,
+			"n": "Overdue Rolled Newspaper",
+			"p": 213
+		},
+		{
+			"id": 55,
+			"c": 4,
+			"u": "overdue%20rolled%20newspaper_lg",
+			"s": 2,
+			"h": 1,
+			"n": "Overdue Rolled Newspaper",
+			"p": 213
+		},
+		{
+			"id": 56,
+			"c": 4,
+			"u": "overdue%20rolled%20newspaper_xlg",
+			"s": 6,
+			"h": 1,
+			"n": "Overdue Rolled Newspaper",
+			"p": 324
+		},
+		{
+			"id": 57,
+			"c": 4,
+			"u": "overdue%20rolled%20newspaper_xlg",
+			"s": 6,
+			"h": 1,
+			"n": "Overdue Rolled Newspaper",
+			"p": 324
+		},
+		{
+			"id": 58,
+			"c": 6,
+			"u": "audited_th",
+			"s": 4,
+			"h": 1,
+			"n": "Audited",
+			"p": 290
+		},
+		{
+			"id": 59,
+			"c": 6,
+			"u": "audited_xth",
+			"s": 8,
+			"h": 1,
+			"n": "Audited",
+			"p": 361
+		},
+		{
+			"id": 60,
+			"c": 6,
+			"u": "served_th",
+			"s": 4,
+			"h": 1,
+			"n": "Served",
+			"p": 292
+		},
+		{
+			"id": 61,
+			"c": 6,
+			"u": "served_xth",
+			"s": 8,
+			"h": 1,
+			"n": "Served",
+			"p": 370
+		},
+		{
+			"id": 62,
+			"c": 21,
+			"u": "rising%20damp_lg",
+			"s": 2,
+			"h": 1,
+			"n": "Rising Damp",
+			"p": 257
+		},
+		{
+			"id": 63,
+			"c": 49,
+			"u": "behind%20on%20rent_xth",
+			"s": 8,
+			"h": 1,
+			"n": "Behind on Rent",
+			"p": 362
+		},
+		{
+			"id": 64,
+			"c": 12,
+			"u": "property%20damage_lg",
+			"s": 2,
+			"h": 1,
+			"n": "Property Damage",
+			"p": 246
+		},
+		{
+			"id": 65,
+			"c": 12,
+			"u": "rent%20day_th",
+			"s": 4,
+			"h": 1,
+			"n": "Rent Day",
+			"p": 187
+		},
+		{
+			"id": 66,
+			"c": 12,
+			"u": "rent%20day_xth",
+			"s": 8,
+			"h": 1,
+			"n": "Rent Day",
+			"p": 374
+		},
+		{
+			"id": 67,
+			"c": 12,
+			"u": "tax%20year_xth",
+			"s": 8,
+			"h": 1,
+			"n": "Tax Year",
+			"p": 377
+		},
+		{
+			"id": 68,
+			"c": 13,
+			"u": "curse%20of%20strata_cost",
+			"s": 0,
+			"h": 1,
+			"n": "Curse of Strata"
+		},
+		{
+			"id": 69,
+			"c": 15,
+			"u": "bailiff%27s%20battering%20ram_lg",
+			"s": 2,
+			"h": 1,
+			"n": "Bailiff's Battering Ram",
+			"p": 255
+		},
+		{
+			"id": 70,
+			"c": 15,
+			"u": "bailiff%27s%20battering%20ram_xlg",
+			"s": 6,
+			"h": 1,
+			"n": "Bailiff's Battering Ram",
+			"p": 96
+		},
+		{
+			"id": 71,
+			"c": 16,
+			"u": "loose%20floorboard_lg",
+			"s": 2,
+			"h": 1,
+			"n": "Loose Floorboard",
+			"p": 122
+		},
+		{
+			"id": 72,
+			"c": 16,
+			"u": "loose%20floorboard_xlg",
+			"s": 6,
+			"h": 1,
+			"n": "Loose Floorboard",
+			"p": 102
+		},
+		{
+			"id": 73,
+			"c": 17,
+			"u": "damp%20patch_xlg",
+			"s": 6,
+			"h": 1,
+			"n": "Damp Patch",
+			"p": 76
+		},
+		{
+			"id": 74,
+			"c": 31,
+			"u": "houseboat_lg",
+			"s": 2,
+			"h": 1,
+			"n": "Houseboat",
+			"p": 119
+		},
+		{
+			"id": 75,
+			"c": 42,
+			"u": "file_th",
+			"s": 4,
+			"h": 1,
+			"n": "File",
+			"p": 192
+		},
+		{
+			"id": 76,
+			"c": 42,
+			"u": "file_xth",
+			"s": 8,
+			"h": 1,
+			"n": "File",
+			"p": 362
+		},
+		{
+			"id": 77,
+			"c": 42,
+			"u": "haggle_th",
+			"s": 4,
+			"h": 1,
+			"n": "Haggle",
+			"p": 192
+		},
+		{
+			"id": 78,
+			"c": 42,
+			"u": "haggle_xth",
+			"s": 8,
+			"h": 1,
+			"n": "Haggle",
+			"p": 363
+		},
+		{
+			"id": 79,
+			"c": 44,
+			"u": "tenant%27s%20handbook%20%282014%29_th",
+			"s": 4,
+			"h": 1,
+			"n": "Tenant's Handbook (2014)"
+		},
+		{
+			"id": 80,
+			"c": 44,
+			"u": "monster%20manifest%20%282014%29_mf",
+			"s": 3,
+			"h": 1,
+			"n": "Monster Manifest (2014)"
+		},
+		{
+			"id": 81,
+			"c": 44,
+			"u": "landlord%27s%20guide%20%282014%29_lg",
+			"s": 2,
+			"h": 1,
+			"n": "Landlord's Guide (2014)"
+		},
+		{
+			"id": 82,
+			"c": 44,
+			"u": "volumes%20of%20vague%20complaints_vvc",
+			"s": 5,
+			"h": 1,
+			"n": "Volumes of Vague Complaints"
+		},
+		{
+			"id": 83,
+			"c": 44,
+			"u": "everrent%3A%20rising%20from%20the%20last%20audit_erla",
+			"s": 1,
+			"h": 1,
+			"n": "Everrent: Rising from the Last Audit"
+		},
+		{
+			"id": 84,
+			"c": 44,
+			"u": "tenant%27s%20handbook%20%282024%29_xth",
+			"s": 8,
+			"h": 1,
+			"n": "Tenant's Handbook (2024)"
+		},
+		{
+			"id": 85,
+			"c": 44,
+			"u": "landlord%27s%20guide%20%282024%29_xlg",
+			"s": 6,
+			"h": 1,
+			"n": "Landlord's Guide (2024)"
+		},
+		{
+			"id": 86,
+			"c": 44,
+			"u": "monster%20manifest%20%282025%29_xmf",
+			"s": 7,
+			"h": 1,
+			"n": "Monster Manifest (2025)"
+		},
+		{
+			"id": 87,
+			"c": 46,
+			"u": "baron%20strata_cost",
+			"s": 0,
+			"h": 1,
+			"n": "Baron Strata",
+			"p": 240
+		},
+		{
+			"id": 88,
+			"c": 46,
+			"u": "baron%20strata%20%28rent-controlled%29_cost",
+			"s": 0,
+			"h": 1,
+			"n": "Baron Strata (Rent-Controlled)",
+			"p": 241
+		},
+		{
+			"id": 89,
+			"c": 46,
+			"u": "beholden_mf",
+			"s": 3,
+			"h": 1,
+			"n": "Beholden",
+			"p": 27
+		},
+		{
+			"id": 90,
+			"c": 46,
+			"u": "beholden_xmf",
+			"s": 7,
+			"h": 1,
+			"n": "Beholden",
+			"p": 41
+		},
+		{
+			"id": 91,
+			"c": 46,
+			"u": "lich%20assessor_mf",
+			"s": 3,
+			"h": 1,
+			"n": "Lich Assessor",
+			"p": 202
+		},
+		{
+			"id": 92,
+			"c": 46,
+			"u": "lich%20assessor_xmf",
+			"s": 7,
+			"h": 1,
+			"n": "Lich Assessor",
+			"p": 196
+		},
+		{
+			"id": 93,
+			"c": 46,
+			"u": "red%20tape%20dragon_mf",
+			"s": 3,
+			"h": 1,
+			"n": "Red Tape Dragon",
+			"p": 98
+		},
+		{
+			"id": 94,
+			"c": 46,
+			"u": "red%20tape%20dragon_xmf",
+			"s": 7,
+			"h": 1,
+			"n": "Red Tape Dragon",
+			"p": 256
+		},
+		{
+			"id": 95,
+			"c": 46,
+			"u": "vampire%20landlord_mf",
+			"s": 3,
+			"h": 1,
+			"n": "Vampire Landlord",
+			"p": 295
+		},
+		{
+			"id": 96,
+			"c": 46,
+			"u": "vampire%20landlord_xmf",
+			"s": 7,
+			"h": 1,
+			"n": "Vampire Landlord",
+			"p": 313
+		},
+		{
+			"id": 97,
+			"c": 50,
+			"u": "bookkeeping_th",
+			"s": 4,
+			"h": 1,
+			"n": "Bookkeeping",
+			"p": 177
+		},
+		{
+			"id": 98,
+			"c": 50,
+			"u": "bookkeeping_xth",
+			"s": 8,
+			"h": 1,
+			"n": "Bookkeeping",
+			"p": 14
+		},
+		{
+			"id": 99,
+			"c": 50,
+			"u": "haggling_th",
+			"s": 4,
+			"h": 1,
+			"n": "Haggling",
+			"p": 179
+		},
+		{
+			"id": 100,
+			"c": 50,
+			"u": "haggling_xth",
+			"s": 8,
+			"h": 1,
+			"n": "Haggling",
+			"p": 14
+		},
+		{
+			"id": 101,
+			"c": 51,
+			"u": "rentsense_th",
+			"s": 4,
+			"h": 1,
+			"n": "Rentsense",
+			"p": 183
+		},
+		{
+			"id": 102,
+			"c": 51,
+			"u": "rentsense_xth",
+			"s": 8,
+			"h": 1,
+			"n": "Rentsense",
+			"p": 375
+		},
+		{
+			"id": 103,
+			"c": 52,
+			"u": "deck%20of%20many%20bills_lg",
+			"s": 2,
+			"h": 1,
+			"n": "Deck of Many Bills",
+			"p": 162
+		},
+		{
+			"id": 104,
+			"c": 52,
+			"u": "deck%20of%20many%20bills%20%28final%20demand%29_lg",
+			"s": 2,
+			"h": 1,
+			"n": "Deck of Many Bills (Final Demand)",
+			"p": 163
+		},
+		{
+			"id": 105,
+			"c": 53,
+			"u": "council%20tax_lg",
+			"s": 2,
+			"h": 1,
+			"n": "Council Tax"
+		},
+		{
+			"id": 106,
+			"c": 53,
+			"u": "electricity_lg",
+			"s": 2,
+			"h": 1,
+			"n": "Electricity"
+		},
+		{
+			"id": 107,
+			"c": 53,
+			"u": "water_lg",
+			"s": 2,
+			"h": 1,
+			"n": "Water"
+		},
+		{
+			"id": 108,
+			"c": 54,
+			"u": "nag_xth",
+			"s": 8,
+			"h": 1,
+			"n": "Nag",
+			"p": 214
+		}
+	],
+	"m": {
+		"s": {
+			"CoSt": 0,
+			"ERLA": 1,
+			"LG": 2,
+			"MF": 3,
+			"TH": 4,
+			"VVC": 5,
+			"XLG": 6,
+			"XMF": 7,
+			"XTH": 8
+		}
+	}
+}

@@ -1,0 +1,359 @@
+{
+	"_meta": {
+		"internalCopies": [
+			"monsterFluff"
+		]
+	},
+	"monsterFluff": [
+		{
+			"name": "Adult Red Tape Dragon",
+			"source": "MF",
+			"_copy": {
+				"name": "Red Tape Dragon",
+				"source": "MF"
+			},
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/MF/Adult Red Tape Dragon.webp"
+					},
+					"title": "An adult red tape dragon on its hoard of forms",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Beholden",
+			"source": "MF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"A beholden is a floating sphere of debt, owed by everyone it looks at. Nobody remembers borrowing anything from it, which the beholden finds very suspicious."
+					]
+				}
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/MF/Beholden.webp"
+					},
+					"title": "A beholden reviews an account",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Bureaucratic Dragons",
+			"source": "MF",
+			"_copy": {
+				"name": "Dragons",
+				"source": "MF",
+				"_mod": {
+					"entries": {
+						"mode": "prependArr",
+						"items": [
+							{
+								"type": "section",
+								"entries": [
+									"Bureaucratic dragons hoard paperwork rather than gold, and judge one another by the thickness of their files."
+								]
+							}
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "Concierge",
+			"source": "MF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"Concierges keep the doors of tall buildings, and know everybody's business."
+					]
+				}
+			]
+		},
+		{
+			"name": "Conveyancer",
+			"source": "MF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"Conveyancers are wizards of property, who move houses from one owner to another by the power of ink."
+					]
+				}
+			]
+		},
+		{
+			"name": "Dragons",
+			"source": "MF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"True dragons are winged reptiles of great age and greater paperwork, each obsessed with what it is owed."
+					]
+				}
+			]
+		},
+		{
+			"name": "Gelatinous Lodger",
+			"source": "MF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"A gelatinous lodger slides into any empty room and stays there. It absorbs whatever it finds, and returns none of it at the end of the tenancy."
+					]
+				}
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/MF/Gelatinous Lodger.webp"
+					},
+					"title": "A gelatinous lodger, with several deposits",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Generic Swarm",
+			"source": "MF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"Swarms are many tiny creatures acting as one, usually inside the skirting."
+					]
+				}
+			]
+		},
+		{
+			"name": "Goblin Bailiff",
+			"source": "MF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"Goblin bailiffs serve notices with enormous enthusiasm and no sense of timing."
+					]
+				}
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/MF/Goblin Bailiff.webp"
+					},
+					"title": "A goblin bailiff with a notice",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Kobold Caretaker",
+			"source": "MF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"Kobold caretakers look after the boiler of any building with a dragon in the basement. They are very proud of the boiler."
+					]
+				}
+			]
+		},
+		{
+			"name": "Lich Assessor",
+			"source": "MF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"A lich assessor is a wizard who wanted to be certain of collecting every tax, and so made sure they would never die."
+					]
+				}
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/MF/Lich Assessor.webp"
+					},
+					"title": "A lich assessor and its ledger",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Owlbear Sublet",
+			"source": "MF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"Nobody lets a room to an owlbear. Owlbears sublet from somebody who did, and that somebody is rarely seen again."
+					]
+				}
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/MF/Owlbear Sublet.webp"
+					},
+					"title": "An owlbear sublet in a dressing gown",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Red Tape Dragon",
+			"source": "MF",
+			"_copy": {
+				"name": "Bureaucratic Dragons",
+				"source": "MF",
+				"_mod": {
+					"entries": {
+						"mode": "prependArr",
+						"items": [
+							{
+								"type": "section",
+								"entries": [
+									"Red tape dragons are the most bureaucratic of dragons, and the most easily offended by a form filled in with the wrong colour of ink."
+								]
+							}
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "Squatter",
+			"source": "MF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"Squatters move into empty buildings and then, with a little luck, into the law."
+					]
+				}
+			]
+		},
+		{
+			"name": "Swarm of Silverfish",
+			"source": "MF",
+			"_copy": {
+				"name": "Generic Swarm",
+				"source": "MF"
+			},
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/MF/Swarm of Silverfish.webp"
+					},
+					"title": "Silverfish in the paperwork",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Taxrasque",
+			"source": "MF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"The taxrasque wakes once a year and eats a tenth of everything. It is the reason for the calendar."
+					]
+				}
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/MF/Taxrasque.webp"
+					},
+					"title": "The taxrasque, right on time",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Tenant",
+			"source": "MF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"Tenants are the ordinary folk of any tower, lair or dungeon, and pay for all of it."
+					]
+				}
+			]
+		},
+		{
+			"name": "Vampire Landlord",
+			"source": "MF",
+			"entries": [
+				{
+					"type": "section",
+					"entries": [
+						"Vampire landlords are undead owners who feed on rent, and on tenants who fall behind with it."
+					]
+				}
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/MF/Vampire Landlord.webp"
+					},
+					"title": "A vampire landlord at the door",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Wolf at the Door",
+			"source": "MF",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "bestiary/MF/Wolf at the Door.webp"
+					},
+					"title": "A wolf at the door",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		}
+	]
+}

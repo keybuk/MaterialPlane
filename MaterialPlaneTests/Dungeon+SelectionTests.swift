@@ -123,15 +123,15 @@ struct DungeonSelectedCreaturesTests {
     func `selectedCreatures is the creatures of the selected tokens, sorted by name`() {
         let dungeon = Dungeon()
         let keys = dungeon.addTokens([
-            Token(creature: Creature.preview("Goblin Warrior", source: "XMM")),
-            Token(creature: Creature.preview("Adult Red Dragon", source: "XMM")),
-            Token(creature: Creature.preview("Adult Red Dragon", source: "MM")),
+            Token(creature: Creature.preview("Goblin Bailiff", source: "XMF")),
+            Token(creature: Creature.preview("Adult Red Tape Dragon", source: "XMF")),
+            Token(creature: Creature.preview("Adult Red Tape Dragon", source: "MF")),
         ])
 
         dungeon.select([keys[0], keys[1]])
         #expect(dungeon.selectedCreatures == [
-            Creature.preview("Adult Red Dragon", source: "XMM"),
-            Creature.preview("Goblin Warrior", source: "XMM"),
+            Creature.preview("Adult Red Tape Dragon", source: "XMF"),
+            Creature.preview("Goblin Bailiff", source: "XMF"),
         ])
     }
 
@@ -139,12 +139,12 @@ struct DungeonSelectedCreaturesTests {
     func `selectedCreatures lists each creature once`() {
         let dungeon = Dungeon()
         let keys = dungeon.addTokens([
-            Token(creature: Creature.preview("Goblin Warrior", source: "XMM")),
-            Token(creature: Creature.preview("Goblin Warrior", source: "XMM")),
+            Token(creature: Creature.preview("Goblin Bailiff", source: "XMF")),
+            Token(creature: Creature.preview("Goblin Bailiff", source: "XMF")),
         ])
 
         dungeon.select(keys)
-        #expect(dungeon.selectedCreatures == [Creature.preview("Goblin Warrior", source: "XMM")])
+        #expect(dungeon.selectedCreatures == [Creature.preview("Goblin Bailiff", source: "XMF")])
     }
 
     @Test
@@ -152,10 +152,10 @@ struct DungeonSelectedCreaturesTests {
         let dungeon = Dungeon()
         let keys = dungeon.addTokens([
             Token(),
-            Token(creature: Creature.preview("Goblin Warrior", source: "XMM")),
+            Token(creature: Creature.preview("Goblin Bailiff", source: "XMF")),
         ])
 
         dungeon.select(keys)
-        #expect(dungeon.selectedCreatures == [Creature.preview("Goblin Warrior", source: "XMM")])
+        #expect(dungeon.selectedCreatures == [Creature.preview("Goblin Bailiff", source: "XMF")])
     }
 }

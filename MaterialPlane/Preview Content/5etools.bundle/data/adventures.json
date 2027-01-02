@@ -1,0 +1,39 @@
+{
+	"adventure": [
+		{
+			"name": "Curse of Strata",
+			"id": "CoSt",
+			"source": "CoSt",
+			"group": "supplement",
+			"cover": {
+				"type": "internal",
+				"path": "covers/CoSt.webp"
+			},
+			"published": "2016-03-15",
+			"author": "Lairs & Leases Team",
+			"storyline": "Strataloft",
+			"level": {
+				"start": 1,
+				"end": 10
+			},
+			"contents": [
+				{
+					"name": "Introduction",
+					"headers": [
+						"Running the Adventure"
+					]
+				},
+				{
+					"name": "The Tax Office",
+					"ordinal": {
+						"type": "chapter",
+						"identifier": 1
+					},
+					"headers": [
+						"Areas of the Tax Office"
+					]
+				}
+			]
+		}
+	]
+}

@@ -70,14 +70,14 @@ struct ManifestTests {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
 
         let manifest = try await Manifest(
-            sources: ["$MP"],
+            sources: ["VVC"],
             locations: [Bestiary.location],
             loader: loader,
             progress: ProgressManager(totalCount: 1).subprogress(assigningCount: 1),
         )
-        #expect(manifest.sources == ["$MP"])
-        #expect(manifest.requirements == ["$MP": ["MM"], "MM": []])
-        #expect(manifest.requiredSources == ["MM"])
+        #expect(manifest.sources == ["VVC"])
+        #expect(manifest.requirements == ["VVC": ["MF"], "MF": []])
+        #expect(manifest.requiredSources == ["MF"])
     }
 
     @Test
@@ -85,12 +85,12 @@ struct ManifestTests {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
 
         let manifest = try await Manifest(
-            sources: ["PHB"],
+            sources: ["TH"],
             locations: [Bestiary.location],
             loader: loader,
             progress: ProgressManager(totalCount: 1).subprogress(assigningCount: 1),
         )
-        #expect(manifest.requirements == ["PHB": []])
+        #expect(manifest.requirements == ["TH": []])
         #expect(manifest.requiredSources.isEmpty)
     }
 
@@ -100,7 +100,7 @@ struct ManifestTests {
 
         let manager = ProgressManager(totalCount: 1)
         _ = try await Manifest(
-            sources: ["TftYP"],
+            sources: ["CoSt"],
             locations: [Bestiary.location],
             loader: loader,
             progress: manager.subprogress(assigningCount: 1),

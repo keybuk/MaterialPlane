@@ -208,7 +208,7 @@ struct RemoveSourceSheet: View {
 }
 
 #Preview {
-    RemoveSourceSheet(source: Source(name: "Monster Manual (2025)", identifier: "XMM", kind: .book(.core)))
+    RemoveSourceSheet(source: Source(name: "Monster Manifest (2025)", identifier: "XMF", kind: .book(.core)))
         .modelContainer(
             for: [OriginIndex.self, SourceIndex.self, EntityIndex.self, MapIndex.self],
             inMemory: true,

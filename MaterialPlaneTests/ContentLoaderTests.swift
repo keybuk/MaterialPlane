@@ -18,13 +18,13 @@ struct ContentLoaderTests {
     private static let indexes = [
         "data/adventures.json": """
         {"adventure": [
-            {"name": "Lost Mine of Phandelver", "id": "LMoP", "source": "LMoP", "group": "supplement",
-             "published": "2014-07-15", "storyline": "Starter Set", "level": {"start": 1, "end": 5}, "contents": []}
+            {"name": "Lost Deposit of Fenderwell", "id": "LDoF", "source": "LDoF", "group": "supplement",
+             "published": "2014-07-15", "storyline": "Starter Flat", "level": {"start": 1, "end": 5}, "contents": []}
         ]}
         """,
         "data/books.json": """
         {"book": [
-            {"name": "Monster Manual (2025)", "id": "XMM", "source": "XMM", "group": "core",
+            {"name": "Monster Manifest (2025)", "id": "XMF", "source": "XMF", "group": "core",
              "published": "2025-02-18", "contents": []}
         ]}
         """,
@@ -33,8 +33,11 @@ struct ContentLoaderTests {
         """,
         "search/index.json": """
         {
-            "x": [{"id": 0, "c": 1, "u": "goblin%20boss_xmm", "p": 143, "s": 0, "h": 1, "n": "Goblin Boss"}],
-            "m": {"s": {"XMM": 0}}
+            "x": [
+                {"id": 0, "c": 1, "u": "goblin%20bailiff%20boss_xmf", "p": 143, "s": 0, "h": 1,
+                 "n": "Goblin Bailiff Boss"}
+            ],
+            "m": {"s": {"XMF": 0}}
         }
         """,
     ]
@@ -58,13 +61,14 @@ struct ContentLoaderTests {
     private func configuration(loader: ContentLoader) async throws -> Bestiary.DecodingConfiguration {
         let templates = try await loader.load(
             CreatureTemplates.self,
-            sources: ["PHB"],
+            sources: ["TH"],
             editions: Self.editions,
             progress: progress(),
         )
-        let drow = try #require(templates.first?.templates.first)
         var configuration = Bestiary.emptyConfiguration(editions: Self.editions)
-        configuration.creatures.templates = [drow.uid: drow]
+        configuration.creatures.templates = Dictionary(
+            uniqueKeysWithValues: templates.flatMap(\.templates).map { ($0.uid, $0) },
+        )
         return configuration
     }
 
@@ -106,7 +110,7 @@ struct ContentLoaderTests {
 
         let catalog = try await loader.catalog(progress: progress())
         #expect(catalog.origin == .folder(folderURL, version: "2.42.0"))
-        #expect(catalog.sources.map(\.identifier) == ["XMM", "LMoP"])
+        #expect(catalog.sources.map(\.identifier) == ["XMF", "LDoF"])
         #expect(catalog.sources.first?.counts == [.creature: 1])
         #expect(catalog.version == "2.42.0")
     }
@@ -160,11 +164,11 @@ struct ContentLoaderTests {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
 
         let fileURL = try await loader.imageFile(
-            for: .path("bestiary/tokens/XMM/Goblin Warrior.webp"),
+            for: .path("bestiary/tokens/XMF/Goblin Bailiff.webp"),
             progress: progress(),
         )
         #expect(fileURL == URL.previewContent.appending(path: "img", directoryHint: .isDirectory)
-            .appending(path: "bestiary/tokens/XMM/Goblin Warrior.webp", directoryHint: .notDirectory))
+            .appending(path: "bestiary/tokens/XMF/Goblin Bailiff.webp", directoryHint: .notDirectory))
     }
 
     @Test
@@ -173,7 +177,7 @@ struct ContentLoaderTests {
         let task = Task {
             withUnsafeCurrentTask { $0?.cancel() }
             let progress = ProgressManager(totalCount: 1).subprogress(assigningCount: 1)
-            return try await loader.imageFile(for: .path("covers/XMM.webp"), progress: progress)
+            return try await loader.imageFile(for: .path("covers/XMF.webp"), progress: progress)
         }
 
         await #expect(throws: CancellationError.self) {
@@ -184,13 +188,13 @@ struct ContentLoaderTests {
     @Test
     func `imageFile(for:progress:) fetches the image of a site`() async throws {
         let siteURL = try #require(URL(string: "https://\(UUID().uuidString).example"))
-        let url = siteURL.appending(path: "img/covers/XMM.webp", directoryHint: .notDirectory)
+        let url = siteURL.appending(path: "img/covers/XMF.webp", directoryHint: .notDirectory)
         StubURLProtocol.stub(url, .init(body: Data("Cover".utf8)))
         let loader = ContentLoader(origin: .site(siteURL), cache: cache)
 
-        let fileURL = try await loader.imageFile(for: .path("covers/XMM.webp"), progress: progress())
+        let fileURL = try await loader.imageFile(for: .path("covers/XMF.webp"), progress: progress())
         #expect(try Data(contentsOf: fileURL) == Data("Cover".utf8))
-        #expect(fileURL.lastPathComponent == "XMM.webp")
+        #expect(fileURL.lastPathComponent == "XMF.webp")
     }
 
     @Test
@@ -208,22 +212,22 @@ struct ContentLoaderTests {
         let loader = ContentLoader(origin: .homebrewFile(URL.previewContent), cache: cache)
 
         let error = try await #require(throws: ContentLoaderError.self) {
-            try await loader.imageFile(for: .path("covers/XMM.webp"), progress: progress())
+            try await loader.imageFile(for: .path("covers/XMF.webp"), progress: progress())
         }
-        #expect(error.path == "covers/XMM.webp")
+        #expect(error.path == "covers/XMF.webp")
     }
 
     @Test
     func `imageFile(for:progress:) throws for an image that can't be fetched`() async throws {
         let siteURL = try #require(URL(string: "https://\(UUID().uuidString).example"))
-        let url = siteURL.appending(path: "img/covers/XMM.webp", directoryHint: .notDirectory)
+        let url = siteURL.appending(path: "img/covers/XMF.webp", directoryHint: .notDirectory)
         StubURLProtocol.stub(url, .init(statusCode: 404))
         let loader = ContentLoader(origin: .site(siteURL), cache: cache)
 
         let error = try await #require(throws: ContentLoaderError.self) {
-            try await loader.imageFile(for: .path("covers/XMM.webp"), progress: progress())
+            try await loader.imageFile(for: .path("covers/XMF.webp"), progress: progress())
         }
-        #expect(error.path == "covers/XMM.webp")
+        #expect(error.path == "covers/XMF.webp")
         #expect(error.underlyingError as? Cache.FetchError == .unexpectedStatus(404))
     }
 
@@ -240,19 +244,20 @@ struct ContentLoaderTests {
             withIntermediateDirectories: true,
         )
         let json = """
-        {"bookData": [{"id": "XMM", "source": "XMM", "data": ["Every monster is a font of adventure."]}]}
+        {"bookData": [{"id": "XMF", "source": "XMF", "data": ["Every tenant is a font of complaints."]}]}
         """
         try Data(json.utf8).write(to: fileURL)
         let loader = ContentLoader(origin: .folder(folderURL), cache: cache)
 
         let books = try await loader.load(Books.self, at: path, configuration: [book], progress: progress())
-        #expect(books.books.map(\.name) == ["Monster Manual (2025)"])
-        #expect(books.books.first?.entries == [.string("Every monster is a font of adventure.")])
+        #expect(books.books.map(\.name) == ["Monster Manifest (2025)"])
+        #expect(books.books.first?.entries == [.string("Every tenant is a font of complaints.")])
     }
 
     @Test
     func `load(_:at:configuration:progress:) throws for a file that can't be read`() async throws {
-        let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
+        let folderURL = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        let loader = ContentLoader(origin: .folder(folderURL), cache: cache)
         let book = try EntityIndexTests.book()
         let path = Books.entriesPath(for: book)
 
@@ -268,12 +273,12 @@ struct ContentLoaderTests {
 
         let containers = try await loader.load(
             CreatureTemplates.self,
-            sources: ["PHB"],
+            sources: ["TH"],
             editions: Self.editions,
             progress: progress(),
         )
         #expect(containers.count == 1)
-        #expect(containers.first?.templates.map(\.name) == ["Drow"])
+        #expect(containers.first?.templates.map(\.name) == ["Damp Elf", "Mouldy Elf"])
     }
 
     @Test
@@ -282,11 +287,11 @@ struct ContentLoaderTests {
 
         let containers = try await loader.load(
             CreatureTemplates.self,
-            sources: ["XMM"],
+            sources: ["XMF"],
             editions: Self.editions,
             progress: progress(),
         )
-        #expect(containers.first?.templates.map(\.source) == ["PHB"])
+        #expect(containers.first?.templates.map(\.source) == ["TH", "TH"])
     }
 
     @Test
@@ -299,13 +304,13 @@ struct ContentLoaderTests {
         // The lore about conditions is in a file of its own, which decodes to the container too.
         let containers = try await loader.load(
             ConditionsAndDiseases.self,
-            sources: ["XMM"],
+            sources: ["TH"],
             editions: Self.editions,
             progress: progress(),
         )
         try #require(containers.count == 2)
         #expect(containers[0].conditionFluff.isEmpty)
-        #expect(containers[1].conditionFluff.map(\.name) == ["Blinded"])
+        #expect(containers[1].conditionFluff.map(\.name) == ["Served"])
     }
 
     @Test
@@ -316,17 +321,17 @@ struct ContentLoaderTests {
 
         let containers = try await loader.load(
             CreatureTemplates.self,
-            sources: ["PHB"],
+            sources: ["TH"],
             editions: Self.editions,
             progress: progress(),
         )
         let secondContainers = try await loader.load(
             CreatureTemplates.self,
-            sources: ["PHB"],
+            sources: ["TH"],
             editions: Self.editions,
             progress: progress(),
         )
-        #expect(containers.first?.templates.map(\.name) == ["Drow"])
+        #expect(containers.first?.templates.map(\.name) == ["Damp Elf", "Mouldy Elf"])
         #expect(secondContainers == containers)
         #expect(StubURLProtocol.requests(for: url).count == 1)
     }
@@ -341,7 +346,7 @@ struct ContentLoaderTests {
         let error = try await #require(throws: ContentLoaderError.self) {
             try await loader.load(
                 CreatureTemplates.self,
-                sources: ["PHB"],
+                sources: ["TH"],
                 editions: Self.editions,
                 progress: progress(),
             )
@@ -360,7 +365,7 @@ struct ContentLoaderTests {
         let error = try await #require(throws: ContentLoaderError.self) {
             try await loader.load(
                 CreatureTemplates.self,
-                sources: ["PHB"],
+                sources: ["TH"],
                 editions: Self.editions,
                 progress: progress(),
             )
@@ -377,7 +382,7 @@ struct ContentLoaderTests {
         await #expect(throws: ContentLoaderError.self) {
             try await loader.load(
                 CreatureTemplates.self,
-                sources: ["PHB"],
+                sources: ["TH"],
                 editions: Self.editions,
                 progress: progress(),
             )
@@ -391,7 +396,7 @@ struct ContentLoaderTests {
         let manager = ProgressManager(totalCount: 1)
         _ = try await loader.load(
             CreatureTemplates.self,
-            sources: ["PHB"],
+            sources: ["TH"],
             editions: Self.editions,
             progress: manager.subprogress(assigningCount: 1),
         )
@@ -405,13 +410,13 @@ struct ContentLoaderTests {
         // The files of creatures come first, followed by those of their lore.
         let containers = try await loader.loadResolvingCopies(
             Bestiary.self,
-            sources: ["MM", "XMM"],
+            sources: ["MF", "XMF"],
             configuration: Bestiary.emptyConfiguration(editions: Self.editions),
             progress: progress(),
         )
         try #require(containers.count == 4)
-        #expect(containers[0].creatures.contains { $0.name == "Goblin" && $0.source == "MM" })
-        #expect(containers[1].creatures.contains { $0.name == "Goblin Warrior" && $0.source == "XMM" })
+        #expect(containers[0].creatures.contains { $0.name == "Goblin Bailiff" && $0.source == "MF" })
+        #expect(containers[1].creatures.contains { $0.name == "Goblin Bailiff" && $0.source == "XMF" })
     }
 
     @Test
@@ -419,14 +424,14 @@ struct ContentLoaderTests {
     ) async throws {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
 
-        // The goblin of the Monster Manual (2014) has been reprinted, so only its source could make it modern.
+        // The goblin of the Monster Manifest (2014) has been reprinted, so only its source could make it modern.
         let containers = try await loader.loadResolvingCopies(
             Bestiary.self,
-            sources: ["MM"],
-            configuration: Bestiary.emptyConfiguration(editions: ["MM": .modern]),
+            sources: ["MF"],
+            configuration: Bestiary.emptyConfiguration(editions: ["MF": .modern]),
             progress: progress(),
         )
-        let goblin = try #require(containers.first?.creatures.first { $0.name == "Goblin" })
+        let goblin = try #require(containers.first?.creatures.first { $0.name == "Goblin Bailiff" })
         #expect(goblin.edition == .modern)
     }
 
@@ -436,12 +441,12 @@ struct ContentLoaderTests {
 
         let containers = try await loader.loadResolvingCopies(
             Bestiary.self,
-            sources: ["XMM", "XPHB"],
+            sources: ["XMF", "XTH"],
             configuration: Bestiary.emptyConfiguration(editions: Self.editions),
             progress: progress(),
         )
         try #require(containers.count == 2)
-        #expect(containers[0].creatures.contains { $0.name == "Goblin Warrior" })
+        #expect(containers[0].creatures.contains { $0.name == "Goblin Bailiff" })
     }
 
     @Test
@@ -452,13 +457,13 @@ struct ContentLoaderTests {
         // The lore about creatures is in a file of its own for each source, found by an index of its own.
         let containers = try await loader.loadResolvingCopies(
             Bestiary.self,
-            sources: ["XMM"],
+            sources: ["XMF"],
             configuration: Bestiary.emptyConfiguration(editions: Self.editions),
             progress: progress(),
         )
         try #require(containers.count == 2)
-        #expect(containers[0].creatures.contains { $0.name == "Goblin Warrior" })
-        let fluff = try #require(containers[1].fluff.first { $0.name == "Goblin Warrior" })
+        #expect(containers[0].creatures.contains { $0.name == "Goblin Bailiff" })
+        let fluff = try #require(containers[1].fluff.first { $0.name == "Goblin Bailiff" })
         #expect(!fluff.entries.isEmpty)
     }
 
@@ -468,29 +473,29 @@ struct ContentLoaderTests {
 
         let containers = try await loader.loadResolvingCopies(
             Bestiary.self,
-            sources: ["$MP", "MM"],
+            sources: ["MF", "VVC"],
             configuration: configuration(loader: loader),
             progress: progress(),
         )
         try #require(containers.count == 3)
-        #expect(containers[0].creatures.map(\.name) == ["Marty"])
-        #expect(containers[1].creatures.contains { $0.name == "Mage" })
+        #expect(containers[0].creatures.contains { $0.name == "Conveyancer" })
+        #expect(containers[1].creatures.map(\.name) == ["Gary", "Beholden Debt Collector"])
     }
 
     @Test
     func `loadResolvingCopies(_:sources:configuration:progress:) takes parents from the configuration`() async throws {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
         var configuration = try await configuration(loader: loader)
-        try #require(Bestiary.previews["MM"]).addParents(to: &configuration)
+        try #require(Bestiary.previews["MF"]).addParents(to: &configuration)
 
         let containers = try await loader.loadResolvingCopies(
             Bestiary.self,
-            sources: ["$MP"],
+            sources: ["VVC"],
             configuration: configuration,
             progress: progress(),
         )
         try #require(containers.count == 1)
-        #expect(containers[0].creatures.map(\.name) == ["Marty"])
+        #expect(containers[0].creatures.map(\.name) == ["Gary", "Beholden Debt Collector"])
     }
 
     @Test
@@ -499,11 +504,11 @@ struct ContentLoaderTests {
         let json = """
         {
             "item": [
-                { "name": "Crystal", "source": "PHB" }
+                { "name": "Crystal Paperweight", "source": "TH" }
             ],
             "itemGroup": [
-                { "name": "Arcane Focus", "source": "PHB" },
-                { "name": "Fancy Focus", "source": "DMG", "_copy": { "name": "Arcane Focus", "source": "PHB" } }
+                { "name": "Arcane Filofax", "source": "TH" },
+                { "name": "Fancy Filofax", "source": "LG", "_copy": { "name": "Arcane Filofax", "source": "TH" } }
             ]
         }
         """
@@ -519,13 +524,13 @@ struct ContentLoaderTests {
 
         let containers = try await loader.loadResolvingCopies(
             Items.self,
-            sources: ["DMG"],
+            sources: ["LG"],
             configuration: Items.emptyConfiguration(editions: Self.editions),
             progress: progress(),
         )
         try #require(containers.count == 2)
-        #expect(containers[0].items.map(\.name) == ["Crystal"])
-        #expect(containers[0].groups.map(\.name) == ["Arcane Focus", "Fancy Focus"])
+        #expect(containers[0].items.map(\.name) == ["Crystal Paperweight"])
+        #expect(containers[0].groups.map(\.name) == ["Arcane Filofax", "Fancy Filofax"])
     }
 
     @Test
@@ -535,13 +540,13 @@ struct ContentLoaderTests {
         let error = try await #require(throws: ContentLoaderError.self) {
             try await loader.loadResolvingCopies(
                 Bestiary.self,
-                sources: ["$MP"],
+                sources: ["VVC"],
                 configuration: configuration(loader: loader),
                 progress: progress(),
             )
         }
-        #expect(error.path == "data/bestiary/bestiary-$mp.json")
-        #expect((error.underlyingError as? UnresolvedCopiesError)?.sources[.creature] == ["MM"])
+        #expect(error.path == "data/bestiary/bestiary-vvc.json")
+        #expect((error.underlyingError as? UnresolvedCopiesError)?.sources[.creature] == ["MF"])
     }
 
     @Test
@@ -551,12 +556,12 @@ struct ContentLoaderTests {
         let error = try await #require(throws: ContentLoaderError.self) {
             try await loader.loadResolvingCopies(
                 Bestiary.self,
-                sources: ["$MP", "MM"],
+                sources: ["MF", "VVC"],
                 configuration: Bestiary.emptyConfiguration(editions: Self.editions),
                 progress: progress(),
             )
         }
-        #expect(error.path == "data/bestiary/bestiary-$mp.json")
+        #expect(error.path == "data/bestiary/bestiary-vvc.json")
         #expect(error.underlyingError is UnresolvedCopiesError)
     }
 
@@ -567,7 +572,7 @@ struct ContentLoaderTests {
         let manager = ProgressManager(totalCount: 1)
         _ = try await loader.loadResolvingCopies(
             Bestiary.self,
-            sources: ["$MP", "MM"],
+            sources: ["MF", "VVC"],
             configuration: configuration(loader: loader),
             progress: manager.subprogress(assigningCount: 1),
         )
@@ -580,18 +585,18 @@ struct ContentLoaderTests {
 
         let metadata = try await loader.metadata(
             at: Bestiary.location,
-            sources: ["MM", "$MP"],
+            sources: ["MF", "VVC"],
             progress: progress(),
         )
-        #expect(metadata.keys.sorted() == ["$MP"])
-        #expect(metadata["$MP"]?.dependencies == [.creature: ["MM"]])
+        #expect(metadata.keys.sorted() == ["VVC"])
+        #expect(metadata["VVC"]?.dependencies == [.creature: ["MF"]])
     }
 
     @Test
     func `metadata(at:sources:progress:) leaves out a source that has no file`() async throws {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
 
-        let metadata = try await loader.metadata(at: Bestiary.location, sources: ["PHB"], progress: progress())
+        let metadata = try await loader.metadata(at: Bestiary.location, sources: ["TH"], progress: progress())
         #expect(metadata.isEmpty)
     }
 
@@ -601,7 +606,7 @@ struct ContentLoaderTests {
 
         let metadata = try await loader.metadata(
             at: CreatureTemplates.location,
-            sources: ["PHB"],
+            sources: ["TH"],
             progress: progress(),
         )
         #expect(metadata.isEmpty)
@@ -614,7 +619,7 @@ struct ContentLoaderTests {
         let manager = ProgressManager(totalCount: 1)
         _ = try await loader.metadata(
             at: Bestiary.location,
-            sources: ["MM", "$MP"],
+            sources: ["MF", "VVC"],
             progress: manager.subprogress(assigningCount: 1),
         )
         #expect(manager.fractionCompleted == 1)

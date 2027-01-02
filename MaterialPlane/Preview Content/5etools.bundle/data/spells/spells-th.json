@@ -1,0 +1,238 @@
+{
+	"spell": [
+		{
+			"name": "Compound Interest",
+			"source": "TH",
+			"page": 225,
+			"level": 2,
+			"school": "V",
+			"time": [
+				{
+					"number": 1,
+					"unit": "action"
+				}
+			],
+			"range": {
+				"type": "point",
+				"distance": {
+					"type": "feet",
+					"amount": 60
+				}
+			},
+			"components": {
+				"v": true,
+				"s": true
+			},
+			"duration": [
+				{
+					"type": "timed",
+					"duration": {
+						"type": "minute",
+						"amount": 1
+					},
+					"concentration": true
+				}
+			],
+			"entries": [
+				"A creature you can see within range must make a Wisdom saving throw. On a failed save, it takes {@damage 1d6} psychic damage at the start of each of its turns, and the damage increases by {@dice 1d6} each time, with the interest added daily."
+			],
+			"entriesHigherLevel": [
+				{
+					"type": "entries",
+					"name": "At Higher Levels",
+					"entries": [
+						"When you cast this spell using a spell slot of 3rd level or higher, the starting damage increases by {@dice 1d6} for each slot level above 2nd."
+					]
+				}
+			],
+			"damageInflict": [
+				"psychic"
+			],
+			"savingThrow": [
+				"wisdom"
+			]
+		},
+		{
+			"name": "Eviction Notice",
+			"source": "TH",
+			"page": 238,
+			"level": 3,
+			"school": "E",
+			"time": [
+				{
+					"number": 1,
+					"unit": "action"
+				}
+			],
+			"range": {
+				"type": "point",
+				"distance": {
+					"type": "feet",
+					"amount": 60
+				}
+			},
+			"components": {
+				"v": true,
+				"s": true,
+				"m": "a nail"
+			},
+			"duration": [
+				{
+					"type": "timed",
+					"duration": {
+						"type": "minute",
+						"amount": 1
+					},
+					"concentration": true
+				}
+			],
+			"entries": [
+				"A creature you can see within range must succeed on a Wisdom saving throw or become {@condition served|TH}. On each of its turns, the served creature must use all its movement to leave your premises by the safest available route. The spell ends if the creature is no longer on your premises."
+			],
+			"savingThrow": [
+				"wisdom"
+			],
+			"hasFluffImages": true
+		},
+		{
+			"name": "Find Tenant",
+			"source": "TH",
+			"page": 240,
+			"level": 1,
+			"school": "C",
+			"time": [
+				{
+					"number": 1,
+					"unit": "hour"
+				}
+			],
+			"range": {
+				"type": "point",
+				"distance": {
+					"type": "feet",
+					"amount": 10
+				}
+			},
+			"components": {
+				"v": true,
+				"s": true,
+				"m": {
+					"text": "10 gp worth of advertisements",
+					"cost": 1000
+				}
+			},
+			"duration": [
+				{
+					"type": "instant"
+				}
+			],
+			"entries": [
+				"You gain the service of a tenant, a spirit that takes the form of a Tiny creature of your choice and pays you 1 cp a week. The tenant can't attack, and complains about the damp."
+			],
+			"miscTags": [
+				"SMN"
+			]
+		},
+		{
+			"name": "Form of Self-Assessment",
+			"source": "TH",
+			"page": 242,
+			"level": 1,
+			"school": "D",
+			"time": [
+				{
+					"number": 1,
+					"unit": "action"
+				}
+			],
+			"range": {
+				"type": "special"
+			},
+			"components": {
+				"v": true,
+				"s": true
+			},
+			"duration": [
+				{
+					"type": "timed",
+					"duration": {
+						"type": "minute",
+						"amount": 10
+					}
+				}
+			],
+			"entries": [
+				"You learn to the copper what you owe and to whom. If you owe nothing, you learn what you would owe if the assessor were in a bad mood."
+			]
+		},
+		{
+			"name": "Mild Rebuke",
+			"source": "TH",
+			"page": 259,
+			"level": 0,
+			"school": "E",
+			"time": [
+				{
+					"number": 1,
+					"unit": "action"
+				}
+			],
+			"range": {
+				"type": "point",
+				"distance": {
+					"type": "feet",
+					"amount": 30
+				}
+			},
+			"components": {
+				"v": true
+			},
+			"duration": [
+				{
+					"type": "timed",
+					"duration": {
+						"type": "round",
+						"amount": 1
+					}
+				}
+			],
+			"entries": [
+				"You tut at one creature you can see within range. It must succeed on a Wisdom saving throw or have disadvantage on the next attack roll it makes before the end of its next turn."
+			],
+			"savingThrow": [
+				"wisdom"
+			]
+		},
+		{
+			"name": "Power Word Foreclose",
+			"source": "TH",
+			"page": 267,
+			"level": 9,
+			"school": "E",
+			"time": [
+				{
+					"number": 1,
+					"unit": "action"
+				}
+			],
+			"range": {
+				"type": "point",
+				"distance": {
+					"type": "feet",
+					"amount": 60
+				}
+			},
+			"components": {
+				"v": true
+			},
+			"duration": [
+				{
+					"type": "instant"
+				}
+			],
+			"entries": [
+				"You speak a word of power that takes one structure you can see within range from its owner. If the structure is mortgaged, you own it now, along with its owls."
+			]
+		}
+	]
+}

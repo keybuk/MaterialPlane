@@ -188,10 +188,10 @@ extension SourceCover {
 #Preview {
     SourceCover(
         source: Source(
-            name: "Monster Manual (2025)",
-            identifier: "XMM",
+            name: "Monster Manifest (2025)",
+            identifier: "XMF",
             kind: .book(.core),
-            counts: [.creature: 503, .item: 2],
+            counts: [.creature: 15],
         ),
         cover: nil,
         status: .available,
@@ -207,10 +207,10 @@ extension SourceCover {
 #Preview("Added") {
     SourceCover(
         source: Source(
-            name: "Monster Manual (2025)",
-            identifier: "XMM",
+            name: "Monster Manifest (2025)",
+            identifier: "XMF",
             kind: .book(.core),
-            counts: [.creature: 503, .item: 2],
+            counts: [.creature: 15],
         ),
         cover: nil,
         status: .added,
@@ -226,10 +226,10 @@ extension SourceCover {
 #Preview("Updatable") {
     SourceCover(
         source: Source(
-            name: "Monster Manual (2025)",
-            identifier: "XMM",
+            name: "Monster Manifest (2025)",
+            identifier: "XMF",
             kind: .book(.core),
-            counts: [.creature: 503, .item: 2],
+            counts: [.creature: 15],
         ),
         cover: nil,
         status: .updatable,
@@ -248,10 +248,10 @@ extension SourceCover {
 
     SourceCover(
         source: Source(
-            name: "Monster Manual (2025)",
-            identifier: "XMM",
+            name: "Monster Manifest (2025)",
+            identifier: "XMF",
             kind: .book(.core),
-            counts: [.creature: 503, .item: 2],
+            counts: [.creature: 15],
         ),
         cover: nil,
         status: .importing(progress),

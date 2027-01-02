@@ -1,0 +1,51 @@
+{
+	"individual": [
+		{
+			"name": "Challenge 0-4",
+			"source": "LG",
+			"page": 136,
+			"crMin": 0,
+			"crMax": 4,
+			"table": [
+				{
+					"min": 1,
+					"max": 50,
+					"coins": {
+						"cp": "5d6"
+					}
+				},
+				{
+					"min": 51,
+					"max": 90,
+					"coins": {
+						"sp": "4d6"
+					}
+				},
+				{
+					"min": 91,
+					"max": 100,
+					"coins": {
+						"gp": "2d6"
+					}
+				}
+			]
+		}
+	],
+	"hoard": [],
+	"dragon": [],
+	"gems": [
+		{
+			"name": "10 gp Gemstones",
+			"source": "LG",
+			"page": 134,
+			"type": 10,
+			"table": [
+				"Polished doorknob",
+				"Lost button (opaque, slightly fluffy)"
+			]
+		}
+	],
+	"artObjects": [],
+	"magicItems": [],
+	"dragonMundaneItems": []
+}

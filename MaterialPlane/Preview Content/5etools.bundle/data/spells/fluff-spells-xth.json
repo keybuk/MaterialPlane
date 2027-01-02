@@ -1,0 +1,39 @@
+{
+	"spellFluff": [
+		{
+			"name": "Eviction Notice",
+			"source": "XTH",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XTH/Eviction Notice.webp"
+					},
+					"title": "An eviction notice, nailed to a door",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Tax Shelter",
+			"source": "XTH",
+			"entries": [
+				"Tax shelters were first built by wizards, and are still mostly used by them."
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "spells/XTH/Tax Shelter.webp"
+					},
+					"title": "A tax shelter in a storm",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		}
+	]
+}

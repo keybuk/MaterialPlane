@@ -1,0 +1,65 @@
+{
+	"_meta": {
+		"internalCopies": [
+			"deck"
+		]
+	},
+	"deck": [
+		{
+			"name": "Deck of Many Bills",
+			"source": "LG",
+			"page": 162,
+			"cards": [
+				"Electricity|Deck of Many Bills|LG",
+				"Water|Deck of Many Bills|LG",
+				"Council Tax|Deck of Many Bills|LG"
+			],
+			"entries": [
+				"This deck holds three cards, each a bill. Whoever draws one pays it."
+			]
+		},
+		{
+			"name": "Deck of Many Bills (Final Demand)",
+			"source": "LG",
+			"page": 163,
+			"_copy": {
+				"name": "Deck of Many Bills",
+				"source": "LG",
+				"_mod": {
+					"entries": {
+						"mode": "appendArr",
+						"items": [
+							"Every card in this deck is in red."
+						]
+					}
+				}
+			}
+		}
+	],
+	"card": [
+		{
+			"name": "Council Tax",
+			"source": "LG",
+			"set": "Deck of Many Bills",
+			"entries": [
+				"You owe {@dice 1d100} gp to the nearest {@creature lich assessor|MF}."
+			]
+		},
+		{
+			"name": "Electricity",
+			"source": "LG",
+			"set": "Deck of Many Bills",
+			"entries": [
+				"A {@creature goblin bailiff|MF} arrives with the bill."
+			]
+		},
+		{
+			"name": "Water",
+			"source": "LG",
+			"set": "Deck of Many Bills",
+			"entries": [
+				"Everything you own is now slightly damp."
+			]
+		}
+	]
+}

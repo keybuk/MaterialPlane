@@ -1,0 +1,157 @@
+{
+	"baseitem": [
+		{
+			"name": "Rolled Newspaper",
+			"source": "TH",
+			"page": 149,
+			"type": "M",
+			"rarity": "none",
+			"weight": 1,
+			"value": 1,
+			"weaponCategory": "simple",
+			"property": [
+				"L"
+			],
+			"dmg1": "1d4",
+			"dmgType": "B",
+			"weapon": true
+		},
+		{
+			"name": "Rolled Newspaper",
+			"source": "XTH",
+			"page": 215,
+			"edition": "one",
+			"type": "M|XTH",
+			"rarity": "none",
+			"weight": 1,
+			"value": 1,
+			"weaponCategory": "simple",
+			"property": [
+				"L|XTH"
+			],
+			"mastery": [
+				"Nag|XTH"
+			],
+			"dmg1": "1d6",
+			"dmgType": "B",
+			"weapon": true
+		},
+		{
+			"name": "Tape Measure",
+			"source": "TH",
+			"page": 153,
+			"type": "G",
+			"rarity": "none",
+			"weight": 0.5,
+			"value": 20
+		},
+		{
+			"name": "Tape Measure",
+			"source": "XTH",
+			"page": 228,
+			"edition": "one",
+			"type": "G|XTH",
+			"rarity": "none",
+			"weight": 0.5,
+			"value": 20
+		}
+	],
+	"itemProperty": [
+		{
+			"abbreviation": "L",
+			"source": "TH",
+			"page": 147,
+			"entries": [
+				{
+					"type": "entries",
+					"name": "Light",
+					"entries": [
+						"A light weapon is small and easy to handle, like most newspapers."
+					]
+				}
+			]
+		},
+		{
+			"abbreviation": "L",
+			"source": "XTH",
+			"page": 214,
+			"template": "{{prop_name}}",
+			"entries": [
+				{
+					"type": "entries",
+					"name": "Light",
+					"entries": [
+						"A Light weapon is small, and easy to roll up."
+					]
+				}
+			]
+		}
+	],
+	"itemType": [
+		{
+			"name": "Adventuring Gear",
+			"abbreviation": "G",
+			"source": "TH",
+			"page": 148,
+			"entries": [
+				"Adventuring gear includes everything a letting agent needs on a viewing."
+			]
+		},
+		{
+			"name": "Adventuring Gear",
+			"abbreviation": "G",
+			"source": "XTH",
+			"page": 222,
+			"entries": [
+				"Adventuring gear includes everything a letting agent needs on a viewing."
+			]
+		},
+		{
+			"name": "Melee Weapon",
+			"abbreviation": "M",
+			"source": "TH",
+			"page": 146,
+			"entries": [
+				"A melee weapon is used to attack a target within reach."
+			]
+		},
+		{
+			"name": "Melee Weapon",
+			"abbreviation": "M",
+			"source": "XTH",
+			"page": 213,
+			"entries": [
+				"A Melee weapon is used to attack a target within 5 feet, or within reach."
+			]
+		}
+	],
+	"itemTypeAdditionalEntries": [
+		{
+			"name": "Measuring Gear",
+			"source": "XTH",
+			"appliesTo": "G|XTH",
+			"entries": [
+				"Proficiency with measuring gear lets you add your proficiency bonus to checks to value a property."
+			]
+		}
+	],
+	"itemEntry": [
+		{
+			"name": "Overdue Item",
+			"source": "LG",
+			"entriesTemplate": [
+				"This {{item.name}} is overdue, and everyone can tell."
+			]
+		}
+	],
+	"itemMastery": [
+		{
+			"name": "Nag",
+			"source": "XTH",
+			"page": 214,
+			"entries": [
+				"If you hit a creature with this weapon, it has {@variantrule Disadvantage|XTH} on the next Wisdom saving throw it makes before the start of your next turn."
+			]
+		}
+	]
+}

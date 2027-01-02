@@ -1,0 +1,24 @@
+{
+	"bookData": [
+		{
+			"id": "XTH",
+			"source": "XTH",
+			"data": [
+				{
+					"type": "section",
+					"name": "Moving In",
+					"entries": [
+						"This revised handbook explains how to rent, sublet and, with luck, buy."
+					]
+				},
+				{
+					"type": "section",
+					"name": "Spells",
+					"entries": [
+						"Spells are listed by name, and by how much they cost to cast."
+					]
+				}
+			]
+		}
+	]
+}

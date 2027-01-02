@@ -17,9 +17,9 @@ struct EntityIndexTests {
     static func book() throws -> Book {
         let published = DateComponents(calendar: Calendar(identifier: .iso8601), year: 2025, month: 2, day: 18)
         return try Book(
-            name: "Monster Manual (2025)",
-            id: "XMM",
-            source: "XMM",
+            name: "Monster Manifest (2025)",
+            id: "XMF",
+            source: "XMF",
             group: .core,
             published: #require(published.date),
         )
@@ -27,12 +27,12 @@ struct EntityIndexTests {
 
     @Test
     func `init copies the keys of the content`() throws {
-        let creature = Creature.preview("Goblin Warrior", source: "XMM")
+        let creature = Creature.preview("Goblin Bailiff", source: "XMF")
 
         let entityIndex = try EntityIndex(creature, entity: .creature)
         #expect(entityIndex.entity == .creature)
-        #expect(entityIndex.name == "Goblin Warrior")
-        #expect(entityIndex.source == "XMM")
+        #expect(entityIndex.name == "Goblin Bailiff")
+        #expect(entityIndex.source == "XMF")
         #expect(entityIndex.edition == creature.edition)
     }
 
@@ -42,14 +42,14 @@ struct EntityIndexTests {
 
         let entityIndex = try EntityIndex(book, entity: .book)
         #expect(entityIndex.entity == .book)
-        #expect(entityIndex.name == "Monster Manual (2025)")
-        #expect(entityIndex.source == "XMM")
+        #expect(entityIndex.name == "Monster Manifest (2025)")
+        #expect(entityIndex.source == "XMF")
         #expect(entityIndex.edition == book.edition)
     }
 
     @Test
     func `content(as:) is the content it was created for`() throws {
-        let creature = Creature.preview("Goblin Warrior", source: "XMM")
+        let creature = Creature.preview("Goblin Bailiff", source: "XMF")
 
         let entityIndex = try EntityIndex(creature, entity: .creature)
         #expect(try entityIndex.content(as: Creature.self) == creature)
@@ -60,12 +60,12 @@ struct EntityIndexTests {
         let book = try Self.book()
 
         let entityIndex = try EntityIndex(book, entity: .book)
-        #expect(try entityIndex.content(as: Book.self).id == "XMM")
+        #expect(try entityIndex.content(as: Book.self).id == "XMF")
     }
 
     @Test
     func `content(as:) throws for content of another type`() throws {
-        let creature = Creature.preview("Goblin Warrior", source: "XMM")
+        let creature = Creature.preview("Goblin Bailiff", source: "XMF")
 
         let entityIndex = try EntityIndex(creature, entity: .creature)
         #expect(throws: DecodingError.self) {

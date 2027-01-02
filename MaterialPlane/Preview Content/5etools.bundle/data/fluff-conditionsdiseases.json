@@ -1,0 +1,20 @@
+{
+	"conditionFluff": [
+		{
+			"name": "Served",
+			"source": "TH",
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "conditionsdiseases/TH/served.webp"
+					},
+					"title": "Served",
+					"width": 250,
+					"height": 250
+				}
+			]
+		}
+	]
+}

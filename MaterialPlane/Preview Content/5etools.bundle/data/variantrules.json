@@ -1,0 +1,40 @@
+{
+	"variantrule": [
+		{
+			"name": "Property Damage",
+			"source": "LG",
+			"page": 246,
+			"ruleType": "O",
+			"entries": [
+				"Whenever an adventure damages a building, the owner may send an invoice. Roll {@dice 1d100} gold pieces for each room involved."
+			]
+		},
+		{
+			"name": "Rent Day",
+			"source": "TH",
+			"page": 187,
+			"ruleType": "C",
+			"entries": [
+				"Every character pays rent on the first day of each month. A character who can't pay gains the {@condition served|TH} condition."
+			]
+		},
+		{
+			"name": "Rent Day",
+			"source": "XTH",
+			"page": 374,
+			"ruleType": "C",
+			"entries": [
+				"Rent is due on the first day of each month. A creature that doesn't pay has the {@condition Served|XTH} condition until it does."
+			]
+		},
+		{
+			"name": "Tax Year",
+			"source": "XTH",
+			"page": 377,
+			"ruleType": "C",
+			"entries": [
+				"The tax year ends on the day the {@creature Taxrasque|XMF} wakes. Each creature then pays a tenth of its treasure, or has the {@condition Audited|XTH} condition."
+			]
+		}
+	]
+}

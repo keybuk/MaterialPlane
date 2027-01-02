@@ -1,0 +1,74 @@
+{
+	"adventureData": [
+		{
+			"id": "CoSt",
+			"source": "CoSt",
+			"data": [
+				{
+					"type": "section",
+					"name": "Introduction",
+					"entries": [
+						"Baron Strata owns every building in the valley, and has never fixed a single one. The characters are letting agents, sent to collect the valley's taxes before the {@creature taxrasque|MF} does."
+					]
+				},
+				{
+					"type": "section",
+					"name": "The Tax Office",
+					"entries": [
+						"The tax office stands on the ground floor of a rented tower. The {@creature lich assessor|MF} works here, with goblin bailiffs to serve its notices.",
+						{
+							"type": "image",
+							"href": {
+								"type": "internal",
+								"path": "adventure/CoSt/tax-office.webp"
+							},
+							"title": "Map 1.1: The Tax Office",
+							"imageType": "map",
+							"id": "000",
+							"grid": {
+								"type": "square",
+								"size": 50
+							},
+							"width": 1600,
+							"height": 900
+						},
+						{
+							"type": "gallery",
+							"images": [
+								{
+									"type": "image",
+									"href": {
+										"type": "internal",
+										"path": "adventure/CoSt/tax-office-player.webp"
+									},
+									"title": "Player Version",
+									"imageType": "mapPlayer",
+									"mapParent": {
+										"id": "000"
+									},
+									"width": 1600,
+									"height": 900
+								},
+								{
+									"type": "image",
+									"href": {
+										"type": "internal",
+										"path": "adventure/CoSt/baron-strata.webp"
+									},
+									"title": "Baron Strata, who is not a map"
+								}
+							]
+						},
+						{
+							"type": "entries",
+							"name": "Areas of the Tax Office",
+							"entries": [
+								"The counter, the waiting bench and the filing cabinets fill the office. The vault is always locked, and the courtyard well is always full of receipts."
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

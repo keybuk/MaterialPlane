@@ -1,0 +1,24 @@
+{
+	"bookData": [
+		{
+			"id": "XLG",
+			"source": "XLG",
+			"data": [
+				{
+					"type": "section",
+					"name": "Managing Property",
+					"entries": [
+						"Running a game is like running a building: everyone complains about the heating."
+					]
+				},
+				{
+					"type": "section",
+					"name": "Treasure",
+					"entries": [
+						"Magic items are rare, and taxable."
+					]
+				}
+			]
+		}
+	]
+}

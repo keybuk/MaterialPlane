@@ -1,0 +1,20 @@
+{
+	"sense": [
+		{
+			"name": "Rentsense",
+			"source": "TH",
+			"page": 183,
+			"entries": [
+				"A creature with rentsense knows to the copper what any property within range is worth."
+			]
+		},
+		{
+			"name": "Rentsense",
+			"source": "XTH",
+			"page": 375,
+			"entries": [
+				"If you have Rentsense, you know what any property within a specific range is worth, and what it would let for."
+			]
+		}
+	]
+}

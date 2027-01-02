@@ -94,8 +94,8 @@ struct ImportBatchRow: View {
         ImportBatchRow(
             batch: ImportProgress.Batch(
                 id: UUID(),
-                manifest: Manifest(sources: ["XPHB", "XMM"]),
-                names: ["Player's Handbook (2024)", "Monster Manual (2025)"],
+                manifest: Manifest(sources: ["XTH", "XMF"]),
+                names: ["Tenant's Handbook (2024)", "Monster Manifest (2025)"],
                 origin: .site(url),
                 progress: progress,
                 task: Task {},
@@ -112,10 +112,10 @@ struct ImportBatchRow: View {
     if let url = URL(string: "http://127.0.0.1:9") {
         ImportBatchRow(
             batch: ImportProgress.Batch(
-                error: ImporterError.unlisted("XMM"),
+                error: ImporterError.unlisted("XMF"),
                 id: UUID(),
-                manifest: Manifest(sources: ["XMM"]),
-                names: ["Monster Manual (2025)"],
+                manifest: Manifest(sources: ["XMF"]),
+                names: ["Monster Manifest (2025)"],
                 origin: .site(url),
                 progress: ProgressManager(totalCount: 1),
                 task: Task {},

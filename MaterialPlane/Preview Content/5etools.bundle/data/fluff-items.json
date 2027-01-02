@@ -1,0 +1,35 @@
+{
+	"_meta": {
+		"internalCopies": [
+			"itemFluff"
+		]
+	},
+	"itemFluff": [
+		{
+			"name": "Bag of Holding Deposit",
+			"source": "LG",
+			"entries": [
+				"No bag of holding deposit has ever been returned in full."
+			],
+			"images": [
+				{
+					"type": "image",
+					"href": {
+						"type": "internal",
+						"path": "items/LG/Bag of Holding Deposit.webp"
+					},
+					"title": "A bag of holding deposit",
+					"width": 1000,
+					"height": 1000
+				}
+			]
+		},
+		{
+			"name": "Bag of Holding Deposit",
+			"source": "XLG",
+			"entries": [
+				"A bag of holding deposit is returned at the end of a tenancy, in theory."
+			]
+		}
+	]
+}

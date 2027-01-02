@@ -1,0 +1,24 @@
+{
+	"bookData": [
+		{
+			"id": "VVC",
+			"source": "VVC",
+			"data": [
+				{
+					"type": "section",
+					"name": "Complaint Lore",
+					"entries": [
+						"The Department of Vague Complaints has received many complaints, and filed all of them."
+					]
+				},
+				{
+					"type": "section",
+					"name": "Bestiary",
+					"entries": [
+						"These creatures were each the subject of at least one strongly worded letter."
+					]
+				}
+			]
+		}
+	]
+}

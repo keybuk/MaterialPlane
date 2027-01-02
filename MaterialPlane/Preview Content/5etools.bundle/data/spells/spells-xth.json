@@ -1,0 +1,238 @@
+{
+	"spell": [
+		{
+			"name": "Compound Interest",
+			"source": "XTH",
+			"page": 252,
+			"level": 2,
+			"school": "V",
+			"time": [
+				{
+					"number": 1,
+					"unit": "action"
+				}
+			],
+			"range": {
+				"type": "point",
+				"distance": {
+					"type": "feet",
+					"amount": 60
+				}
+			},
+			"components": {
+				"v": true,
+				"s": true
+			},
+			"duration": [
+				{
+					"type": "timed",
+					"duration": {
+						"type": "minute",
+						"amount": 1
+					},
+					"concentration": true
+				}
+			],
+			"entries": [
+				"One creature you can see within range makes a Wisdom saving throw. On a failed save, it takes {@damage 1d6} Psychic damage at the start of each of its turns, and the damage increases by {@dice 1d6} each time, compounding."
+			],
+			"entriesHigherLevel": [
+				{
+					"type": "entries",
+					"name": "Using a Higher-Level Spell Slot",
+					"entries": [
+						"The starting damage increases by {@dice 1d6} for each spell slot level above 2."
+					]
+				}
+			],
+			"damageInflict": [
+				"psychic"
+			],
+			"savingThrow": [
+				"wisdom"
+			]
+		},
+		{
+			"name": "Eviction Notice",
+			"source": "XTH",
+			"page": 268,
+			"level": 3,
+			"school": "E",
+			"time": [
+				{
+					"number": 1,
+					"unit": "action"
+				}
+			],
+			"range": {
+				"type": "point",
+				"distance": {
+					"type": "feet",
+					"amount": 60
+				}
+			},
+			"components": {
+				"v": true,
+				"s": true,
+				"m": "a nail"
+			},
+			"duration": [
+				{
+					"type": "timed",
+					"duration": {
+						"type": "minute",
+						"amount": 1
+					},
+					"concentration": true
+				}
+			],
+			"entries": [
+				"One creature you can see within range makes a Wisdom saving throw. On a failed save, it has the {@condition Served|XTH} condition for the duration, and must use its movement on each of its turns to leave your premises."
+			],
+			"savingThrow": [
+				"wisdom"
+			],
+			"hasFluff": true,
+			"hasFluffImages": true
+		},
+		{
+			"name": "Form of Self-Assessment",
+			"source": "XTH",
+			"page": 275,
+			"level": 1,
+			"school": "D",
+			"time": [
+				{
+					"number": 1,
+					"unit": "action"
+				}
+			],
+			"range": {
+				"type": "special"
+			},
+			"components": {
+				"v": true,
+				"s": true
+			},
+			"duration": [
+				{
+					"type": "timed",
+					"duration": {
+						"type": "minute",
+						"amount": 10
+					}
+				}
+			],
+			"entries": [
+				"You learn exactly what you owe, to whom, and by when. You can't be {@condition Audited|XTH} for the duration."
+			]
+		},
+		{
+			"name": "Mild Rebuke",
+			"source": "XTH",
+			"page": 296,
+			"level": 0,
+			"school": "E",
+			"time": [
+				{
+					"number": 1,
+					"unit": "action"
+				}
+			],
+			"range": {
+				"type": "point",
+				"distance": {
+					"type": "feet",
+					"amount": 30
+				}
+			},
+			"components": {
+				"v": true
+			},
+			"duration": [
+				{
+					"type": "timed",
+					"duration": {
+						"type": "round",
+						"amount": 1
+					}
+				}
+			],
+			"entries": [
+				"You tut at one creature you can see within range. It makes a Wisdom saving throw. On a failed save, it has {@variantrule Disadvantage|XTH} on the next attack roll it makes before the end of its next turn."
+			],
+			"savingThrow": [
+				"wisdom"
+			]
+		},
+		{
+			"name": "Power Word Foreclose",
+			"source": "XTH",
+			"page": 306,
+			"level": 9,
+			"school": "E",
+			"time": [
+				{
+					"number": 1,
+					"unit": "action"
+				}
+			],
+			"range": {
+				"type": "point",
+				"distance": {
+					"type": "feet",
+					"amount": 60
+				}
+			},
+			"components": {
+				"v": true
+			},
+			"duration": [
+				{
+					"type": "instant"
+				}
+			],
+			"entries": [
+				"You speak a word of power that takes one structure you can see within range from its owner, with the owls."
+			]
+		},
+		{
+			"name": "Tax Shelter",
+			"source": "XTH",
+			"page": 331,
+			"level": 3,
+			"school": "A",
+			"time": [
+				{
+					"number": 1,
+					"unit": "minute"
+				}
+			],
+			"range": {
+				"type": "point",
+				"distance": {
+					"type": "self"
+				}
+			},
+			"components": {
+				"v": true,
+				"s": true,
+				"m": "a receipt"
+			},
+			"duration": [
+				{
+					"type": "timed",
+					"duration": {
+						"type": "hour",
+						"amount": 8
+					}
+				}
+			],
+			"entries": [
+				"A 10-foot dome of shimmering receipts appears around you. Nothing inside it can be taxed for the duration, and creatures inside it can't have the {@condition Audited|XTH} condition."
+			],
+			"hasFluff": true,
+			"hasFluffImages": true
+		}
+	]
+}

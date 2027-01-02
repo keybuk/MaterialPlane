@@ -50,7 +50,7 @@ struct ImportBar: View {
            configurations: ModelConfiguration(isStoredInMemoryOnly: true),
        )
     {
-        let source = Source(name: "Monster Manual (2025)", identifier: "XMM", kind: .book(.core))
+        let source = Source(name: "Monster Manifest (2025)", identifier: "XMF", kind: .book(.core))
 
         Color.clear
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -61,7 +61,7 @@ struct ImportBar: View {
             .task {
                 let librarian = await Librarian.detached(modelContainer: modelContainer)
                 let catalog = Catalog(origin: .site(url), sources: [source])
-                importProgress.run(Manifest(sources: ["XMM"]), with: Importer(catalog: catalog, librarian: librarian))
+                importProgress.run(Manifest(sources: ["XMF"]), with: Importer(catalog: catalog, librarian: librarian))
             }
     }
 }

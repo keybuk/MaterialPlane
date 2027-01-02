@@ -47,6 +47,6 @@ struct CreatureRow: View {
 }
 
 #Preview {
-    CreatureRow(creature: Creature.preview("Adult Red Dragon", source: "XMM"))
+    CreatureRow(creature: Creature.preview("Adult Red Tape Dragon", source: "XMF"))
         .padding()
 }

@@ -1,0 +1,40 @@
+{
+	"skill": [
+		{
+			"name": "Bookkeeping",
+			"source": "TH",
+			"page": 177,
+			"ability": "int",
+			"entries": [
+				"Your Intelligence (Bookkeeping) check measures your ability to keep accounts that balance."
+			]
+		},
+		{
+			"name": "Bookkeeping",
+			"source": "XTH",
+			"page": 14,
+			"ability": "int",
+			"entries": [
+				"Make the numbers add up, or look as if they do."
+			]
+		},
+		{
+			"name": "Haggling",
+			"source": "TH",
+			"page": 179,
+			"ability": "cha",
+			"entries": [
+				"Your Charisma (Haggling) check measures how well you talk a price down."
+			]
+		},
+		{
+			"name": "Haggling",
+			"source": "XTH",
+			"page": 14,
+			"ability": "cha",
+			"entries": [
+				"Talk a price down, or an offer up."
+			]
+		}
+	]
+}

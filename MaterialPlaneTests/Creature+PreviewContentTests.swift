@@ -24,8 +24,8 @@ struct CreaturePreviewContentTests {
     }
 
     @Test(arguments: [
-        ("Adult Red Dragon", "XMM", Edition.modern),
-        ("Adult Red Dragon", "MM", Edition.legacy),
+        ("Adult Red Tape Dragon", "XMF", Edition.modern),
+        ("Adult Red Tape Dragon", "MF", Edition.legacy),
     ])
     func `preview looks up by name and source`(name: String, source: String, edition: Edition) {
         let creature = Creature.preview(name, source: source)

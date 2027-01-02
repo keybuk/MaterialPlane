@@ -1,0 +1,99 @@
+{
+	"condition": [
+		{
+			"name": "Audited",
+			"source": "TH",
+			"page": 290,
+			"entries": [
+				{
+					"type": "list",
+					"items": [
+						"An audited creature can't spend money.",
+						"An audited creature has disadvantage on Charisma ({@skill Haggling|TH}) checks."
+					]
+				}
+			]
+		},
+		{
+			"name": "Audited",
+			"source": "XTH",
+			"page": 361,
+			"entries": [
+				"While you have the Audited condition, you experience the following effects.",
+				{
+					"type": "entries",
+					"entries": [
+						{
+							"type": "entries",
+							"name": "Frozen Accounts",
+							"entries": [
+								"You can't spend money or trade."
+							]
+						},
+						{
+							"type": "entries",
+							"name": "Under Scrutiny",
+							"entries": [
+								"You have {@variantrule Disadvantage|XTH} on Charisma checks."
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Served",
+			"source": "TH",
+			"page": 292,
+			"entries": [
+				{
+					"type": "list",
+					"items": [
+						"A served creature knows that it must leave.",
+						"A served creature can't take reactions while on the premises it was served for."
+					]
+				}
+			]
+		},
+		{
+			"name": "Served",
+			"source": "XTH",
+			"page": 370,
+			"entries": [
+				"While you have the Served condition, you experience the following effects.",
+				{
+					"type": "entries",
+					"entries": [
+						{
+							"type": "entries",
+							"name": "Notice Given",
+							"entries": [
+								"You can't take Reactions while on the premises you were served for."
+							]
+						}
+					]
+				}
+			]
+		}
+	],
+	"disease": [
+		{
+			"name": "Rising Damp",
+			"source": "LG",
+			"page": 257,
+			"entries": [
+				"A creature that sleeps in a damp room must succeed on a {@dc 11} Constitution saving throw or contract rising damp. Its speed drops by 5 feet, and it smells faintly of mushrooms."
+			]
+		}
+	],
+	"status": [
+		{
+			"name": "Behind on Rent",
+			"source": "XTH",
+			"page": 362,
+			"entries": [
+				"A creature is Behind on Rent while it owes more than a month's rent."
+			]
+		}
+	]
+}
