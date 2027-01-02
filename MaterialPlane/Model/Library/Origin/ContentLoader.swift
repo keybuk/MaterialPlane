@@ -279,11 +279,7 @@ actor ContentLoader {
     ) async throws -> [Container] {
         // The number of files isn't known until they have been found, which counts as one more.
         let manager = progress.start(totalCount: nil)
-        let paths = try await paths(
-            of: Container.location,
-            sources: sources,
-            progress: manager.subprogress(assigningCount: 1),
-        )
+        let paths = try await paths(of: type, sources: sources, progress: manager.subprogress(assigningCount: 1))
         manager.setCounts { _, total in total = paths.count + 1 }
 
         // Start decoding every file before waiting for any, so that they are decoded at the same time.
@@ -322,11 +318,7 @@ actor ContentLoader {
     ) async throws -> [Container] {
         // The number of files isn't known until they have been found, which counts as one more.
         let manager = progress.start(totalCount: nil)
-        let paths = try await paths(
-            of: Container.location,
-            sources: sources,
-            progress: manager.subprogress(assigningCount: 1),
-        )
+        let paths = try await paths(of: type, sources: sources, progress: manager.subprogress(assigningCount: 1))
         manager.setCounts { _, total in total = paths.count + 1 }
 
         // Start decoding every file before waiting for any, so that they are decoded at the same time.
@@ -376,11 +368,7 @@ actor ContentLoader {
     ) async throws -> [Container] {
         // The number of files isn't known until they have been found, which counts as one more.
         let manager = progress.start(totalCount: nil)
-        let paths = try await paths(
-            of: Container.location,
-            sources: sources,
-            progress: manager.subprogress(assigningCount: 1),
-        )
+        let paths = try await paths(of: type, sources: sources, progress: manager.subprogress(assigningCount: 1))
         manager.setCounts { _, total in total = paths.count + 1 }
 
         var pending: [String: URL] = [:]
@@ -480,6 +468,41 @@ actor ContentLoader {
         }
 
         return metadata
+    }
+
+    /// Returns the paths of the files of a container.
+    ///
+    /// Some of the collections of a container are in files of their own, such as the lore about creatures, and each
+    /// of those files decodes to the container too.
+    /// - Parameters:
+    ///   - type: Type of the container.
+    ///   - sources: Identifiers of the sources whose files are wanted.
+    ///   - progress: Progress of finding the files.
+    /// - Returns: Paths from the root of the origin, those of each place the collections are found in turn, in the
+    ///   order of the source identifiers. A source that has no file is left out.
+    /// - Throws: ``ContentLoaderError`` if an index of the files can't be fetched, read or decoded.
+    private func paths<Container: ContentContainer>(
+        of _: Container.Type,
+        sources: Set<String>,
+        progress: consuming Subprogress,
+    ) async throws -> [String] {
+        let locations = Container.collections.map(\.location).reduce(into: [ContentLocation]()) { locations, location in
+            if !locations.contains(location) {
+                locations.append(location)
+            }
+        }
+
+        let manager = progress.start(totalCount: locations.count)
+        var paths: [String] = []
+        for location in locations {
+            try await paths.append(contentsOf: self.paths(
+                of: location,
+                sources: sources,
+                progress: manager.subprogress(assigningCount: 1),
+            ))
+        }
+
+        return paths
     }
 
     /// Returns the paths of the files holding one kind of content.

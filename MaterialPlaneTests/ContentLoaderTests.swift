@@ -290,6 +290,25 @@ struct ContentLoaderTests {
     }
 
     @Test
+    func `load(_:sources:editions:progress:) returns the files of every collection`() async throws {
+        let folderURL = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+        try ImporterTests.writeData(to: folderURL)
+        let loader = ContentLoader(origin: .folder(folderURL), cache: cache)
+
+        // The lore about conditions is in a file of its own, which decodes to the container too.
+        let containers = try await loader.load(
+            ConditionsAndDiseases.self,
+            sources: ["XMM"],
+            editions: Self.editions,
+            progress: progress(),
+        )
+        try #require(containers.count == 2)
+        #expect(containers[0].conditionFluff.isEmpty)
+        #expect(containers[1].conditionFluff.map(\.name) == ["Blinded"])
+    }
+
+    @Test
     func `load(_:sources:editions:progress:) fetches the files of a site once`() async throws {
         let siteURL = try #require(URL(string: "https://\(UUID().uuidString).example"))
         let url = try stub("data/bestiary/template.json", of: siteURL)
@@ -425,6 +444,26 @@ struct ContentLoaderTests {
     }
 
     @Test
+    func `loadResolvingCopies(_:sources:configuration:progress:) returns the files of every collection`(
+    ) async throws {
+        let folderURL = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+        try ImporterTests.writeData(to: folderURL)
+        let loader = ContentLoader(origin: .folder(folderURL), cache: cache)
+
+        // The lore about creatures is in a file of its own for each source, found by an index of its own.
+        let containers = try await loader.loadResolvingCopies(
+            Bestiary.self,
+            sources: ["XMM"],
+            configuration: Bestiary.emptyConfiguration(editions: Self.editions),
+            progress: progress(),
+        )
+        try #require(containers.count == 2)
+        #expect(containers[0].creatures.contains { $0.name == "Goblin Warrior" })
+        #expect(containers[1].fluff.map(\.name) == ["Goblin Warrior"])
+    }
+
+    @Test
     func `loadResolvingCopies(_:sources:configuration:progress:) takes parents from another file`() async throws {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
 
@@ -473,6 +512,10 @@ struct ContentLoaderTests {
             siteURL.appending(path: "data/items.json", directoryHint: .notDirectory),
             .init(body: Data(json.utf8)),
         )
+        StubURLProtocol.stub(
+            siteURL.appending(path: "data/fluff-items.json", directoryHint: .notDirectory),
+            .init(body: Data(#"{"itemFluff": []}"#.utf8)),
+        )
         let loader = ContentLoader(origin: .site(siteURL), cache: cache)
 
         let containers = try await loader.loadResolvingCopies(
@@ -481,7 +524,7 @@ struct ContentLoaderTests {
             configuration: Items.emptyConfiguration(editions: Self.editions),
             progress: progress(),
         )
-        try #require(containers.count == 1)
+        try #require(containers.count == 2)
         #expect(containers[0].items.map(\.name) == ["Crystal"])
         #expect(containers[0].groups.map(\.name) == ["Arcane Focus", "Fancy Focus"])
     }

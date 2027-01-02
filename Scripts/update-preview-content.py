@@ -10,6 +10,7 @@ https://github.com/5etools-mirror-3/5etools-src.
 Every creature already in the preview subset is refreshed from <5etools-src>,
 and any creatures given as SOURCE:Name (e.g. "XMM:Adult Red Dragon") are added.
 The bestiary index is rewritten to list only the sources present in the subset.
+The lore about creatures isn't part of the subset, so its index lists no files.
 
 Creatures are copied verbatim, so the subset parses exactly as real 5etools data
 does. A creature that uses "_copy" brings the creature it copies into the
@@ -109,6 +110,7 @@ def main(argv):
         print(f"{source}: {len(names)} creatures")
 
     save(preview_index_path, preview_index)
+    save(PREVIEW_DATA / BESTIARY / "fluff-index.json", {})
 
     # A template may be a copy of another template in the same file.
     templates = load(source_root / TEMPLATES)
