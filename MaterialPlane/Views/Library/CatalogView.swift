@@ -51,6 +51,9 @@ struct CatalogView: View {
     /// Origin that the catalog can be updated to, such as a later release, or `nil` when it has none.
     private let update: Origin?
 
+    /// Opens a source that has been added, to show its content.
+    private let open: (Source) -> Void
+
     /// Sources that the user is asked to confirm adding or removing, or `nil` when none are.
     @State private var confirmation: Confirmation?
 
@@ -92,9 +95,11 @@ struct CatalogView: View {
     /// - Parameters:
     ///   - catalog: Catalog to display.
     ///   - update: Origin that the catalog can be updated to, such as a later release, or `nil` when it has none.
-    init(catalog: Catalog, update: Origin?) {
+    ///   - open: Opens a source that has been added, to show its content.
+    init(catalog: Catalog, update: Origin?, open: @escaping (Source) -> Void) {
         self.catalog = catalog
         self.update = update
+        self.open = open
         loader = ContentLoader(origin: catalog.origin)
     }
 
@@ -119,6 +124,11 @@ struct CatalogView: View {
                                         select(source)
                                         isFocused = true
                                     }
+                                    .simultaneousGesture(TapGesture(count: 2).onEnded {
+                                        if isAdded(source) {
+                                            open(source)
+                                        }
+                                    })
                                     .accessibilityAddTraits(
                                         selection.contains(source.identifier) ? [.isButton, .isSelected] : .isButton,
                                     )
@@ -162,6 +172,15 @@ struct CatalogView: View {
                 move(keyPress.key, extendingSelection: keyPress.modifiers.contains(.shift))
                 return .handled
             }
+            .onKeyPress(.return) {
+                let selectedSources = selectedSources
+                guard selectedSources.count == 1, let source = selectedSources.first, isAdded(source) else {
+                    return .ignored
+                }
+
+                open(source)
+                return .handled
+            }
             .onChange(of: selectionCursor) { _, identifier in
                 if let identifier {
                     scrollView.scrollTo(identifier)
@@ -184,21 +203,22 @@ struct CatalogView: View {
                 let availableSources = selectedSources.filter { source in
                     if case .available = status(of: source) { true } else { false }
                 }
-                let addedSources = selectedSources.filter { source in
-                    switch status(of: source) {
-                    case .added, .updatable: true
-                    case .available, .importing: false
-                    }
-                }
+                let addedSources = selectedSources.filter(isAdded)
                 let selectedUpdates = updatableSources.intersection(selectedSources.map(\.identifier))
                 SelectionBar(
                     count: selectedSources.count,
                     addCount: availableSources.count,
                     updateCount: selectedUpdates.count,
                     removeCount: addedSources.count,
+                    canOpen: selectedSources.count == 1 && addedSources.count == 1,
                     add: { confirmation = .add(availableSources) },
                     update: { update(selectedUpdates) },
                     remove: { confirmation = .remove(addedSources) },
+                    open: {
+                        if let source = addedSources.first {
+                            open(source)
+                        }
+                    },
                 )
             } else if !updatableSources.isEmpty {
                 UpdateBar(count: updatableSources.count) {
@@ -294,6 +314,16 @@ struct CatalogView: View {
             if sourceIndex.hasUpdate(in: catalog, update: update) { .updatable } else { .added }
         } else {
             .available
+        }
+    }
+
+    /// Returns whether a source has been added, and isn't being updated.
+    /// - Parameter source: Source of the catalog.
+    /// - Returns: `true` when the source can be opened and removed.
+    private func isAdded(_ source: Source) -> Bool {
+        switch status(of: source) {
+        case .added, .updatable: true
+        case .available, .importing: false
         }
     }
 
@@ -499,7 +529,7 @@ extension CatalogView.Confirmation: Identifiable {
 }
 
 #Preview {
-    CatalogView(catalog: Catalog.preview, update: nil)
+    CatalogView(catalog: Catalog.preview, update: nil) { _ in }
         .environment(ImportProgress())
         .modelContainer(
             for: [OriginIndex.self, SourceIndex.self, EntityIndex.self, MapIndex.self],
