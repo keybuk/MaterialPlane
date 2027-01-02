@@ -144,9 +144,6 @@
     "Add" : {
       "comment" : "Button that adds a source to the Library, in the sheet that confirms adding it."
     },
-    "Add %@" : {
-      "comment" : "Accessibility label of the cover of a source in the Library, which is the button that adds the source. The argument is the name of the source."
-    },
     "Add %@?" : {
       "comment" : "Title of the sheet that confirms adding a source to the Library. The placeholder is the name of the book or adventure."
     },
@@ -357,9 +354,6 @@
     "Remove" : {
       "comment" : "Button in the sheet that confirms removing a source from the Library, when no other source is removed with it."
     },
-    "Remove %@" : {
-      "comment" : "Accessibility label of the cover of a source that has been added to the Library, which is the button that asks to remove it. The placeholder is the name of the book or adventure."
-    },
     "Remove %@?" : {
       "comment" : "Title of the sheet that confirms removing a source or a catalog from the Library. The placeholder is the name of the book or adventure, or of the catalog."
     },
@@ -514,9 +508,6 @@
     },
     "Untitled" : {
       "comment" : "File name of a dungeon that hasn't been saved."
-    },
-    "Update %@" : {
-      "comment" : "Accessibility label of the cover of a source in the Library that has an update, which updates it. The argument is the name of the source."
     },
     "Update %lld" : {
       "comment" : "Button in the bar along the top of a catalog in the Library window, which updates the selected sources that the catalog has an update of. The number is how many of them there are."
