@@ -281,8 +281,8 @@ Design rulings behind this, which also apply to new code:
   small 5etools archive of its own books, in the archive layout and following the 5etools schema. Content the tests
   make up for themselves comes from the same game. `Preview Content/Lairs and Leases.md` describes the game, the case
   each entry shows, and the prompts for its art; follow it to add more. Never copy real book text into it. Use
-  `Catalog.preview`, `Creature.preview(_:source:)`, `Creature.previews`, `Bestiary.previews` and the `.library`
-  preview trait.
+  `Catalog.preview`, `Creature.preview(_:source:)`, `Creature.previews`, `Bestiary.previews`,
+  `Spell.preview(_:source:)`, `Spell.previews`, `Spells.previews` and the `.library` preview trait.
 - Previews get an in-memory `ModelContainer` (`XCODE_RUNNING_FOR_PREVIEWS=1`); opening the on-disk store in the
   preview process makes previews time out.
 - Map test resources are named with a cell count (`map-tax-office-32x18.png`). That is only a test convention:

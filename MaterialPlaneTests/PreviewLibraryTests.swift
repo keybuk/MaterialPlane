@@ -21,10 +21,19 @@ struct PreviewLibraryTests {
     }
 
     @Test
-    func `shared context imports a source for each bestiary`() async throws {
+    func `shared context imports every preview spell`() async throws {
+        let modelContainer = try await PreviewLibrary.makeSharedContext()
+
+        let entityIndexes = try modelContainer.mainContext.fetch(EntityIndex.fetchDescriptor(entity: .spell))
+        #expect(entityIndexes.count == Spell.previews.count)
+    }
+
+    @Test
+    func `shared context imports a source for each bestiary and file of spells`() async throws {
         let modelContainer = try await PreviewLibrary.makeSharedContext()
 
         let sourceIndexes = try modelContainer.mainContext.fetch(SourceIndex.fetchDescriptorForImported())
-        #expect(Set(sourceIndexes.map(\.identifier)) == Set(Creature.previews.map(\.source)))
+        let sources = Set(Creature.previews.map(\.source)).union(Spell.previews.map(\.source))
+        #expect(Set(sourceIndexes.map(\.identifier)) == sources)
     }
 }
