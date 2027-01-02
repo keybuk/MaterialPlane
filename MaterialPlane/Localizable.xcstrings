@@ -231,6 +231,9 @@
     "CR %@" : {
       "comment" : "Challenge rating of a creature in the sidebar list. CR is the abbreviation of Challenge Rating, and the argument is the rating."
     },
+    "Creatures" : {
+      "comment" : "Label of the row in the sidebar of the Library window that shows the creatures imported, and title of the window while it shows them."
+    },
     "Cube" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
     },
@@ -256,13 +259,13 @@
       "comment" : "Edit menu item, and its undo action name, for duplicating the selected tokens."
     },
     "Edition" : {
-      "comment" : "Label of the picker in the sidebar filter menu that chooses between creatures from the 5e and 5.5e rules, and of the one in the filter menu of the Library window that chooses the edition of the sources shown."
+      "comment" : "Label of the picker in the sidebar filter menu that chooses between creatures from the 5e and 5.5e rules, and of those in the filter menus of the Library window that choose the edition of the sources or of the creatures shown."
     },
     "Emanation" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
     },
     "Filter" : {
-      "comment" : "Label of the toolbar menu that filters the creatures in the sidebar, and of the one that filters the sources of a catalog in the Library window."
+      "comment" : "Label of the toolbar menu that filters the creatures in the sidebar, of the one that filters the sources of a catalog in the Library window, and of the one that filters the creatures listed there."
     },
     "Found %@" : {
       "comment" : "Heading in the Add Catalog sheet once a catalog has been read. The argument is the name of the catalog, such as \"5etools\"."
@@ -295,7 +298,7 @@
       "comment" : "Text of the sheet that confirms removing a source from the Library, when no other source is removed with it."
     },
     "Library" : {
-      "comment" : "Title of the Library window, which lists the catalogs added and the sources they offer, and of its item in the Window menu."
+      "comment" : "Title of the Library window, which lists the catalogs added and the sources they offer, and of its item in the Window menu. Also the heading in its sidebar above the kinds of content that have been imported."
     },
     "Line" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
@@ -311,6 +314,9 @@
     },
     "Move" : {
       "comment" : "Undo action name for moving the selected tokens."
+    },
+    "No creature selected" : {
+      "comment" : "Shown beside the list of creatures in the Library window, in place of a stat block, until a creature is selected."
     },
     "No sources have been added from this catalog." : {
       "comment" : "Text of the sheet that confirms removing a catalog from the Library, when no source is removed with it."

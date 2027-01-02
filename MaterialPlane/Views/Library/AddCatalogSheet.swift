@@ -37,12 +37,12 @@ struct AddCatalogSheet: View {
     /// Catalog read from the address or the error reading it, `nil` until either is known.
     @State private var result: Result<Catalog, any Error>?
 
-    /// Catalog selected in the Library, which becomes the one that is added.
-    @Binding private var selection: PersistentIdentifier?
+    /// Selection in the sidebar of the Library, which becomes the catalog that is added.
+    @Binding private var selection: LibraryView.Selection?
 
     /// Initialize a sheet that adds a catalog.
-    /// - Parameter selection: Catalog selected in the Library, which becomes the one that is added.
-    init(selection: Binding<PersistentIdentifier?>) {
+    /// - Parameter selection: Selection in the sidebar of the Library, which becomes the catalog that is added.
+    init(selection: Binding<LibraryView.Selection?>) {
         _selection = selection
     }
 
@@ -146,7 +146,7 @@ struct AddCatalogSheet: View {
         Task {
             do {
                 let librarian = await Librarian.detached(modelContainer: modelContext.container)
-                selection = try await librarian.index(of: catalog.origin)
+                selection = try await .catalog(librarian.index(of: catalog.origin))
                 dismiss()
             } catch {
                 result = .failure(error)
