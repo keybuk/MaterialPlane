@@ -402,13 +402,14 @@ struct ContentLoaderTests {
     func `loadResolvingCopies(_:sources:configuration:progress:) returns the file of each source`() async throws {
         let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
 
+        // The files of creatures come first, followed by those of their lore.
         let containers = try await loader.loadResolvingCopies(
             Bestiary.self,
             sources: ["MM", "XMM"],
             configuration: Bestiary.emptyConfiguration(editions: Self.editions),
             progress: progress(),
         )
-        try #require(containers.count == 2)
+        try #require(containers.count == 4)
         #expect(containers[0].creatures.contains { $0.name == "Goblin" && $0.source == "MM" })
         #expect(containers[1].creatures.contains { $0.name == "Goblin Warrior" && $0.source == "XMM" })
     }
@@ -439,17 +440,14 @@ struct ContentLoaderTests {
             configuration: Bestiary.emptyConfiguration(editions: Self.editions),
             progress: progress(),
         )
-        try #require(containers.count == 1)
+        try #require(containers.count == 2)
         #expect(containers[0].creatures.contains { $0.name == "Goblin Warrior" })
     }
 
     @Test
     func `loadResolvingCopies(_:sources:configuration:progress:) returns the files of every collection`(
     ) async throws {
-        let folderURL = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
-        defer { try? FileManager.default.removeItem(at: folderURL) }
-        try ImporterTests.writeData(to: folderURL)
-        let loader = ContentLoader(origin: .folder(folderURL), cache: cache)
+        let loader = ContentLoader(origin: .folder(URL.previewContent), cache: cache)
 
         // The lore about creatures is in a file of its own for each source, found by an index of its own.
         let containers = try await loader.loadResolvingCopies(
@@ -460,7 +458,8 @@ struct ContentLoaderTests {
         )
         try #require(containers.count == 2)
         #expect(containers[0].creatures.contains { $0.name == "Goblin Warrior" })
-        #expect(containers[1].fluff.map(\.name) == ["Goblin Warrior"])
+        let fluff = try #require(containers[1].fluff.first { $0.name == "Goblin Warrior" })
+        #expect(!fluff.entries.isEmpty)
     }
 
     @Test
@@ -473,7 +472,7 @@ struct ContentLoaderTests {
             configuration: configuration(loader: loader),
             progress: progress(),
         )
-        try #require(containers.count == 2)
+        try #require(containers.count == 3)
         #expect(containers[0].creatures.map(\.name) == ["Marty"])
         #expect(containers[1].creatures.contains { $0.name == "Mage" })
     }
