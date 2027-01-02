@@ -333,6 +333,9 @@
     "Not in this catalog" : {
       "comment" : "Shown beside a required source in the sheet that confirms adding a source, when the Library lacks it and the catalog doesn't offer it."
     },
+    "Open" : {
+      "comment" : "Button in the bar along the top of a catalog in the Library window, which opens the one selected source that is in the Library to show its content."
+    },
     "Other" : {
       "comment" : "Option of the Category control in the toolbar of the Library window that shows only the sources of a catalog that are neither a book nor an adventure."
     },

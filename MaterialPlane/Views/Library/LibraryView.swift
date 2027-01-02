@@ -31,6 +31,9 @@ struct LibraryView: View {
     /// Whether the sheet that adds a catalog is shown.
     @State private var isAddingCatalog = false
 
+    /// Source that is opened to show its content in place of its catalog, or empty when none is.
+    @State private var openedSources: [Source] = []
+
     /// Catalog that the user is asked to confirm removing, or `nil` when none is.
     @State private var removingOriginIndex: OriginIndex?
 
@@ -101,9 +104,17 @@ struct LibraryView: View {
                 } else if let originIndex = selectedOriginIndex {
                     switch result {
                     case let .success(catalog):
-                        CatalogView(catalog: catalog, update: try? originIndex.update)
+                        NavigationStack(path: $openedSources) {
+                            CatalogView(catalog: catalog, update: try? originIndex.update) { source in
+                                openedSources = [source]
+                            }
                             .navigationTitle(originIndex.name)
                             .navigationSubtitle(subtitle(of: originIndex))
+                            .navigationDestination(for: Source.self) { source in
+                                CreatureBrowser(source: source)
+                                    .navigationTitle(source.name)
+                            }
+                        }
                     case let .failure(error):
                         ContentUnavailableView {
                             Label("This catalog can't be read", systemImage: "exclamationmark.triangle")
@@ -138,6 +149,9 @@ struct LibraryView: View {
                     selection = .catalog(originIndex.persistentModelID)
                 }
             }
+        }
+        .onChange(of: selection) {
+            openedSources = []
         }
         .onChange(of: sourceIndexes.isEmpty) { _, isEmpty in
             // The kinds of content leave the sidebar with the last source, and one of them may be selected.

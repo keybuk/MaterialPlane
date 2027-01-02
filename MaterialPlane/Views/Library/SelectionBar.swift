@@ -11,7 +11,8 @@ import SwiftUI
 /// applies to any of them.
 ///
 /// Each button gives the number of the selected sources that it acts on, and is left out when it acts on none. The
-/// view that holds the bar shows it only while sources are selected.
+/// Open button is there when the one source selected can be opened. The view that holds the bar shows it only while
+/// sources are selected.
 struct SelectionBar: View {
     /// Number of sources that are selected.
     private let count: Int
@@ -25,6 +26,9 @@ struct SelectionBar: View {
     /// Number of the selected sources that can be removed.
     private let removeCount: Int
 
+    /// Whether the one source selected can be opened.
+    private let canOpen: Bool
+
     /// Adds the selected sources that can be added.
     private let add: () -> Void
 
@@ -34,31 +38,40 @@ struct SelectionBar: View {
     /// Removes the selected sources that can be removed.
     private let remove: () -> Void
 
+    /// Opens the one source selected.
+    private let open: () -> Void
+
     /// Initialize a selection bar.
     /// - Parameters:
     ///   - count: Number of sources that are selected.
     ///   - addCount: Number of the selected sources that can be added.
     ///   - updateCount: Number of the selected sources that can be updated.
     ///   - removeCount: Number of the selected sources that can be removed.
+    ///   - canOpen: Whether the one source selected can be opened.
     ///   - add: Adds the selected sources that can be added.
     ///   - update: Updates the selected sources that can be updated.
     ///   - remove: Removes the selected sources that can be removed.
+    ///   - open: Opens the one source selected.
     init(
         count: Int,
         addCount: Int,
         updateCount: Int,
         removeCount: Int,
+        canOpen: Bool,
         add: @escaping () -> Void,
         update: @escaping () -> Void,
         remove: @escaping () -> Void,
+        open: @escaping () -> Void,
     ) {
         self.count = count
         self.addCount = addCount
         self.updateCount = updateCount
         self.removeCount = removeCount
+        self.canOpen = canOpen
         self.add = add
         self.update = update
         self.remove = remove
+        self.open = open
     }
 
     var body: some View {
@@ -72,6 +85,10 @@ struct SelectionBar: View {
                 }
 
                 Spacer()
+
+                if canOpen {
+                    Button("Open", action: open)
+                }
 
                 if addCount > 0 {
                     Button("Add \(addCount)", action: add)
@@ -97,7 +114,17 @@ struct SelectionBar: View {
 #Preview {
     Color.clear
         .safeAreaInset(edge: .top, spacing: 0) {
-            SelectionBar(count: 2, addCount: 2, updateCount: 0, removeCount: 0, add: {}, update: {}, remove: {})
+            SelectionBar(
+                count: 2,
+                addCount: 2,
+                updateCount: 0,
+                removeCount: 0,
+                canOpen: false,
+                add: {},
+                update: {},
+                remove: {},
+                open: {},
+            )
         }
         .frame(width: 720, height: 240)
 }
@@ -105,7 +132,35 @@ struct SelectionBar: View {
 #Preview("Every Action") {
     Color.clear
         .safeAreaInset(edge: .top, spacing: 0) {
-            SelectionBar(count: 5, addCount: 2, updateCount: 1, removeCount: 3, add: {}, update: {}, remove: {})
+            SelectionBar(
+                count: 5,
+                addCount: 2,
+                updateCount: 1,
+                removeCount: 3,
+                canOpen: false,
+                add: {},
+                update: {},
+                remove: {},
+                open: {},
+            )
+        }
+        .frame(width: 720, height: 240)
+}
+
+#Preview("Open") {
+    Color.clear
+        .safeAreaInset(edge: .top, spacing: 0) {
+            SelectionBar(
+                count: 1,
+                addCount: 0,
+                updateCount: 1,
+                removeCount: 1,
+                canOpen: true,
+                add: {},
+                update: {},
+                remove: {},
+                open: {},
+            )
         }
         .frame(width: 720, height: 240)
 }
