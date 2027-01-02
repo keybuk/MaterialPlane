@@ -55,11 +55,14 @@ Example flow:
 
 - **MaterialPlane/**: The application
   - `Model/`: The `Dungeon` data model and related components.
-     - `Content/`: Where 5etools and Homebrew content is read from, the cache of files fetched from there, and the
-       catalog of sources it offers.
-     - `GitHub/`: GitHub API model.
+     - `Dungeon/`: The `Dungeon` model, its maps, tokens, cameras and effects.
+     - `Asset/`: The files of maps and tokens, and where they are kept before they are saved.
+     - `Library/`: Content imported from 5etools and Homebrew.
+        - `Origin/`: Where content is read from, the cache of files fetched from there, and the GitHub API model.
+        - `Catalog/`: The catalog of sources an origin offers.
+        - `Import/`: Importing a batch of sources, and its progress.
+        - `Store/`: SwiftData model types that store imported `FifthEdition` data, and their artwork.
      - `State/`: Model types for SwiftUI state.
-     - `SwiftData/`: SwiftData model types that import and cache `FithEdition` data.
   - `Scene/`: SpriteKit `DungeonScene` and related components.
   - `Utilities/`: Extensions to library types and utility components.
   - `Views/`: SwiftUI views.
