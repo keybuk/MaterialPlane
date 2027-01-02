@@ -11,12 +11,15 @@ Every creature already in the preview subset is refreshed from <5etools-src>,
 and any creatures given as SOURCE:Name (e.g. "XMM:Adult Red Dragon") are added.
 The bestiary index is rewritten to list only the sources present in the subset.
 A source of the preview content's own, such as "$MP", isn't in <5etools-src>, so
-its file is kept as it is.
-The lore about creatures isn't part of the subset, so its index lists no files.
+its files are kept as they are.
 
 Creatures are copied verbatim, so the subset parses exactly as real 5etools data
 does. A creature that uses "_copy" brings the creature it copies into the
 subset, and the creature templates that the creatures apply are written too.
+The lore about each creature is copied in the same way, with the lore it copies,
+and the lore index is rewritten to list only the sources with lore in the subset.
+The templates that legendary groups apply are left out, as the legendary groups
+are.
 """
 
 import json
@@ -25,6 +28,7 @@ from pathlib import Path
 
 PREVIEW_DATA = Path(__file__).resolve().parent.parent / "MaterialPlane" / "Preview Content" / "5etools.bundle"
 BESTIARY = Path("data") / "bestiary"
+FLUFF_INDEX = BESTIARY / "fluff-index.json"
 TEMPLATES = BESTIARY / "template.json"
 
 
@@ -127,7 +131,54 @@ def main(argv):
         wanted_templates.update(templates_in(bestiary["monster"]))
 
     save(preview_index_path, dict(sorted(preview_index.items())))
-    save(PREVIEW_DATA / BESTIARY / "fluff-index.json", {})
+
+    # Lore about a creature has the creature's name and source, and may copy other lore, even of another source.
+    fluff_index = load(source_root / FLUFF_INDEX)
+    fluff_by_source = {}
+
+    def fluff(source):
+        if source not in fluff_by_source:
+            fluff_by_source[source] = {}
+            if source in fluff_index:
+                lore = load(source_root / BESTIARY / fluff_index[source])
+                fluff_by_source[source] = {f["name"]: f for f in lore["monsterFluff"] if f.get("source") == source}
+        return fluff_by_source[source]
+
+    wanted_fluff = {}
+    pending = [(source, name) for source, names in wanted.items() for name in names if name in fluff(source)]
+    while pending:
+        source, name = pending.pop()
+        if name in wanted_fluff.setdefault(source, []):
+            continue
+        if name not in fluff(source):
+            sys.exit(f"Lore not found in {source}: {name}")
+        wanted_fluff[source].append(name)
+
+        copy = fluff(source)[name].get("_copy")
+        if copy:
+            pending.append((copy["source"], copy["name"]))
+
+    # The lore of the preview content's own sources is kept as it is.
+    preview_fluff_index = {}
+    if (PREVIEW_DATA / FLUFF_INDEX).exists():
+        preview_fluff_index = {
+            source: filename for source, filename in load(PREVIEW_DATA / FLUFF_INDEX).items() if source in own
+        }
+
+    for source, names in sorted(wanted_fluff.items()):
+        if not names:
+            continue
+        filename = fluff_index[source]
+        lore = load(source_root / BESTIARY / filename)
+
+        subset = dict(lore)
+        subset["monsterFluff"] = [fluff(source)[name] for name in sorted(names)]
+        save(PREVIEW_DATA / BESTIARY / filename, subset)
+        preview_fluff_index[source] = filename
+
+        print(f"{source}: lore of {len(names)} creatures")
+
+    save(PREVIEW_DATA / FLUFF_INDEX, dict(sorted(preview_fluff_index.items())))
 
     # A template may be a copy of another template in the same file.
     templates = load(source_root / TEMPLATES)
@@ -143,8 +194,10 @@ def main(argv):
             wanted_templates.add((copy["source"], copy["name"]))
             pending.append((copy["source"], copy["name"]))
 
-    subset = {key: value for key, value in templates.items() if key != "legendaryGroupTemplate"}
+    # Legendary groups aren't part of the subset, so neither are the templates they apply.
+    subset = dict(templates)
     subset["monsterTemplate"] = [t for t in templates["monsterTemplate"] if (t["source"], t["name"]) in wanted_templates]
+    subset["legendaryGroupTemplate"] = []
     save(PREVIEW_DATA / TEMPLATES, subset)
 
     print(f"{len(wanted_templates)} templates")
