@@ -40,12 +40,17 @@ struct LibraryView: View {
     /// Catalog or kind of content selected in the sidebar.
     @State private var selection: Selection?
 
+    /// Sources that have been imported, from any catalog.
+    @Query(SourceIndex.fetchDescriptorForImported()) private var sourceIndexes: [SourceIndex]
+
     var body: some View {
         NavigationSplitView {
             List(selection: $selection) {
-                Section("Library") {
-                    Label("Creatures", systemImage: "pawprint")
-                        .tag(Selection.entity(.creature))
+                if !sourceIndexes.isEmpty {
+                    Section("Library") {
+                        Label("Creatures", systemImage: "pawprint")
+                            .tag(Selection.entity(.creature))
+                    }
                 }
 
                 Section("Catalogs") {
@@ -131,6 +136,16 @@ struct LibraryView: View {
                 let originIndex = originIndexes.first { $0.name == catalogName } ?? originIndexes.first
                 if let originIndex {
                     selection = .catalog(originIndex.persistentModelID)
+                }
+            }
+        }
+        .onChange(of: sourceIndexes.isEmpty) { _, isEmpty in
+            // The kinds of content leave the sidebar with the last source, and one of them may be selected.
+            if isEmpty, case .entity = selection {
+                if let originIndex = originIndexes.first(where: { $0.name == catalogName }) ?? originIndexes.first {
+                    selection = .catalog(originIndex.persistentModelID)
+                } else {
+                    selection = nil
                 }
             }
         }
