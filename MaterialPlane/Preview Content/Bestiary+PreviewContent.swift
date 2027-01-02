@@ -28,9 +28,10 @@ extension Bestiary {
         } catch {
             preconditionFailure("\(templatesPath) could not be decoded as CreatureTemplates: \(error)")
         }
-        var configuration = CopyDecodingConfiguration<Creature>(
-            templates: Dictionary(templates.templates.map { ($0.uid, $0) }, uniquingKeysWith: { first, _ in first }),
-            editions: editions,
+        var configuration = emptyConfiguration(editions: editions)
+        configuration.creatures.templates = Dictionary(
+            templates.templates.map { ($0.uid, $0) },
+            uniquingKeysWith: { first, _ in first },
         )
 
         // A bestiary whose creatures copy those of another is decoded again once the other has been.
@@ -55,7 +56,7 @@ extension Bestiary {
             }
 
             for creature in decoded.values.flatMap(\.creatures) {
-                configuration.parents[creature.uid] = creature
+                configuration.creatures.parents[creature.uid] = creature
             }
             previews.merge(decoded) { _, decoded in decoded }
             pending = pending.filter { decoded[$0.key] == nil }

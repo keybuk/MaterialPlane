@@ -408,12 +408,11 @@ actor Importer {
 
         // The creatures, objects and vehicles are kept to fetch their tokens.
         let creatureTemplates = templates.flatMap(\.templates).map { ($0.uid, $0) }
+        var bestiaryConfiguration = Bestiary.emptyConfiguration(editions: catalog.editions)
+        bestiaryConfiguration.creatures.templates = Dictionary(creatureTemplates) { first, _ in first }
         let bestiaries = try await loadResolvingCopies(
             Bestiary.self,
-            configuration: CopyDecodingConfiguration(
-                templates: Dictionary(creatureTemplates) { first, _ in first },
-                editions: catalog.editions,
-            ),
+            configuration: bestiaryConfiguration,
             sources: Set(sourceIDs.keys),
             parentSources: parentSources,
             progress: manager.subprogress(assigningCount: 1),
