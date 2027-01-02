@@ -168,8 +168,9 @@ updates), then commits the final change to the model.
     - `Library/`: the content the user imports, which the Library window (`LibraryView`) shows.
       - `Origin/`: where 5etools and Homebrew content is read from, with the version it holds once read (`Origin`;
         the same place at another version is found with `isSamePlace(as:)`, not `==`), and the `Cache` of its files.
-        `ContentLoader` loads the files of each FifthEdition container, giving its content the edition of its source
-        and resolving the copies in those that may hold them. `GitHub/`: the releases of a GitHub repository.
+        `ContentLoader` loads the files of each FifthEdition container, with those holding the lore about its
+        content, giving its content the edition of its source and resolving the copies in those that may hold them.
+        `GitHub/`: the releases of a GitHub repository.
       - `Catalog/`: the `Catalog` of each `Source` an origin offers, built from its indexes, with the edition each is
         for.
       - `Import/`: a `Manifest` lists the sources one batch imports, with the sources they require, and `Importer`

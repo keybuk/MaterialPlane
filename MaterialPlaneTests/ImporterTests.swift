@@ -66,6 +66,10 @@ struct ImporterTests {
             ]
         }
         """,
+        "data/bestiary/fluff-bestiary-xmm.json": """
+        {"monsterFluff": [{"name": "Goblin Warrior", "source": "XMM", "entries": ["Small, spiteful and many."]}]}
+        """,
+        "data/bestiary/fluff-index.json": #"{"XMM": "fluff-bestiary-xmm.json"}"#,
         "data/books.json": """
         {
             "book": [
@@ -82,6 +86,10 @@ struct ImporterTests {
         """,
         "data/conditionsdiseases.json": #"{"condition": [], "disease": [], "status": []}"#,
         "data/decks.json": #"{"deck": [], "card": []}"#,
+        "data/fluff-conditionsdiseases.json": """
+        {"conditionFluff": [{"name": "Blinded", "source": "XMM", "entries": ["It is dark in here."]}]}
+        """,
+        "data/fluff-items.json": #"{"itemFluff": []}"#,
         "data/items-base.json": """
         {
             "baseitem": [
@@ -175,6 +183,7 @@ struct ImporterTests {
         """,
         "data/senses.json": #"{"sense": []}"#,
         "data/skills.json": #"{"skill": []}"#,
+        "data/spells/fluff-index.json": "{}",
         "data/spells/index.json": "{}",
         "data/trapshazards.json": #"{"trap": [], "hazard": []}"#,
         "data/variantrules.json": #"{"variantrule": []}"#,
@@ -366,6 +375,24 @@ struct ImporterTests {
 
         let books = sourceIndex.entityIndexes.filter { $0.entity == .book }
         #expect(books.map(\.name) == ["Monster Manual (2025)"])
+    }
+
+    @Test
+    func `run(_:progress:) imports the lore that is in files of its own`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        try await importer().run(Manifest(sources: ["XMM"]), progress: progress())
+
+        let modelContext = ModelContext(modelContainer)
+        let creatureFluff = try modelContext.fetch(
+            EntityIndex.fetchDescriptor(entity: .creatureFluff, name: "Goblin Warrior", source: "XMM"),
+        )
+        #expect(creatureFluff.count == 1)
+
+        let conditionFluff = try modelContext.fetch(
+            EntityIndex.fetchDescriptor(entity: .conditionFluff, name: "Blinded", source: "XMM"),
+        )
+        #expect(conditionFluff.count == 1)
     }
 
     @Test
