@@ -1,0 +1,20 @@
+{
+	"trapFluff": [
+		{
+			"name": "Loose Floorboard",
+			"source": "XLG",
+			"entries": [
+				"Every rental dungeon has one loose floorboard, and every inventory says it was fine."
+			]
+		}
+	],
+	"hazardFluff": [
+		{
+			"name": "Damp Patch",
+			"source": "XLG",
+			"entries": [
+				"A damp patch is older than the lair, and will outlive the lease."
+			]
+		}
+	]
+}

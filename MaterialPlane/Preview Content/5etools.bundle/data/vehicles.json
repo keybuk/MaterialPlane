@@ -16,7 +16,8 @@
 			"capCrew": 2,
 			"capPassenger": 6,
 			"pace": 1,
-			"hasToken": true
+			"hasToken": true,
+			"hasFluff": true
 		}
 	],
 	"vehicleUpgrade": [

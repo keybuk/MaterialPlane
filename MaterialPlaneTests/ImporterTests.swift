@@ -172,7 +172,7 @@ struct ImporterTests {
     func `run(_:progress:) imports the lore that is in files of its own`() async throws {
         defer { try? FileManager.default.removeItem(at: folderURL) }
 
-        try await importer().run(Manifest(sources: ["TH", "XMF"]), progress: progress())
+        try await importer().run(Manifest(sources: ["LG", "TH", "XLG", "XMF"]), progress: progress())
 
         let modelContext = ModelContext(modelContainer)
         let creatureFluff = try modelContext.fetch(
@@ -184,6 +184,21 @@ struct ImporterTests {
             EntityIndex.fetchDescriptor(entity: .conditionFluff, name: "Served", source: "TH"),
         )
         #expect(conditionFluff.count == 1)
+
+        let objectFluff = try modelContext.fetch(
+            EntityIndex.fetchDescriptor(entity: .objectFluff, name: "Bailiff's Battering Ram", source: "XLG"),
+        )
+        #expect(objectFluff.count == 1)
+
+        let hazardFluff = try modelContext.fetch(
+            EntityIndex.fetchDescriptor(entity: .hazardFluff, name: "Damp Patch", source: "XLG"),
+        )
+        #expect(hazardFluff.count == 1)
+
+        let vehicleFluff = try modelContext.fetch(
+            EntityIndex.fetchDescriptor(entity: .vehicleFluff, name: "Houseboat", source: "LG"),
+        )
+        #expect(vehicleFluff.count == 1)
     }
 
     @Test

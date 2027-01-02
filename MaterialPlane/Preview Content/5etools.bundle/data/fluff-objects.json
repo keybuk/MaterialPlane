@@ -1,0 +1,24 @@
+{
+	"_meta": {
+		"internalCopies": [
+			"objectFluff"
+		]
+	},
+	"objectFluff": [
+		{
+			"name": "Bailiff's Battering Ram",
+			"source": "LG",
+			"entries": [
+				"The ram is lent to bailiffs by the landlord, who bills the tenant for the door."
+			]
+		},
+		{
+			"name": "Bailiff's Battering Ram",
+			"source": "XLG",
+			"_copy": {
+				"name": "Bailiff's Battering Ram",
+				"source": "LG"
+			}
+		}
+	]
+}

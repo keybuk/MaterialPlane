@@ -30,7 +30,8 @@
 			],
 			"entries": [
 				"A loose floorboard flips up. {@actSave dex} {@dc 12}. {@actSaveFail} 3 ({@damage 1d6}) Bludgeoning damage, and a deposit deduction."
-			]
+			],
+			"hasFluff": true
 		}
 	],
 	"hazard": [
@@ -46,7 +47,8 @@
 			],
 			"entries": [
 				"A damp patch covers a 10-foot square of wall. A creature that sleeps within 30 feet of it can contract {@disease rising damp|LG}."
-			]
+			],
+			"hasFluff": true
 		}
 	]
 }

@@ -68,7 +68,9 @@ changing one.
   editions. *Baron Strata (Rent-Controlled)* (`CoSt`) copies *Baron Strata*'s group and applies the
   *Rent-Controlled Lair* legendary group template (`VVC`).
 - **Lore:** the lore of `MF` and `XMF` creatures, with `_copy` chains (*Adult Red Tape Dragon* → *Red Tape Dragon*
-  → *Bureaucratic Dragons* → *Dragons*), spell lore and item lore.
+  → *Bureaucratic Dragons* → *Dragons*), spell lore and item lore. The lore of the objects, the *Houseboat*, and
+  the modern trap and hazard is text only, and the modern *Bailiff's Battering Ram* copies the lore of the legacy
+  one.
 - **Tokens:** `hasToken` is set only on the creatures that have a token image in `img/bestiary/tokens/`, and on
   *Bailiff's Battering Ram* and the *Houseboat* (`LG`), which have none, like a mirror whose images are missing.
 - **Covers:** every book and adventure names a cover in `img/covers/`, and all but *Volumes of Vague Complaints*

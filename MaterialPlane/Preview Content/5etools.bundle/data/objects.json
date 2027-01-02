@@ -35,7 +35,8 @@
 						}
 					]
 				}
-			]
+			],
+			"hasFluff": true
 		},
 		{
 			"name": "Bailiff's Battering Ram",
@@ -58,7 +59,8 @@
 						"{@atkr m} {@hit 6}, reach 5 ft. {@h}16 ({@damage 3d10}) Bludgeoning damage."
 					]
 				}
-			]
+			],
+			"hasFluff": true
 		}
 	]
 }
