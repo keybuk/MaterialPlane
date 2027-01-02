@@ -22,7 +22,7 @@ struct PreviewLibrary {}
 
 extension PreviewLibrary: PreviewModifier {
     /// Creates an in-memory model container, shared by all previews using this modifier, with an imported
-    /// `SourceIndex` for each source of the preview content, holding its creatures.
+    /// `SourceIndex` for each source of the preview content, holding its creatures and spells.
     /// - Returns: Model container.
     static func makeSharedContext() async throws -> ModelContainer {
         let modelContainer = try ModelContainer(
@@ -34,13 +34,20 @@ extension PreviewLibrary: PreviewModifier {
         )
 
         // A source that the catalog of the preview content doesn't offer goes by its identifier.
-        for (identifier, creatures) in Dictionary(grouping: Creature.previews, by: \.source) {
+        let creatures = Dictionary(grouping: Creature.previews, by: \.source)
+        let spells = Dictionary(grouping: Spell.previews, by: \.source)
+        for identifier in Set(creatures.keys).union(spells.keys) {
             let source = Catalog.preview.sources.first { $0.identifier == identifier }
                 ?? Source(name: identifier, identifier: identifier, kind: .other)
             let sourceIndex = try SourceIndex(source)
             sourceIndex.isImported = true
             modelContainer.mainContext.insert(sourceIndex)
-            try sourceIndex.entityIndexes.append(contentsOf: creatures.map { try EntityIndex($0, entity: .creature) })
+            try sourceIndex.entityIndexes.append(
+                contentsOf: (creatures[identifier] ?? []).map { try EntityIndex($0, entity: .creature) },
+            )
+            try sourceIndex.entityIndexes.append(
+                contentsOf: (spells[identifier] ?? []).map { try EntityIndex($0, entity: .spell) },
+            )
         }
         try modelContainer.mainContext.save()
 
