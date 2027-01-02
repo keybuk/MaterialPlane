@@ -43,20 +43,23 @@ struct CatalogView: View {
     /// Origin that the catalog can be updated to, such as a later release, or `nil` when it has none.
     private let update: Origin?
 
-    /// Source that the user is asked to confirm adding, or `nil` when none is.
-    @State private var addingSource: Source?
+    /// Sources that the user is asked to confirm adding or removing, or `nil` when none are.
+    @State private var confirmation: Confirmation?
 
     /// Cover images that have been fetched, by source identifier.
     @State private var covers: [String: Image] = [:]
 
-    /// Whether the Option key is held, which shows a source that has an update as added, to remove it.
-    @State private var isOptionPressed = false
-
-    /// Source that the user is asked to confirm removing, or `nil` when none is.
-    @State private var removingSource: Source?
+    /// Modifier keys that are held, of those that change what clicking a cover selects.
+    @State private var modifiers: EventModifiers = []
 
     /// Text that the names of the sources shown contain, or empty to show them all.
     @State private var searchText = ""
+
+    /// Identifiers of the sources whose covers are selected.
+    @State private var selection: Set<String> = []
+
+    /// Identifier of the source that a click with the Shift key held selects from, or `nil` when none is selected.
+    @State private var selectionAnchor: String?
 
     /// Sources that have been imported, from any catalog.
     @Query(SourceIndex.fetchDescriptorForImported()) private var sourceIndexes: [SourceIndex]
@@ -88,11 +91,16 @@ struct CatalogView: View {
                                 SourceCover(
                                     source: source,
                                     cover: covers[source.identifier],
-                                    status: status(of: source, hidingUpdates: isOptionPressed),
-                                    add: { addingSource = source },
-                                    remove: { removingSource = source },
-                                    update: { update([source.identifier]) },
+                                    status: status(of: source),
+                                    isSelected: selection.contains(source.identifier),
                                     stop: { stop(source) },
+                                )
+                                .contentShape(.rect)
+                                .onTapGesture {
+                                    select(source)
+                                }
+                                .accessibilityAddTraits(
+                                    selection.contains(source.identifier) ? [.isButton, .isSelected] : .isButton,
                                 )
                                 .task {
                                     await fetchCover(of: source)
@@ -108,6 +116,14 @@ struct CatalogView: View {
                 }
             }
             .padding()
+            .background {
+                Color.clear
+                    .contentShape(.rect)
+                    .onTapGesture {
+                        selection = []
+                        selectionAnchor = nil
+                    }
+            }
         }
         .overlay {
             if !catalog.sources.contains(where: isShown) {
@@ -119,16 +135,37 @@ struct CatalogView: View {
             }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
+            let selectedSources = selectedSources
             let updatableSources = updatableSources
-            if !updatableSources.isEmpty {
+            if !selectedSources.isEmpty {
+                let availableSources = selectedSources.filter { source in
+                    if case .available = status(of: source) { true } else { false }
+                }
+                let addedSources = selectedSources.filter { source in
+                    switch status(of: source) {
+                    case .added, .updatable: true
+                    case .available, .importing: false
+                    }
+                }
+                let selectedUpdates = updatableSources.intersection(selectedSources.map(\.identifier))
+                SelectionBar(
+                    count: selectedSources.count,
+                    addCount: availableSources.count,
+                    updateCount: selectedUpdates.count,
+                    removeCount: addedSources.count,
+                    add: { confirmation = .add(availableSources) },
+                    update: { update(selectedUpdates) },
+                    remove: { confirmation = .remove(addedSources) },
+                )
+            } else if !updatableSources.isEmpty {
                 UpdateBar(count: updatableSources.count) {
                     update(updatableSources)
                 }
             }
         }
         .searchable(text: $searchText)
-        .onModifierKeysChanged(mask: .option) { _, modifiers in
-            isOptionPressed = modifiers.contains(.option)
+        .onModifierKeysChanged(mask: [.command, .shift]) { _, modifiers in
+            self.modifiers = modifiers
         }
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -158,11 +195,13 @@ struct CatalogView: View {
                 .menuIndicator(.hidden)
             }
         }
-        .sheet(item: $addingSource) { source in
-            AddSourceSheet(sources: [source], covers: covers, catalog: catalog)
-        }
-        .sheet(item: $removingSource) { source in
-            RemoveSourceSheet(sources: [source])
+        .sheet(item: $confirmation) { confirmation in
+            switch confirmation {
+            case let .add(sources):
+                AddSourceSheet(sources: sources, covers: covers, catalog: catalog)
+            case let .remove(sources):
+                RemoveSourceSheet(sources: sources)
+            }
         }
         .alert(
             "The update couldn't begin",
@@ -174,11 +213,16 @@ struct CatalogView: View {
         }
     }
 
+    /// Sources that are shown whose covers are selected, in the order of the catalog.
+    private var selectedSources: [Source] {
+        catalog.sources.filter { selection.contains($0.identifier) && isShown($0) }
+    }
+
     /// Identifiers of the sources that the catalog has an update of, and that aren't being updated.
     private var updatableSources: Set<String> {
         Set(
             catalog.sources
-                .filter { if case .updatable = status(of: $0, hidingUpdates: false) { true } else { false } }
+                .filter { if case .updatable = status(of: $0) { true } else { false } }
                 .map(\.identifier),
         )
     }
@@ -196,25 +240,42 @@ struct CatalogView: View {
     }
 
     /// Returns whether a source has been added, or is being, and whether the catalog has an update of it.
-    ///
-    /// While the Option key is held, a source that has an update is shown as added, so that it can be removed.
-    /// - Parameters:
-    ///   - source: Source of the catalog.
-    ///   - hidingUpdates: Whether a source that has an update is shown as added.
+    /// - Parameter source: Source of the catalog.
     /// - Returns: Status that its cover shows.
-    private func status(of source: Source, hidingUpdates: Bool) -> SourceCover.Status {
+    private func status(of source: Source) -> SourceCover.Status {
         if let batch = importProgress.batch(importing: source.identifier, from: catalog.origin) {
             .importing(batch.progress)
         } else if updateTasks[source.identifier] != nil {
             .importing(Self.preparingProgress)
         } else if let sourceIndex = sourceIndexes.first(where: { $0.identifier == source.identifier }) {
-            if hidingUpdates || !sourceIndex.hasUpdate(in: catalog, update: update) {
-                .added
-            } else {
-                .updatable
-            }
+            if sourceIndex.hasUpdate(in: catalog, update: update) { .updatable } else { .added }
         } else {
             .available
+        }
+    }
+
+    /// Selects the cover of a source that is clicked.
+    ///
+    /// A click selects that cover alone. With the Command key held it adds the cover to those selected, or takes it
+    /// away, and with the Shift key held it adds every cover from the one last clicked to this one.
+    /// - Parameter source: Source whose cover is clicked.
+    private func select(_ source: Source) {
+        let identifiers = Source.Section.allCases.flatMap { section in
+            catalog.sources(in: section).filter(isShown).map(\.identifier)
+        }
+
+        if modifiers.contains(.command) {
+            selection.formSymmetricDifference([source.identifier])
+            selectionAnchor = source.identifier
+        } else if modifiers.contains(.shift),
+                  let selectionAnchor,
+                  let anchorIndex = identifiers.firstIndex(of: selectionAnchor),
+                  let index = identifiers.firstIndex(of: source.identifier)
+        {
+            selection.formUnion(identifiers[min(anchorIndex, index)...max(anchorIndex, index)])
+        } else {
+            selection = [source.identifier]
+            selectionAnchor = source.identifier
         }
     }
 
@@ -317,6 +378,23 @@ struct CatalogView: View {
             return CGImageSourceCreateThumbnailAtIndex(imageSource, 0, options as CFDictionary)
         }
     }
+}
+
+extension CatalogView {
+    /// Sources that the user is asked to confirm adding or removing.
+    enum Confirmation: Hashable {
+        /// The user is asked to confirm adding sources.
+        /// - Parameter sources: Sources to add.
+        case add([Source])
+
+        /// The user is asked to confirm removing sources.
+        /// - Parameter sources: Sources to remove.
+        case remove([Source])
+    }
+}
+
+extension CatalogView.Confirmation: Identifiable {
+    var id: Self { self }
 }
 
 #Preview {
