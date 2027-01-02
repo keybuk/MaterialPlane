@@ -5,6 +5,7 @@
 //  Created by Scott James Remnant on 12/29/26.
 //
 
+import FifthEdition
 import Foundation
 import SwiftData
 import SwiftUI
@@ -36,15 +37,21 @@ struct LibraryView: View {
     /// Catalog of the selection as it was read, or the error that stopped it, or `nil` while it is being read.
     @State private var result: Result<Catalog, any Error>?
 
-    /// Catalog selected in the sidebar.
-    @State private var selection: PersistentIdentifier?
+    /// Catalog or kind of content selected in the sidebar.
+    @State private var selection: Selection?
 
     var body: some View {
         NavigationSplitView {
             List(selection: $selection) {
+                Section("Library") {
+                    Label("Creatures", systemImage: "pawprint")
+                        .tag(Selection.entity(.creature))
+                }
+
                 Section("Catalogs") {
                     ForEach(originIndexes) { originIndex in
                         Label(originIndex.name, systemImage: "books.vertical")
+                            .tag(Selection.catalog(originIndex.persistentModelID))
                     }
                 }
             }
@@ -71,7 +78,10 @@ struct LibraryView: View {
             .navigationSplitViewColumnWidth(220)
         } detail: {
             Group {
-                if originIndexes.isEmpty {
+                if case let .entity(entity) = selection, entity == .creature {
+                    CreatureBrowser()
+                        .navigationTitle("Creatures")
+                } else if originIndexes.isEmpty {
                     ContentUnavailableView {
                         Label("Your Library is empty", systemImage: "books.vertical")
                     } description: {
@@ -119,7 +129,9 @@ struct LibraryView: View {
             // Without a catalog to remember, the first is as good as any.
             if selection == nil {
                 let originIndex = originIndexes.first { $0.name == catalogName } ?? originIndexes.first
-                selection = originIndex?.persistentModelID
+                if let originIndex {
+                    selection = .catalog(originIndex.persistentModelID)
+                }
             }
         }
         .onChange(of: selectedOriginIndex?.name) { _, name in
@@ -129,7 +141,7 @@ struct LibraryView: View {
         }
         .onChange(of: catalogName) { _, name in
             if let originIndex = originIndexes.first(where: { $0.name == name }) {
-                selection = originIndex.persistentModelID
+                selection = .catalog(originIndex.persistentModelID)
             }
         }
         .sheet(isPresented: $isAddingCatalog) {
@@ -140,8 +152,12 @@ struct LibraryView: View {
         }
         .onChange(of: originIndexes.count) { oldCount, count in
             // Once the catalog that was selected is removed, the first is as good as any.
-            if count < oldCount, selectedOriginIndex == nil {
-                selection = originIndexes.first?.persistentModelID
+            if count < oldCount, case .catalog = selection, selectedOriginIndex == nil {
+                if let originIndex = originIndexes.first {
+                    selection = .catalog(originIndex.persistentModelID)
+                } else {
+                    selection = nil
+                }
             }
         }
     }
@@ -150,7 +166,9 @@ struct LibraryView: View {
     ///
     /// A catalog is selected as it is added, which may be a moment before the store lists it here.
     private var selectedOriginIndex: OriginIndex? {
-        originIndexes.first { $0.persistentModelID == selection }
+        guard case let .catalog(persistentModelID) = selection else { return nil }
+
+        return originIndexes.first { $0.persistentModelID == persistentModelID }
     }
 
     /// Returns the subtitle of the window for a catalog: where it comes from, and its version with the version it can
@@ -193,6 +211,17 @@ struct LibraryView: View {
                 result = .failure(error)
             }
         }
+    }
+}
+
+extension LibraryView {
+    /// What is selected in the sidebar, which the rest of the window shows.
+    enum Selection: Hashable {
+        /// A catalog, by the identifier of its ``OriginIndex``, whose sources are shown.
+        case catalog(PersistentIdentifier)
+
+        /// A kind of content, of which everything imported is shown.
+        case entity(Entity)
     }
 }
 

@@ -20,6 +20,9 @@ struct CreatureList: View {
     /// Whether classic sources should be searched instead of modern.
     private let searchClassic: Bool
 
+    /// Creature selected in the list, or `nil` for a list whose creatures can't be selected.
+    private let selection: Binding<Creature?>?
+
     /// Creatures matching the search.
     @Query private var entityIndexes: [EntityIndex]
 
@@ -28,9 +31,11 @@ struct CreatureList: View {
     /// - Parameters:
     ///   - searchText: Text to search for.
     ///   - searchClassic: Whether classic sources should be searched instead of modern.
-    init(searchText: String, searchClassic: Bool) {
+    ///   - selection: Creature selected in the list, or `nil` for a list whose creatures can't be selected.
+    init(searchText: String, searchClassic: Bool, selection: Binding<Creature?>? = nil) {
         self.searchText = searchText
         self.searchClassic = searchClassic
+        self.selection = selection
 
         _entityIndexes = Query(EntityIndex.fetchDescriptor(
             entity: .creature,
@@ -40,11 +45,12 @@ struct CreatureList: View {
     }
 
     var body: some View {
-        List {
+        List(selection: selection) {
             ForEach(entityIndexes) { entityIndex in
                 // Content of a source in the current format decodes, so a creature that doesn't is left out.
                 if let creature = try? entityIndex.content(as: Creature.self) {
                     CreatureRow(creature: creature)
+                        .tag(creature)
                         .draggable(creature) {
                             Image(nsImage: creature.tokenImage)
                                 .resizable()
