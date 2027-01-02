@@ -13,7 +13,7 @@ import Testing
 
 struct SourceIndexUpdateTests {
     static let origin = Origin.site(URL(filePath: "/5etools"))
-    static let xmm = Source(name: "Monster Manual (2025)", identifier: "XMM", kind: .book(.core))
+    static let xmf = Source(name: "Monster Manifest (2025)", identifier: "XMF", kind: .book(.core))
 
     /// Context of an empty store in memory, which keeps the source of each test.
     private let modelContext: ModelContext
@@ -30,7 +30,7 @@ struct SourceIndexUpdateTests {
     /// - Throws: An error if the source or the origin can't be encoded.
     private func importedSource(version: String?) throws -> SourceIndex {
         let originIndex = try OriginIndex(Self.origin.with(version: version))
-        let sourceIndex = try SourceIndex(Self.xmm, version: version)
+        let sourceIndex = try SourceIndex(Self.xmf, version: version)
         modelContext.insert(originIndex)
         sourceIndex.originIndex = originIndex
         sourceIndex.isImported = true
@@ -50,35 +50,35 @@ struct SourceIndexUpdateTests {
     @Test
     func `hasUpdate(in:update:) is false for the catalog the source was imported from`() throws {
         let sourceIndex = try importedSource(version: "2.42.0")
-        let catalog = Catalog(origin: Self.origin.with(version: "2.42.0"), sources: [Self.xmm])
+        let catalog = Catalog(origin: Self.origin.with(version: "2.42.0"), sources: [Self.xmf])
         #expect(!sourceIndex.hasUpdate(in: catalog, update: nil))
     }
 
     @Test
     func `hasUpdate(in:update:) is true for a catalog of another version`() throws {
         let sourceIndex = try importedSource(version: "2.42.0")
-        let catalog = Catalog(origin: Self.origin.with(version: "2.43.0"), sources: [Self.xmm])
+        let catalog = Catalog(origin: Self.origin.with(version: "2.43.0"), sources: [Self.xmf])
         #expect(sourceIndex.hasUpdate(in: catalog, update: nil))
     }
 
     @Test
     func `hasUpdate(in:update:) is true for the catalog of another origin at a later version`() throws {
         let sourceIndex = try importedSource(version: "2.42.0")
-        let catalog = Catalog(origin: .site(URL(filePath: "/other"), version: "2.42.1"), sources: [Self.xmm])
+        let catalog = Catalog(origin: .site(URL(filePath: "/other"), version: "2.42.1"), sources: [Self.xmf])
         #expect(sourceIndex.hasUpdate(in: catalog, update: nil))
     }
 
     @Test(arguments: ["2.42.0", "2.41.9", nil])
     func `hasUpdate(in:update:) is false for another origin that isn't later`(version: String?) throws {
         let sourceIndex = try importedSource(version: "2.42.0")
-        let catalog = Catalog(origin: .site(URL(filePath: "/other"), version: version), sources: [Self.xmm])
+        let catalog = Catalog(origin: .site(URL(filePath: "/other"), version: version), sources: [Self.xmf])
         #expect(!sourceIndex.hasUpdate(in: catalog, update: nil))
     }
 
     @Test
     func `hasUpdate(in:update:) is true for the catalog of another origin with a later release`() throws {
         let sourceIndex = try importedSource(version: "2.42.0")
-        let catalog = Catalog(origin: .site(URL(filePath: "/other"), version: "2.42.0"), sources: [Self.xmm])
+        let catalog = Catalog(origin: .site(URL(filePath: "/other"), version: "2.42.0"), sources: [Self.xmf])
         #expect(!sourceIndex.hasUpdate(in: catalog, update: nil))
         #expect(sourceIndex.hasUpdate(in: catalog, update: .site(URL(filePath: "/other"), version: "2.42.1")))
     }
@@ -87,7 +87,7 @@ struct SourceIndexUpdateTests {
     func `hasUpdate(in:update:) is true when the catalog can be updated to a newer version`() throws {
         let sourceIndex = try importedSource(version: "2.42.0")
         sourceIndex.originIndex?.updateData = try JSONEncoder().encode(Self.origin.with(version: "2.43.0"))
-        let catalog = Catalog(origin: Self.origin.with(version: "2.42.0"), sources: [Self.xmm])
+        let catalog = Catalog(origin: Self.origin.with(version: "2.42.0"), sources: [Self.xmf])
         #expect(sourceIndex.hasUpdate(in: catalog, update: nil))
     }
 
@@ -95,7 +95,7 @@ struct SourceIndexUpdateTests {
     func `hasUpdate(in:update:) is true for a source imported in an older format`() throws {
         let sourceIndex = try importedSource(version: "2.42.0")
         sourceIndex.format = SourceIndex.currentFormat - 1
-        let catalog = Catalog(origin: Self.origin.with(version: "2.42.0"), sources: [Self.xmm])
+        let catalog = Catalog(origin: Self.origin.with(version: "2.42.0"), sources: [Self.xmf])
         #expect(sourceIndex.hasUpdate(in: catalog, update: nil))
     }
 

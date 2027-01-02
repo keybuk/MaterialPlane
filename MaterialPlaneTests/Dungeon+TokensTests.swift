@@ -18,7 +18,7 @@ struct DungeonAddTokenForCreatureTests {
     func `addToken(forCreature:) adds token`() {
         let dungeon = Dungeon()
         let creature = Creature(
-            name: "Goblin Warrior",
+            name: "Goblin Bailiff",
             source: "TEST",
         )
         let key = dungeon.addToken(forCreature: creature)
@@ -31,7 +31,7 @@ struct DungeonAddTokenForCreatureTests {
     func `addToken(forCreature:at:) adds token at given position`() {
         let dungeon = Dungeon()
         let creature = Creature(
-            name: "Goblin Warrior",
+            name: "Goblin Bailiff",
             source: "TEST",
         )
         let key = dungeon.addToken(forCreature: creature, at: CGPoint(x: 150, y: 250))
@@ -45,7 +45,7 @@ struct DungeonAddTokenForCreatureTests {
         let dungeon = Dungeon()
         // Tests run in parallel, so use a unique source here otherwise the token existing changes other tests.
         let creature = Creature(
-            name: "Goblin Warrior",
+            name: "Goblin Bailiff",
             source: UUID().uuidString,
             hasToken: true,
         )
@@ -63,7 +63,7 @@ struct DungeonAddTokenForCreatureTests {
         let token = try #require(dungeon.tokens[key])
         let stagedURL = try #require(token.asset?.url)
         #expect(stagedURL.isDescendant(of: Quartermaster.shared.directory))
-        #expect(stagedURL.lastPathComponent == "Goblin Warrior.webp")
+        #expect(stagedURL.lastPathComponent == "Goblin Bailiff.webp")
         #expect(dungeon.resolve(token.asset) == token.asset)
     }
 
@@ -74,7 +74,7 @@ struct DungeonAddTokenForCreatureTests {
         dungeon.undoManager = undoManager
 
         let creature = Creature(
-            name: "Goblin Warrior",
+            name: "Goblin Bailiff",
             source: "TEST",
         )
         dungeon.addToken(forCreature: creature)
@@ -89,7 +89,7 @@ struct DungeonAddTokenForCreatureTests {
         dungeon.undoManager = undoManager
 
         let creature = Creature(
-            name: "Goblin Warrior",
+            name: "Goblin Bailiff",
             source: "TEST",
         )
         dungeon.addToken(forCreature: creature)
@@ -104,7 +104,7 @@ struct DungeonAddTokenForCreatureTests {
         dungeon.undoManager = undoManager
 
         let creature = Creature(
-            name: "Goblin Warrior",
+            name: "Goblin Bailiff",
             source: "TEST",
         )
         dungeon.addToken(forCreature: creature)
@@ -120,7 +120,7 @@ struct DungeonAddTokenForCreatureTests {
         dungeon.undoManager = undoManager
 
         let creature = Creature(
-            name: "Goblin Warrior",
+            name: "Goblin Bailiff",
             source: "TEST",
         )
         let key = dungeon.addToken(forCreature: creature)

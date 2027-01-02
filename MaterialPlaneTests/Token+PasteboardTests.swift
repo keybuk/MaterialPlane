@@ -40,7 +40,7 @@ struct TokenPasteboardTests {
     @Test
     func `pasteboardItem(imageURL:) works with Creature`() throws {
         let creature = Creature(
-            name: "Goblin Warrior",
+            name: "Goblin Bailiff",
             source: "TEST",
         )
         var token = Token(forCreature: creature)

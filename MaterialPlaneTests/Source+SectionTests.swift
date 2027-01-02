@@ -17,12 +17,12 @@ struct CatalogSectionTests {
         let catalog = Catalog(
             origin: .site(url),
             sources: [
-                Source(name: "Player's Handbook (2024)", identifier: "XPHB", kind: .book(.core)),
-                Source(name: "Eberron: Rising from the Last War", identifier: "ERLW", kind: .book(.setting)),
-                Source(name: "Monster Manual (2025)", identifier: "XMM", kind: .book(.core)),
+                Source(name: "Tenant's Handbook (2024)", identifier: "XTH", kind: .book(.core)),
+                Source(name: "Everrent: Rising from the Last Audit", identifier: "ERLA", kind: .book(.setting)),
+                Source(name: "Monster Manifest (2025)", identifier: "XMF", kind: .book(.core)),
             ],
         )
-        #expect(catalog.sources(in: .coreRulebooks).map(\.identifier) == ["XPHB", "XMM"])
+        #expect(catalog.sources(in: .coreRulebooks).map(\.identifier) == ["XTH", "XMF"])
         #expect(catalog.sources(in: .adventures).isEmpty)
     }
 
@@ -33,13 +33,13 @@ struct CatalogSectionTests {
             origin: .site(url),
             sources: [
                 Source(name: "Core Rules", identifier: "CR", kind: .book(.core)),
-                Source(name: "Player's Handbook (2014)", identifier: "PHB", kind: .book(.core), edition: .legacy),
-                Source(name: "Player's Handbook (2024)", identifier: "XPHB", kind: .book(.core), edition: .modern),
-                Source(name: "Monster Manual (2014)", identifier: "MM", kind: .book(.core), edition: .legacy),
-                Source(name: "Monster Manual (2025)", identifier: "XMM", kind: .book(.core), edition: .modern),
+                Source(name: "Tenant's Handbook (2014)", identifier: "TH", kind: .book(.core), edition: .legacy),
+                Source(name: "Tenant's Handbook (2024)", identifier: "XTH", kind: .book(.core), edition: .modern),
+                Source(name: "Monster Manifest (2014)", identifier: "MF", kind: .book(.core), edition: .legacy),
+                Source(name: "Monster Manifest (2025)", identifier: "XMF", kind: .book(.core), edition: .modern),
             ],
         )
-        #expect(catalog.sources(in: .coreRulebooks).map(\.identifier) == ["XPHB", "XMM", "PHB", "MM", "CR"])
+        #expect(catalog.sources(in: .coreRulebooks).map(\.identifier) == ["XTH", "XMF", "TH", "MF", "CR"])
     }
 }
 
@@ -57,7 +57,7 @@ struct SourceSectionTests {
         (Source.Kind.other, Source.Section.otherSources),
     ])
     func `section follows the kind of the source`(kind: Source.Kind, section: Source.Section) {
-        let source = Source(name: "Monster Manual (2025)", identifier: "XMM", kind: kind)
+        let source = Source(name: "Monster Manifest (2025)", identifier: "XMF", kind: kind)
         #expect(source.section == section)
     }
 

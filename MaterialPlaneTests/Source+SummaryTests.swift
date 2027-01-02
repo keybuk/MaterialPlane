@@ -17,8 +17,8 @@ struct SourceSummaryTests {
     @Test
     func `summary(locale:) names the kinds the source has most of`() {
         let source = Source(
-            name: "Player's Handbook",
-            identifier: "XPHB",
+            name: "Tenant's Handbook",
+            identifier: "XTH",
             kind: .book(.core),
             counts: [.background: 16, .class: 12, .feat: 75, .item: 223, .spell: 409],
         )
@@ -28,8 +28,8 @@ struct SourceSummaryTests {
     @Test
     func `summary(locale:) puts kinds of the same number in the order they are listed`() {
         let source = Source(
-            name: "Monster Manual",
-            identifier: "XMM",
+            name: "Monster Manifest",
+            identifier: "XMF",
             kind: .book(.core),
             counts: [.creature: 3, .item: 3, .spell: 3, .trap: 3],
         )
@@ -39,8 +39,8 @@ struct SourceSummaryTests {
     @Test
     func `summary(locale:) leaves out kinds that aren't summarized`() {
         let source = Source(
-            name: "Player's Handbook",
-            identifier: "XPHB",
+            name: "Tenant's Handbook",
+            identifier: "XTH",
             kind: .book(.core),
             counts: [.class: 12, .classFeature: 400, .skill: 18],
         )
@@ -49,7 +49,7 @@ struct SourceSummaryTests {
 
     @Test
     func `summary(locale:) is empty for a source with no counts`() {
-        let source = Source(name: "Player's Handbook", identifier: "XPHB", kind: .book(.core))
+        let source = Source(name: "Tenant's Handbook", identifier: "XTH", kind: .book(.core))
         #expect(source.summary(locale: Self.locale).isEmpty)
     }
 }

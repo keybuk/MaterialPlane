@@ -16,7 +16,7 @@ struct CreatureTokenImageTests {
     func `tokenImage returns image at tokenPath`() throws {
         // Tests run in parallel, so use a unique source here otherwise the token existing changes other tests.
         let creature = Creature(
-            name: "Goblin Warrior",
+            name: "Goblin Bailiff",
             source: UUID().uuidString,
             hasToken: true,
         )
@@ -35,7 +35,7 @@ struct CreatureTokenImageTests {
     @Test
     func `tokenImage returns default image if file is missing`() throws {
         let creature = Creature(
-            name: "Goblin Warrior",
+            name: "Goblin Bailiff",
             source: "TEST",
             hasToken: true,
         )
@@ -48,7 +48,7 @@ struct CreatureTokenImageTests {
     @Test
     func `tokenImage returns default image if no tokenPath`() {
         let creature = Creature(
-            name: "Goblin Warrior",
+            name: "Goblin Bailiff",
             source: "TEST",
         )
         #expect(creature.tokenURL == nil)
@@ -60,7 +60,7 @@ struct CreatureTokenURLTests {
     @Test
     func `tokenURL is set for a Creature with a tokenPath`() throws {
         let creature = Creature(
-            name: "Goblin Warrior",
+            name: "Goblin Bailiff",
             source: "TEST",
             hasToken: true,
         )
@@ -74,7 +74,7 @@ struct CreatureTokenURLTests {
     @Test
     func `tokenURL is nil for a Creature without a tokenPath`() {
         let creature = Creature(
-            name: "Goblin Archer",
+            name: "Goblin Bailiff Archer",
             source: "TEST",
         )
         #expect(creature.tokenPath == nil)

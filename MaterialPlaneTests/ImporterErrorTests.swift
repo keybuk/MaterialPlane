@@ -12,9 +12,9 @@ import Testing
 struct ImporterErrorTests {
     @Test
     func `errorDescription of an unlisted source names the source`() throws {
-        let error = ImporterError.unlisted("XMM")
+        let error = ImporterError.unlisted("XMF")
         let errorDescription = try #require(error.errorDescription)
-        #expect(errorDescription.contains("XMM"))
+        #expect(errorDescription.contains("XMF"))
         #expect(error.localizedDescription == errorDescription)
     }
 }

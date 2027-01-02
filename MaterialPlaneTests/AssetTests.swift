@@ -22,15 +22,15 @@ struct AssetEquatableTests {
 
     @Test
     func `assets with the same URL are equal`() {
-        let url = URL(filePath: "/tmp/MM/Goblin.webp")
+        let url = URL(filePath: "/tmp/MF/Goblin.webp")
 
         #expect(Asset.url(url) == Asset.url(url))
     }
 
     @Test
     func `assets with different URLs are not equal`() {
-        let asset = Asset.url(URL(filePath: "/tmp/MM/Goblin.webp"))
-        let otherAsset = Asset.url(URL(filePath: "/tmp/XMM/Goblin.webp"))
+        let asset = Asset.url(URL(filePath: "/tmp/MF/Goblin.webp"))
+        let otherAsset = Asset.url(URL(filePath: "/tmp/XMF/Goblin.webp"))
 
         #expect(asset.name == otherAsset.name)
         #expect(asset != otherAsset)
@@ -38,7 +38,7 @@ struct AssetEquatableTests {
 
     @Test
     func `assets with a filename and a URL are not equal`() {
-        #expect(Asset.filename("Goblin.webp") != Asset.url(URL(filePath: "/tmp/MM/Goblin.webp")))
+        #expect(Asset.filename("Goblin.webp") != Asset.url(URL(filePath: "/tmp/MF/Goblin.webp")))
     }
 }
 
@@ -78,7 +78,7 @@ struct AssetNameTests {
 
     @Test
     func `name is the last component of the URL`() {
-        #expect(Asset.url(URL(filePath: "/tmp/MM/Goblin.webp")).name == "Goblin.webp")
+        #expect(Asset.url(URL(filePath: "/tmp/MF/Goblin.webp")).name == "Goblin.webp")
     }
 }
 
@@ -110,7 +110,7 @@ struct AssetPreferredNameTests {
 
     @Test
     func `preferredName removes the number from the last component of a URL`() {
-        #expect(Asset.url(URL(filePath: "/tmp/MM/Goblin~2.webp")).preferredName == "Goblin.webp")
+        #expect(Asset.url(URL(filePath: "/tmp/MF/Goblin~2.webp")).preferredName == "Goblin.webp")
     }
 }
 

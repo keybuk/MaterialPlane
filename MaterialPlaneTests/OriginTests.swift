@@ -139,32 +139,32 @@ struct OriginTests {
     @Test
     func `imageURL(path:) of a folder is inside its images`() {
         let folderURL = URL(filePath: "/Users/Shared/5etools", directoryHint: .isDirectory)
-        let url = Origin.folder(folderURL).imageURL(path: "bestiary/tokens/MM/Goblin.webp")
-        #expect(url?.path(percentEncoded: false) == "/Users/Shared/5etools/img/bestiary/tokens/MM/Goblin.webp")
+        let url = Origin.folder(folderURL).imageURL(path: "bestiary/tokens/MF/Goblin.webp")
+        #expect(url?.path(percentEncoded: false) == "/Users/Shared/5etools/img/bestiary/tokens/MF/Goblin.webp")
     }
 
     @Test
     func `imageURL(path:) of Homebrew is nil`() throws {
         let fileURL = try #require(URL(string: "https://example.com/Scarlet%20Citadel.json"))
-        #expect(Origin.homebrewFile(fileURL).imageURL(path: "bestiary/tokens/MM/Goblin.webp") == nil)
+        #expect(Origin.homebrewFile(fileURL).imageURL(path: "bestiary/tokens/MF/Goblin.webp") == nil)
         #expect(Origin.homebrewRepository(Self.repository, branch: "master")
-            .imageURL(path: "bestiary/tokens/MM/Goblin.webp") == nil)
+            .imageURL(path: "bestiary/tokens/MF/Goblin.webp") == nil)
     }
 
     @Test
     func `imageURL(path:) of a repository is read from its images at the same tag`() {
         let url = Origin.repository(Self.repository, images: Self.images, tag: "v2.42.0")
-            .imageURL(path: "bestiary/tokens/MM/Goblin.webp")
+            .imageURL(path: "bestiary/tokens/MF/Goblin.webp")
         #expect(url?
             .absoluteString ==
-            "https://raw.githubusercontent.com/octocat/Hello-Images/v2.42.0/bestiary/tokens/MM/Goblin.webp")
+            "https://raw.githubusercontent.com/octocat/Hello-Images/v2.42.0/bestiary/tokens/MF/Goblin.webp")
     }
 
     @Test
     func `imageURL(path:) of a site is under its images`() throws {
         let siteURL = try #require(URL(string: "http://127.0.0.1:5050"))
-        let url = Origin.site(siteURL).imageURL(path: "bestiary/tokens/MM/Goblin.webp")
-        #expect(url?.absoluteString == "http://127.0.0.1:5050/img/bestiary/tokens/MM/Goblin.webp")
+        let url = Origin.site(siteURL).imageURL(path: "bestiary/tokens/MF/Goblin.webp")
+        #expect(url?.absoluteString == "http://127.0.0.1:5050/img/bestiary/tokens/MF/Goblin.webp")
     }
 
     @Test(arguments: [

@@ -13,8 +13,8 @@ import Testing
 
 struct SourceIndexTests {
     static let source = Source(
-        name: "Monster Manual (2025)",
-        identifier: "XMM",
+        name: "Monster Manifest (2025)",
+        identifier: "XMF",
         kind: .book(.core),
         published: Date(timeIntervalSinceReferenceDate: 0),
         counts: [.creature: 503],
@@ -22,16 +22,16 @@ struct SourceIndexTests {
 
     @Test
     func `init copies the keys of the source and is staged in the current format`() throws {
-        let sourceIndex = try SourceIndex(Self.source, version: "2.42.0", isRequired: true, requirements: ["XPHB"])
+        let sourceIndex = try SourceIndex(Self.source, version: "2.42.0", isRequired: true, requirements: ["XTH"])
 
-        #expect(sourceIndex.identifier == "XMM")
-        #expect(sourceIndex.name == "Monster Manual (2025)")
+        #expect(sourceIndex.identifier == "XMF")
+        #expect(sourceIndex.name == "Monster Manifest (2025)")
         #expect(sourceIndex.published == Self.source.published)
         #expect(sourceIndex.version == "2.42.0")
         #expect(sourceIndex.format == SourceIndex.currentFormat)
         #expect(!sourceIndex.isImported)
         #expect(sourceIndex.isRequired)
-        #expect(sourceIndex.requirements == ["XPHB"])
+        #expect(sourceIndex.requirements == ["XTH"])
     }
 
     @Test
@@ -46,13 +46,13 @@ struct SourceIndexTests {
         let sourceIndex = try SourceIndex(Self.source)
         #expect(sourceIndex.artworkPaths.isEmpty)
 
-        sourceIndex.artworkPaths = ["covers/XMM.webp", "bestiary/tokens/XMM/Goblin Warrior.webp"]
+        sourceIndex.artworkPaths = ["covers/XMF.webp", "bestiary/tokens/XMF/Goblin Bailiff.webp"]
         let modelContext = ModelContext(modelContainer)
         modelContext.insert(sourceIndex)
         try modelContext.save()
 
         let stored = try #require(try ModelContext(modelContainer).fetch(FetchDescriptor<SourceIndex>()).first)
-        #expect(stored.artworkPaths == ["bestiary/tokens/XMM/Goblin Warrior.webp", "covers/XMM.webp"])
+        #expect(stored.artworkPaths == ["bestiary/tokens/XMF/Goblin Bailiff.webp", "covers/XMF.webp"])
     }
 
     @Test

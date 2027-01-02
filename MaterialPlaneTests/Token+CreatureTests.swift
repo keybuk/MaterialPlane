@@ -15,7 +15,7 @@ struct TokenForCreatureTests {
     @Test
     func `init(forCreature:) sets creature`() {
         let creature = Creature(
-            name: "Goblin Warrior",
+            name: "Goblin Bailiff",
             source: "TEST",
         )
         let token = Token(forCreature: creature)
@@ -26,7 +26,7 @@ struct TokenForCreatureTests {
     func `init(forCreature:) stages creature token image`() throws {
         // Tests run in parallel, so use a unique source here otherwise the token existing changes other tests.
         let creature = Creature(
-            name: "Goblin Warrior",
+            name: "Goblin Bailiff",
             source: UUID().uuidString,
             hasToken: true,
         )
@@ -42,7 +42,7 @@ struct TokenForCreatureTests {
         let token = Token(forCreature: creature)
         let stagedURL = try #require(token.asset?.url)
         #expect(stagedURL.isDescendant(of: Quartermaster.shared.directory))
-        #expect(stagedURL.lastPathComponent == "Goblin Warrior.webp")
+        #expect(stagedURL.lastPathComponent == "Goblin Bailiff.webp")
         #expect(try Data(contentsOf: stagedURL) == Data(contentsOf: tokenURL))
 
         // Each token for the creature has a file of its own.
@@ -52,7 +52,7 @@ struct TokenForCreatureTests {
     @Test
     func `init(forCreature:) uses default image if file is missing`() throws {
         let creature = Creature(
-            name: "Goblin Warrior",
+            name: "Goblin Bailiff",
             source: "TEST",
             hasToken: true,
         )
@@ -66,7 +66,7 @@ struct TokenForCreatureTests {
     @Test
     func `init(forCreature:) uses default image if no tokenPath`() throws {
         let creature = Creature(
-            name: "Goblin Warrior",
+            name: "Goblin Bailiff",
             source: "TEST",
         )
         #expect(creature.tokenURL == nil)
