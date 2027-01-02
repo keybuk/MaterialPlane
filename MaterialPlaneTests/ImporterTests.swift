@@ -69,7 +69,10 @@ struct ImporterTests {
         "data/bestiary/fluff-bestiary-xmm.json": """
         {"monsterFluff": [{"name": "Goblin Warrior", "source": "XMM", "entries": ["Small, spiteful and many."]}]}
         """,
-        "data/bestiary/fluff-index.json": #"{"XMM": "fluff-bestiary-xmm.json"}"#,
+        "data/bestiary/fluff-bestiary-xge.json": """
+        {"monsterFluff": [], "_meta": {"dependencies": {"monsterFluff": ["MM"]}}}
+        """,
+        "data/bestiary/fluff-index.json": #"{"XGE": "fluff-bestiary-xge.json", "XMM": "fluff-bestiary-xmm.json"}"#,
         "data/books.json": """
         {
             "book": [
@@ -350,6 +353,14 @@ struct ImporterTests {
             .sorted { $0.identifier < $1.identifier }
         #expect(sourceIndexes.map(\.identifier) == ["$MP", "MM"])
         #expect(sourceIndexes.map(\.isRequired) == [false, true])
+    }
+
+    @Test
+    func `manifest(for:progress:) makes a manifest that imports a source with what its lore requires`() async throws {
+        defer { try? FileManager.default.removeItem(at: folderURL) }
+
+        let manifest = try await importer().manifest(for: ["XGE"], progress: progress())
+        #expect(manifest.requirements == ["XGE": ["MM"], "MM": []])
     }
 
     @Test
