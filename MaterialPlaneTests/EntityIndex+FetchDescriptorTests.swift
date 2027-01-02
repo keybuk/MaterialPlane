@@ -109,6 +109,42 @@ struct EntityIndexFetchDescriptorTests {
     }
 
     @Test
+    func `fetchDescriptor(entity:source:searchText:) is the imported content of that source by name`() throws {
+        let modelContainer = try Self.modelContainer(isImported: true)
+
+        let entityIndexes = try modelContainer.mainContext
+            .fetch(EntityIndex.fetchDescriptor(entity: .creature, source: "XMF", searchText: ""))
+        #expect(entityIndexes.map(\.name) == ["Goblin Bailiff", "Goblin Bailiff Boss"])
+    }
+
+    @Test
+    func `fetchDescriptor(entity:source:searchText:) is empty for another source`() throws {
+        let modelContainer = try Self.modelContainer(isImported: true)
+
+        let entityIndexes = try modelContainer.mainContext
+            .fetch(EntityIndex.fetchDescriptor(entity: .creature, source: "MF", searchText: ""))
+        #expect(entityIndexes.isEmpty)
+    }
+
+    @Test
+    func `fetchDescriptor(entity:source:searchText:) is the content whose name contains the text`() throws {
+        let modelContainer = try Self.modelContainer(isImported: true)
+
+        let entityIndexes = try modelContainer.mainContext
+            .fetch(EntityIndex.fetchDescriptor(entity: .creature, source: "XMF", searchText: "boss"))
+        #expect(entityIndexes.map(\.name) == ["Goblin Bailiff Boss"])
+    }
+
+    @Test
+    func `fetchDescriptor(entity:source:searchText:) is empty for a staged source`() throws {
+        let modelContainer = try Self.modelContainer(isImported: false)
+
+        let entityIndexes = try modelContainer.mainContext
+            .fetch(EntityIndex.fetchDescriptor(entity: .creature, source: "XMF", searchText: ""))
+        #expect(entityIndexes.isEmpty)
+    }
+
+    @Test
     func `fetchDescriptor(entity:name:source:) is the content with that name and source`() throws {
         let modelContainer = try Self.modelContainer(isImported: true)
 
