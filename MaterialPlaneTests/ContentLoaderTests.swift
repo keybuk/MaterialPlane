@@ -55,7 +55,7 @@ struct ContentLoaderTests {
     /// - Parameter loader: Loader to read the templates with.
     /// - Returns: Configuration holding the templates that creatures apply.
     /// - Throws: An error if the templates can't be loaded.
-    private func configuration(loader: ContentLoader) async throws -> CopyDecodingConfiguration<Creature> {
+    private func configuration(loader: ContentLoader) async throws -> Bestiary.DecodingConfiguration {
         let templates = try await loader.load(
             CreatureTemplates.self,
             sources: ["PHB"],
@@ -63,7 +63,9 @@ struct ContentLoaderTests {
             progress: progress(),
         )
         let drow = try #require(templates.first?.templates.first)
-        return CopyDecodingConfiguration(templates: [drow.uid: drow], editions: Self.editions)
+        var configuration = Bestiary.emptyConfiguration(editions: Self.editions)
+        configuration.creatures.templates = [drow.uid: drow]
+        return configuration
     }
 
     /// Answer the requests for a file of a site with the file of the preview content.
