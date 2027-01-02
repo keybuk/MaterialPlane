@@ -55,8 +55,9 @@ actor Importer {
         Books.self,
     ]
 
-    /// Where the files that each source has of its own are found, which say what the source requires.
-    private static let requirementLocations = [Bestiary.location, Spells.location]
+    /// Where the files that each source has of its own are found, which say what the source requires. Those of the
+    /// lore about creatures and spells say what the lore requires.
+    private static let requirementLocations = Bestiary.collections.map(\.location) + Spells.collections.map(\.location)
 
     /// Number of steps in a batch: each container, and each ``Step`` besides.
     private static let stepCount = containers.count + copyableContainers.count + corpusContainers.count + Step.count
