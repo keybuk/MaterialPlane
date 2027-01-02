@@ -205,7 +205,7 @@
       "comment" : "Heading of the section of a catalog in the Library that holds its adventures, and the option of the Category control in the toolbar of the Library window that shows only the adventures."
     },
     "All" : {
-      "comment" : "Option that shows every source of a catalog in the Library window: of the Category control in its toolbar, and of the Edition picker of its filter menu."
+      "comment" : "Option that shows every source of a catalog in the Library window: of the Edition control in its toolbar, and of the Category picker of its filter menu."
     },
     "Already added" : {
       "comment" : "Shown beside a required source in the sheet that confirms adding a source, when the Library already has it."
@@ -223,7 +223,7 @@
       "comment" : "Heading in the sidebar of the Library window, above the catalogs that have been added."
     },
     "Category" : {
-      "comment" : "Label of the control in the toolbar of the Library window that chooses between all the sources of a catalog, its books, its adventures and its other sources."
+      "comment" : "Label of the picker in the filter menu of the Library window that chooses between all the sources of a catalog, its books, its adventures and its other sources."
     },
     "Check Library for Updates" : {
       "comment" : "Menu command in the menu named for the app that checks each catalog of the Library for a newer version."
@@ -265,7 +265,7 @@
       "comment" : "Edit menu item, and its undo action name, for duplicating the selected tokens."
     },
     "Edition" : {
-      "comment" : "Label of the picker in the sidebar filter menu that chooses between creatures from the 5e and 5.5e rules, and of those in the filter menus of the Library window that choose the edition of the sources or of the creatures shown."
+      "comment" : "Label of the picker in the sidebar filter menu that chooses between creatures from the 5e and 5.5e rules, of the control in the toolbar of the Library window that chooses the edition of the sources of a catalog, and of the picker in the filter menu that chooses the edition of the creatures listed there."
     },
     "Emanation" : {
       "comment" : "Insert menu item, and toolbar button, that choose the shape of the area of effect to add."
