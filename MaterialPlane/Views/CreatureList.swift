@@ -20,6 +20,9 @@ struct CreatureList: View {
     /// Whether classic sources should be searched instead of modern.
     private let searchClassic: Bool
 
+    /// Identifier of the source whose creatures are listed, or `nil` to list those of every source.
+    private let source: String?
+
     /// Creature selected in the list, or `nil` for a list whose creatures can't be selected.
     private let selection: Binding<Creature?>?
 
@@ -28,20 +31,27 @@ struct CreatureList: View {
 
     /// Initialize a creature list.
     ///
+    /// A source is of one edition, so a list of the creatures of a source doesn't use `searchClassic`.
     /// - Parameters:
     ///   - searchText: Text to search for.
     ///   - searchClassic: Whether classic sources should be searched instead of modern.
+    ///   - source: Identifier of the source whose creatures are listed, or `nil` to list those of every source.
     ///   - selection: Creature selected in the list, or `nil` for a list whose creatures can't be selected.
-    init(searchText: String, searchClassic: Bool, selection: Binding<Creature?>? = nil) {
+    init(searchText: String, searchClassic: Bool, source: String? = nil, selection: Binding<Creature?>? = nil) {
         self.searchText = searchText
         self.searchClassic = searchClassic
+        self.source = source
         self.selection = selection
 
-        _entityIndexes = Query(EntityIndex.fetchDescriptor(
-            entity: .creature,
-            edition: searchClassic ? .legacy : .modern,
-            searchText: searchText,
-        ))
+        _entityIndexes = if let source {
+            Query(EntityIndex.fetchDescriptor(entity: .creature, source: source, searchText: searchText))
+        } else {
+            Query(EntityIndex.fetchDescriptor(
+                entity: .creature,
+                edition: searchClassic ? .legacy : .modern,
+                searchText: searchText,
+            ))
+        }
     }
 
     var body: some View {
@@ -70,4 +80,8 @@ struct CreatureList: View {
 
 #Preview("Legacy", traits: .library) {
     CreatureList(searchText: "", searchClassic: true)
+}
+
+#Preview("Source", traits: .library) {
+    CreatureList(searchText: "", searchClassic: false, source: "XMF")
 }
