@@ -16,17 +16,19 @@ struct SearchIndexCodableTests {
         let json = """
         {
             "x": [
-                {"id": 0, "c": 1, "u": "goblin%20boss_xmm", "p": 143, "s": 1, "h": 1, "n": "Goblin Boss"},
-                {"id": 1, "c": 2, "u": "fireball_xphb", "p": 274, "s": 0, "h": 1, "r2": 1, "n": "Fireball"}
+                {"id": 0, "c": 1, "u": "goblin%20bailiff%20boss_xmf", "p": 143, "s": 1, "h": 1,
+                 "n": "Goblin Bailiff Boss"},
+                {"id": 1, "c": 2, "u": "compound%20interest_xth", "p": 274, "s": 0, "h": 1, "r2": 1,
+                 "n": "Compound Interest"}
             ],
-            "m": {"s": {"XPHB": 0, "XMM": 1}}
+            "m": {"s": {"XTH": 0, "XMF": 1}}
         }
         """
 
         let searchIndex = try JSONDecoder().decode(SearchIndex.self, from: Data(json.utf8))
         #expect(searchIndex.records == [
-            SearchIndex.Record(entity: .creature, name: "Goblin Boss", page: 143, source: "XMM"),
-            SearchIndex.Record(entity: .spell, name: "Fireball", page: 274, source: "XPHB"),
+            SearchIndex.Record(entity: .creature, name: "Goblin Bailiff Boss", page: 143, source: "XMF"),
+            SearchIndex.Record(entity: .spell, name: "Compound Interest", page: 274, source: "XTH"),
         ])
     }
 
@@ -35,16 +37,16 @@ struct SearchIndexCodableTests {
         let json = """
         {
             "x": [
-                {"id": 0, "c": 30, "u": "spellcasting_artificer_efa_1_efa", "p": 7, "s": "EFA", "h": 1,
-                 "n": "Artificer 1; Spellcasting", "uh": "artificer_efa,state:feature=s0-0"}
+                {"id": 0, "c": 30, "u": "spellcasting_surveyor_sfa_1_sfa", "p": 7, "s": "SFA", "h": 1,
+                 "n": "Surveyor 1; Spellcasting", "uh": "surveyor_sfa,state:feature=s0-0"}
             ],
-            "m": {"s": {"EFA": 0}}
+            "m": {"s": {"SFA": 0}}
         }
         """
 
         let searchIndex = try JSONDecoder().decode(SearchIndex.self, from: Data(json.utf8))
         #expect(searchIndex.records == [
-            SearchIndex.Record(entity: .classFeature, name: "Artificer 1; Spellcasting", page: 7, source: "EFA"),
+            SearchIndex.Record(entity: .classFeature, name: "Surveyor 1; Spellcasting", page: 7, source: "SFA"),
         ])
     }
 
@@ -71,7 +73,7 @@ struct SearchIndexCodableTests {
     ])
     func `decodes the kind of content of a category`(category: Int, entity: Entity) throws {
         let json = """
-        {"x": [{"id": 0, "c": \(category), "u": "", "s": 0, "n": "Name"}], "m": {"s": {"XPHB": 0}}}
+        {"x": [{"id": 0, "c": \(category), "u": "", "s": 0, "n": "Name"}], "m": {"s": {"XTH": 0}}}
         """
 
         let searchIndex = try JSONDecoder().decode(SearchIndex.self, from: Data(json.utf8))
@@ -81,7 +83,7 @@ struct SearchIndexCodableTests {
     @Test(arguments: [18, 45, 999])
     func `decodes no kind of content for a category without any`(category: Int) throws {
         let json = """
-        {"x": [{"id": 0, "c": \(category), "u": "", "s": 0, "n": "Name"}], "m": {"s": {"XPHB": 0}}}
+        {"x": [{"id": 0, "c": \(category), "u": "", "s": 0, "n": "Name"}], "m": {"s": {"XTH": 0}}}
         """
 
         let searchIndex = try JSONDecoder().decode(SearchIndex.self, from: Data(json.utf8))
@@ -91,7 +93,7 @@ struct SearchIndexCodableTests {
     @Test
     func `throws for the number of a source the metadata lacks`() {
         let json = """
-        {"x": [{"id": 0, "c": 1, "u": "", "s": 3, "n": "Name"}], "m": {"s": {"XPHB": 0}}}
+        {"x": [{"id": 0, "c": 1, "u": "", "s": 3, "n": "Name"}], "m": {"s": {"XTH": 0}}}
         """
 
         #expect(throws: DecodingError.self) {

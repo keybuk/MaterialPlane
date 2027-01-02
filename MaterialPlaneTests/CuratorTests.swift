@@ -11,7 +11,7 @@ import Testing
 
 struct CuratorTests {
     /// Path of the artwork that the tests stage.
-    private static let path = "bestiary/tokens/XMM/Goblin Warrior.webp"
+    private static let path = "bestiary/tokens/XMF/Goblin Bailiff.webp"
 
     /// Directory of its own for each test, removed when the test is done with it.
     private let directory = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
@@ -70,7 +70,7 @@ struct CuratorTests {
         let fileURL = try file("Goblin")
 
         await #expect(throws: CocoaError.self) {
-            try await curator.stage(fileURL, at: "bestiary/../../Goblin Warrior.webp")
+            try await curator.stage(fileURL, at: "bestiary/../../Goblin Bailiff.webp")
         }
     }
 
@@ -91,9 +91,9 @@ struct CuratorTests {
         try await curator.stage(file("Goblin"), at: Self.path)
         try await curator.commit()
 
-        try await curator.stage(file("Goblin Warrior"), at: Self.path)
+        try await curator.stage(file("Goblin Bailiff"), at: Self.path)
         try await curator.commit()
-        #expect(try Data(contentsOf: keptURL()) == Data("Goblin Warrior".utf8))
+        #expect(try Data(contentsOf: keptURL()) == Data("Goblin Bailiff".utf8))
     }
 
     @Test
@@ -102,9 +102,9 @@ struct CuratorTests {
         let curator = curator()
 
         try await curator.stage(file("Goblin"), at: Self.path)
-        try await curator.stage(file("Goblin Warrior"), at: Self.path)
+        try await curator.stage(file("Goblin Bailiff"), at: Self.path)
         try await curator.commit()
-        #expect(try Data(contentsOf: keptURL()) == Data("Goblin Warrior".utf8))
+        #expect(try Data(contentsOf: keptURL()) == Data("Goblin Bailiff".utf8))
     }
 
     @Test
@@ -114,7 +114,7 @@ struct CuratorTests {
         try await curator.stage(file("Goblin"), at: Self.path)
         try await curator.commit()
 
-        try await curator.stage(file("Goblin Warrior"), at: Self.path)
+        try await curator.stage(file("Goblin Bailiff"), at: Self.path)
         await curator.discard()
         try await curator.commit()
         #expect(try Data(contentsOf: keptURL()) == Data("Goblin".utf8))
@@ -133,7 +133,7 @@ struct CuratorTests {
 
         try await curator.commit()
         let hasKeptFile = await curator.hasFile(at: Self.path)
-        let hasOtherFile = await curator.hasFile(at: "covers/XMM.webp")
+        let hasOtherFile = await curator.hasFile(at: "covers/XMF.webp")
         #expect(hasKeptFile)
         #expect(!hasOtherFile)
     }
@@ -154,13 +154,13 @@ struct CuratorTests {
         defer { try? FileManager.default.removeItem(at: directory) }
         let curator = curator()
         try await curator.stage(file("Goblin"), at: Self.path)
-        try await curator.stage(file("Monster Manual"), at: "covers/XMM.webp")
+        try await curator.stage(file("Monster Manifest"), at: "covers/XMF.webp")
         try await curator.commit()
 
-        await curator.remove(at: [Self.path, "bestiary/tokens/XMM/Goblin Boss.webp"])
+        await curator.remove(at: [Self.path, "bestiary/tokens/XMF/Goblin Bailiff Boss.webp"])
 
         #expect(!FileManager.default.fileExists(atPath: keptURL().filePath))
-        #expect(try Data(contentsOf: keptURL(at: "covers/XMM.webp")) == Data("Monster Manual".utf8))
+        #expect(try Data(contentsOf: keptURL(at: "covers/XMF.webp")) == Data("Monster Manifest".utf8))
     }
 
     @Test

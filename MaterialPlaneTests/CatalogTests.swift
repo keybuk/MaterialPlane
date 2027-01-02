@@ -15,19 +15,19 @@ struct CatalogTests {
 
     static let adventuresJSON = """
     {"adventure": [
-        {"name": "Lost Mine of Phandelver", "id": "LMoP", "source": "LMoP", "group": "supplement",
-         "published": "2014-07-15", "storyline": "Starter Set", "level": {"start": 1, "end": 5}, "contents": []},
-        {"name": "Theros: No Silent Secret", "id": "MOT-NSS", "source": "MOT", "parentSource": "MOT",
-         "group": "supplement", "published": "2020-06-02", "storyline": "Mythic Odysseys of Theros",
+        {"name": "Lost Deposit of Fenderwell", "id": "LDoF", "source": "LDoF", "group": "supplement",
+         "published": "2014-07-15", "storyline": "Starter Flat", "level": {"start": 1, "end": 5}, "contents": []},
+        {"name": "Taxos: No Silent Receipt", "id": "MoO-NSR", "source": "MoO", "parentSource": "MoO",
+         "group": "supplement", "published": "2020-06-02", "storyline": "Mythic Overdrafts of Taxos",
          "level": {"start": 1, "end": 2}, "contents": []}
     ]}
     """
 
     static let booksJSON = """
     {"book": [
-        {"name": "Monster Manual (2025)", "id": "XMM", "source": "XMM", "group": "core", "published": "2025-02-18",
+        {"name": "Monster Manifest (2025)", "id": "XMF", "source": "XMF", "group": "core", "published": "2025-02-18",
          "contents": []},
-        {"name": "Mythic Odysseys of Theros", "id": "MOT", "source": "MOT", "group": "setting",
+        {"name": "Mythic Overdrafts of Taxos", "id": "MoO", "source": "MoO", "group": "setting",
          "published": "2020-06-02", "contents": []}
     ]}
     """
@@ -43,11 +43,11 @@ struct CatalogTests {
             searchIndex: SearchIndex(records: []),
         )
 
-        #expect(catalog.editions["XMM"] == .modern)
-        #expect(catalog.editions["MOT"] == .legacy)
-        #expect(catalog.editions["LMoP"] == .legacy)
+        #expect(catalog.editions["XMF"] == .modern)
+        #expect(catalog.editions["MoO"] == .legacy)
+        #expect(catalog.editions["LDoF"] == .legacy)
         #expect(catalog.editions["ESK"] == .legacy)
-        #expect(catalog.editions["$MP"] == nil)
+        #expect(catalog.editions["Unknown"] == nil)
     }
 
     @Test
@@ -59,13 +59,13 @@ struct CatalogTests {
             adventures: JSONDecoder().decode(Adventures.self, from: Data(Self.adventuresJSON.utf8)),
             unlistedSources: UnlistedSources(),
             searchIndex: SearchIndex(records: [
-                SearchIndex.Record(entity: .creature, name: "Vecna the Archlich", source: "VD"),
+                SearchIndex.Record(entity: .creature, name: "Lich Assessor", source: "VD"),
                 SearchIndex.Record(entity: .item, name: "Bag of Scolding", source: "HAT-LMI"),
             ]),
         )
 
         #expect(catalog.origin == Self.origin)
-        #expect(catalog.sources.map(\.identifier) == ["XMM", "MOT", "LMoP", "HAT-LMI", "VD"])
+        #expect(catalog.sources.map(\.identifier) == ["XMF", "MoO", "LDoF", "HAT-LMI", "VD"])
         #expect(catalog.sources.map(\.kind) == [
             .book(.core),
             .book(.setting),
@@ -86,8 +86,8 @@ struct CatalogTests {
             searchIndex: SearchIndex(records: []),
         )
 
-        let sources = catalog.sources.filter { $0.identifier == "MOT" }
-        #expect(sources.map(\.name) == ["Mythic Odysseys of Theros"])
+        let sources = catalog.sources.filter { $0.identifier == "MoO" }
+        #expect(sources.map(\.name) == ["Mythic Overdrafts of Taxos"])
     }
 
     @Test
@@ -99,8 +99,8 @@ struct CatalogTests {
             adventures: [],
             unlistedSources: UnlistedSources(),
             searchIndex: SearchIndex(records: [
-                SearchIndex.Record(entity: .creature, name: "Goblin Boss", page: 143, source: "XMM"),
-                SearchIndex.Record(entity: .creature, name: "Goblin Warrior", page: 142, source: "XMM"),
+                SearchIndex.Record(entity: .creature, name: "Goblin Bailiff Boss", page: 143, source: "XMF"),
+                SearchIndex.Record(entity: .creature, name: "Goblin Bailiff", page: 142, source: "XMF"),
             ]),
         )
 
@@ -116,8 +116,8 @@ struct CatalogTests {
             adventures: [],
             unlistedSources: UnlistedSources(),
             searchIndex: SearchIndex(records: [
-                SearchIndex.Record(entity: .creature, name: "Vecna the Archlich", source: "VD"),
-                SearchIndex.Record(entity: .creature, name: "Owlbear", source: "Unknown"),
+                SearchIndex.Record(entity: .creature, name: "Lich Assessor", source: "VD"),
+                SearchIndex.Record(entity: .creature, name: "Owlbear Sublet", source: "Unknown"),
             ]),
         )
 

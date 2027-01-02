@@ -13,7 +13,7 @@ import Testing
 
 @MainActor
 struct SourceIndexFetchDescriptorTests {
-    /// Returns a container holding an imported XMM and MM, and a staged XMM and XPHB.
+    /// Returns a container holding an imported XMF and MF, and a staged XMF and XTH.
     static func modelContainer() throws -> ModelContainer {
         let modelContainer = try ModelContainer(for: OriginIndex.self,
                                                 SourceIndex.self,
@@ -21,12 +21,12 @@ struct SourceIndexFetchDescriptorTests {
                                                 configurations: ModelConfiguration(isStoredInMemoryOnly: true))
 
         let imported = try [
-            SourceIndex(Source(name: "Monster Manual (2025)", identifier: "XMM", kind: .book(.core)), version: "1"),
-            SourceIndex(Source(name: "Monster Manual (2014)", identifier: "MM", kind: .book(.core)), version: "1"),
+            SourceIndex(Source(name: "Monster Manifest (2025)", identifier: "XMF", kind: .book(.core)), version: "1"),
+            SourceIndex(Source(name: "Monster Manifest (2014)", identifier: "MF", kind: .book(.core)), version: "1"),
         ]
         let staged = try [
-            SourceIndex(Source(name: "Monster Manual (2025)", identifier: "XMM", kind: .book(.core)), version: "2"),
-            SourceIndex(Source(name: "Player's Handbook (2024)", identifier: "XPHB", kind: .book(.core))),
+            SourceIndex(Source(name: "Monster Manifest (2025)", identifier: "XMF", kind: .book(.core)), version: "2"),
+            SourceIndex(Source(name: "Tenant's Handbook (2024)", identifier: "XTH", kind: .book(.core))),
         ]
         for sourceIndex in imported {
             sourceIndex.isImported = true
@@ -44,7 +44,7 @@ struct SourceIndexFetchDescriptorTests {
         let modelContainer = try Self.modelContainer()
 
         let sourceIndexes = try modelContainer.mainContext.fetch(SourceIndex.fetchDescriptorForImported())
-        #expect(sourceIndexes.map(\.identifier) == ["MM", "XMM"])
+        #expect(sourceIndexes.map(\.identifier) == ["MF", "XMF"])
         #expect(sourceIndexes.map(\.version) == ["1", "1"])
     }
 
@@ -53,7 +53,7 @@ struct SourceIndexFetchDescriptorTests {
         let modelContainer = try Self.modelContainer()
 
         let sourceIndexes = try modelContainer.mainContext
-            .fetch(SourceIndex.fetchDescriptorForImported(identifier: "XMM"))
+            .fetch(SourceIndex.fetchDescriptorForImported(identifier: "XMF"))
         #expect(sourceIndexes.map(\.version) == ["1"])
     }
 
@@ -62,7 +62,7 @@ struct SourceIndexFetchDescriptorTests {
         let modelContainer = try Self.modelContainer()
 
         let sourceIndexes = try modelContainer.mainContext
-            .fetch(SourceIndex.fetchDescriptorForImported(identifier: "XPHB"))
+            .fetch(SourceIndex.fetchDescriptorForImported(identifier: "XTH"))
         #expect(sourceIndexes.isEmpty)
     }
 
@@ -71,6 +71,6 @@ struct SourceIndexFetchDescriptorTests {
         let modelContainer = try Self.modelContainer()
 
         let sourceIndexes = try modelContainer.mainContext.fetch(SourceIndex.fetchDescriptorForStaged())
-        #expect(Set(sourceIndexes.map(\.identifier)) == ["XMM", "XPHB"])
+        #expect(Set(sourceIndexes.map(\.identifier)) == ["XMF", "XTH"])
     }
 }

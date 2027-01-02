@@ -13,15 +13,15 @@ struct SearchIndexTests {
     @Test
     func `counts are by source and kind of content`() {
         let searchIndex = SearchIndex(records: [
-            SearchIndex.Record(entity: .creature, name: "Goblin Boss", page: 143, source: "XMM"),
-            SearchIndex.Record(entity: .creature, name: "Goblin Warrior", page: 142, source: "XMM"),
-            SearchIndex.Record(entity: .spell, name: "Fireball", page: 274, source: "XPHB"),
-            SearchIndex.Record(entity: .book, name: "Monster Manual (2024)", source: "XMM"),
+            SearchIndex.Record(entity: .creature, name: "Goblin Bailiff Boss", page: 143, source: "XMF"),
+            SearchIndex.Record(entity: .creature, name: "Goblin Bailiff", page: 142, source: "XMF"),
+            SearchIndex.Record(entity: .spell, name: "Compound Interest", page: 274, source: "XTH"),
+            SearchIndex.Record(entity: .book, name: "Monster Manifest (2025)", source: "XMF"),
         ])
 
         #expect(searchIndex.counts == [
-            "XMM": [.creature: 2, .book: 1],
-            "XPHB": [.spell: 1],
+            "XMF": [.creature: 2, .book: 1],
+            "XTH": [.spell: 1],
         ])
     }
 
@@ -29,7 +29,7 @@ struct SearchIndexTests {
     func `counts leave out records without a kind of content or a source`() {
         let searchIndex = SearchIndex(records: [
             SearchIndex.Record(name: "Bestiary"),
-            SearchIndex.Record(name: "Dungeon Master's Screen", source: "Screen"),
+            SearchIndex.Record(name: "Landlord's Screen", source: "Screen"),
             SearchIndex.Record(entity: .creature, name: "Goblin"),
         ])
 
